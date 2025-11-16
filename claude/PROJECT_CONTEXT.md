@@ -1,10 +1,12 @@
-# Project Context - Arka
+# Project Context - Crocova
 
 ## Overview
-This document serves as the primary context for Claude, the main developer on this project. Arka is a **desktop-first web application** built using the V3 Design System principles, optimized for PC/laptop screens while maintaining responsive capabilities.
+
+This document serves as the primary context for Claude, the main developer on this project. Crocova is a **desktop-first web application** built using the V3 Design System principles, optimized for PC/laptop screens while maintaining responsive capabilities.
 
 ## Project Details
-- **Name**: Arka
+
+- **Name**: Crocova
 - **Framework**: Next.js 16.0.3 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS 3.4.x + tailwindcss-animate
@@ -13,6 +15,7 @@ This document serves as the primary context for Claude, the main developer on th
 - **Design System**: V3 Design System (adapted for desktop)
 
 ## Tech Stack
+
 - **Framework**: Next.js 16.0.3 with App Router
 - **Language**: TypeScript 5.x
 - **Styling**: Tailwind CSS 3.4.x + tailwindcss-animate
@@ -24,20 +27,25 @@ This document serves as the primary context for Claude, the main developer on th
 ## Core Design Principles
 
 ### Desktop-First Approach
+
 Unlike the original V3 Design System which is mobile-first (max-width 448px), Arka is optimized for:
+
 - **Primary**: Desktop/Laptop screens (1024px+)
 - **Secondary**: Tablet screens (768px - 1023px)
 - **Responsive**: Mobile screens (< 768px) as fallback
 
 ### Design System Foundation
+
 We follow the V3 Design System's core principles but adapted for desktop:
 
 **Typography**
+
 - Primary Font: Space Grotesk (amounts, headings, prominent numbers)
 - Secondary Font: Inter (labels, body text, UI elements)
 - Font Scale: Adjusted for larger screens (base 16px, scales up for desktop)
 
 **Colors**
+
 ```javascript
 // Brand Purple (Primary)
 --primary: #a800b7
@@ -57,11 +65,13 @@ We follow the V3 Design System's core principles but adapted for desktop:
 ```
 
 **Spacing** (4px base)
+
 - Larger spacing for desktop layouts
 - Gap: 4px, 8px, 12px, 16px, 24px, 32px, 48px
 - Container max-widths adapted for desktop viewing
 
 **Border Radius**
+
 - rounded (4px) - Checkboxes
 - rounded-lg (8px) - Cards
 - rounded-xl (12px) - Inputs
@@ -70,8 +80,9 @@ We follow the V3 Design System's core principles but adapted for desktop:
 - rounded-full - Icon buttons
 
 ## Project Structure
+
 ```
-/arka
+/crocova
 ├── app/                    # Next.js App Router pages and layouts
 │   ├── layout.tsx         # Root layout with fonts
 │   ├── page.tsx           # Home page
@@ -104,26 +115,31 @@ We follow the V3 Design System's core principles but adapted for desktop:
 We follow the Atomic Design methodology:
 
 **Atoms** (Basic building blocks)
+
 - Button, Input, TextInput, Checkbox, Dropdown
 - Label, Link, Flag, LoadingSpinner, ProgressBar
 - Skeleton, BottomSheet, ValidationBadge, ErrorBadge
 
 **Molecules** (Composite components)
+
 - InputField, AmountInput, FeeBreakdown
 - LanguageToggle, FeatureItem, PromoBanner
 - TermsFooter, ReviewListItem
 
 **Organisms** (Complex components)
+
 - ScreenHeader, ActionFooter, ScreenSkeleton
 - Navigation, Sidebar (to be created for desktop)
 
 **Templates** (Page layouts)
+
 - LandingScreen, FormScreen, DashboardScreen
 - ErrorScreen, SuccessScreen (to be created)
 
 ## Development Guidelines
 
 ### Component Development
+
 1. **Always use Theme Context** for customizable colors
 2. **Desktop-first responsive** - design for large screens, then scale down
 3. **Accessible components** - ARIA attributes, keyboard navigation
@@ -131,27 +147,26 @@ We follow the Atomic Design methodology:
 5. **Consistent error handling** - inline errors, error badges, error screens
 
 ### Styling Standards
+
 ```tsx
 // Use cn() utility for conditional classes
 import { cn } from "@/lib/utils"
-
-<div className={cn(
-  "base-classes",
-  condition && "conditional-classes"
-)} />
+;<div className={cn("base-classes", condition && "conditional-classes")} />
 
 // Desktop-first responsive pattern
-className="text-xl lg:text-2xl xl:text-3xl"
-className="px-8 lg:px-12 xl:px-16"
+className = "text-xl lg:text-2xl xl:text-3xl"
+className = "px-8 lg:px-12 xl:px-16"
 ```
 
 ### Form Best Practices
+
 - Validate on blur (better UX)
 - Clear errors on input change
 - Show loading states during submission
 - Use InputField wrapper for consistency
 
 ### Performance Optimizations
+
 - Code splitting with dynamic imports
 - Skeleton loading states
 - Memoization for expensive calculations
@@ -192,6 +207,7 @@ npm install react-hook-form @hookform/resolvers zod
 ## Current Status
 
 ### Completed
+
 ✅ Next.js project initialized
 ✅ TypeScript configured
 ✅ Tailwind CSS configured
@@ -201,11 +217,13 @@ npm install react-hook-form @hookform/resolvers zod
 ✅ Design system documentation reviewed
 
 ### In Progress
+
 🔄 Installing design system dependencies
 🔄 Setting up component library
 🔄 Configuring theme context
 
 ### Pending
+
 ⏳ Create utility functions (lib/utils.ts)
 ⏳ Set up theme context
 ⏳ Build atomic components
@@ -213,6 +231,7 @@ npm install react-hook-form @hookform/resolvers zod
 ⏳ Define application features
 
 ## Decisions Log
+
 - **2025-11-16**: Project initialized with React Compiler (experimental feature)
 - **2025-11-16**: Removed existing README.md to initialize Next.js
 - **2025-11-16**: Adopted V3 Design System as foundation
@@ -222,6 +241,7 @@ npm install react-hook-form @hookform/resolvers zod
 ## Design System Adaptations for Desktop
 
 ### Key Differences from Mobile V3
+
 1. **Container Widths**: No 448px constraint - full desktop layouts
 2. **Spacing**: Larger gaps and padding for desktop screens
 3. **Typography**: Larger base sizes, more breathing room
@@ -231,6 +251,7 @@ npm install react-hook-form @hookform/resolvers zod
 7. **Breakpoints**: Desktop-first media queries (scale down vs scale up)
 
 ### Maintained V3 Principles
+
 ✅ Color system (brand purple, semantic colors)
 ✅ Typography scale (Space Grotesk + Inter)
 ✅ Border radius standards
@@ -242,6 +263,7 @@ npm install react-hook-form @hookform/resolvers zod
 ✅ Loading states (skeleton, spinner, progress)
 
 ## Resources
+
 - [Next.js Documentation](https://nextjs.org/docs)
 - [React Compiler](https://react.dev/learn/react-compiler)
 - [Tailwind CSS](https://tailwindcss.com/docs)
@@ -250,6 +272,7 @@ npm install react-hook-form @hookform/resolvers zod
 - [V3 Design System](./V3_DESIGN_SYSTEM.md) - Full reference
 
 ## Notes for Claude
+
 - **Primary Target**: Desktop users (1024px+)
 - **Design Philosophy**: Clean, spacious, professional desktop interface
 - **Component Reuse**: Leverage V3 components but adapt sizing/spacing for desktop

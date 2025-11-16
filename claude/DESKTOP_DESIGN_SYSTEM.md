@@ -1,4 +1,4 @@
-# Desktop Design System - Arka
+# Desktop Design System - Crocova
 
 > Comprehensive design system for building desktop-first web applications based on V3 Design System principles
 
@@ -21,7 +21,7 @@
 
 ### Design Philosophy
 
-Arka's desktop design system is built on **V3 Design System principles** but optimized for desktop/laptop screens (1024px and above). Unlike the mobile-first V3 system (max-width 448px), this system prioritizes:
+Crocova's desktop design system is built on **V3 Design System principles** but optimized for desktop/laptop screens (1024px and above). Unlike the mobile-first V3 system (max-width 448px), this system prioritizes:
 
 - **Spacious layouts** - Multi-column grids, generous whitespace
 - **Desktop navigation** - Horizontal nav bars, sidebars, mega menus
@@ -65,10 +65,10 @@ function PrimaryButton() {
 
   return (
     <button
-      className="px-6 py-3 text-white rounded-3xl transition-colors"
+      className="rounded-3xl px-6 py-3 text-white transition-colors"
       style={{ backgroundColor: primaryColor }}
-      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = primaryColorHover}
-      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = primaryColor}
+      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = primaryColorHover)}
+      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = primaryColor)}
     >
       Click me
     </button>
@@ -76,9 +76,7 @@ function PrimaryButton() {
 }
 
 // Using Tailwind (if configured)
-<button className="bg-[#a800b7] hover:bg-[#8a0194] active:bg-[#721378]">
-  Click me
-</button>
+;<button className="bg-[#a800b7] hover:bg-[#8a0194] active:bg-[#721378]">Click me</button>
 ```
 
 ### Semantic Colors
@@ -178,24 +176,24 @@ function PrimaryButton() {
 
 ### Color Palette Reference
 
-| Color | Hex | Usage |
-|-------|-----|-------|
-| **Primary Purple** | #a800b7 | Primary buttons, links, brand accents |
-| **Primary Hover** | #8a0194 | Button hover states |
-| **Primary Active** | #721378 | Active links, pressed states |
-| **Success** | #10b981 | Success messages, positive actions |
-| **Error** | #dc2626 | Error messages, destructive actions |
-| **Warning** | #FF6900 | Warning messages, caution states |
-| **Info** | #3b82f6 | Informational messages, loading states |
-| **Gray 900** | #111827 | Headings, important text |
-| **Gray 800** | #1f2937 | Primary body text |
-| **Gray 600** | #4b5563 | Secondary text |
-| **Gray 500** | #6b7280 | Tertiary text, icons |
-| **Gray 300** | #d1d5db | Borders, placeholders |
-| **Gray 200** | #e5e7eb | Dividers, skeleton states |
-| **Gray 100** | #f3f4f6 | Hover backgrounds |
-| **Gray 50** | #f9fafb | Page backgrounds, disabled states |
-| **White** | #ffffff | Card backgrounds, modals |
+| Color              | Hex     | Usage                                  |
+| ------------------ | ------- | -------------------------------------- |
+| **Primary Purple** | #a800b7 | Primary buttons, links, brand accents  |
+| **Primary Hover**  | #8a0194 | Button hover states                    |
+| **Primary Active** | #721378 | Active links, pressed states           |
+| **Success**        | #10b981 | Success messages, positive actions     |
+| **Error**          | #dc2626 | Error messages, destructive actions    |
+| **Warning**        | #FF6900 | Warning messages, caution states       |
+| **Info**           | #3b82f6 | Informational messages, loading states |
+| **Gray 900**       | #111827 | Headings, important text               |
+| **Gray 800**       | #1f2937 | Primary body text                      |
+| **Gray 600**       | #4b5563 | Secondary text                         |
+| **Gray 500**       | #6b7280 | Tertiary text, icons                   |
+| **Gray 300**       | #d1d5db | Borders, placeholders                  |
+| **Gray 200**       | #e5e7eb | Dividers, skeleton states              |
+| **Gray 100**       | #f3f4f6 | Hover backgrounds                      |
+| **Gray 50**        | #f9fafb | Page backgrounds, disabled states      |
+| **White**          | #ffffff | Card backgrounds, modals               |
 
 ### Theme Context Integration
 
@@ -238,27 +236,27 @@ module.exports = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#a800b7',
-          hover: '#8a0194',
-          active: '#721378',
+          DEFAULT: "#a800b7",
+          hover: "#8a0194",
+          active: "#721378",
         },
         success: {
-          DEFAULT: '#10b981',
-          bg: '#ecfdf5',
-          border: '#10b981',
-          text: '#064e3b',
+          DEFAULT: "#10b981",
+          bg: "#ecfdf5",
+          border: "#10b981",
+          text: "#064e3b",
         },
         error: {
-          DEFAULT: '#dc2626',
-          text: '#c10007',
-          active: '#991b1b',
+          DEFAULT: "#dc2626",
+          text: "#c10007",
+          active: "#991b1b",
         },
         warning: {
-          bg: '#fffbeb',
-          border: '#9F2D00',
-          icon: '#FF6900',
+          bg: "#fffbeb",
+          border: "#9F2D00",
+          icon: "#FF6900",
         },
-        info: '#3b82f6',
+        info: "#3b82f6",
       },
     },
   },
@@ -274,12 +272,12 @@ module.exports = {
 ```tsx
 // Desktop container widths
 const CONTAINER_WIDTHS = {
-  sm: '640px',   // Small desktop / large tablet
-  md: '768px',   // Tablet landscape
-  lg: '1024px',  // Standard desktop (primary)
-  xl: '1280px',  // Large desktop
-  '2xl': '1440px', // Extra large desktop
-  full: '100%'   // Full width
+  sm: "640px", // Small desktop / large tablet
+  md: "768px", // Tablet landscape
+  lg: "1024px", // Standard desktop (primary)
+  xl: "1280px", // Large desktop
+  "2xl": "1440px", // Extra large desktop
+  full: "100%", // Full width
 }
 ```
 
@@ -298,12 +296,8 @@ const CONTAINER_WIDTHS = {
 ```tsx
 // Standard 12-column grid
 <div className="grid grid-cols-12 gap-6 lg:gap-8">
-  <div className="col-span-12 lg:col-span-8">
-    {/* Main content (8 columns on desktop) */}
-  </div>
-  <div className="col-span-12 lg:col-span-4">
-    {/* Sidebar (4 columns on desktop) */}
-  </div>
+  <div className="col-span-12 lg:col-span-8">{/* Main content (8 columns on desktop) */}</div>
+  <div className="col-span-12 lg:col-span-4">{/* Sidebar (4 columns on desktop) */}</div>
 </div>
 ```
 
@@ -343,10 +337,10 @@ const CONTAINER_WIDTHS = {
 #### Standard Page Layout
 
 ```tsx
-<div className="min-h-screen flex flex-col">
+<div className="flex min-h-screen flex-col">
   {/* Header (sticky) */}
-  <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
-    <div className="container mx-auto px-8 h-16 flex items-center justify-between">
+  <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
+    <div className="container mx-auto flex h-16 items-center justify-between px-8">
       <Logo />
       <Navigation />
       <UserMenu />
@@ -354,9 +348,7 @@ const CONTAINER_WIDTHS = {
   </header>
 
   {/* Main Content */}
-  <main className="flex-1 container mx-auto px-8 py-8">
-    {children}
-  </main>
+  <main className="container mx-auto flex-1 px-8 py-8">{children}</main>
 
   {/* Footer */}
   <footer className="border-t border-gray-200 bg-gray-50">
@@ -370,29 +362,27 @@ const CONTAINER_WIDTHS = {
 #### Sidebar Layout
 
 ```tsx
-<div className="min-h-screen flex">
+<div className="flex min-h-screen">
   {/* Sidebar (fixed width) */}
-  <aside className="w-64 bg-gray-900 text-white flex flex-col">
+  <aside className="flex w-64 flex-col bg-gray-900 text-white">
     <div className="p-6">
       <Logo variant="light" />
     </div>
     <nav className="flex-1 px-4 py-6">
       <SidebarNav />
     </nav>
-    <div className="p-4 border-t border-gray-800">
+    <div className="border-t border-gray-800 p-4">
       <UserProfile />
     </div>
   </aside>
 
   {/* Main Content Area */}
-  <div className="flex-1 flex flex-col">
-    <header className="h-16 bg-white border-b border-gray-200 px-8 flex items-center justify-between">
+  <div className="flex flex-1 flex-col">
+    <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-8">
       <Breadcrumbs />
       <HeaderActions />
     </header>
-    <main className="flex-1 p-8 bg-gray-50 overflow-auto">
-      {children}
-    </main>
+    <main className="flex-1 overflow-auto bg-gray-50 p-8">{children}</main>
   </div>
 </div>
 ```
@@ -404,7 +394,7 @@ const CONTAINER_WIDTHS = {
   <Header />
   <div className="container mx-auto px-8 py-8">
     {/* Stats Row */}
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
       <StatCard />
       <StatCard />
       <StatCard />
@@ -412,7 +402,7 @@ const CONTAINER_WIDTHS = {
     </div>
 
     {/* Charts & Tables */}
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="lg:col-span-2">
         <ChartCard />
       </div>
@@ -430,18 +420,18 @@ const CONTAINER_WIDTHS = {
 
 ### Font Scale (Desktop-Optimized)
 
-| Class | Size | Line Height | Usage |
-|-------|------|-------------|-------|
-| `text-xs` | 12px | 16px | Captions, small labels |
-| `text-sm` | 14px | 20px | Body text (small), table cells |
-| `text-base` | 16px | 24px | Default body text |
-| `text-lg` | 18px | 28px | Emphasized body text |
-| `text-xl` | 20px | 28px | Small headings, large labels |
-| `text-2xl` | 24px | 32px | Section headings (H3) |
-| `text-3xl` | 30px | 36px | Page headings (H2) |
-| `text-4xl` | 36px | 40px | Hero headings (H1) |
-| `text-5xl` | 48px | 1 | Large display text |
-| `text-6xl` | 60px | 1 | Hero display text |
+| Class       | Size | Line Height | Usage                          |
+| ----------- | ---- | ----------- | ------------------------------ |
+| `text-xs`   | 12px | 16px        | Captions, small labels         |
+| `text-sm`   | 14px | 20px        | Body text (small), table cells |
+| `text-base` | 16px | 24px        | Default body text              |
+| `text-lg`   | 18px | 28px        | Emphasized body text           |
+| `text-xl`   | 20px | 28px        | Small headings, large labels   |
+| `text-2xl`  | 24px | 32px        | Section headings (H3)          |
+| `text-3xl`  | 30px | 36px        | Page headings (H2)             |
+| `text-4xl`  | 36px | 40px        | Hero headings (H1)             |
+| `text-5xl`  | 48px | 1           | Large display text             |
+| `text-6xl`  | 60px | 1           | Hero display text              |
 
 ### Font Families
 
@@ -547,45 +537,45 @@ py-8  lg:py-12  xl:py-16   // Vertical page padding
 
 ```tsx
 // Small button
-className="h-9 px-4 text-sm"  // 36px height
+className = "h-9 px-4 text-sm" // 36px height
 
 // Default button
-className="h-10 px-6 text-base"  // 40px height
+className = "h-10 px-6 text-base" // 40px height
 
 // Large button
-className="h-12 px-8 text-lg"  // 48px height
+className = "h-12 px-8 text-lg" // 48px height
 
 // Extra large button (CTAs, hero sections)
-className="h-14 px-10 text-lg"  // 56px height
+className = "h-14 px-10 text-lg" // 56px height
 ```
 
 #### Input Fields (Desktop)
 
 ```tsx
 // Small input
-className="h-9 px-3 text-sm"  // 36px height
+className = "h-9 px-3 text-sm" // 36px height
 
 // Default input
-className="h-10 px-4 text-base"  // 40px height
+className = "h-10 px-4 text-base" // 40px height
 
 // Large input
-className="h-12 px-4 text-base"  // 48px height
+className = "h-12 px-4 text-base" // 48px height
 ```
 
 #### Cards
 
 ```tsx
 // Compact card
-className="p-4 rounded-lg"
+className = "p-4 rounded-lg"
 
 // Standard card
-className="p-6 rounded-lg"
+className = "p-6 rounded-lg"
 
 // Large card
-className="p-8 rounded-xl"
+className = "p-8 rounded-xl"
 
 // Feature card
-className="p-12 rounded-2xl"
+className = "p-12 rounded-2xl"
 ```
 
 ---
@@ -597,16 +587,18 @@ className="p-12 rounded-2xl"
 #### Horizontal Top Navigation
 
 ```tsx
-<nav className="bg-white border-b border-gray-200">
+<nav className="border-b border-gray-200 bg-white">
   <div className="container mx-auto px-8">
-    <div className="flex items-center justify-between h-16">
+    <div className="flex h-16 items-center justify-between">
       {/* Logo */}
       <div className="flex items-center gap-8">
         <Logo />
 
         {/* Primary Nav Links */}
-        <div className="hidden lg:flex items-center gap-6">
-          <NavLink href="/dashboard" active>Dashboard</NavLink>
+        <div className="hidden items-center gap-6 lg:flex">
+          <NavLink href="/dashboard" active>
+            Dashboard
+          </NavLink>
           <NavLink href="/projects">Projects</NavLink>
           <NavLink href="/analytics">Analytics</NavLink>
           <NavLink href="/settings">Settings</NavLink>
@@ -627,30 +619,30 @@ className="p-12 rounded-2xl"
 #### Sidebar Navigation
 
 ```tsx
-<aside className="w-64 bg-gray-900 text-white min-h-screen flex flex-col">
+<aside className="flex min-h-screen w-64 flex-col bg-gray-900 text-white">
   {/* Logo */}
-  <div className="p-6 border-b border-gray-800">
+  <div className="border-b border-gray-800 p-6">
     <Logo variant="light" />
   </div>
 
   {/* Navigation */}
-  <nav className="flex-1 px-4 py-6 space-y-1">
-    <SidebarNavItem icon={<Home />} active>Dashboard</SidebarNavItem>
+  <nav className="flex-1 space-y-1 px-4 py-6">
+    <SidebarNavItem icon={<Home />} active>
+      Dashboard
+    </SidebarNavItem>
     <SidebarNavItem icon={<Folder />}>Projects</SidebarNavItem>
     <SidebarNavItem icon={<Users />}>Team</SidebarNavItem>
 
     {/* Nav Group */}
     <div className="pt-4 pb-2">
-      <p className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-        Settings
-      </p>
+      <p className="px-3 text-xs font-semibold tracking-wider text-gray-400 uppercase">Settings</p>
     </div>
     <SidebarNavItem icon={<Settings />}>Preferences</SidebarNavItem>
     <SidebarNavItem icon={<Key />}>API Keys</SidebarNavItem>
   </nav>
 
   {/* Footer */}
-  <div className="p-4 border-t border-gray-800">
+  <div className="border-t border-gray-800 p-4">
     <UserProfile />
   </div>
 </aside>
@@ -660,11 +652,15 @@ className="p-12 rounded-2xl"
 
 ```tsx
 <nav className="flex items-center gap-2 text-sm text-gray-600">
-  <Link href="/" className="hover:text-gray-900">Home</Link>
-  <ChevronRight className="w-4 h-4" />
-  <Link href="/projects" className="hover:text-gray-900">Projects</Link>
-  <ChevronRight className="w-4 h-4" />
-  <span className="text-gray-900 font-medium">Project Details</span>
+  <Link href="/" className="hover:text-gray-900">
+    Home
+  </Link>
+  <ChevronRight className="h-4 w-4" />
+  <Link href="/projects" className="hover:text-gray-900">
+    Projects
+  </Link>
+  <ChevronRight className="h-4 w-4" />
+  <span className="font-medium text-gray-900">Project Details</span>
 </nav>
 ```
 
@@ -675,18 +671,18 @@ className="p-12 rounded-2xl"
   <nav className="-mb-px flex gap-8" aria-label="Tabs">
     <button
       className={cn(
-        "py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap",
+        "border-b-2 px-1 py-4 text-sm font-medium whitespace-nowrap",
         active
           ? "border-purple-600 text-purple-600"
-          : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+          : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
       )}
     >
       Overview
     </button>
-    <button className="py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium text-sm">
+    <button className="border-b-2 border-transparent px-1 py-4 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700">
       Analytics
     </button>
-    <button className="py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium text-sm">
+    <button className="border-b-2 border-transparent px-1 py-4 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700">
       Settings
     </button>
   </nav>
@@ -702,33 +698,31 @@ className="p-12 rounded-2xl"
   <table className="min-w-full divide-y divide-gray-200">
     <thead className="bg-gray-50">
       <tr>
-        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
           Name
         </th>
-        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
           Status
         </th>
-        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
           Date
         </th>
-        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase">
           Actions
         </th>
       </tr>
     </thead>
-    <tbody className="bg-white divide-y divide-gray-200">
-      <tr className="hover:bg-gray-50 transition-colors">
-        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-          John Doe
-        </td>
+    <tbody className="divide-y divide-gray-200 bg-white">
+      <tr className="transition-colors hover:bg-gray-50">
+        <td className="px-6 py-4 text-sm font-medium whitespace-nowrap text-gray-900">John Doe</td>
         <td className="px-6 py-4 whitespace-nowrap">
           <Badge variant="success">Active</Badge>
         </td>
-        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-          2025-11-16
-        </td>
-        <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
-          <Button variant="ghost" size="sm">Edit</Button>
+        <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500">2025-11-16</td>
+        <td className="px-6 py-4 text-right text-sm whitespace-nowrap">
+          <Button variant="ghost" size="sm">
+            Edit
+          </Button>
         </td>
       </tr>
     </tbody>
@@ -739,20 +733,18 @@ className="p-12 rounded-2xl"
 #### Card Grid
 
 ```tsx
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-  <Card className="p-6 hover:shadow-lg transition-shadow">
-    <div className="flex items-center gap-4 mb-4">
-      <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
-        <Icon className="w-6 h-6 text-purple-600" />
+<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+  <Card className="p-6 transition-shadow hover:shadow-lg">
+    <div className="mb-4 flex items-center gap-4">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-purple-100">
+        <Icon className="h-6 w-6 text-purple-600" />
       </div>
       <div>
         <h3 className="font-semibold text-gray-900">Feature Title</h3>
         <p className="text-sm text-gray-500">Subtitle</p>
       </div>
     </div>
-    <p className="text-gray-600 mb-4">
-      Description of the feature or content
-    </p>
+    <p className="mb-4 text-gray-600">Description of the feature or content</p>
     <Button variant="outline" size="sm" className="w-full">
       Learn More
     </Button>
@@ -763,16 +755,14 @@ className="p-12 rounded-2xl"
 #### Stat Cards (Dashboard)
 
 ```tsx
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
   <Card className="p-6">
-    <div className="flex items-center justify-between mb-2">
+    <div className="mb-2 flex items-center justify-between">
       <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-      <TrendingUp className="w-5 h-5 text-green-500" />
+      <TrendingUp className="h-5 w-5 text-green-500" />
     </div>
     <p className="text-3xl font-bold text-gray-900">$45,231</p>
-    <p className="text-sm text-green-600 mt-2">
-      +20.1% from last month
-    </p>
+    <p className="mt-2 text-sm text-green-600">+20.1% from last month</p>
   </Card>
 </div>
 ```
@@ -785,10 +775,8 @@ className="p-12 rounded-2xl"
 <form className="space-y-8">
   {/* Section 1 */}
   <div>
-    <h3 className="text-lg font-semibold text-gray-900 mb-4">
-      Personal Information
-    </h3>
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <h3 className="mb-4 text-lg font-semibold text-gray-900">Personal Information</h3>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <InputField label="First Name">
         <Input placeholder="John" />
       </InputField>
@@ -803,10 +791,8 @@ className="p-12 rounded-2xl"
 
   {/* Section 2 */}
   <div>
-    <h3 className="text-lg font-semibold text-gray-900 mb-4">
-      Address
-    </h3>
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <h3 className="mb-4 text-lg font-semibold text-gray-900">Address</h3>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <InputField label="Street Address" className="lg:col-span-2">
         <Input placeholder="123 Main St" />
       </InputField>
@@ -834,17 +820,13 @@ className="p-12 rounded-2xl"
 <Dialog open={isOpen} onOpenChange={setIsOpen}>
   <DialogContent className="max-w-lg">
     <DialogHeader>
-      <DialogTitle className="text-2xl font-semibold">
-        Confirm Action
-      </DialogTitle>
+      <DialogTitle className="text-2xl font-semibold">Confirm Action</DialogTitle>
       <DialogDescription className="text-gray-600">
         Are you sure you want to proceed? This action cannot be undone.
       </DialogDescription>
     </DialogHeader>
 
-    <div className="py-6">
-      {/* Modal content */}
-    </div>
+    <div className="py-6">{/* Modal content */}</div>
 
     <DialogFooter className="flex justify-end gap-3">
       <Button variant="outline" onClick={() => setIsOpen(false)}>
@@ -866,19 +848,19 @@ className="p-12 rounded-2xl"
 
 ```tsx
 // Button hover
-className="bg-purple-600 hover:bg-purple-700 transition-colors duration-200"
+className = "bg-purple-600 hover:bg-purple-700 transition-colors duration-200"
 
 // Card hover
-className="hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+className = "hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
 
 // Link hover
-className="text-purple-600 hover:text-purple-700 hover:underline"
+className = "text-purple-600 hover:text-purple-700 hover:underline"
 
 // Table row hover
-className="hover:bg-gray-50 cursor-pointer transition-colors"
+className = "hover:bg-gray-50 cursor-pointer transition-colors"
 
 // Icon button hover
-className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+className = "p-2 rounded-lg hover:bg-gray-100 transition-colors"
 ```
 
 ### Focus States (Keyboard Navigation)
@@ -909,19 +891,19 @@ className="focus:outline-none focus:ring-2 focus:ring-purple-600 focus:rounded-s
 useEffect(() => {
   const handleKeyDown = (e: KeyboardEvent) => {
     // Cmd/Ctrl + K to open search
-    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    if ((e.metaKey || e.ctrlKey) && e.key === "k") {
       e.preventDefault()
       setCommandPaletteOpen(true)
     }
 
     // Escape to close
-    if (e.key === 'Escape') {
+    if (e.key === "Escape") {
       setCommandPaletteOpen(false)
     }
   }
 
-  window.addEventListener('keydown', handleKeyDown)
-  return () => window.removeEventListener('keydown', handleKeyDown)
+  window.addEventListener("keydown", handleKeyDown)
+  return () => window.removeEventListener("keydown", handleKeyDown)
 }, [])
 ```
 
@@ -937,15 +919,10 @@ const handleContextMenu = (e: React.MouseEvent) => {
 
 return (
   <>
-    <div onContextMenu={handleContextMenu}>
-      Right-click me
-    </div>
+    <div onContextMenu={handleContextMenu}>Right-click me</div>
 
     {contextMenu && (
-      <ContextMenu
-        position={contextMenu}
-        onClose={() => setContextMenu(null)}
-      >
+      <ContextMenu position={contextMenu} onClose={() => setContextMenu(null)}>
         <ContextMenuItem onClick={handleEdit}>Edit</ContextMenuItem>
         <ContextMenuItem onClick={handleDelete}>Delete</ContextMenuItem>
       </ContextMenu>
@@ -979,7 +956,7 @@ const [isDragging, setIsDragging] = useState(false)
 
 const handleDragStart = (e: React.DragEvent) => {
   setIsDragging(true)
-  e.dataTransfer.effectAllowed = 'move'
+  e.dataTransfer.effectAllowed = "move"
 }
 
 const handleDragEnd = () => {
@@ -992,7 +969,7 @@ return (
     onDragStart={handleDragStart}
     onDragEnd={handleDragEnd}
     className={cn(
-      "p-4 border rounded-lg cursor-move transition-opacity",
+      "cursor-move rounded-lg border p-4 transition-opacity",
       isDragging && "opacity-50"
     )}
   >
@@ -1012,16 +989,16 @@ return (
 // Scale down for smaller screens
 
 // Large desktop
-className="text-3xl xl:text-4xl"
+className = "text-3xl xl:text-4xl"
 
 // Standard desktop (default, no prefix needed)
-className="grid-cols-4"
+className = "grid-cols-4"
 
 // Tablet
-className="grid-cols-4 md:grid-cols-2"
+className = "grid-cols-4 md:grid-cols-2"
 
 // Mobile
-className="grid-cols-4 md:grid-cols-2 sm:grid-cols-1"
+className = "grid-cols-4 md:grid-cols-2 sm:grid-cols-1"
 ```
 
 ### Breakpoint Strategy
@@ -1064,7 +1041,7 @@ className="grid-cols-4 md:grid-cols-2 sm:grid-cols-1"
 // Tablet: 2 columns
 // Mobile: 1 column
 
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
   <Card />
   <Card />
   <Card />
@@ -1078,12 +1055,14 @@ className="grid-cols-4 md:grid-cols-2 sm:grid-cols-1"
 // Desktop: Always visible fixed sidebar
 // Tablet/Mobile: Overlay drawer
 
-<aside className="hidden lg:block w-64 bg-gray-900">
+;<aside className="hidden w-64 bg-gray-900 lg:block">
   <SidebarContent />
 </aside>
 
-{/* Mobile overlay */}
-<Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+{
+  /* Mobile overlay */
+}
+;<Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
   <SheetContent side="left" className="w-64 p-0">
     <SidebarContent />
   </SheetContent>
@@ -1098,7 +1077,7 @@ className="grid-cols-4 md:grid-cols-2 sm:grid-cols-1"
 
 ```tsx
 // Tab order management
-<div>
+;<div>
   <button tabIndex={0}>First focusable</button>
   <div tabIndex={-1}>Not in tab order</div>
   <button tabIndex={0}>Second focusable</button>
@@ -1107,18 +1086,18 @@ className="grid-cols-4 md:grid-cols-2 sm:grid-cols-1"
 // Custom keyboard handlers
 const handleKeyDown = (e: React.KeyboardEvent) => {
   switch (e.key) {
-    case 'Enter':
-    case ' ':
+    case "Enter":
+    case " ":
       e.preventDefault()
       handleAction()
       break
-    case 'Escape':
+    case "Escape":
       handleClose()
       break
-    case 'ArrowDown':
+    case "ArrowDown":
       focusNext()
       break
-    case 'ArrowUp':
+    case "ArrowUp":
       focusPrevious()
       break
   }
@@ -1216,17 +1195,19 @@ useEffect(() => {
 // app/settings/page.tsx
 
 // Component-level code splitting
-import dynamic from 'next/dynamic'
+import dynamic from "next/dynamic"
 
-const HeavyChart = dynamic(() => import('@/components/HeavyChart'), {
+const HeavyChart = dynamic(() => import("@/components/HeavyChart"), {
   loading: () => <ChartSkeleton />,
-  ssr: false // Client-side only if needed
+  ssr: false, // Client-side only if needed
 })
 
 // Conditional loading
-const AdminPanel = dynamic(() => import('@/components/AdminPanel'))
+const AdminPanel = dynamic(() => import("@/components/AdminPanel"))
 
-{isAdmin && <AdminPanel />}
+{
+  isAdmin && <AdminPanel />
+}
 ```
 
 ### Lazy Loading
@@ -1274,7 +1255,7 @@ useEffect(() => {
 ### Memoization
 
 ```tsx
-import { useMemo, useCallback, memo } from 'react'
+import { useMemo, useCallback, memo } from "react"
 
 // Expensive calculations
 const sortedData = useMemo(() => {
@@ -1296,19 +1277,9 @@ const ExpensiveComponent = memo(({ data }) => {
 
 ```tsx
 // Use react-window for large lists
-import { FixedSizeList } from 'react-window'
-
-<FixedSizeList
-  height={600}
-  itemCount={1000}
-  itemSize={50}
-  width="100%"
->
-  {({ index, style }) => (
-    <div style={style}>
-      Row {index}
-    </div>
-  )}
+import { FixedSizeList } from "react-window"
+;<FixedSizeList height={600} itemCount={1000} itemSize={50} width="100%">
+  {({ index, style }) => <div style={style}>Row {index}</div>}
 </FixedSizeList>
 ```
 
@@ -1351,38 +1322,31 @@ npm install react-window
 // tailwind.config.js
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    './pages/**/*.{ts,tsx}',
-    './components/**/*.{ts,tsx}',
-    './app/**/*.{ts,tsx}',
-  ],
+  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         // V3 Design System colors
         primary: {
-          DEFAULT: '#a800b7',
-          hover: '#8a0194',
-          active: '#721378',
+          DEFAULT: "#a800b7",
+          hover: "#8a0194",
+          active: "#721378",
         },
         // ... other colors
       },
       spacing: {
         // Desktop-optimized spacing
-        '18': '4.5rem',
-        '88': '22rem',
-        '128': '32rem',
+        18: "4.5rem",
+        88: "22rem",
+        128: "32rem",
       },
       maxWidth: {
-        '8xl': '88rem',
-        '9xl': '96rem',
+        "8xl": "88rem",
+        "9xl": "96rem",
       },
     },
   },
-  plugins: [
-    require('tailwindcss-animate'),
-    require('@tailwindcss/forms'),
-  ],
+  plugins: [require("tailwindcss-animate"), require("@tailwindcss/forms")],
 }
 ```
 
@@ -1390,25 +1354,23 @@ module.exports = {
 
 ```tsx
 // app/layout.tsx
-import { Space_Grotesk, Inter } from 'next/font/google'
-import './globals.css'
+import { Space_Grotesk, Inter } from "next/font/google"
+import "./globals.css"
 
 const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-space-grotesk',
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
 })
 
 const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
+  subsets: ["latin"],
+  variable: "--font-inter",
 })
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable}`}>
-      <body className="font-sans antialiased">
-        {children}
-      </body>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   )
 }
@@ -1418,29 +1380,25 @@ export default function RootLayout({ children }) {
 
 ```tsx
 // components/ui/desktop-container.tsx
-import { cn } from '@/lib/utils'
+import { cn } from "@/lib/utils"
 
 interface DesktopContainerProps {
   children: React.ReactNode
   className?: string
-  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full'
+  size?: "sm" | "md" | "lg" | "xl" | "2xl" | "full"
 }
 
-export function DesktopContainer({
-  children,
-  className,
-  size = 'xl'
-}: DesktopContainerProps) {
+export function DesktopContainer({ children, className, size = "xl" }: DesktopContainerProps) {
   return (
     <div
       className={cn(
-        'mx-auto px-8 lg:px-12 xl:px-16',
-        size === 'sm' && 'max-w-screen-sm',
-        size === 'md' && 'max-w-screen-md',
-        size === 'lg' && 'max-w-screen-lg',
-        size === 'xl' && 'max-w-screen-xl',
-        size === '2xl' && 'max-w-screen-2xl',
-        size === 'full' && 'max-w-full',
+        "mx-auto px-8 lg:px-12 xl:px-16",
+        size === "sm" && "max-w-screen-sm",
+        size === "md" && "max-w-screen-md",
+        size === "lg" && "max-w-screen-lg",
+        size === "xl" && "max-w-screen-xl",
+        size === "2xl" && "max-w-screen-2xl",
+        size === "full" && "max-w-full",
         className
       )}
     >
@@ -1454,7 +1412,7 @@ export function DesktopContainer({
 
 ```tsx
 // components/templates/desktop-page.tsx
-import { DesktopContainer } from '@/components/ui/desktop-container'
+import { DesktopContainer } from "@/components/ui/desktop-container"
 
 interface DesktopPageProps {
   children: React.ReactNode
@@ -1463,41 +1421,24 @@ interface DesktopPageProps {
   actions?: React.ReactNode
 }
 
-export function DesktopPage({
-  children,
-  title,
-  description,
-  actions
-}: DesktopPageProps) {
+export function DesktopPage({ children, title, description, actions }: DesktopPageProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       {title && (
-        <div className="bg-white border-b border-gray-200 py-8">
+        <div className="border-b border-gray-200 bg-white py-8">
           <DesktopContainer>
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-3xl lg:text-4xl font-bold text-gray-900">
-                  {title}
-                </h1>
-                {description && (
-                  <p className="mt-2 text-lg text-gray-600">
-                    {description}
-                  </p>
-                )}
+                <h1 className="text-3xl font-bold text-gray-900 lg:text-4xl">{title}</h1>
+                {description && <p className="mt-2 text-lg text-gray-600">{description}</p>}
               </div>
-              {actions && (
-                <div className="flex items-center gap-4">
-                  {actions}
-                </div>
-              )}
+              {actions && <div className="flex items-center gap-4">{actions}</div>}
             </div>
           </DesktopContainer>
         </div>
       )}
 
-      <DesktopContainer className="py-8">
-        {children}
-      </DesktopContainer>
+      <DesktopContainer className="py-8">{children}</DesktopContainer>
     </div>
   )
 }

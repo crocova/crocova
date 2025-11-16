@@ -1,0 +1,53 @@
+# Lefthook configuration
+# Docs: https://github.com/evilmartians/lefthook
+
+# Validate commit messages
+commit-msg:
+  parallel: false
+  commands:
+    commitlint:
+      run: npx commitlint --edit {1}
+      fail_text: |
+        ❌ Commit message format is invalid!
+
+        Use conventional commits format:
+          feat: add new feature
+          fix: resolve bug
+          docs: update documentation
+          style: format code
+          refactor: restructure code
+          test: add tests
+          chore: maintenance tasks
+
+# Pre-commit hooks
+pre-commit:
+  parallel: true
+  commands:
+    # Format check with Prettier
+    prettier:
+      glob: "*.{js,jsx,ts,tsx,json,css,md}"
+      run: npx prettier --check {staged_files}
+      fail_text: |
+        ❌ Code formatting issues found!
+
+        Run: npm run format
+        Then stage your changes and commit again.
+
+    # Lint with ESLint
+    lint:
+      glob: "*.{js,jsx,ts,tsx}"
+      run: npm run lint -- --max-warnings 0
+      fail_text: |
+        ❌ ESLint errors or warnings found!
+
+        Run: npm run lint
+        Fix the issues and try again.
+
+    # Check for merge conflict markers
+    conflict-check:
+      run: |
+        if git diff --cached | grep -E '^(<<<<<<<|=======|>>>>>>>)'; then
+          echo "❌ Error: Merge conflict markers found. Please resolve conflicts before committing."
+          exit 1
+        fi
+      fail_text: "❌ Merge conflict markers detected in staged files!"
