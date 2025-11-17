@@ -1,0 +1,27 @@
+import { SectionHeader } from "../molecules/section-header"
+import { StatCard } from "../molecules/stat-card"
+
+export interface Stat {
+  value: string
+  label: string
+}
+
+interface StatsSectionProps {
+  title: string
+  stats: Stat[]
+}
+
+export function StatsSection({ title, stats }: StatsSectionProps) {
+  return (
+    <section className="bg-gray-50 py-32">
+      <div className="mx-auto max-w-6xl px-8">
+        <SectionHeader title={title} />
+        <div className="mt-16 grid grid-cols-1 gap-16 md:grid-cols-3">
+          {stats.map((stat, index) => (
+            <StatCard key={index} value={stat.value} label={stat.label} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

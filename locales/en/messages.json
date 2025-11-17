@@ -1,0 +1,155 @@
+{
+  "common": {
+    "brand": "Crocova",
+    "copyright": "© 2025 Crocova. All rights reserved.",
+    "backToHome": "Back to Home",
+    "getDemo": "Get a Demo",
+    "bookDemo": "Book Your Demo",
+    "requestDemo": "Request Demo"
+  },
+  "home": {
+    "hero": {
+      "title1": "Drowning in Resumes?",
+      "title2": "Missing Great Talent?",
+      "description": "HR teams waste 23 hours per week manually screening resumes while top candidates slip through the cracks. We automate the chaos.",
+      "cta": "Get a Demo",
+      "badges": "Free trial · No credit card · 5 min setup"
+    },
+    "problems": {
+      "title": "The Hiring Crisis",
+      "subtitle": "HR teams shouldn't be drowning in paperwork. They should be finding great people.",
+      "time": {
+        "title": "Time Hemorrhage",
+        "description": "23 hours per week wasted on manual resume screening. That's 60% of your work week gone."
+      },
+      "talent": {
+        "title": "Missed Talent",
+        "description": "67% of qualified candidates never get seen. Your perfect hire might be in that stack you'll never reach."
+      },
+      "cost": {
+        "title": "Cost Overload",
+        "description": "$4,700 average cost per hire. Manual processes are bleeding your budget dry."
+      }
+    },
+    "solutions": {
+      "title": "Meet Your Solution",
+      "subtitle": "Crocova's AI handles the grunt work, you handle the decisions",
+      "screening": {
+        "title": "Instant Screening",
+        "description": "Upload 1,000 resumes. Get your top 10 in seconds. No more manual sorting."
+      },
+      "interviews": {
+        "title": "24/7 Interviews",
+        "description": "AI conducts first-round interviews while you sleep. Wake up to qualified candidates."
+      },
+      "bias": {
+        "title": "Zero Bias",
+        "description": "Evaluate purely on skills and fit. Build diverse, high-performing teams."
+      },
+      "speed": {
+        "title": "10x Faster",
+        "description": "Cut time-to-hire from 36 days to 7. Great talent doesn't wait."
+      }
+    },
+    "stats": {
+      "title": "Results That Matter",
+      "subtitle": "Real impact from day one",
+      "faster": {
+        "value": "75%",
+        "label": "Faster Hiring"
+      },
+      "candidates": {
+        "value": "10x",
+        "label": "More Candidates"
+      },
+      "success": {
+        "value": "92%",
+        "label": "Success Rate"
+      }
+    },
+    "cta": {
+      "title1": "Stop Losing Time.",
+      "title2": "Start Finding Talent.",
+      "description": "See how Crocova cuts your screening time by 75% in just 30 minutes",
+      "button": "Book Your Demo",
+      "subtext": "No sales pitch. Just a real demo showing you how to save 23 hours per week."
+    }
+  },
+  "demo": {
+    "request": {
+      "title": "Request a Demo",
+      "subtitle": "See how Crocova can transform your recruitment process. Schedule a personalized demo with our team.",
+      "badges": {
+        "noCard": "No credit card required",
+        "trial": "30-day free trial",
+        "setup": "5-minute setup"
+      }
+    },
+    "form": {
+      "fields": {
+        "fullName": {
+          "label": "Full Name",
+          "placeholder": "John Doe"
+        },
+        "email": {
+          "label": "Work Email",
+          "placeholder": "john@company.com"
+        },
+        "company": {
+          "label": "Company Name",
+          "placeholder": "Acme Inc."
+        },
+        "phone": {
+          "label": "Phone Number",
+          "placeholder": "+1 (555) 000-0000"
+        },
+        "companySize": {
+          "label": "Company Size",
+          "placeholder": "Select company size",
+          "options": {
+            "1-10": "1-10 employees",
+            "11-50": "11-50 employees",
+            "51-200": "51-200 employees",
+            "201-500": "201-500 employees",
+            "501-1000": "501-1,000 employees",
+            "1000+": "1,000+ employees"
+          }
+        },
+        "message": {
+          "label": "How can we help you?",
+          "placeholder": "Tell us about your hiring needs..."
+        }
+      },
+      "validation": {
+        "nameRequired": "Full name is required",
+        "emailRequired": "Email is required",
+        "emailInvalid": "Please enter a valid email",
+        "companyRequired": "Company name is required",
+        "sizeRequired": "Please select company size"
+      },
+      "submit": "Request Demo",
+      "submitting": "Sending...",
+      "footer": "We'll get back to you within 24 hours"
+    },
+    "success": {
+      "title": "Thank You!",
+      "subtitle": "Your demo request has been received",
+      "message": "Our team will review your information and reach out within 24 hours to schedule your personalized demo.",
+      "nextSteps": {
+        "title": "What Happens Next?",
+        "step1": {
+          "title": "We'll Contact You",
+          "description": "Our team will reach out to confirm your demo details"
+        },
+        "step2": {
+          "title": "Personalized Demo",
+          "description": "See Crocova in action tailored to your needs"
+        },
+        "step3": {
+          "title": "Start Your Trial",
+          "description": "Get instant access to transform your hiring"
+        }
+      }
+    }
+  }
+}

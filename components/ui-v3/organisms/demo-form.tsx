@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "@/lib/i18n"
 import { Button } from "@/components/ui-v3/atoms/button"
 import { Input } from "@/components/ui-v3/atoms/input"
 import { Textarea } from "@/components/ui-v3/atoms/textarea"
+import { Dropdown, DropdownOption } from "@/components/ui-v3/atoms/dropdown"
 import { FormField } from "@/components/ui-v3/molecules/form-field"
 
 interface DemoFormProps {
@@ -21,6 +23,7 @@ export interface DemoFormData {
 }
 
 export function DemoForm({ onSubmit, isLoading }: DemoFormProps) {
+  const t = useTranslations()
   const [formData, setFormData] = React.useState<DemoFormData>({
     fullName: "",
     email: "",
@@ -32,6 +35,16 @@ export function DemoForm({ onSubmit, isLoading }: DemoFormProps) {
 
   const [errors, setErrors] = React.useState<Partial<Record<keyof DemoFormData, string>>>({})
 
+  // Company size options
+  const companySizeOptions: DropdownOption[] = [
+    { value: "1-10", label: t("demo.form.fields.companySize.options.1-10") },
+    { value: "11-50", label: t("demo.form.fields.companySize.options.11-50") },
+    { value: "51-200", label: t("demo.form.fields.companySize.options.51-200") },
+    { value: "201-500", label: t("demo.form.fields.companySize.options.201-500") },
+    { value: "501-1000", label: t("demo.form.fields.companySize.options.501-1000") },
+    { value: "1000+", label: t("demo.form.fields.companySize.options.1000+") },
+  ]
+
   const validateEmail = (email: string) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   }
@@ -40,21 +53,21 @@ export function DemoForm({ onSubmit, isLoading }: DemoFormProps) {
     const newErrors: Partial<Record<keyof DemoFormData, string>> = {}
 
     if (!formData.fullName.trim()) {
-      newErrors.fullName = "Full name is required"
+      newErrors.fullName = t("demo.form.validation.nameRequired")
     }
 
     if (!formData.email.trim()) {
-      newErrors.email = "Email is required"
+      newErrors.email = t("demo.form.validation.emailRequired")
     } else if (!validateEmail(formData.email)) {
-      newErrors.email = "Please enter a valid email"
+      newErrors.email = t("demo.form.validation.emailInvalid")
     }
 
     if (!formData.company.trim()) {
-      newErrors.company = "Company name is required"
+      newErrors.company = t("demo.form.validation.companyRequired")
     }
 
     if (!formData.companySize) {
-      newErrors.companySize = "Please select company size"
+      newErrors.companySize = t("demo.form.validation.sizeRequired")
     }
 
     setErrors(newErrors)
@@ -80,75 +93,74 @@ export function DemoForm({ onSubmit, isLoading }: DemoFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <FormField label="Full Name" error={errors.fullName} required>
+        <FormField label={t("demo.form.fields.fullName.label")} error={errors.fullName} required>
           <Input
             value={formData.fullName}
             onChange={(e) => updateField("fullName", e.target.value)}
-            placeholder="John Doe"
+            placeholder={t("demo.form.fields.fullName.placeholder")}
             error={!!errors.fullName}
             disabled={isLoading}
           />
         </FormField>
 
-        <FormField label="Work Email" error={errors.email} required>
+        <FormField label={t("demo.form.fields.email.label")} error={errors.email} required>
           <Input
             type="email"
             value={formData.email}
             onChange={(e) => updateField("email", e.target.value)}
-            placeholder="john@company.com"
+            placeholder={t("demo.form.fields.email.placeholder")}
             error={!!errors.email}
             disabled={isLoading}
           />
         </FormField>
 
-        <FormField label="Company Name" error={errors.company} required>
+        <FormField label={t("demo.form.fields.company.label")} error={errors.company} required>
           <Input
             value={formData.company}
             onChange={(e) => updateField("company", e.target.value)}
-            placeholder="Acme Inc."
+            placeholder={t("demo.form.fields.company.placeholder")}
             error={!!errors.company}
             disabled={isLoading}
           />
         </FormField>
 
-        <FormField label="Phone Number" error={errors.phoneNumber}>
+        <FormField label={t("demo.form.fields.phone.label")} error={errors.phoneNumber}>
           <Input
             type="tel"
             value={formData.phoneNumber}
             onChange={(e) => updateField("phoneNumber", e.target.value)}
-            placeholder="+1 (555) 000-0000"
+            placeholder={t("demo.form.fields.phone.placeholder")}
             error={!!errors.phoneNumber}
             disabled={isLoading}
           />
         </FormField>
 
         <FormField
-          label="Company Size"
+          label={t("demo.form.fields.companySize.label")}
           error={errors.companySize}
           required
           className="lg:col-span-2"
         >
-          <select
+          <Dropdown
+            options={companySizeOptions}
             value={formData.companySize}
-            onChange={(e) => updateField("companySize", e.target.value)}
-            className="font-secondary flex h-12 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base transition-colors focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            onChange={(value) => updateField("companySize", value)}
+            placeholder={t("demo.form.fields.companySize.placeholder")}
+            error={!!errors.companySize}
             disabled={isLoading}
-          >
-            <option value="">Select company size</option>
-            <option value="1-10">1-10 employees</option>
-            <option value="11-50">11-50 employees</option>
-            <option value="51-200">51-200 employees</option>
-            <option value="201-500">201-500 employees</option>
-            <option value="501-1000">501-1,000 employees</option>
-            <option value="1000+">1,000+ employees</option>
-          </select>
+            className="w-full"
+          />
         </FormField>
 
-        <FormField label="How can we help you?" error={errors.message} className="lg:col-span-2">
+        <FormField
+          label={t("demo.form.fields.message.label")}
+          error={errors.message}
+          className="lg:col-span-2"
+        >
           <Textarea
             value={formData.message}
             onChange={(e) => updateField("message", e.target.value)}
-            placeholder="Tell us about your hiring needs..."
+            placeholder={t("demo.form.fields.message.placeholder")}
             error={!!errors.message}
             disabled={isLoading}
           />
@@ -157,11 +169,9 @@ export function DemoForm({ onSubmit, isLoading }: DemoFormProps) {
 
       <div className="flex flex-col gap-4">
         <Button type="submit" size="lg" isLoading={isLoading} className="w-full text-lg">
-          Request Demo
+          {isLoading ? t("demo.form.submitting") : t("demo.form.submit")}
         </Button>
-        <p className="font-secondary text-center text-sm text-gray-500">
-          We&apos;ll get back to you within 24 hours
-        </p>
+        <p className="font-secondary text-center text-sm text-gray-500">{t("demo.form.footer")}</p>
       </div>
     </form>
   )

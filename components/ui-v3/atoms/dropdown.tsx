@@ -1,0 +1,144 @@
+"use client"
+
+import { useState, useRef, useEffect } from "react"
+
+export interface DropdownOption {
+  value: string
+  label: string
+  icon?: React.ReactNode
+}
+
+interface DropdownProps {
+  options: DropdownOption[]
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  className?: string
+  error?: boolean
+  disabled?: boolean
+}
+
+export function Dropdown({
+  options,
+  value,
+  onChange,
+  placeholder,
+  className = "",
+  error = false,
+  disabled = false,
+}: DropdownProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  const selectedOption = options.find((opt) => opt.value === value)
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [])
+
+  // Close dropdown on Escape key
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false)
+      }
+    }
+
+    document.addEventListener("keydown", handleEscape)
+    return () => document.removeEventListener("keydown", handleEscape)
+  }, [])
+
+  const handleSelect = (optionValue: string) => {
+    if (disabled) return
+    onChange(optionValue)
+    setIsOpen(false)
+  }
+
+  const handleToggle = () => {
+    if (disabled) return
+    setIsOpen(!isOpen)
+  }
+
+  return (
+    <div ref={dropdownRef} className={`relative inline-block ${className}`}>
+      {/* Trigger Button */}
+      <button
+        type="button"
+        onClick={handleToggle}
+        disabled={disabled}
+        className={`font-secondary flex h-12 items-center justify-between gap-2 rounded-xl border bg-white px-4 py-3 text-base transition-colors focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none ${
+          error
+            ? "border-red-600 text-red-900 focus-visible:border-red-600 focus-visible:ring-red-600"
+            : "border-gray-300 text-gray-700 hover:border-gray-400 focus-visible:border-purple-600 focus-visible:ring-purple-600"
+        } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-disabled={disabled}
+      >
+        <span className="flex items-center gap-2">
+          {selectedOption?.icon && <span className="flex items-center">{selectedOption.icon}</span>}
+          <span>{selectedOption?.label || placeholder || "Select..."}</span>
+        </span>
+        <svg
+          className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      {/* Dropdown Menu */}
+      {isOpen && (
+        <div className="animate-in fade-in slide-in-from-top-2 absolute right-0 z-50 mt-2 min-w-full origin-top-right duration-200">
+          <div
+            className="ring-opacity-5 rounded-xl border border-gray-200 bg-white shadow-lg ring-1 ring-black"
+            role="listbox"
+          >
+            <div className="py-1">
+              {options.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => handleSelect(option.value)}
+                  className={`font-secondary flex w-full items-center gap-3 px-4 py-2 text-left text-base transition-colors ${
+                    option.value === value
+                      ? "bg-purple-50 font-medium text-purple-700"
+                      : "text-gray-700 hover:bg-gray-50"
+                  }`}
+                  role="option"
+                  aria-selected={option.value === value}
+                >
+                  {option.icon && <span className="flex items-center">{option.icon}</span>}
+                  <span>{option.label}</span>
+                  {option.value === value && (
+                    <svg
+                      className="ml-auto h-4 w-4 text-purple-600"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

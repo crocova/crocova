@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
-import { Logo } from "@/components/ui-v3/atoms/logo"
+import { useTranslations } from "@/lib/i18n"
+import { PageHeader } from "@/components/ui-v3/organisms/page-header"
+import { CardContainer } from "@/components/ui-v3/molecules/card-container"
 import { DemoForm, DemoFormData } from "@/components/ui-v3/organisms/demo-form"
 
 interface DemoRequestPageProps {
@@ -11,6 +12,7 @@ interface DemoRequestPageProps {
 
 export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {
   const [isLoading, setIsLoading] = React.useState(false)
+  const t = useTranslations()
 
   const handleSubmit = async (data: DemoFormData) => {
     setIsLoading(true)
@@ -23,32 +25,23 @@ export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-50/40 to-white">
-      {/* Header */}
-      <header className="sticky top-0 z-10 border-b border-gray-200 bg-white/80 backdrop-blur-sm">
-        <div className="mx-auto max-w-7xl px-8 py-6">
-          <Link href="/" className="flex items-center gap-3 transition-opacity hover:opacity-80">
-            <Logo size="sm" />
-            <span className="font-primary text-xl font-bold text-gray-900">Crocova</span>
-          </Link>
-        </div>
-      </header>
+      <PageHeader />
 
       {/* Main Content */}
       <main className="mx-auto max-w-4xl px-8 py-16 lg:py-24">
         <div className="mb-12 text-center">
           <h1 className="font-primary mb-4 text-4xl font-bold text-gray-900 lg:text-5xl">
-            Request a Demo
+            {t("demo.request.title")}
           </h1>
           <p className="font-secondary mx-auto max-w-2xl text-xl text-gray-600">
-            See how Crocova can transform your recruitment process. Schedule a personalized demo
-            with our team.
+            {t("demo.request.subtitle")}
           </p>
         </div>
 
         {/* Form Card */}
-        <div className="rounded-2xl bg-white p-8 shadow-xl lg:p-12">
+        <CardContainer padding="lg" shadow="xl">
           <DemoForm onSubmit={handleSubmit} isLoading={isLoading} />
-        </div>
+        </CardContainer>
 
         {/* Trust Indicators */}
         <div className="mt-12 text-center">
@@ -67,7 +60,7 @@ export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {
                   d="M5 13l4 4L19 7"
                 />
               </svg>
-              <span>No credit card required</span>
+              <span>{t("demo.request.badges.noCard")}</span>
             </div>
             <div className="flex items-center gap-2">
               <svg
@@ -83,7 +76,7 @@ export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {
                   d="M5 13l4 4L19 7"
                 />
               </svg>
-              <span>30-day free trial</span>
+              <span>{t("demo.request.badges.trial")}</span>
             </div>
             <div className="flex items-center gap-2">
               <svg
@@ -99,7 +92,7 @@ export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {
                   d="M5 13l4 4L19 7"
                 />
               </svg>
-              <span>5-minute setup</span>
+              <span>{t("demo.request.badges.setup")}</span>
             </div>
           </div>
         </div>

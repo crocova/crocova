@@ -16,14 +16,18 @@ export function Logo({ size = "md", className }: LogoProps) {
   const dimensions = sizeMap[size]
 
   return (
-    <Image
-      src="/logo.svg"
-      alt="Crocova Logo"
-      width={dimensions}
-      height={dimensions}
+    <div
+      style={{ width: dimensions, height: dimensions, position: "relative" }}
       className={className}
-      style={{ width: "100%", height: "100%" }}
-      priority
-    />
+    >
+      <Image
+        src="/logo.svg"
+        alt="Crocova Logo"
+        width={dimensions}
+        height={dimensions}
+        style={{ width: "auto", height: "auto", maxWidth: "100%", maxHeight: "100%" }}
+        priority={size === "sm"} // Only preload small logos used in headers
+      />
+    </div>
   )
 }

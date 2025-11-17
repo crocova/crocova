@@ -1,0 +1,50 @@
+"use client"
+
+import React, { createContext, useContext } from "react"
+import en from "@/locales/en/messages.json"
+import es from "@/locales/es/messages.json"
+
+type Messages = typeof en
+type Locale = "en" | "es"
+
+const messages = {
+  en,
+  es,
+} as const
+
+interface I18nContextType {
+  locale: Locale
+  messages: Messages
+}
+
+const I18nContext = createContext<I18nContextType | undefined>(undefined)
+
+export function I18nProvider({ children, locale }: { children: React.ReactNode; locale: Locale }) {
+  return (
+    <I18nContext.Provider value={{ locale, messages: messages[locale] }}>
+      {children}
+    </I18nContext.Provider>
+  )
+}
+
+export function useTranslations() {
+  const context = useContext(I18nContext)
+  if (!context) {
+    throw new Error("useTranslations must be used within I18nProvider")
+  }
+
+  return (key: string): string => {
+    const keys = key.split(".")
+    let value: unknown = context.messages
+
+    for (const k of keys) {
+      if (value && typeof value === "object" && k in value) {
+        value = (value as Record<string, unknown>)[k]
+      } else {
+        return key
+      }
+    }
+
+    return typeof value === "string" ? value : key
+  }
+}

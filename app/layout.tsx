@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Space_Grotesk, Inter } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
+import { locales } from "@/i18n/config"
 import "./globals.css"
 
 const spaceGrotesk = Space_Grotesk({
@@ -34,8 +35,12 @@ export const metadata: Metadata = {
     type: "website",
   },
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    icon: "/favicon.svg",
   },
+}
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }))
 }
 
 export default function RootLayout({
@@ -44,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable}`}>
+    <html className={`${spaceGrotesk.variable} ${inter.variable}`}>
       <body className="font-secondary antialiased">
         <ThemeProvider>{children}</ThemeProvider>
       </body>

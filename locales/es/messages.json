@@ -1,0 +1,155 @@
+{
+  "common": {
+    "brand": "Crocova",
+    "copyright": "© 2025 Crocova. Todos los derechos reservados.",
+    "backToHome": "Volver al Inicio",
+    "getDemo": "Solicitar Demo",
+    "bookDemo": "Reservar Demo",
+    "requestDemo": "Solicitar Demo"
+  },
+  "home": {
+    "hero": {
+      "title1": "¿Ahogándote en Currículums?",
+      "title2": "¿Perdiendo Gran Talento?",
+      "description": "Los equipos de RRHH pierden 23 horas por semana revisando currículums manualmente mientras los mejores candidatos pasan desapercibidos. Automatizamos el caos.",
+      "cta": "Solicitar una Demo",
+      "badges": "Prueba gratis · Sin tarjeta de crédito · Configuración en 5 min"
+    },
+    "problems": {
+      "title": "La Crisis de Contratación",
+      "subtitle": "Los equipos de RRHH no deberían ahogarse en papeleo. Deberían encontrar grandes personas.",
+      "time": {
+        "title": "Pérdida de Tiempo",
+        "description": "23 horas por semana desperdiciadas en la revisión manual de currículums. Eso es el 60% de tu semana laboral perdida."
+      },
+      "talent": {
+        "title": "Talento Perdido",
+        "description": "El 67% de los candidatos calificados nunca son vistos. Tu contratación perfecta podría estar en esa pila que nunca alcanzarás."
+      },
+      "cost": {
+        "title": "Sobrecarga de Costos",
+        "description": "$4,700 de costo promedio por contratación. Los procesos manuales están desangrando tu presupuesto."
+      }
+    },
+    "solutions": {
+      "title": "Conoce Tu Solución",
+      "subtitle": "La IA de Crocova maneja el trabajo pesado, tú manejas las decisiones",
+      "screening": {
+        "title": "Filtrado Instantáneo",
+        "description": "Sube 1,000 currículums. Obtén tu top 10 en segundos. No más clasificación manual."
+      },
+      "interviews": {
+        "title": "Entrevistas 24/7",
+        "description": "La IA realiza entrevistas de primera ronda mientras duermes. Despierta con candidatos calificados."
+      },
+      "bias": {
+        "title": "Cero Sesgo",
+        "description": "Evalúa puramente en base a habilidades y ajuste. Construye equipos diversos y de alto rendimiento."
+      },
+      "speed": {
+        "title": "10x Más Rápido",
+        "description": "Reduce el tiempo de contratación de 36 días a 7. El gran talento no espera."
+      }
+    },
+    "stats": {
+      "title": "Resultados que Importan",
+      "subtitle": "Impacto real desde el día uno",
+      "faster": {
+        "value": "75%",
+        "label": "Contratación Más Rápida"
+      },
+      "candidates": {
+        "value": "10x",
+        "label": "Más Candidatos"
+      },
+      "success": {
+        "value": "92%",
+        "label": "Tasa de Éxito"
+      }
+    },
+    "cta": {
+      "title1": "Deja de Perder Tiempo.",
+      "title2": "Empieza a Encontrar Talento.",
+      "description": "Ve cómo Crocova reduce tu tiempo de filtrado en un 75% en solo 30 minutos",
+      "button": "Reservar tu Demo",
+      "subtext": "Sin discurso de ventas. Solo una demo real mostrándote cómo ahorrar 23 horas por semana."
+    }
+  },
+  "demo": {
+    "request": {
+      "title": "Solicitar una Demo",
+      "subtitle": "Ve cómo Crocova puede transformar tu proceso de reclutamiento. Programa una demo personalizada con nuestro equipo.",
+      "badges": {
+        "noCard": "Sin tarjeta de crédito",
+        "trial": "Prueba de 30 días",
+        "setup": "Configuración en 5 minutos"
+      }
+    },
+    "form": {
+      "fields": {
+        "fullName": {
+          "label": "Nombre Completo",
+          "placeholder": "Juan Pérez"
+        },
+        "email": {
+          "label": "Email de Trabajo",
+          "placeholder": "juan@empresa.com"
+        },
+        "company": {
+          "label": "Nombre de la Empresa",
+          "placeholder": "Empresa S.A."
+        },
+        "phone": {
+          "label": "Número de Teléfono",
+          "placeholder": "+52 (555) 000-0000"
+        },
+        "companySize": {
+          "label": "Tamaño de la Empresa",
+          "placeholder": "Selecciona el tamaño",
+          "options": {
+            "1-10": "1-10 empleados",
+            "11-50": "11-50 empleados",
+            "51-200": "51-200 empleados",
+            "201-500": "201-500 empleados",
+            "501-1000": "501-1,000 empleados",
+            "1000+": "1,000+ empleados"
+          }
+        },
+        "message": {
+          "label": "¿Cómo podemos ayudarte?",
+          "placeholder": "Cuéntanos sobre tus necesidades de contratación..."
+        }
+      },
+      "validation": {
+        "nameRequired": "El nombre completo es requerido",
+        "emailRequired": "El email es requerido",
+        "emailInvalid": "Por favor ingresa un email válido",
+        "companyRequired": "El nombre de la empresa es requerido",
+        "sizeRequired": "Por favor selecciona el tamaño de la empresa"
+      },
+      "submit": "Solicitar Demo",
+      "submitting": "Enviando...",
+      "footer": "Te responderemos en las próximas 24 horas"
+    },
+    "success": {
+      "title": "¡Gracias!",
+      "subtitle": "Tu solicitud de demo ha sido recibida",
+      "message": "Nuestro equipo revisará tu información y te contactará en las próximas 24 horas para programar tu demo personalizada.",
+      "nextSteps": {
+        "title": "¿Qué Sigue?",
+        "step1": {
+          "title": "Te Contactaremos",
+          "description": "Nuestro equipo te contactará para confirmar los detalles de tu demo"
+        },
+        "step2": {
+          "title": "Demo Personalizada",
+          "description": "Ve Crocova en acción adaptado a tus necesidades"
+        },
+        "step3": {
+          "title": "Comienza tu Prueba",
+          "description": "Obtén acceso instantáneo para transformar tu contratación"
+        }
+      }
+    }
+  }
+}
