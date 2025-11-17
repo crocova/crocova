@@ -28,7 +28,7 @@ export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {
         <div className="mx-auto max-w-7xl px-8 py-6">
           <Link href="/" className="flex items-center gap-3 transition-opacity hover:opacity-80">
             <Logo size="sm" />
-            <span className="text-xl font-bold text-gray-900">Crocova</span>
+            <span className="font-primary text-xl font-bold text-gray-900">Crocova</span>
           </Link>
         </div>
       </header>
@@ -36,8 +36,10 @@ export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {
       {/* Main Content */}
       <main className="mx-auto max-w-4xl px-8 py-16 lg:py-24">
         <div className="mb-12 text-center">
-          <h1 className="mb-4 text-4xl font-bold text-gray-900 lg:text-5xl">Request a Demo</h1>
-          <p className="mx-auto max-w-2xl text-xl text-gray-600">
+          <h1 className="font-primary mb-4 text-4xl font-bold text-gray-900 lg:text-5xl">
+            Request a Demo
+          </h1>
+          <p className="font-secondary mx-auto max-w-2xl text-xl text-gray-600">
             See how Crocova can transform your recruitment process. Schedule a personalized demo
             with our team.
           </p>
@@ -50,7 +52,7 @@ export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {
 
         {/* Trust Indicators */}
         <div className="mt-12 text-center">
-          <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-gray-500">
+          <div className="font-secondary flex flex-wrap items-center justify-center gap-8 text-sm text-gray-500">
             <div className="flex items-center gap-2">
               <svg
                 className="h-5 w-5 text-green-500"

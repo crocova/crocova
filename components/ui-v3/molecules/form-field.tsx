@@ -19,7 +19,7 @@ export function FormField({ label, error, required, children, className }: FormF
       </Label>
       {children}
       {error && (
-        <span className="text-xs text-red-600" role="alert">
+        <span className="font-secondary text-xs text-red-600" role="alert">
           {error}
         </span>
       )}

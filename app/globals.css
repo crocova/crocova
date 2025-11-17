@@ -1,29 +1,32 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #111827;
+@theme {
+  /* Colors */
+  --color-background: #ffffff;
+  --color-foreground: #111827;
+  --color-primary: #a800b7;
+  --color-primary-hover: #8a0194;
+  --color-primary-active: #721378;
 
-  /* V3 Design System Colors */
-  --primary: #a800b7;
-  --primary-hover: #8a0194;
-  --primary-active: #721378;
-
-  /* Fonts */
-  --font-space-grotesk: var(--font-space-grotesk);
-  --font-inter: var(--font-inter);
+  /* Font Families - integrating Next.js font variables */
+  --font-family-primary: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-family-secondary: var(--font-inter), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-heading: var(--font-space-grotesk), system-ui, sans-serif;
+/* Font utility classes for Tailwind */
+@layer utilities {
+  .font-primary {
+    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  }
+
+  .font-secondary {
+    font-family: var(--font-inter), system-ui, sans-serif;
+  }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-background);
+  color: var(--color-foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 
@@ -34,4 +37,19 @@ h4,
 h5,
 h6 {
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+/* Gear rotation animation */
+@keyframes gear-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gear-spin {
+  animation: gear-rotate 10s linear infinite;
+  will-change: transform;
 }

@@ -131,7 +131,7 @@ export function DemoForm({ onSubmit, isLoading }: DemoFormProps) {
           <select
             value={formData.companySize}
             onChange={(e) => updateField("companySize", e.target.value)}
-            className="flex h-12 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base transition-colors focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="font-secondary flex h-12 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base transition-colors focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             disabled={isLoading}
           >
             <option value="">Select company size</option>
@@ -159,7 +159,7 @@ export function DemoForm({ onSubmit, isLoading }: DemoFormProps) {
         <Button type="submit" size="lg" isLoading={isLoading} className="w-full text-lg">
           Request Demo
         </Button>
-        <p className="text-center text-sm text-gray-500">
+        <p className="font-secondary text-center text-sm text-gray-500">
           We&apos;ll get back to you within 24 hours
         </p>
       </div>

@@ -22,6 +22,7 @@ export function Logo({ size = "md", className }: LogoProps) {
       width={dimensions}
       height={dimensions}
       className={className}
+      style={{ width: "100%", height: "100%" }}
       priority
     />
   )

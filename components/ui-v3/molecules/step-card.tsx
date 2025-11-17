@@ -1,0 +1,18 @@
+interface StepCardProps {
+  stepNumber: number
+  title: string
+  description: string
+  className?: string
+}
+
+export function StepCard({ stepNumber, title, description, className = "" }: StepCardProps) {
+  return (
+    <div className={className}>
+      <div className="font-primary mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-purple-100 text-xl font-bold text-[#a800b7]">
+        {stepNumber}
+      </div>
+      <h3 className="font-primary mb-2 font-semibold text-gray-900">{title}</h3>
+      <p className="font-secondary text-sm text-gray-600">{description}</p>
+    </div>
+  )
+}
