@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>1.3.1 (2025-11-23)</small>
+
+* fix: use accessible SSL certificate path for Docker ([81d4efa](https://github.com/Franciscuo/crocova/commit/81d4efa))
+
 ## 1.3.0 (2025-11-23)
 
 * feat: enable HTTPS with Let's Encrypt SSL certificates ([5241a93](https://github.com/Franciscuo/crocova/commit/5241a93))
