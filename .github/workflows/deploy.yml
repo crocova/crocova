@@ -107,6 +107,7 @@ jobs:
             -e DATABASE_URL="${{ secrets.DATABASE_URL }}" \
             -e NEXTAUTH_URL="${{ vars.NEXTAUTH_URL }}" \
             -e NEXTAUTH_SECRET="${{ secrets.NEXTAUTH_SECRET }}" \
+            -e AUTH_TRUST_HOST=true \
             -e GOOGLE_CLIENT_ID="${{ vars.GOOGLE_CLIENT_ID }}" \
             -e GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}" \
             -e RESEND_API_KEY="${{ secrets.RESEND_API_KEY }}" \
