@@ -5,7 +5,8 @@
     "backToHome": "Back to Home",
     "getDemo": "Get a Demo",
     "bookDemo": "Book Your Demo",
-    "requestDemo": "Request Demo"
+    "requestDemo": "Request Demo",
+    "signIn": "Sign In"
   },
   "home": {
     "hero": {
@@ -150,6 +151,44 @@
           "description": "Get instant access to transform your hiring"
         }
       }
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back, {name}!",
+    "description": "Your recruitment dashboard"
+  },
+  "auth": {
+    "signin": {
+      "title": "Sign in to Crocova",
+      "subtitle": "This platform is invitation-only",
+      "button": "Sign in with Google"
+    },
+    "acceptInvitation": {
+      "title": "You've been invited!",
+      "fromLabel": "Invited by",
+      "roleLabel": "Role",
+      "messageLabel": "Message",
+      "expiresLabel": "Expires",
+      "acceptButton": "Accept & Sign in with Google",
+      "invalidToken": "This invitation is invalid or has expired",
+      "alreadyUsed": "This invitation has already been used",
+      "expired": "This invitation has expired"
+    },
+    "error": {
+      "title": "Unable to Sign In",
+      "noInvitation": "You don't have an invitation to access this platform. Crocova is invitation-only. Please contact your team administrator to request an invitation.",
+      "accountNotActive": "Your account has been deactivated. Please contact your administrator to reactivate your account and restore access.",
+      "invalidInvitation": "This invitation link is not valid. The link may be incorrect or the invitation may have been revoked. Contact the person who invited you for a new invitation.",
+      "invitationExpired": "This invitation has expired. Invitations are valid for 7 days. Please request a new invitation from your administrator.",
+      "emailMismatch": "Email address mismatch. You signed in with a different Google account than the one that was invited. Please sign in with the email address that received the invitation.",
+      "invitationAlreadyUsed": "This invitation has already been used to create an account. If you already have an account, please sign in normally. If you're having trouble accessing your account, contact your administrator.",
+      "backToSignIn": "Try Sign In Again",
+      "backToHome": "Back to Home"
+    },
+    "unauthorized": {
+      "title": "Access Denied",
+      "message": "You don't have permission to access this page."
     }
   }
 }

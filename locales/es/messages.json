@@ -5,7 +5,8 @@
     "backToHome": "Volver al Inicio",
     "getDemo": "Solicitar Demo",
     "bookDemo": "Reservar Demo",
-    "requestDemo": "Solicitar Demo"
+    "requestDemo": "Solicitar Demo",
+    "signIn": "Iniciar Sesión"
   },
   "home": {
     "hero": {
@@ -150,6 +151,44 @@
           "description": "Obtén acceso instantáneo para transformar tu contratación"
         }
       }
+    }
+  },
+  "dashboard": {
+    "title": "Panel de Control",
+    "welcome": "¡Bienvenido de nuevo, {name}!",
+    "description": "Tu panel de reclutamiento"
+  },
+  "auth": {
+    "signin": {
+      "title": "Iniciar sesión en Crocova",
+      "subtitle": "Esta plataforma es solo por invitación",
+      "button": "Iniciar sesión con Google"
+    },
+    "acceptInvitation": {
+      "title": "¡Has sido invitado!",
+      "fromLabel": "Invitado por",
+      "roleLabel": "Rol",
+      "messageLabel": "Mensaje",
+      "expiresLabel": "Expira",
+      "acceptButton": "Aceptar e Iniciar sesión con Google",
+      "invalidToken": "Esta invitación es inválida o ha expirado",
+      "alreadyUsed": "Esta invitación ya ha sido utilizada",
+      "expired": "Esta invitación ha expirado"
+    },
+    "error": {
+      "title": "No se Puede Iniciar Sesión",
+      "noInvitation": "No tienes una invitación para acceder a esta plataforma. Crocova es solo por invitación. Por favor contacta al administrador de tu equipo para solicitar una invitación.",
+      "accountNotActive": "Tu cuenta ha sido desactivada. Por favor contacta a tu administrador para reactivar tu cuenta y restaurar el acceso.",
+      "invalidInvitation": "Este enlace de invitación no es válido. El enlace puede ser incorrecto o la invitación puede haber sido revocada. Contacta a la persona que te invitó para obtener una nueva invitación.",
+      "invitationExpired": "Esta invitación ha expirado. Las invitaciones son válidas por 7 días. Por favor solicita una nueva invitación a tu administrador.",
+      "emailMismatch": "El correo electrónico no coincide. Iniciaste sesión con una cuenta de Google diferente a la que fue invitada. Por favor inicia sesión con el correo electrónico que recibió la invitación.",
+      "invitationAlreadyUsed": "Esta invitación ya ha sido utilizada para crear una cuenta. Si ya tienes una cuenta, por favor inicia sesión normalmente. Si tienes problemas para acceder a tu cuenta, contacta a tu administrador.",
+      "backToSignIn": "Intentar Iniciar Sesión de Nuevo",
+      "backToHome": "Volver al Inicio"
+    },
+    "unauthorized": {
+      "title": "Acceso Denegado",
+      "message": "No tienes permiso para acceder a esta página."
     }
   }
 }

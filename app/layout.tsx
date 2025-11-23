@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Space_Grotesk, Inter } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
+import { SessionProvider } from "@/components/providers/session-provider"
 import { locales } from "@/i18n/config"
 import "./globals.css"
 
@@ -51,7 +52,9 @@ export default function RootLayout({
   return (
     <html className={`${spaceGrotesk.variable} ${inter.variable}`}>
       <body className="font-secondary antialiased">
-        <ThemeProvider>{children}</ThemeProvider>
+        <SessionProvider>
+          <ThemeProvider>{children}</ThemeProvider>
+        </SessionProvider>
       </body>
     </html>
   )

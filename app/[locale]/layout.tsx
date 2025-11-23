@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 import { locales, type Locale } from "@/i18n/config"
 import { I18nProvider } from "@/lib/i18n"
+import { LocaleSyncProvider } from "@/components/providers/locale-sync-provider"
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
@@ -20,5 +21,9 @@ export default async function LocaleLayout({
     notFound()
   }
 
-  return <I18nProvider locale={locale as Locale}>{children}</I18nProvider>
+  return (
+    <I18nProvider locale={locale as Locale}>
+      <LocaleSyncProvider>{children}</LocaleSyncProvider>
+    </I18nProvider>
+  )
 }

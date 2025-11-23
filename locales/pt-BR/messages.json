@@ -1,0 +1,194 @@
+{
+  "common": {
+    "brand": "Crocova",
+    "copyright": "© 2025 Crocova. Todos os direitos reservados.",
+    "backToHome": "Voltar ao Início",
+    "getDemo": "Solicitar Demo",
+    "bookDemo": "Agendar Demo",
+    "requestDemo": "Solicitar Demo",
+    "signIn": "Entrar"
+  },
+  "home": {
+    "hero": {
+      "title1": "Afogando em Currículos?",
+      "title2": "Perdendo Grandes Talentos?",
+      "description": "Equipes de RH perdem 23 horas por semana triando currículos manualmente enquanto os melhores candidatos passam despercebidos. Nós automatizamos o caos.",
+      "cta": "Solicitar uma Demo",
+      "badges": "Teste grátis · Sem cartão de crédito · Configuração em 5 min"
+    },
+    "problems": {
+      "title": "A Crise de Contratação",
+      "subtitle": "Equipes de RH não deveriam estar afogando em papelada. Elas deveriam estar encontrando pessoas incríveis.",
+      "time": {
+        "title": "Hemorragia de Tempo",
+        "description": "23 horas por semana desperdiçadas na triagem manual de currículos. Isso é 60% da sua semana de trabalho perdida."
+      },
+      "talent": {
+        "title": "Talento Perdido",
+        "description": "67% dos candidatos qualificados nunca são vistos. Sua contratação perfeita pode estar naquela pilha que você nunca vai alcançar."
+      },
+      "cost": {
+        "title": "Sobrecarga de Custos",
+        "description": "$4.700 de custo médio por contratação. Processos manuais estão sangrando seu orçamento."
+      }
+    },
+    "solutions": {
+      "title": "Conheça Sua Solução",
+      "subtitle": "A IA da Crocova cuida do trabalho pesado, você cuida das decisões",
+      "screening": {
+        "title": "Triagem Instantânea",
+        "description": "Faça upload de 1.000 currículos. Receba seu top 10 em segundos. Sem mais classificação manual."
+      },
+      "interviews": {
+        "title": "Entrevistas 24/7",
+        "description": "A IA conduz entrevistas de primeira rodada enquanto você dorme. Acorde com candidatos qualificados."
+      },
+      "bias": {
+        "title": "Zero Viés",
+        "description": "Avalie puramente com base em habilidades e adequação. Construa equipes diversas e de alto desempenho."
+      },
+      "speed": {
+        "title": "10x Mais Rápido",
+        "description": "Reduza o tempo de contratação de 36 dias para 7. Grandes talentos não esperam."
+      }
+    },
+    "stats": {
+      "title": "Resultados que Importam",
+      "subtitle": "Impacto real desde o primeiro dia",
+      "faster": {
+        "value": "75%",
+        "label": "Contratação Mais Rápida"
+      },
+      "candidates": {
+        "value": "10x",
+        "label": "Mais Candidatos"
+      },
+      "success": {
+        "value": "92%",
+        "label": "Taxa de Sucesso"
+      }
+    },
+    "cta": {
+      "title1": "Pare de Perder Tempo.",
+      "title2": "Comece a Encontrar Talentos.",
+      "description": "Veja como a Crocova reduz seu tempo de triagem em 75% em apenas 30 minutos",
+      "button": "Agendar Sua Demo",
+      "subtext": "Sem discurso de vendas. Apenas uma demo real mostrando como economizar 23 horas por semana."
+    }
+  },
+  "demo": {
+    "request": {
+      "title": "Solicitar uma Demo",
+      "subtitle": "Veja como a Crocova pode transformar seu processo de recrutamento. Agende uma demo personalizada com nossa equipe.",
+      "badges": {
+        "noCard": "Sem cartão de crédito",
+        "trial": "Teste de 30 dias",
+        "setup": "Configuração em 5 minutos"
+      }
+    },
+    "form": {
+      "fields": {
+        "fullName": {
+          "label": "Nome Completo",
+          "placeholder": "João Silva"
+        },
+        "email": {
+          "label": "Email Corporativo",
+          "placeholder": "joao@empresa.com.br"
+        },
+        "company": {
+          "label": "Nome da Empresa",
+          "placeholder": "Empresa Ltda."
+        },
+        "phone": {
+          "label": "Número de Telefone",
+          "placeholder": "+55 (11) 9 0000-0000"
+        },
+        "companySize": {
+          "label": "Tamanho da Empresa",
+          "placeholder": "Selecione o tamanho",
+          "options": {
+            "1-10": "1-10 funcionários",
+            "11-50": "11-50 funcionários",
+            "51-200": "51-200 funcionários",
+            "201-500": "201-500 funcionários",
+            "501-1000": "501-1.000 funcionários",
+            "1000+": "1.000+ funcionários"
+          }
+        },
+        "message": {
+          "label": "Como podemos ajudar você?",
+          "placeholder": "Conte-nos sobre suas necessidades de contratação..."
+        }
+      },
+      "validation": {
+        "nameRequired": "Nome completo é obrigatório",
+        "emailRequired": "Email é obrigatório",
+        "emailInvalid": "Por favor, insira um email válido",
+        "companyRequired": "Nome da empresa é obrigatório",
+        "sizeRequired": "Por favor, selecione o tamanho da empresa"
+      },
+      "submit": "Solicitar Demo",
+      "submitting": "Enviando...",
+      "footer": "Responderemos em até 24 horas"
+    },
+    "success": {
+      "title": "Obrigado!",
+      "subtitle": "Sua solicitação de demo foi recebida",
+      "message": "Nossa equipe revisará suas informações e entrará em contato em até 24 horas para agendar sua demo personalizada.",
+      "nextSteps": {
+        "title": "O Que Vem a Seguir?",
+        "step1": {
+          "title": "Entraremos em Contato",
+          "description": "Nossa equipe entrará em contato para confirmar os detalhes da sua demo"
+        },
+        "step2": {
+          "title": "Demo Personalizada",
+          "description": "Veja a Crocova em ação adaptada às suas necessidades"
+        },
+        "step3": {
+          "title": "Comece Seu Teste",
+          "description": "Obtenha acesso instantâneo para transformar sua contratação"
+        }
+      }
+    }
+  },
+  "dashboard": {
+    "title": "Painel",
+    "welcome": "Bem-vindo de volta, {name}!",
+    "description": "Seu painel de recrutamento"
+  },
+  "auth": {
+    "signin": {
+      "title": "Entrar no Crocova",
+      "subtitle": "Esta plataforma é somente por convite",
+      "button": "Entrar com Google"
+    },
+    "acceptInvitation": {
+      "title": "Você foi convidado!",
+      "fromLabel": "Convidado por",
+      "roleLabel": "Função",
+      "messageLabel": "Mensagem",
+      "expiresLabel": "Expira",
+      "acceptButton": "Aceitar e Entrar com Google",
+      "invalidToken": "Este convite é inválido ou expirou",
+      "alreadyUsed": "Este convite já foi utilizado",
+      "expired": "Este convite expirou"
+    },
+    "error": {
+      "title": "Algo deu errado",
+      "noInvitation": "Você não tem um convite. Entre em contato com um administrador para solicitar acesso.",
+      "accountNotActive": "Sua conta não está ativa. Entre em contato com um administrador.",
+      "invalidInvitation": "Este convite é inválido.",
+      "invitationExpired": "Este convite expirou.",
+      "emailMismatch": "O email com o qual você entrou não corresponde ao convite.",
+      "invitationAlreadyUsed": "Este convite já foi utilizado.",
+      "backToSignIn": "Voltar para Entrar",
+      "backToHome": "Voltar ao Início"
+    },
+    "unauthorized": {
+      "title": "Acesso Negado",
+      "message": "Você não tem permissão para acessar esta página."
+    }
+  }
+}

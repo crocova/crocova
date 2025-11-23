@@ -3,13 +3,15 @@
 import React, { createContext, useContext } from "react"
 import en from "@/locales/en/messages.json"
 import es from "@/locales/es/messages.json"
+import ptBR from "@/locales/pt-BR/messages.json"
 
 type Messages = typeof en
-type Locale = "en" | "es"
+type Locale = "en" | "es" | "pt-BR"
 
 const messages = {
   en,
   es,
+  "pt-BR": ptBR,
 } as const
 
 interface I18nContextType {

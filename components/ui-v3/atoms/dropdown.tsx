@@ -74,7 +74,7 @@ export function Dropdown({
         type="button"
         onClick={handleToggle}
         disabled={disabled}
-        className={`font-secondary flex h-12 items-center justify-between gap-2 rounded-xl border bg-white px-4 py-3 text-base transition-colors focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none ${
+        className={`font-secondary flex h-9 items-center justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none ${
           error
             ? "border-red-600 text-red-900 focus-visible:border-red-600 focus-visible:ring-red-600"
             : "border-gray-300 text-gray-700 hover:border-gray-400 focus-visible:border-purple-600 focus-visible:ring-purple-600"
@@ -110,7 +110,7 @@ export function Dropdown({
                   key={option.value}
                   type="button"
                   onClick={() => handleSelect(option.value)}
-                  className={`font-secondary flex w-full items-center gap-3 px-4 py-2 text-left text-base transition-colors ${
+                  className={`font-secondary flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm transition-colors ${
                     option.value === value
                       ? "bg-purple-50 font-medium text-purple-700"
                       : "text-gray-700 hover:bg-gray-50"
