@@ -1,6 +1,18 @@
 import { Resend } from "resend"
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+// Lazy initialization to avoid build-time errors when RESEND_API_KEY is not set
+let resend: Resend | null = null
+
+function getResendClient() {
+  if (!resend) {
+    const apiKey = process.env.RESEND_API_KEY
+    if (!apiKey) {
+      throw new Error("RESEND_API_KEY environment variable is not set")
+    }
+    resend = new Resend(apiKey)
+  }
+  return resend
+}
 
 interface SendInvitationEmailParams {
   email: string
@@ -26,7 +38,7 @@ export async function sendInvitationEmail({
   const fromEmail = process.env.EMAIL_FROM || "noreply@crocova.com"
 
   try {
-    const response = await resend.emails.send({
+    const response = await getResendClient().emails.send({
       from: fromEmail,
       to: email,
       subject: "You've been invited to Crocova",
@@ -146,7 +158,7 @@ export async function sendWelcomeEmail(email: string, name: string) {
   const dashboardUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard`
 
   try {
-    const response = await resend.emails.send({
+    const response = await getResendClient().emails.send({
       from: fromEmail,
       to: email,
       subject: "Welcome to Crocova!",
