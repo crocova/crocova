@@ -105,14 +105,14 @@ jobs:
             --network crocova-network \
             --restart unless-stopped \
             -e DATABASE_URL="${{ secrets.DATABASE_URL }}" \
-            -e NEXTAUTH_URL="${{ secrets.NEXTAUTH_URL }}" \
+            -e NEXTAUTH_URL="${{ vars.NEXTAUTH_URL }}" \
             -e NEXTAUTH_SECRET="${{ secrets.NEXTAUTH_SECRET }}" \
-            -e GOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID }}" \
+            -e GOOGLE_CLIENT_ID="${{ vars.GOOGLE_CLIENT_ID }}" \
             -e GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}" \
             -e RESEND_API_KEY="${{ secrets.RESEND_API_KEY }}" \
-            -e EMAIL_FROM="${{ secrets.EMAIL_FROM }}" \
-            -e NEXT_PUBLIC_APP_URL="${{ secrets.NEXT_PUBLIC_APP_URL }}" \
-            -e ADMIN_WHITELIST="${{ secrets.ADMIN_WHITELIST }}" \
+            -e EMAIL_FROM="${{ vars.EMAIL_FROM }}" \
+            -e NEXT_PUBLIC_APP_URL="${{ vars.NEXT_PUBLIC_APP_URL }}" \
+            -e ADMIN_WHITELIST="${{ vars.ADMIN_WHITELIST }}" \
             -e NODE_ENV=production \
             ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
 
