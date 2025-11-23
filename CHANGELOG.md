@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.2.0 (2025-11-23)
+
+* feat: add Nginx reverse proxy with crocova.com domain support ([b5e2fa9](https://github.com/Franciscuo/crocova/commit/b5e2fa9))
+
 ## 1.1.0 (2025-11-23)
 
 * feat: use semantic version tags for Docker images in ECR ([f8af398](https://github.com/Franciscuo/crocova/commit/f8af398))
