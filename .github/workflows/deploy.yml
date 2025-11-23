@@ -126,7 +126,7 @@ jobs:
             -p 443:443 \
             -p 8080:8080 \
             -v ${{ github.workspace }}/nginx/nginx-ssl.conf:/etc/nginx/nginx.conf:ro \
-            -v /etc/letsencrypt/live/crocova.com:/etc/nginx/ssl:ro \
+            -v /opt/ssl/crocova.com:/etc/nginx/ssl:ro \
             nginx:alpine
 
       - name: Wait for services to be healthy
