@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.1.0 (2025-11-23)
+
+* feat: use semantic version tags for Docker images in ECR ([f8af398](https://github.com/Franciscuo/crocova/commit/f8af398))
+
 ## <small>1.0.2 (2025-11-23)</small>
 
 * fix: lazy-load Resend client to avoid build-time dependency on RESEND_API_KEY ([ae42907](https://github.com/Franciscuo/crocova/commit/ae42907))
