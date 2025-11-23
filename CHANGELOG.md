@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## 1.0.0 (2025-11-23)
+
+* fix: fix deploy workflow ([064f98f](https://github.com/Franciscuo/crocova/commit/064f98f))
+* fix: move docs ([8d1f906](https://github.com/Franciscuo/crocova/commit/8d1f906))
+* fix: move docs ([637cf9a](https://github.com/Franciscuo/crocova/commit/637cf9a))
+* fix: regenerate package-lock.json to resolve dependency sync issues ([07d507f](https://github.com/Franciscuo/crocova/commit/07d507f))
+* feat: add auth loginf and deploy ([1d32cc3](https://github.com/Franciscuo/crocova/commit/1d32cc3))
+* feat: add first landing and get demo page ([baa4e3c](https://github.com/Franciscuo/crocova/commit/baa4e3c))
+* feat: add new design ([3436255](https://github.com/Franciscuo/crocova/commit/3436255))
+* feat: add new design ([b6eb05b](https://github.com/Franciscuo/crocova/commit/b6eb05b))
+* feat: add nextjs project template ([861ba21](https://github.com/Franciscuo/crocova/commit/861ba21))
+* feat: add semantic-release ([4ee766b](https://github.com/Franciscuo/crocova/commit/4ee766b))
+* first commit ([27cef9d](https://github.com/Franciscuo/crocova/commit/27cef9d))
