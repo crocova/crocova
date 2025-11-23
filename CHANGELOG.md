@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.3.0 (2025-11-23)
+
+* feat: enable HTTPS with Let's Encrypt SSL certificates ([5241a93](https://github.com/Franciscuo/crocova/commit/5241a93))
+
 ## 1.2.0 (2025-11-23)
 
 * feat: add Nginx reverse proxy with crocova.com domain support ([b5e2fa9](https://github.com/Franciscuo/crocova/commit/b5e2fa9))
