@@ -69,6 +69,9 @@ jobs:
     runs-on: self-hosted
     environment: prod
     steps:
+      - name: Checkout Source (for nginx config)
+        uses: actions/checkout@v4
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -85,16 +88,21 @@ jobs:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: docker pull ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
 
-      - name: Stop and remove old container
-        run: docker rm -f crocova-app || true
+      - name: Create Docker network if not exists
+        run: docker network create crocova-network || true
 
-      - name: Run new container
+      - name: Stop and remove old containers
+        run: |
+          docker rm -f crocova-nginx || true
+          docker rm -f crocova-app || true
+
+      - name: Run application container
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
           docker run -d \
-            -p 3000:3000 \
             --name crocova-app \
+            --network crocova-network \
             --restart unless-stopped \
             -e DATABASE_URL="${{ secrets.DATABASE_URL }}" \
             -e NEXTAUTH_URL="${{ secrets.NEXTAUTH_URL }}" \
@@ -107,6 +115,32 @@ jobs:
             -e ADMIN_WHITELIST="${{ secrets.ADMIN_WHITELIST }}" \
             -e NODE_ENV=production \
             ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+
+      - name: Run Nginx reverse proxy
+        run: |
+          docker run -d \
+            --name crocova-nginx \
+            --network crocova-network \
+            --restart unless-stopped \
+            -p 80:80 \
+            -p 8080:8080 \
+            -v ${{ github.workspace }}/nginx/nginx.conf:/etc/nginx/nginx.conf:ro \
+            nginx:alpine
+
+      - name: Wait for services to be healthy
+        run: |
+          echo "Waiting for services to start..."
+          sleep 5
+
+          # Check if Nginx is responding
+          if ! curl -f http://localhost/health > /dev/null 2>&1; then
+            echo "Health check failed!"
+            docker logs crocova-nginx
+            docker logs crocova-app
+            exit 1
+          fi
+
+          echo "Services are healthy!"
 
       - name: Clean up old images
         run: docker image prune -af
