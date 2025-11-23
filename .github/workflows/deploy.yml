@@ -114,6 +114,8 @@ jobs:
             -e EMAIL_FROM="${{ vars.EMAIL_FROM }}" \
             -e NEXT_PUBLIC_APP_URL="${{ vars.NEXT_PUBLIC_APP_URL }}" \
             -e ADMIN_WHITELIST="${{ vars.ADMIN_WHITELIST }}" \
+            -e GIT_COMMIT_HASH="${{ github.sha }}" \
+            -e BUILD_TIME="$(date -u +'%Y-%m-%d %H:%M:%S UTC')" \
             -e NODE_ENV=production \
             ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
 

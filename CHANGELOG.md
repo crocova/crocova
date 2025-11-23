@@ -8,23 +8,23 @@ All notable changes to this project will be documented in this file.
 
 ## <small>1.3.2 (2025-11-23)</small>
 
-* fix: use repository variables for non-sensitive config ([ed69b40](https://github.com/Franciscuo/crocova/commit/ed69b40))
+- fix: use repository variables for non-sensitive config ([ed69b40](https://github.com/Franciscuo/crocova/commit/ed69b40))
 
 ## <small>1.3.1 (2025-11-23)</small>
 
-* fix: use accessible SSL certificate path for Docker ([81d4efa](https://github.com/Franciscuo/crocova/commit/81d4efa))
+- fix: use accessible SSL certificate path for Docker ([81d4efa](https://github.com/Franciscuo/crocova/commit/81d4efa))
 
 ## 1.3.0 (2025-11-23)
 
-* feat: enable HTTPS with Let's Encrypt SSL certificates ([5241a93](https://github.com/Franciscuo/crocova/commit/5241a93))
+- feat: enable HTTPS with Let's Encrypt SSL certificates ([5241a93](https://github.com/Franciscuo/crocova/commit/5241a93))
 
 ## 1.2.0 (2025-11-23)
 
-* feat: add Nginx reverse proxy with crocova.com domain support ([b5e2fa9](https://github.com/Franciscuo/crocova/commit/b5e2fa9))
+- feat: add Nginx reverse proxy with crocova.com domain support ([b5e2fa9](https://github.com/Franciscuo/crocova/commit/b5e2fa9))
 
 ## 1.1.0 (2025-11-23)
 
-* feat: use semantic version tags for Docker images in ECR ([f8af398](https://github.com/Franciscuo/crocova/commit/f8af398))
+- feat: use semantic version tags for Docker images in ECR ([f8af398](https://github.com/Franciscuo/crocova/commit/f8af398))
 
 ## <small>1.0.2 (2025-11-23)</small>
 

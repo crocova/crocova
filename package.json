@@ -21,6 +21,8 @@
   "dependencies": {
     "@auth/prisma-adapter": "2.11.1",
     "@prisma/client": "6.19.0",
+    "boxen": "8.0.1",
+    "chalk": "4.1.2",
     "clsx": "2.1.1",
     "date-fns": "4.1.0",
     "framer-motion": "12.23.24",
@@ -44,6 +46,7 @@
     "@semantic-release/npm": "13.1.2",
     "@semantic-release/release-notes-generator": "14.1.0",
     "@tailwindcss/postcss": "^4",
+    "@types/boxen": "2.1.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
