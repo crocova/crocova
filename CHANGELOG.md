@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>1.0.1 (2025-11-23)</small>
+
+* fix: fix deploy workflow ([f2f047c](https://github.com/Franciscuo/crocova/commit/f2f047c))
+
 ## 1.0.0 (2025-11-23)
 
 * fix: fix deploy workflow ([064f98f](https://github.com/Franciscuo/crocova/commit/064f98f))
