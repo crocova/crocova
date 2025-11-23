@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>1.3.2 (2025-11-23)</small>
+
+* fix: use repository variables for non-sensitive config ([ed69b40](https://github.com/Franciscuo/crocova/commit/ed69b40))
+
 ## <small>1.3.1 (2025-11-23)</small>
 
 * fix: use accessible SSL certificate path for Docker ([81d4efa](https://github.com/Franciscuo/crocova/commit/81d4efa))
