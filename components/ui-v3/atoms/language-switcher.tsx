@@ -7,6 +7,7 @@ import { useParams } from "next/navigation"
 import { Dropdown, type DropdownOption } from "./dropdown"
 import { setLocalePreference } from "@/lib/user-preferences"
 import { setLocaleCookie } from "@/lib/cookies"
+import { Suspense } from "react"
 
 const localeLabels: Record<Locale, string> = {
   en: "EN",
@@ -20,7 +21,7 @@ const localeFlags: Record<Locale, string> = {
   "pt-BR": "/flags/br.svg",
 }
 
-export function LanguageSwitcher() {
+function LanguageSwitcherInner() {
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -57,5 +58,13 @@ export function LanguageSwitcher() {
       onChange={handleLocaleChange}
       className="min-w-[100px]"
     />
+  )
+}
+
+export function LanguageSwitcher() {
+  return (
+    <Suspense fallback={<div className="h-10 min-w-[100px] animate-pulse rounded bg-gray-100" />}>
+      <LanguageSwitcherInner />
+    </Suspense>
   )
 }

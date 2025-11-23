@@ -9,6 +9,7 @@ import type { UserRole, UserStatus } from "@prisma/client"
 import { cookies } from "next/headers"
 import { LOCALE_COOKIE_NAME } from "@/lib/cookies"
 import { defaultLocale } from "@/i18n/config"
+import type { Adapter } from "next-auth/adapters"
 
 /**
  * Get the current locale from cookies or use default
@@ -21,7 +22,7 @@ async function getLocale(): Promise<string> {
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  adapter: PrismaAdapter(prisma),
+  adapter: PrismaAdapter(prisma) as Adapter,
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -187,11 +188,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         await sendWelcomeEmail(updatedUser.email, updatedUser.name || "Admin")
       }
     },
-    async signOut({ session }) {
-      if (session?.user) {
-        // Log sign out - Note: session might not have full user data
-        console.log(`[NextAuth] User signed out`)
-      }
+    async signOut() {
+      // Log sign out
+      console.log(`[NextAuth] User signed out`)
     },
   },
 })

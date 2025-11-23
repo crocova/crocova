@@ -1,7 +1,10 @@
 name: Deploy crocova Application
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Release"]
+    types:
+      - completed
     branches:
       - main
 
@@ -13,6 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     environment: prod
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     steps:
       - name: Checkout Source
         uses: actions/checkout@v4
