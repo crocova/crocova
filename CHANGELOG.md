@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>1.0.2 (2025-11-23)</small>
+
+* fix: lazy-load Resend client to avoid build-time dependency on RESEND_API_KEY ([ae42907](https://github.com/Franciscuo/crocova/commit/ae42907))
+
 ## <small>1.0.1 (2025-11-23)</small>
 
 * fix: fix deploy workflow ([f2f047c](https://github.com/Franciscuo/crocova/commit/f2f047c))
