@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: crocova-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crocova
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: crocova_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U crocova']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - crocova-network
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: crocova-api
+    restart: unless-stopped
+    ports:
+      - '4000:4000'
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://crocova:password@postgres:5432/crocova_db
+      JWT_SECRET: your-jwt-secret-here
+      PORT: 4000
+      CORS_ORIGIN: http://localhost:3003
+      RESEND_API_KEY: ${RESEND_API_KEY:-your-resend-api-key}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-your-google-client-id}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-your-google-client-secret}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - crocova-network
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: crocova-web
+    restart: unless-stopped
+    ports:
+      - '3003:3003'
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:8080/api
+      PORT: 3003
+    depends_on:
+      - api
+    networks:
+      - crocova-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: crocova-nginx
+    restart: unless-stopped
+    ports:
+      - '8080:80'
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+      - web
+    networks:
+      - crocova-network
+    healthcheck:
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://localhost:80/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  crocova-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
