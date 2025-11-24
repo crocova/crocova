@@ -119,14 +119,117 @@ docker-compose -f docker-compose.dev.yml up
 
 ## 🚢 Deployment
 
-The deployment configuration is optimized for AWS ECR and remains fully compatible with the existing infrastructure:
+### Automated Deployment via Semantic Release
 
-- **GitHub Actions**: Automatically builds and deploys on releases
-- **Docker**: Multi-stage builds for optimized production images (per-app Dockerfiles)
-- **AWS ECR**: Container registry for storing Docker images
-- **Environment**: Production-ready with all necessary configurations
+This monorepo uses semantic-release to automatically deploy applications based on your commit messages. Each app can be deployed independently or together.
 
-The frontend deployment workflow (`deploy-frontend.yml`) uses `apps/web/Dockerfile` and pushes to AWS ECR automatically on successful releases.
+#### How Deployment Works
+
+1. **Commit** with proper scope → 2. **Push to main** → 3. **Semantic release** creates version → 4. **Auto-deploy** to production
+
+### Deploying Specific Applications
+
+#### Deploy Only the Web App
+
+Use the `(web)` scope in your commits:
+
+```bash
+# Features (minor version bump → deploy)
+git commit -m "feat(web): add user dashboard"
+
+# Fixes (patch version bump → deploy)
+git commit -m "fix(web): correct navigation issue"
+
+# Breaking changes (major version bump → deploy)
+git commit -m "feat(web)!: redesign authentication"
+```
+
+**Result**: Only the web app will be released and deployed.
+
+#### Deploy Only the API App
+
+Use the `(api)` scope in your commits:
+
+```bash
+# Features (minor version bump → deploy)
+git commit -m "feat(api): add user endpoint"
+
+# Fixes (patch version bump → deploy)
+git commit -m "fix(api): fix database query"
+
+# Breaking changes (major version bump → deploy)
+git commit -m "feat(api)!: change auth method"
+```
+
+**Result**: Only the API app will be released and deployed.
+
+#### Deploy Both Apps Together
+
+**Option 1: Multiple commits with different scopes**
+
+```bash
+git commit -m "feat(web): update UI"
+git commit -m "feat(api): update endpoints"
+git push origin main
+```
+
+**Option 2: No scope (affects entire monorepo)**
+
+```bash
+git commit -m "feat: add complete feature"
+git push origin main
+```
+
+### Manual Deployment
+
+```bash
+# Deploy specific app manually
+pnpm release:web        # Deploy web only
+pnpm release:api        # Deploy API only
+pnpm release:all        # Deploy both
+
+# Preview what will be deployed (dry run)
+cd apps/web && npx semantic-release --dry-run
+cd apps/api && npx semantic-release --dry-run
+```
+
+### Skipping Deployment
+
+These commits will NOT trigger deployment:
+
+```bash
+# Documentation, chores, tests, etc.
+git commit -m "docs: update README"
+git commit -m "chore: update dependencies"
+git commit -m "test: add unit tests"
+git commit -m "style: format code"
+git commit -m "refactor: clean up code"
+
+# Explicitly skip CI/CD
+git commit -m "fix: update config [skip ci]"
+```
+
+### Deployment Workflow
+
+| Step                  | Web App                  | API App                  |
+| --------------------- | ------------------------ | ------------------------ |
+| 1. Push to main       | ✓                        | ✓                        |
+| 2. Semantic Release   | Creates `web-vX.Y.Z` tag | Creates `api-vX.Y.Z` tag |
+| 3. Build Docker Image | `deploy-frontend.yml`    | `deploy-backend.yml`     |
+| 4. Push to AWS ECR    | `crocova/frontend`       | `crocova/backend`        |
+| 5. Deploy to EC2      | Frontend instance        | Backend instance         |
+
+### Quick Reference
+
+| Action           | Command                          | Result                |
+| ---------------- | -------------------------------- | --------------------- |
+| Deploy web only  | `git commit -m "feat(web): ..."` | Web app deployed      |
+| Deploy API only  | `git commit -m "feat(api): ..."` | API app deployed      |
+| Deploy both      | `git commit -m "feat: ..."`      | Both deployed         |
+| Skip deployment  | `git commit -m "chore: ..."`     | No deployment         |
+| Force deploy web | `pnpm release:web`               | Manual web deploy     |
+| Force deploy API | `pnpm release:api`               | Manual API deploy     |
+| Preview release  | `pnpm release:dry-run`           | See what would deploy |
 
 ## 🛠️ Technology Stack
 

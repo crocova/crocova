@@ -8,7 +8,7 @@ All notable changes to this project will be documented in this file.
 
 ## 1.4.0 (2025-11-23)
 
-* feat: add startup banner with version info ([f4ea327](https://github.com/Franciscuo/crocova/commit/f4ea327))
+- feat: add startup banner with version info ([f4ea327](https://github.com/Franciscuo/crocova/commit/f4ea327))
 
 ## <small>1.3.3 (2025-11-23)</small>
 
