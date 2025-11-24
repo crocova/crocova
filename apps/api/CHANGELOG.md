@@ -1,3 +1,7 @@
+## @crocova/api-v1.1.0 (2025-11-24)
+
+* feat(api): add env nestjs config ([6086949](https://github.com/Franciscuo/crocova/commit/6086949))
+
 ## @crocova/api-v1.0.2 (2025-11-24)
 
 - fix: fix deploy workflow ([66457ae](https://github.com/Franciscuo/crocova/commit/66457ae))
