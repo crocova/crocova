@@ -1,0 +1,98 @@
+// Configuration interfaces
+export interface DatabaseConfig {
+  url: string
+}
+
+export interface JwtConfig {
+  secret: string
+  refreshSecret: string
+  expiresIn: string
+  refreshExpiresIn: string
+}
+
+export interface ServerConfig {
+  port: number
+  nodeEnv: string
+  isDev: boolean
+  isProd: boolean
+  isTest: boolean
+}
+
+export interface EmailConfig {
+  apiKey: string
+  fromEmail: string
+}
+
+export interface GoogleAuthConfig {
+  clientId: string
+  clientSecret: string
+  callbackUrl: string
+}
+
+export interface AppConfig {
+  name: string
+  adminWhitelist: string[]
+  frontendUrl: string
+}
+
+export interface Configuration {
+  server: ServerConfig
+  database: DatabaseConfig
+  jwt: JwtConfig
+  email: EmailConfig
+  google: GoogleAuthConfig | null
+  app: AppConfig
+}
+
+export function getConfiguration(): Configuration {
+  const nodeEnv = process.env.NODE_ENV || "development"
+  const isDev = nodeEnv === "development"
+  const isProd = nodeEnv === "production"
+  const isTest = nodeEnv === "test"
+
+  // Parse admin whitelist
+  const adminWhitelist = process.env.ADMIN_WHITELIST
+    ? process.env.ADMIN_WHITELIST.split(",").map((email) => email.trim())
+    : []
+
+  const config: Configuration = {
+    server: {
+      port: parseInt(process.env.PORT || "4000", 10),
+      nodeEnv,
+      isDev,
+      isProd,
+      isTest,
+    },
+    database: {
+      url: process.env.DATABASE_URL || "",
+    },
+    jwt: {
+      secret: process.env.JWT_SECRET || (isDev ? "dev-secret-key" : ""),
+      refreshSecret: process.env.JWT_REFRESH_SECRET || (isDev ? "dev-refresh-secret" : ""),
+      expiresIn: process.env.JWT_EXPIRES_IN || "7d",
+      refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "30d",
+    },
+    email: {
+      apiKey: process.env.RESEND_API_KEY || "",
+      fromEmail: process.env.EMAIL_FROM || process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev",
+    },
+    google: process.env.GOOGLE_CLIENT_ID
+      ? {
+          clientId: process.env.GOOGLE_CLIENT_ID,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+          callbackUrl:
+            process.env.GOOGLE_CALLBACK_URL || "http://localhost:4000/auth/google/callback",
+        }
+      : null,
+    app: {
+      name: process.env.APP_NAME || "Crocova",
+      adminWhitelist,
+      frontendUrl: process.env.FRONTEND_URL || "http://localhost:3003",
+    },
+  }
+
+  return config
+}
+
+// Default export for NestJS ConfigModule
+export default () => getConfiguration()

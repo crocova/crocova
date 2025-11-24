@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common"
+import { ConfigService } from "@nestjs/config"
 import { PrismaService } from "../prisma/prisma.service"
 import * as os from "os"
 
@@ -35,7 +36,10 @@ export interface DetailedHealthCheckResult extends HealthCheckResult {
 export class HealthService {
   private readonly startTime: Date
 
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigService
+  ) {
     this.startTime = new Date()
   }
 
@@ -48,8 +52,8 @@ export class HealthService {
       status: "healthy",
       timestamp: new Date().toISOString(),
       uptime: this.getUptime(),
-      version: process.env.npm_package_version || "1.0.0",
-      environment: process.env.NODE_ENV || "development",
+      version: this.configService.get<string>("app.version"),
+      environment: this.configService.get<string>("server.nodeEnv"),
     }
   }
 
@@ -127,8 +131,8 @@ export class HealthService {
       status: overallStatus,
       timestamp: new Date().toISOString(),
       uptime: this.getUptime(),
-      version: process.env.npm_package_version || "1.0.0",
-      environment: process.env.NODE_ENV || "development",
+      version: this.configService.get<string>("app.version"),
+      environment: this.configService.get<string>("server.nodeEnv"),
       services: {
         database: {
           status: dbStatus,
@@ -143,7 +147,7 @@ export class HealthService {
         },
         api: {
           status: "running",
-          port: parseInt(process.env.PORT || "4000", 10),
+          port: this.configService.get<number>("server.port"),
           pid: process.pid,
         },
       },

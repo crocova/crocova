@@ -18,6 +18,7 @@ import { JwtAuthGuard } from "./jwt-auth.guard"
 import { GoogleOAuthGuard } from "./guards/google-oauth.guard"
 import { RefreshTokenGuard } from "./guards/refresh-token.guard"
 import { UsersService } from "../users/users.service"
+import { ConfigService } from "@nestjs/config"
 import { Response } from "express"
 
 @ApiTags("Authentication")
@@ -25,7 +26,8 @@ import { Response } from "express"
 export class AuthController {
   constructor(
     private authService: AuthService,
-    private usersService: UsersService
+    private usersService: UsersService,
+    private configService: ConfigService
   ) {}
 
   @ApiOperation({ summary: "Google OAuth login" })
@@ -42,7 +44,7 @@ export class AuthController {
     const result = await this.authService.googleLogin(req.user, req)
 
     // Redirect to frontend with tokens
-    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3003"
+    const frontendUrl = this.configService.get<string>("app.frontendUrl")
     const params = new URLSearchParams({
       accessToken: result.accessToken,
       refreshToken: result.refreshToken,

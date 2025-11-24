@@ -24,7 +24,7 @@ import { EmailModule } from "../email/email.module"
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        secret: configService.get("JWT_SECRET") || "your-jwt-secret-key",
+        secret: configService.get<string>("jwt.secret"),
         signOptions: { expiresIn: "15m" },
       }),
       inject: [ConfigService],

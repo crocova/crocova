@@ -1,15 +1,16 @@
-import "dotenv/config"
 import { NestFactory } from "@nestjs/core"
 import { AppModule } from "./app.module"
 import { ValidationPipe } from "@nestjs/common"
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger"
+import { ConfigService } from "@nestjs/config"
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
+  const configService = app.get(ConfigService)
 
   // Enable CORS
   app.enableCors({
-    origin: process.env.FRONTEND_URL || "http://localhost:3003",
+    origin: configService.get<string>("app.frontendUrl"),
     credentials: true,
   })
 
@@ -25,13 +26,13 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle("Crocova API")
     .setDescription("The Crocova API documentation")
-    .setVersion("1.3.3")
+    .setVersion(configService.get<string>("app.version"))
     .addBearerAuth()
     .build()
   const document = SwaggerModule.createDocument(app, config)
   SwaggerModule.setup("docs", app, document)
 
-  const port = process.env.PORT || 4000
+  const port = configService.get<number>("server.port")
   await app.listen(port)
   console.log(`🚀 API Server running on http://localhost:${port}`)
   console.log(`📚 API Docs available at http://localhost:${port}/docs`)

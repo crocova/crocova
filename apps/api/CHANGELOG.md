@@ -1,11 +1,11 @@
 ## @crocova/api-v1.0.2 (2025-11-24)
 
-* fix: fix deploy workflow ([66457ae](https://github.com/Franciscuo/crocova/commit/66457ae))
+- fix: fix deploy workflow ([66457ae](https://github.com/Franciscuo/crocova/commit/66457ae))
 
 ## @crocova/api-v1.0.1 (2025-11-24)
 
-* fix: resolve Docker build failures for frontend and API deployments ([e6ca7db](https://github.com/Franciscuo/crocova/commit/e6ca7db))
+- fix: resolve Docker build failures for frontend and API deployments ([e6ca7db](https://github.com/Franciscuo/crocova/commit/e6ca7db))
 
 ## @crocova/api-v1.0.0 (2025-11-24)
 
-* feat: initialize pnpm workspace and add turbo.json configuration ([76f2ada](https://github.com/Franciscuo/crocova/commit/76f2ada))
+- feat: initialize pnpm workspace and add turbo.json configuration ([76f2ada](https://github.com/Franciscuo/crocova/commit/76f2ada))

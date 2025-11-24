@@ -4,15 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## <small>1.5.2 (2025-11-24)</small>
 
-* fix: fix deploy workflow ([7410918](https://github.com/Franciscuo/crocova/commit/7410918))
-* fix: resolve Docker build failures for frontend and API deployments ([e6ca7db](https://github.com/Franciscuo/crocova/commit/e6ca7db))
-* fix: update deployment workflows to use specific runner names ([e64425f](https://github.com/Franciscuo/crocova/commit/e64425f))
-* chore(release): api 1.0.0 [skip ci] ([0e559ab](https://github.com/Franciscuo/crocova/commit/0e559ab))
-* chore(release): web 1.0.0 [skip ci] ([9b8c385](https://github.com/Franciscuo/crocova/commit/9b8c385))
+- fix: fix deploy workflow ([7410918](https://github.com/Franciscuo/crocova/commit/7410918))
+- fix: resolve Docker build failures for frontend and API deployments ([e6ca7db](https://github.com/Franciscuo/crocova/commit/e6ca7db))
+- fix: update deployment workflows to use specific runner names ([e64425f](https://github.com/Franciscuo/crocova/commit/e64425f))
+- chore(release): api 1.0.0 [skip ci] ([0e559ab](https://github.com/Franciscuo/crocova/commit/0e559ab))
+- chore(release): web 1.0.0 [skip ci] ([9b8c385](https://github.com/Franciscuo/crocova/commit/9b8c385))
 
 ## <small>1.5.1 (2025-11-24)</small>
 
-* fix: fix deploy workflow ([faff66b](https://github.com/Franciscuo/crocova/commit/faff66b))
+- fix: fix deploy workflow ([faff66b](https://github.com/Franciscuo/crocova/commit/faff66b))
 
 ## 1.5.0 (2025-11-24)
 

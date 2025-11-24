@@ -9,7 +9,7 @@ export class RefreshTokenStrategy extends PassportStrategy(Strategy, "jwt-refres
   constructor(private configService: ConfigService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      secretOrKey: configService.get("JWT_REFRESH_SECRET"),
+      secretOrKey: configService.get<string>("jwt.refreshSecret"),
       passReqToCallback: true,
     })
   }

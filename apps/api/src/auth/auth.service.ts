@@ -65,7 +65,7 @@ export class AuthService {
         })
       } else {
         // Check if this email is in admin whitelist
-        const adminWhitelist = this.configService.get("ADMIN_WHITELIST")?.split(",") || []
+        const adminWhitelist = this.configService.get<string[]>("app.adminWhitelist") || []
         const isAdmin = adminWhitelist.includes(googleUser.email)
 
         // Create user without invitation (pending status unless admin)
@@ -141,7 +141,7 @@ export class AuthService {
 
     // Verify the refresh token (in production, you'd want to store and validate these)
     const payload = this.jwtService.verify(refreshToken, {
-      secret: this.configService.get("JWT_REFRESH_SECRET"),
+      secret: this.configService.get<string>("jwt.refreshSecret"),
     })
 
     if (payload.sub !== userId) {
@@ -200,11 +200,11 @@ export class AuthService {
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
-        secret: this.configService.get("JWT_SECRET"),
+        secret: this.configService.get<string>("jwt.secret"),
         expiresIn: "15m",
       }),
       this.jwtService.signAsync(payload, {
-        secret: this.configService.get("JWT_REFRESH_SECRET"),
+        secret: this.configService.get<string>("jwt.refreshSecret"),
         expiresIn: "30d",
       }),
     ])
