@@ -1,3 +1,7 @@
+## @crocova/api-v1.3.0 (2025-11-24)
+
+* feat(api): remove migrations on deploy ([0b3e064](https://github.com/Franciscuo/crocova/commit/0b3e064))
+
 ## @crocova/api-v1.2.0 (2025-11-24)
 
 * feat(api): add env nestjs config ([e590ccb](https://github.com/Franciscuo/crocova/commit/e590ccb))
