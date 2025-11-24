@@ -71,7 +71,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: [self-hosted, ip-10-100-0-147, Linux, X64]
+    runs-on: ip-10-100-0-147  # Use specific frontend deployment server
     environment: prod
     steps:
       - name: Checkout Source (for nginx config)
