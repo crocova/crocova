@@ -10,6 +10,7 @@ export interface User {
   updatedAt: Date
 }
 
+// User roles and statuses
 export enum UserRole {
   USER = "USER",
   ADMIN = "ADMIN",
