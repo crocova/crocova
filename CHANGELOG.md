@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.5.0 (2025-11-24)
+
+* feat: initialize pnpm workspace and add turbo.json configuration ([76f2ada](https://github.com/Franciscuo/crocova/commit/76f2ada))
+
 ## 1.4.0 (2025-11-23)
 
 * feat: add startup banner with version info ([f4ea327](https://github.com/Franciscuo/crocova/commit/f4ea327))
