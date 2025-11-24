@@ -171,11 +171,6 @@ jobs:
 
           echo "Services are healthy!"
 
-      - name: Run database migrations
-        env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-        run: |
-          docker exec crocova-api npx prisma migrate deploy || true
 
       - name: Clean up old images
         run: docker image prune -af

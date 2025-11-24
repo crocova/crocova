@@ -34,7 +34,7 @@ async function bootstrap() {
 
   const port = configService.get<number>("server.port")
   await app.listen(port)
-  console.log(`🚀 API Server running on http://localhost:${port} 🔥`)
+  console.log(`🚀 API Server running on http://localhost:${port} 🔥🔥`)
   console.log(`📚 API Docs available at http://localhost:${port}/docs`)
 }
 bootstrap()
