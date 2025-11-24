@@ -16,7 +16,6 @@ export enum UserRole {
   ADMIN = "ADMIN",
 }
 
-// User statuses
 export enum UserStatus {
   ACTIVE = "ACTIVE",
   INACTIVE = "INACTIVE",
