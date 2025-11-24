@@ -10,14 +10,18 @@ WORKDIR /app
 # Copy monorepo configuration files
 COPY package.json pnpm-workspace.yaml turbo.json pnpm-lock.yaml ./
 
-# Copy package.json files for the API workspace
+# Copy package.json files for the API workspace and its dependencies
 COPY apps/api/package.json ./apps/api/
+COPY packages/types/package.json ./packages/types/
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile
 
 # Copy source code
 COPY . .
+
+# Generate Prisma Client
+RUN cd apps/api && pnpm prisma generate
 
 # Build the API application
 RUN pnpm turbo build --filter=@crocova/api
@@ -37,14 +41,22 @@ RUN addgroup --system --gid 1001 nodejs && \
 RUN corepack enable && corepack prepare pnpm@9.14.1 --activate
 
 # Copy package files
-COPY package.json pnpm-workspace.yaml ./
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY --from=builder /app/apps/api/package.json ./apps/api/
+COPY --from=builder /app/packages/types/package.json ./packages/types/
+
+# Copy Prisma schema
+COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
 
 # Install production dependencies only
 RUN pnpm install --prod --frozen-lockfile --filter @crocova/api
 
 # Copy built application from builder
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
+
+# Copy generated Prisma Client from builder
+RUN mkdir -p node_modules/.pnpm
+COPY --from=builder /app/node_modules/.pnpm/@prisma+client@7.0.0_prisma@7.0.0*/node_modules/@prisma/client ./node_modules/@prisma/client
 
 # Set correct permissions
 RUN chown -R nestjs:nodejs /app

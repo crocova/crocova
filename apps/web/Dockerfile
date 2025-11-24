@@ -12,6 +12,7 @@ COPY package.json pnpm-workspace.yaml turbo.json pnpm-lock.yaml ./
 
 # Copy package.json files for all workspaces
 COPY apps/web/package.json ./apps/web/
+COPY packages/types/package.json ./packages/types/
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile

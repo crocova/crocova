@@ -18,7 +18,7 @@ import { JwtAuthGuard } from "./jwt-auth.guard"
 import { GoogleOAuthGuard } from "./guards/google-oauth.guard"
 import { RefreshTokenGuard } from "./guards/refresh-token.guard"
 import { UsersService } from "../users/users.service"
-import { Request, Response } from "express"
+import { Response } from "express"
 
 @ApiTags("Authentication")
 @Controller("auth")
