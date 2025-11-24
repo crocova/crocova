@@ -1,3 +1,7 @@
+## @crocova/api-v1.2.0 (2025-11-24)
+
+* feat(api): add env nestjs config ([e590ccb](https://github.com/Franciscuo/crocova/commit/e590ccb))
+
 ## @crocova/api-v1.1.1 (2025-11-24)
 
 * fix(api): resolve Prisma client generation in Docker production build ([01ddc44](https://github.com/Franciscuo/crocova/commit/01ddc44))
