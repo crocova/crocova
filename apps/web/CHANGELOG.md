@@ -1,3 +1,8 @@
+## @crocova/web-v1.0.1 (2025-11-24)
+
+* fix: correct Next.js static asset serving in production ([9195f95](https://github.com/Franciscuo/crocova/commit/9195f95))
+* fix: improve nginx configuration for Next.js static file serving ([c683789](https://github.com/Franciscuo/crocova/commit/c683789))
+
 ## @crocova/web-v1.0.0 (2025-11-24)
 
 * fix: resolve Docker build failures for frontend and API deployments ([e6ca7db](https://github.com/Franciscuo/crocova/commit/e6ca7db))
