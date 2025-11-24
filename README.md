@@ -1,36 +1,413 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crocova - Monorepo Application
 
-## Getting Started
+A modern monorepo application built with Next.js and NestJS, using pnpm workspaces and Turborepo for efficient development and deployment.
 
-First, run the development server:
+## 🏗️ Project Structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+crocova/
+├── apps/
+│   ├── web/                # Next.js frontend application (port 3003)
+│   │   └── Dockerfile      # Frontend Docker configuration
+│   └── api/                # NestJS backend API (port 4000)
+│       └── Dockerfile      # Backend Docker configuration
+├── packages/               # Shared packages
+│   ├── ui/                # (future) Shared UI components
+│   └── config/            # (future) Shared configuration
+├── docker-compose.dev.yml  # Development environment setup
+├── pnpm-workspace.yaml    # pnpm workspace configuration
+└── turbo.json             # Turborepo configuration
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🚀 Getting Started
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Prerequisites
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Node.js 20+
+- pnpm 9.14.1+
+- Docker (optional, for containerized development)
 
-## Learn More
+### Installation
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# Install pnpm if not already installed
+npm install -g pnpm@9.14.1
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Install dependencies
+pnpm install
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Generate Prisma client for the web app
+pnpm --filter @crocova/web db:generate
+```
 
-## Deploy on Vercel
+### Development
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+# Run all apps in development mode
+pnpm dev
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Run only the frontend (Next.js) on port 3003
+pnpm --filter @crocova/web dev
+
+# Run only the backend (NestJS) on port 4000
+pnpm --filter @crocova/api dev
+```
+
+**Access points:**
+
+- Frontend: [http://localhost:3003](http://localhost:3003)
+- API Documentation: [http://localhost:4000/api/docs](http://localhost:4000/api/docs)
+
+## 📦 Building
+
+```bash
+# Build all apps
+pnpm build
+
+# Build only the frontend
+pnpm turbo build --filter=@crocova/web
+
+# Build only the backend
+pnpm turbo build --filter=@crocova/api
+```
+
+## 🗄️ Database Commands
+
+All database commands are scoped to the web app:
+
+```bash
+# Generate Prisma client
+pnpm --filter @crocova/web db:generate
+
+# Push database schema
+pnpm --filter @crocova/web db:push
+
+# Run migrations
+pnpm --filter @crocova/web db:migrate
+
+# Open Prisma Studio
+pnpm --filter @crocova/web db:studio
+
+# Start local PostgreSQL with Docker
+docker-compose up -d postgres
+```
+
+## 🐳 Docker
+
+### Building Images
+
+```bash
+# Build frontend Docker image
+docker build -f apps/web/Dockerfile -t crocova-frontend .
+
+# Build backend Docker image
+docker build -f apps/api/Dockerfile -t crocova-backend .
+```
+
+### Running Containers
+
+```bash
+# Run the frontend container
+docker run -p 3003:3003 --env-file apps/web/.env crocova-frontend
+
+# Run the backend container
+docker run -p 4000:4000 crocova-backend
+
+# Run all services with docker-compose (includes PostgreSQL)
+docker-compose -f docker-compose.dev.yml up
+```
+
+## 🚢 Deployment
+
+The deployment configuration is optimized for AWS ECR and remains fully compatible with the existing infrastructure:
+
+- **GitHub Actions**: Automatically builds and deploys on releases
+- **Docker**: Multi-stage builds for optimized production images (per-app Dockerfiles)
+- **AWS ECR**: Container registry for storing Docker images
+- **Environment**: Production-ready with all necessary configurations
+
+The frontend deployment workflow (`deploy-frontend.yml`) uses `apps/web/Dockerfile` and pushes to AWS ECR automatically on successful releases.
+
+## 🛠️ Technology Stack
+
+### Frontend (`apps/web`)
+
+- **Framework**: Next.js 16
+- **UI**: React 19, Tailwind CSS
+- **Database**: Prisma ORM with PostgreSQL
+- **Auth**: NextAuth.js with Google OAuth
+- **Email**: Resend API
+- **Animations**: Framer Motion
+
+### Backend (`apps/api`)
+
+- **Framework**: NestJS 11
+- **API Docs**: Swagger/OpenAPI
+- **Auth**: Passport.js with JWT
+- **Validation**: class-validator
+
+### Build Tools
+
+- **Monorepo**: pnpm workspaces
+- **Task Runner**: Turborepo (parallel execution & caching)
+- **Package Manager**: pnpm 9.14.1+
+- **Node Version**: 20+
+
+## 🔧 Environment Variables
+
+Each app maintains its own environment configuration:
+
+### Frontend (`apps/web/.env`)
+
+```env
+DATABASE_URL=
+NEXTAUTH_URL=
+NEXTAUTH_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+RESEND_API_KEY=
+EMAIL_FROM=
+NEXT_PUBLIC_APP_URL=
+ADMIN_WHITELIST=
+```
+
+### Backend (`apps/api/.env`)
+
+```env
+NODE_ENV=
+PORT=4000
+DATABASE_URL=
+JWT_SECRET=
+FRONTEND_URL=
+```
+
+## 📝 Common Commands
+
+```bash
+# Development
+pnpm dev                        # Run all apps
+pnpm --filter @crocova/web dev    # Run frontend only
+pnpm --filter @crocova/api dev    # Run backend only
+
+# Building
+pnpm build                      # Build all apps
+pnpm turbo build               # Build with Turborepo
+
+# Testing
+pnpm lint                       # Lint all apps
+pnpm format                     # Format code
+pnpm format:check              # Check formatting
+
+# Database
+pnpm db:generate               # Generate Prisma client
+pnpm db:push                   # Push schema changes
+pnpm db:migrate                # Run migrations
+pnpm db:studio                 # Open Prisma Studio
+```
+
+## 🎯 Key Features
+
+- **Monorepo Architecture**: Efficient code sharing and dependency management
+- **Independent Versioning**: Each app has its own semantic version and release cycle
+- **Parallel Execution**: Turborepo runs tasks in parallel when possible
+- **Intelligent Caching**: Only rebuilds what has changed
+- **Type Safety**: Full TypeScript support across frontend and backend
+- **API Documentation**: Auto-generated Swagger docs for the NestJS API
+- **Production Ready**: Optimized Docker images with multi-stage builds
+- **CI/CD**: Automated deployment pipeline with GitHub Actions
+- **Automated Releases**: Semantic-release for each app with conventional commits
+
+## 🚀 Release Management
+
+This monorepo uses **independent versioning** for each app with automated semantic releases.
+
+### Release Strategy
+
+Each app maintains its own:
+
+- Version number in `package.json`
+- Git tags (e.g., `web-v1.0.0`, `api-v1.0.0`)
+- CHANGELOG.md
+- GitHub releases
+
+### Automatic Releases
+
+Releases are triggered automatically when changes are pushed to the `main` branch:
+
+| App | Workflow                            | Triggers on                  | Tag Format   |
+| --- | ----------------------------------- | ---------------------------- | ------------ |
+| Web | `.github/workflows/release-web.yml` | `apps/web/**`, `packages/**` | `web-vX.Y.Z` |
+| API | `.github/workflows/release-api.yml` | `apps/api/**`, `packages/**` | `api-vX.Y.Z` |
+
+### Commit Convention
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) to control version bumps:
+
+```bash
+# Web app changes
+feat(web): add new dashboard feature    # Minor version bump
+fix(web): correct styling issue         # Patch version bump
+
+# API app changes
+feat(api): add new endpoint             # Minor version bump
+fix(api): correct database query        # Patch version bump
+
+# Breaking changes (major version bump)
+feat(web)!: redesign authentication flow
+```
+
+#### Version Bump Rules
+
+| Commit Type | Release | Version Bump  |
+| ----------- | ------- | ------------- |
+| `feat`      | ✅      | Minor (0.X.0) |
+| `fix`       | ✅      | Patch (0.0.X) |
+| `perf`      | ✅      | Patch         |
+| `revert`    | ✅      | Patch         |
+| `docs`      | ❌      | -             |
+| `style`     | ❌      | -             |
+| `refactor`  | ❌      | -             |
+| `test`      | ❌      | -             |
+| `chore`     | ❌      | -             |
+
+### Manual Releases
+
+```bash
+# Release specific app
+pnpm release:web        # Release web app
+pnpm release:api        # Release API app
+pnpm release:all        # Release all apps
+
+# Dry run (preview release)
+cd apps/web && npx semantic-release --dry-run
+```
+
+## 📚 Learn More
+
+- [Next.js Documentation](https://nextjs.org/docs)
+- [NestJS Documentation](https://nestjs.com)
+- [Turborepo Documentation](https://turbo.build/repo)
+- [pnpm Documentation](https://pnpm.io)
+
+## 🏗️ Monorepo Management
+
+### Workspace Structure
+
+This monorepo uses **pnpm workspaces** with **Turborepo** for efficient task orchestration:
+
+```yaml
+# pnpm-workspace.yaml
+packages:
+  - "apps/*" # Application packages
+  - "packages/*" # Shared libraries
+```
+
+### Shared Configuration
+
+All apps share common configuration at the root level:
+
+- **ESLint** (`.eslintrc.js`) - Linting rules for TypeScript/JavaScript
+- **Prettier** (`.prettierrc`) - Code formatting
+- **Commitlint** (`commitlint.config.js`) - Commit message standards
+- **TypeScript** - Shared tsconfig base configurations
+
+### Running Commands
+
+```bash
+# Run command in specific app
+pnpm --filter @crocova/web dev      # Run dev in web app
+pnpm --filter @crocova/api build    # Build API app
+
+# Run command in all workspaces
+pnpm -r build                        # Build all apps
+pnpm -r test                         # Test all apps
+
+# Turborepo commands (with caching)
+pnpm turbo build                    # Build with cache
+pnpm turbo dev --parallel           # Run dev in all apps
+pnpm turbo lint                     # Lint all apps
+```
+
+### Adding Dependencies
+
+```bash
+# Add to specific app
+pnpm add express --filter @crocova/api
+pnpm add next --filter @crocova/web
+
+# Add to root (dev dependencies for tooling)
+pnpm add -D eslint -w
+
+# Add to all apps
+pnpm add lodash -r
+```
+
+### Creating Shared Packages
+
+Future shared packages can be added to `packages/` directory:
+
+```
+packages/
+├── ui/          # Shared UI components
+├── config/      # Shared configurations
+├── utils/       # Shared utilities
+└── types/       # Shared TypeScript types
+```
+
+## 🤝 Contributing
+
+### Development Workflow
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/your-org/crocova.git
+   cd crocova
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   pnpm install
+   ```
+
+3. **Start development**
+
+   ```bash
+   pnpm dev                           # Start all apps
+   pnpm --filter @crocova/web dev    # Start only web
+   pnpm --filter @crocova/api dev    # Start only API
+   ```
+
+4. **Make changes** following conventional commits:
+
+   ```bash
+   git add .
+   git commit -m "feat(web): add new feature"
+   git push
+   ```
+
+5. **Automatic release** will be triggered on merge to main
+
+### Code Quality
+
+Before pushing changes:
+
+```bash
+pnpm lint           # Check linting
+pnpm format         # Format code
+pnpm build          # Ensure build passes
+pnpm test           # Run tests (when available)
+```
+
+### Best Practices
+
+- Use conventional commits for automatic versioning
+- Add scope to commits when changes are app-specific
+- Keep shared code in `packages/` directory
+- Update tests when modifying functionality
+- Document breaking changes in commit messages
+
+---
+
+Built with ❤️ using modern web technologies

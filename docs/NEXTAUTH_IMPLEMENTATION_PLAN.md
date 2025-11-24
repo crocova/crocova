@@ -312,7 +312,7 @@ graph TD
 ### Complete New Files (~50 files)
 
 ```
-/Users/apolo/Desktop/arka/arka/
+/Users/apolo/Desktop/crocova/crocova/
 
 ├── prisma/
 │   ├── schema.prisma                       ✨ NEW - Database schema

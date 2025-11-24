@@ -1,41 +1,85 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Monorepo root .gitignore
 
-# dependencies
-/node_modules
-/.pnp
+# Dependencies
+node_modules
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+.pnpm-store
 
-# testing
-/coverage
+# Lock files (only pnpm-lock.yaml is used)
+package-lock.json
+yarn.lock
 
-# next.js
-/.next/
-/out/
+# Build outputs (handled per app/package)
+dist
+build
+.next
+out
 
-# production
-/build
+# Testing
+coverage
+.nyc_output
 
-# misc
-.DS_Store
-*.pem
-
-# debug
+# Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# Environment variables (root level)
+.env
+.env.local
+.env.*.local
 
-# vercel
+# OS
+.DS_Store
+*.pem
+Thumbs.db
+
+# Editors
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Turborepo
+.turbo
+.cache
+
+# TypeScript
+*.tsbuildinfo
+
+# Temporary files
+tmp
+temp
+*.tmp
+
+# Backups
+*.backup
+package.json.backup
+package-lock.json.backup
+
+# Vercel
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Docker volumes
+data/
+postgres-data/
+
+# Misc
+.lefthook
+node_modules/.ignored

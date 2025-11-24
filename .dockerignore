@@ -1,42 +1,85 @@
-# Dependencies
-node_modules
+# Git
+.git
+.gitignore
+.github
+
+# Documentation
+README.md
+docs
+*.md
+LICENSE
+
+# Development files
+.env
+.env.*
+!.env.example
+.eslintrc.js
+.eslintignore
+.prettierrc
+.prettierignore
+commitlint.config.js
+.editorconfig
+.nvmrc
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+
+# Dependencies - only node_modules, we need package.json files
+**/node_modules
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
+.pnpm-store
 
-# Next.js
-.next
-out
-dist
-build
-
-# Environment variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Prisma
-prisma/migrations/**/migration.sql
+# Build outputs
+**/.next
+**/out
+**/dist
+**/build
+.turbo
+.cache
 
 # Testing
-coverage
-.nyc_output
+**/coverage
+**/.nyc_output
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+**/__tests__
+**/__mocks__
 
-# Misc
-.DS_Store
-*.pem
-.vscode
-.idea
+# Temporary files
+*.log
+*.tmp
+tmp
+temp
 
-# Git
-.git
-.gitignore
+# Docker files (we don't need these in the build context)
+**/Dockerfile
+**/.dockerignore
+docker-compose*.yml
 
-# Docker
-Dockerfile
-docker-compose.yml
-.dockerignore
-nginx
+# Nginx configs (not needed for app builds, only for deployment)
+**/nginx
+
+# Lock files we don't use
+package-lock.json
+yarn.lock
+
+# Only include necessary files for the Docker build
+# We DO need:
+# - package.json files
+# - pnpm-lock.yaml
+# - pnpm-workspace.yaml
+# - turbo.json
+# - source code (apps/*, packages/*)
+# - prisma schemas
+# - next.config.ts
+# - tsconfig files

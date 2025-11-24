@@ -1,0 +1,163 @@
+name: Deploy Backend
+
+on:
+  workflow_run:
+    workflows: ["Release API App"]
+    types:
+      - completed
+    branches:
+      - main
+  release:
+    types: [published]
+
+env:
+  AWS_REGION: us-west-2
+  ECR_REPOSITORY: crocova/backend
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: prod
+    if: |
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'api-v'))
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get latest tag
+        id: get_tag
+        run: |
+          # Get the latest tag for API
+          TAG=$(git describe --tags --abbrev=0 --match="api-v*" 2>/dev/null || echo "api-v0.0.0")
+          echo "tag=${TAG}" >> $GITHUB_OUTPUT
+          echo "version=${TAG#api-v}" >> $GITHUB_OUTPUT
+          echo "Latest API tag: $TAG"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and Push Docker image to ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          VERSION_TAG: ${{ steps.get_tag.outputs.version }}
+          GIT_TAG: ${{ steps.get_tag.outputs.tag }}
+          COMMIT_SHA: ${{ github.sha }}
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./apps/api/Dockerfile
+          push: true
+          tags: |
+            ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+            ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.VERSION_TAG }}
+            ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.GIT_TAG }}
+            ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.COMMIT_SHA }}
+          cache-from: type=registry,ref=${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:buildcache
+          cache-to: type=registry,ref=${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:buildcache,mode=max
+
+  deploy:
+    needs: build
+    runs-on: [self-hosted, ip-10-100-128-237, Linux, X64]
+    environment: prod
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Pull image from ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: docker pull ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+
+      - name: Create Docker network if not exists
+        run: docker network create crocova-network || true
+
+      - name: Stop and remove old containers
+        run: |
+          docker rm -f crocova-api-nginx || true
+          docker rm -f crocova-api || true
+
+      - name: Run API container
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker run -d \
+            --name crocova-api \
+            --network crocova-network \
+            --restart unless-stopped \
+            -e DATABASE_URL="${{ secrets.DATABASE_URL }}" \
+            -e JWT_SECRET="${{ secrets.JWT_SECRET }}" \
+            -e JWT_REFRESH_SECRET="${{ secrets.JWT_REFRESH_SECRET }}" \
+            -e GOOGLE_CLIENT_ID="${{ vars.GOOGLE_CLIENT_ID }}" \
+            -e GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}" \
+            -e GOOGLE_CALLBACK_URL="${{ vars.GOOGLE_CALLBACK_URL }}" \
+            -e RESEND_API_KEY="${{ secrets.RESEND_API_KEY }}" \
+            -e RESEND_FROM_EMAIL="${{ vars.RESEND_FROM_EMAIL }}" \
+            -e RESEND_FROM_NAME="${{ vars.RESEND_FROM_NAME }}" \
+            -e FRONTEND_URL="${{ vars.FRONTEND_URL }}" \
+            -e ADMIN_WHITELIST="${{ vars.ADMIN_WHITELIST }}" \
+            -e NODE_ENV=production \
+            -e PORT=4000 \
+            ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+
+      - name: Run Nginx reverse proxy
+        run: |
+          docker run -d \
+            --name crocova-api-nginx \
+            --network crocova-network \
+            --restart unless-stopped \
+            -p 80:80 \
+            -v ${{ github.workspace }}/apps/api/nginx/nginx-alb.conf:/etc/nginx/nginx.conf:ro \
+            nginx:alpine
+
+      - name: Wait for services to be healthy
+        run: |
+          echo "Waiting for services to start..."
+          sleep 10
+
+          # Check if API is responding through Nginx
+          if ! curl -f http://localhost/health > /dev/null 2>&1; then
+            echo "Health check failed!"
+            echo "Checking API directly..."
+            curl -f http://localhost:4000/api/health || true
+            echo "Nginx logs:"
+            docker logs crocova-api-nginx
+            echo "API logs:"
+            docker logs crocova-api
+            exit 1
+          fi
+
+          echo "Services are healthy!"
+
+      - name: Run database migrations
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker exec crocova-api npx prisma migrate deploy || true
+
+      - name: Clean up old images
+        run: docker image prune -af

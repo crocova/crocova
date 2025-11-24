@@ -28,7 +28,7 @@ This document serves as the primary context for Claude, the main developer on th
 
 ### Desktop-First Approach
 
-Unlike the original V3 Design System which is mobile-first (max-width 448px), Arka is optimized for:
+Unlike the original V3 Design System which is mobile-first (max-width 448px), Crocova is optimized for:
 
 - **Primary**: Desktop/Laptop screens (1024px+)
 - **Secondary**: Tablet screens (768px - 1023px)

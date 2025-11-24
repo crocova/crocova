@@ -1,0 +1,51 @@
+# Stage 1: Builder
+FROM node:22-alpine3.20 AS builder
+RUN apk update && apk upgrade --no-cache
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@9.14.1 --activate
+
+WORKDIR /app
+
+# Copy monorepo configuration files
+COPY package.json pnpm-workspace.yaml turbo.json pnpm-lock.yaml ./
+
+# Copy package.json files for all workspaces
+COPY apps/web/package.json ./apps/web/
+
+# Install dependencies
+RUN pnpm install --frozen-lockfile
+
+# Copy source code
+COPY . .
+
+# Build the application
+RUN pnpm turbo build --filter=@crocova/web
+
+# Stage 2: Runner (Production)
+FROM node:22-alpine3.20 AS runner
+RUN apk update && apk upgrade --no-cache
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+# Create non-root user for security
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
+
+# Copy built application from builder
+COPY --from=builder /app/apps/web/public ./public
+COPY --from=builder /app/apps/web/.next/standalone ./
+COPY --from=builder /app/apps/web/.next/static ./.next/static
+
+# Set correct permissions
+RUN chown -R nextjs:nodejs /app
+
+USER nextjs
+
+EXPOSE 3003
+
+ENV PORT=3003
+ENV HOSTNAME="0.0.0.0"
+
+CMD ["node", "apps/web/server.js"]

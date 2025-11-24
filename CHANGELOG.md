@@ -8,7 +8,7 @@ All notable changes to this project will be documented in this file.
 
 ## <small>1.3.3 (2025-11-23)</small>
 
-* fix: add AUTH_TRUST_HOST for NextAuth production deployment ([07c2115](https://github.com/Franciscuo/crocova/commit/07c2115))
+- fix: add AUTH_TRUST_HOST for NextAuth production deployment ([07c2115](https://github.com/Franciscuo/crocova/commit/07c2115))
 
 ## <small>1.3.2 (2025-11-23)</small>
 
