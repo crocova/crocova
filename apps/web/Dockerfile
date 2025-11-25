@@ -7,6 +7,16 @@ RUN corepack enable && corepack prepare pnpm@9.14.1 --activate
 
 WORKDIR /app
 
+# Accept build arguments for Next.js public environment variables
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_APP_URL
+ARG NODE_ENV=production
+
+# Set environment variables for the build
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
+ENV NODE_ENV=$NODE_ENV
+
 # Copy monorepo configuration files
 COPY package.json pnpm-workspace.yaml turbo.json pnpm-lock.yaml ./
 
@@ -20,7 +30,7 @@ RUN pnpm install --frozen-lockfile
 # Copy source code
 COPY . .
 
-# Build the application
+# Build the application with environment variables
 RUN pnpm turbo build --filter=@crocova/web
 
 # Stage 2: Runner (Production)

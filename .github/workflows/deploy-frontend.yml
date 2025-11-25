@@ -61,6 +61,10 @@ jobs:
           context: .
           file: ./apps/web/Dockerfile
           push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL }}
+            NODE_ENV=${{ vars.NODE_ENV }}
           tags: |
             ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
             ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.VERSION_TAG }}
@@ -127,9 +131,6 @@ jobs:
             --name crocova-app \
             --network crocova-network \
             --restart unless-stopped \
-            -e NEXT_PUBLIC_API_URL="${{ vars.NEXT_PUBLIC_API_URL }}" \
-            -e NEXT_PUBLIC_APP_URL="${{ vars.NEXT_PUBLIC_APP_URL }}" \
-            -e NODE_ENV="${{ vars.NODE_ENV }}" \
             -e GIT_COMMIT_HASH="${{ github.sha }}" \
             -e BUILD_TIME="$(date -u +'%Y-%m-%d %H:%M:%S UTC')" \
             ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
