@@ -1,3 +1,7 @@
+## @crocova/api-v1.4.0 (2025-11-25)
+
+* feat: working version ([7f7d16a](https://github.com/Franciscuo/crocova/commit/7f7d16a))
+
 ## @crocova/api-v1.3.0 (2025-11-24)
 
 * feat(api): remove migrations on deploy ([0b3e064](https://github.com/Franciscuo/crocova/commit/0b3e064))
