@@ -1,3 +1,7 @@
+## @crocova/web-v1.1.1 (2025-11-25)
+
+* fix: install turbo before setting NODE_ENV=production ([011e161](https://github.com/Franciscuo/crocova/commit/011e161))
+
 ## @crocova/web-v1.1.0 (2025-11-25)
 
 * fix: pass NEXT_PUBLIC env vars at build time for frontend ([a442b8a](https://github.com/Franciscuo/crocova/commit/a442b8a))
