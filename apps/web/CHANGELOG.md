@@ -1,3 +1,8 @@
+## @crocova/web-v1.1.0 (2025-11-25)
+
+* fix: pass NEXT_PUBLIC env vars at build time for frontend ([a442b8a](https://github.com/Franciscuo/crocova/commit/a442b8a))
+* feat(api): add env nestjs config ([6086949](https://github.com/Franciscuo/crocova/commit/6086949))
+
 ## @crocova/web-v1.0.1 (2025-11-24)
 
 * fix: correct Next.js static asset serving in production ([9195f95](https://github.com/Franciscuo/crocova/commit/9195f95))
