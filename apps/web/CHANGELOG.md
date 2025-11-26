@@ -1,3 +1,8 @@
+## @crocova/web-v1.2.0 (2025-11-26)
+
+* feat: add health check for frontend ([82e8047](https://github.com/Franciscuo/crocova/commit/82e8047))
+* fix: fix deploy frontend new runner ([13676fe](https://github.com/Franciscuo/crocova/commit/13676fe))
+
 ## @crocova/web-v1.1.1 (2025-11-25)
 
 - fix: install turbo before setting NODE_ENV=production ([011e161](https://github.com/Franciscuo/crocova/commit/011e161))
