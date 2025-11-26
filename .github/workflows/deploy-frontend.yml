@@ -80,6 +80,7 @@ jobs:
       - name: Verify correct deployment server
         run: |
           # Check if we're on the correct frontend server (ip-10-100-128-228)
+          # NOTE: Update this IP after migrating to private subnet
           EXPECTED_IP="10.100.128.228"
           CURRENT_IP=$(hostname -I | awk '{print $1}')
 
@@ -141,10 +142,7 @@ jobs:
             --network crocova-network \
             --restart unless-stopped \
             -p 80:80 \
-            -p 443:443 \
-            -p 8080:8080 \
-            -v ${{ github.workspace }}/apps/web/nginx/nginx-ssl.conf:/etc/nginx/nginx.conf:ro \
-            -v /opt/ssl/crocova.com:/etc/nginx/ssl:ro \
+            -v ${{ github.workspace }}/apps/web/nginx/nginx-alb.conf:/etc/nginx/nginx.conf:ro \
             nginx:alpine
 
       - name: Wait for services to be healthy
