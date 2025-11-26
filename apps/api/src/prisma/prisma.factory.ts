@@ -7,7 +7,11 @@ let pool: Pool | null = null
 
 export function getPrismaClient(databaseUrl: string): PrismaClient {
   if (!prismaClient) {
-    pool = new Pool({ connectionString: databaseUrl })
+    const isProduction = databaseUrl.includes("rds.amazonaws.com")
+    pool = new Pool({
+      connectionString: databaseUrl,
+      ssl: isProduction ? { rejectUnauthorized: false } : false,
+    })
     const adapter = new PrismaPg(pool)
     prismaClient = new PrismaClient({ adapter })
   }
@@ -17,8 +21,10 @@ export function getPrismaClient(databaseUrl: string): PrismaClient {
 export async function closePrismaConnection() {
   if (prismaClient) {
     await prismaClient.$disconnect()
+    prismaClient = null
   }
   if (pool) {
     await pool.end()
+    pool = null
   }
 }

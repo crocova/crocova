@@ -10,8 +10,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
       clientID: configService.get("GOOGLE_CLIENT_ID"),
       clientSecret: configService.get("GOOGLE_CLIENT_SECRET"),
       callbackURL:
-        configService.get("GOOGLE_CALLBACK_URL") ||
-        "http://localhost:4000/api/auth/google/callback",
+        configService.get("GOOGLE_CALLBACK_URL") || "http://localhost:4000/auth/google/callback",
       scope: ["email", "profile"],
     })
   }

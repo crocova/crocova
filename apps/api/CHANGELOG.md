@@ -1,18 +1,18 @@
 ## @crocova/api-v1.3.0 (2025-11-24)
 
-* feat(api): remove migrations on deploy ([0b3e064](https://github.com/Franciscuo/crocova/commit/0b3e064))
+- feat(api): remove migrations on deploy ([0b3e064](https://github.com/Franciscuo/crocova/commit/0b3e064))
 
 ## @crocova/api-v1.2.0 (2025-11-24)
 
-* feat(api): add env nestjs config ([e590ccb](https://github.com/Franciscuo/crocova/commit/e590ccb))
+- feat(api): add env nestjs config ([e590ccb](https://github.com/Franciscuo/crocova/commit/e590ccb))
 
 ## @crocova/api-v1.1.1 (2025-11-24)
 
-* fix(api): resolve Prisma client generation in Docker production build ([01ddc44](https://github.com/Franciscuo/crocova/commit/01ddc44))
+- fix(api): resolve Prisma client generation in Docker production build ([01ddc44](https://github.com/Franciscuo/crocova/commit/01ddc44))
 
 ## @crocova/api-v1.1.0 (2025-11-24)
 
-* feat(api): add env nestjs config ([6086949](https://github.com/Franciscuo/crocova/commit/6086949))
+- feat(api): add env nestjs config ([6086949](https://github.com/Franciscuo/crocova/commit/6086949))
 
 ## @crocova/api-v1.0.2 (2025-11-24)
 

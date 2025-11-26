@@ -23,6 +23,7 @@ export enum UserStatus {
   PENDING = "PENDING",
 }
 
+// Authentication tokens and responses
 export interface AuthTokens {
   accessToken: string
   refreshToken: string

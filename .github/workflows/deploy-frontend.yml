@@ -79,8 +79,8 @@ jobs:
     steps:
       - name: Verify correct deployment server
         run: |
-          # Check if we're on the correct frontend server (ip-10-100-0-147)
-          EXPECTED_IP="10.100.0.147"
+          # Check if we're on the correct frontend server (ip-10-100-128-228)
+          EXPECTED_IP="10.100.128.228"
           CURRENT_IP=$(hostname -I | awk '{print $1}')
 
           echo "Expected IP: $EXPECTED_IP"
@@ -88,7 +88,7 @@ jobs:
 
           if [[ "$CURRENT_IP" != *"$EXPECTED_IP"* ]]; then
             echo "❌ ERROR: This job is running on the wrong server!"
-            echo "This frontend deployment must run on ip-10-100-0-147"
+            echo "This frontend deployment must run on ip-10-100-128-228"
             echo "Current server IP: $CURRENT_IP"
             exit 1
           fi
