@@ -55,9 +55,9 @@ RUN pnpm install --prod --frozen-lockfile --filter @crocova/api
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 
 # Install prisma and generate the client
-RUN pnpm add -D prisma --filter @crocova/api && \
+RUN pnpm add -D prisma@5.19.1 --filter @crocova/api && \
     cd apps/api && \
-    npx prisma generate
+    pnpm exec prisma generate
 
 # Set correct permissions
 RUN chown -R nestjs:nodejs /app
