@@ -1,0 +1,40 @@
+"use client"
+
+import { Avatar } from "../atoms/avatar"
+import { useAuth } from "@/contexts/auth"
+import { cn } from "@/lib/utils"
+
+interface SidebarUserSectionProps {
+  collapsed?: boolean
+  className?: string
+}
+
+export function SidebarUserSection({ collapsed, className }: SidebarUserSectionProps) {
+  const { user, logout } = useAuth()
+
+  if (!user) return null
+
+  return (
+    <div className={cn("border-t border-gray-200 px-3 pt-4", className)}>
+      <div className={cn("flex items-center gap-3", collapsed && "justify-center")}>
+        <Avatar
+          src={user.image}
+          alt={user.name || user.email}
+          fallback={user.name?.[0] || user.email[0]}
+          size="sm"
+        />
+        {!collapsed && (
+          <div className="flex-1 overflow-hidden">
+            <p className="truncate text-sm font-medium text-gray-900">{user.name || "User"}</p>
+            <button
+              onClick={logout}
+              className="text-xs text-gray-500 transition-colors hover:text-gray-700"
+            >
+              Sign out
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

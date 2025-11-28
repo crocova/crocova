@@ -10,6 +10,7 @@ import { RefreshTokenStrategy } from "./strategies/refresh-token.strategy"
 import { SessionsService } from "./sessions.service"
 import { UsersModule } from "../users/users.module"
 import { InvitationsModule } from "../invitations/invitations.module"
+import { OrganizationInvitationsModule } from "../organization-invitations/organization-invitations.module"
 import { AuditModule } from "../audit/audit.module"
 import { EmailModule } from "../email/email.module"
 
@@ -18,6 +19,7 @@ import { EmailModule } from "../email/email.module"
     ConfigModule,
     UsersModule,
     InvitationsModule,
+    OrganizationInvitationsModule,
     AuditModule,
     EmailModule,
     PassportModule,

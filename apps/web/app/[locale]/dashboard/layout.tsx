@@ -1,11 +1,30 @@
 "use client"
 
-import { DashboardHeader } from "@/components/ui-v3/organisms/dashboard-header"
+import { useState, useEffect } from "react"
+import {
+  Sidebar,
+  SIDEBAR_WIDTH,
+  SIDEBAR_COLLAPSED_WIDTH,
+} from "@/components/ui-v3/organisms/sidebar"
 import { useRequireAuth } from "@/hooks/use-require-auth"
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   // Protect all dashboard pages - auto-redirect if not authenticated
   const { isLoading } = useRequireAuth()
+
+  // Track sidebar collapsed state for main content margin
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+
+  useEffect(() => {
+    const checkCollapsed = () => {
+      const saved = localStorage.getItem("sidebar-collapsed")
+      if (saved) setSidebarCollapsed(JSON.parse(saved))
+    }
+
+    checkCollapsed()
+    window.addEventListener("storage", checkCollapsed)
+    return () => window.removeEventListener("storage", checkCollapsed)
+  }, [])
 
   // Show loading state while checking authentication
   if (isLoading) {
@@ -19,9 +38,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-purple-50/40 via-white to-white">
-      <DashboardHeader />
-      <main className="flex-1">{children}</main>
+    <div className="min-h-screen bg-gray-50">
+      <Sidebar />
+      <main
+        className="min-h-screen transition-all duration-300"
+        style={{ marginLeft: sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH }}
+      >
+        {children}
+      </main>
     </div>
   )
 }

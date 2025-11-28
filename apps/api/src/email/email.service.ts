@@ -16,6 +16,7 @@ export class EmailService {
   async sendInvitation(data: {
     to: string
     inviterName: string
+    organizationName: string
     invitationToken: string
     role: string
   }) {
@@ -31,13 +32,13 @@ export class EmailService {
       await this.resend.emails.send({
         from: this.configService.get<string>("EMAIL_FROM") || "noreply@crocova.com",
         to: data.to,
-        subject: `You've been invited to join Crocova`,
+        subject: `You've been invited to join ${data.organizationName} on Crocova`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <h1>You're Invited!</h1>
-            <p>${data.inviterName} has invited you to join Crocova as a ${data.role}.</p>
+            <p>${data.inviterName} has invited you to join <strong>${data.organizationName}</strong> as a ${data.role}.</p>
             <p>Click the link below to accept your invitation:</p>
-            <a href="${invitationUrl}" style="display: inline-block; padding: 12px 24px; background-color: #8B5CF6; color: white; text-decoration: none; border-radius: 6px; margin: 16px 0;">
+            <a href="${invitationUrl}" style="display: inline-block; padding: 12px 24px; background-color: #a800b7; color: white; text-decoration: none; border-radius: 6px; margin: 16px 0;">
               Accept Invitation
             </a>
             <p>Or copy and paste this URL into your browser:</p>

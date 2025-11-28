@@ -32,6 +32,7 @@ export interface GoogleAuthConfig {
 export interface AppConfig {
   name: string
   adminWhitelist: string[]
+  superadminWhitelist: string[]
   frontendUrl: string
 }
 
@@ -53,6 +54,11 @@ export function getConfiguration(): Configuration {
   // Parse admin whitelist
   const adminWhitelist = process.env.ADMIN_WHITELIST
     ? process.env.ADMIN_WHITELIST.split(",").map((email) => email.trim())
+    : []
+
+  // Parse superadmin whitelist
+  const superadminWhitelist = process.env.SUPERADMIN_WHITELIST
+    ? process.env.SUPERADMIN_WHITELIST.split(",").map((email) => email.trim())
     : []
 
   const config: Configuration = {
@@ -87,6 +93,7 @@ export function getConfiguration(): Configuration {
     app: {
       name: process.env.APP_NAME || "Crocova",
       adminWhitelist,
+      superadminWhitelist,
       frontendUrl: process.env.FRONTEND_URL || "http://localhost:3003",
     },
   }

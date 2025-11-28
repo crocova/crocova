@@ -6,6 +6,20 @@ import type {
   Invitation,
   UpdateUserDto,
   ValidateInvitationDto,
+  Organization,
+  OrganizationMember,
+  OrganizationInvitation,
+  OrganizationRole,
+  Team,
+  TeamMember,
+  TeamRole,
+  CreateOrganizationDto,
+  UpdateOrganizationDto,
+  CreateTeamDto,
+  UpdateTeamDto,
+  CreateOrgInvitationDto,
+  AdminStats,
+  CreateOrgWithOwnerDto,
 } from "@crocova/types"
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
@@ -229,6 +243,255 @@ class ApiClient {
       refreshToken,
       user,
     }
+  }
+
+  // ========================================
+  // Organization endpoints
+  // ========================================
+
+  async getMyOrganizations(): Promise<(Organization & { userRole: OrganizationRole })[]> {
+    return this.request<(Organization & { userRole: OrganizationRole })[]>("/organizations/my")
+  }
+
+  async getCurrentOrganization(): Promise<Organization | null> {
+    try {
+      return await this.request<Organization>("/organizations/current")
+    } catch {
+      return null
+    }
+  }
+
+  async getOrganization(id: string): Promise<Organization> {
+    return this.request<Organization>(`/organizations/${id}`)
+  }
+
+  async createOrganization(data: CreateOrganizationDto): Promise<Organization> {
+    return this.request<Organization>("/organizations", {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateOrganization(id: string, data: UpdateOrganizationDto): Promise<Organization> {
+    return this.request<Organization>(`/organizations/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async deleteOrganization(id: string): Promise<{ success: boolean }> {
+    return this.request<{ success: boolean }>(`/organizations/${id}`, {
+      method: "DELETE",
+    })
+  }
+
+  async switchOrganization(
+    organizationId: string
+  ): Promise<{ success: boolean; organizationId: string }> {
+    return this.request<{ success: boolean; organizationId: string }>(
+      `/organizations/${organizationId}/switch`,
+      {
+        method: "POST",
+      }
+    )
+  }
+
+  // ========================================
+  // Organization Members endpoints
+  // ========================================
+
+  async getOrganizationMembers(organizationId: string): Promise<OrganizationMember[]> {
+    return this.request<OrganizationMember[]>(`/organizations/${organizationId}/members`)
+  }
+
+  async addOrganizationMember(
+    organizationId: string,
+    data: { userId: string; role?: OrganizationRole }
+  ): Promise<OrganizationMember> {
+    return this.request<OrganizationMember>(`/organizations/${organizationId}/members`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateOrganizationMember(
+    organizationId: string,
+    userId: string,
+    data: { role?: OrganizationRole }
+  ): Promise<OrganizationMember> {
+    return this.request<OrganizationMember>(`/organizations/${organizationId}/members/${userId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async removeOrganizationMember(
+    organizationId: string,
+    userId: string
+  ): Promise<{ success: boolean }> {
+    return this.request<{ success: boolean }>(
+      `/organizations/${organizationId}/members/${userId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  async leaveOrganization(organizationId: string): Promise<{ success: boolean }> {
+    return this.request<{ success: boolean }>(`/organizations/${organizationId}/members/leave`, {
+      method: "POST",
+    })
+  }
+
+  // ========================================
+  // Organization Invitations endpoints
+  // ========================================
+
+  async getOrganizationInvitations(organizationId: string): Promise<OrganizationInvitation[]> {
+    return this.request<OrganizationInvitation[]>(`/organizations/${organizationId}/invitations`)
+  }
+
+  async createOrganizationInvitation(
+    organizationId: string,
+    data: CreateOrgInvitationDto
+  ): Promise<OrganizationInvitation> {
+    return this.request<OrganizationInvitation>(`/organizations/${organizationId}/invitations`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async resendOrganizationInvitation(
+    organizationId: string,
+    invitationId: string
+  ): Promise<OrganizationInvitation> {
+    return this.request<OrganizationInvitation>(
+      `/organizations/${organizationId}/invitations/${invitationId}/resend`,
+      {
+        method: "POST",
+      }
+    )
+  }
+
+  async revokeOrganizationInvitation(
+    organizationId: string,
+    invitationId: string
+  ): Promise<{ success: boolean }> {
+    return this.request<{ success: boolean }>(
+      `/organizations/${organizationId}/invitations/${invitationId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  async validateOrganizationInvitation(token: string): Promise<{
+    valid: boolean
+    email: string
+    role: string
+    organization: {
+      id: string
+      name: string
+      slug: string
+      description?: string | null
+    }
+  }> {
+    return this.request(`/organization-invitations/${token}/validate`)
+  }
+
+  async acceptOrganizationInvitation(token: string): Promise<OrganizationMember> {
+    return this.request<OrganizationMember>(`/organization-invitations/${token}/accept`, {
+      method: "POST",
+    })
+  }
+
+  // ========================================
+  // Team endpoints
+  // ========================================
+
+  async getTeams(organizationId: string): Promise<Team[]> {
+    return this.request<Team[]>(`/organizations/${organizationId}/teams`)
+  }
+
+  async getTeam(teamId: string): Promise<Team & { members: TeamMember[] }> {
+    return this.request<Team & { members: TeamMember[] }>(`/teams/${teamId}`)
+  }
+
+  async createTeam(organizationId: string, data: CreateTeamDto): Promise<Team> {
+    return this.request<Team>(`/organizations/${organizationId}/teams`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateTeam(teamId: string, data: UpdateTeamDto): Promise<Team> {
+    return this.request<Team>(`/teams/${teamId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async deleteTeam(teamId: string): Promise<{ success: boolean }> {
+    return this.request<{ success: boolean }>(`/teams/${teamId}`, {
+      method: "DELETE",
+    })
+  }
+
+  // ========================================
+  // Team Members endpoints
+  // ========================================
+
+  async getTeamMembers(teamId: string): Promise<TeamMember[]> {
+    return this.request<TeamMember[]>(`/teams/${teamId}/members`)
+  }
+
+  async addTeamMember(
+    teamId: string,
+    data: { userId: string; role?: TeamRole }
+  ): Promise<TeamMember> {
+    return this.request<TeamMember>(`/teams/${teamId}/members`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateTeamMember(
+    teamId: string,
+    userId: string,
+    data: { role?: TeamRole }
+  ): Promise<TeamMember> {
+    return this.request<TeamMember>(`/teams/${teamId}/members/${userId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async removeTeamMember(teamId: string, userId: string): Promise<{ success: boolean }> {
+    return this.request<{ success: boolean }>(`/teams/${teamId}/members/${userId}`, {
+      method: "DELETE",
+    })
+  }
+
+  // ========================================
+  // Admin endpoints (Superadmin only)
+  // ========================================
+
+  async getAdminStats(): Promise<AdminStats> {
+    return this.request<AdminStats>("/admin/stats")
+  }
+
+  async getAdminOrganizations(): Promise<any[]> {
+    return this.request<any[]>("/admin/organizations")
+  }
+
+  async createOrganizationWithOwner(data: CreateOrgWithOwnerDto): Promise<{
+    organization: { id: string; name: string; slug: string; status: string; created_at: Date }
+    owner: { id: string; name: string | null; email: string }
+  }> {
+    return this.request("/admin/organizations", {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
   }
 }
 

@@ -1,5 +1,4 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common"
-import { ConfigService } from "@nestjs/config"
 import { getPrismaClient, closePrismaConnection } from "./prisma.factory"
 import { PrismaClient } from "@prisma/client"
 
@@ -7,12 +6,8 @@ import { PrismaClient } from "@prisma/client"
 export class PrismaService implements OnModuleInit, OnModuleDestroy {
   private prismaClient: PrismaClient
 
-  constructor(private configService: ConfigService) {
-    const databaseUrl = this.configService.get<string>("database.url")
-    if (!databaseUrl) {
-      throw new Error("DATABASE_URL is not configured")
-    }
-    this.prismaClient = getPrismaClient(databaseUrl)
+  constructor() {
+    this.prismaClient = getPrismaClient()
 
     // Bind all properties
     this.account = this.prismaClient.account

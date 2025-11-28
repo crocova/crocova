@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Space_Grotesk, Inter } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/contexts/auth"
+import { OrganizationProvider } from "@/contexts/organization"
 import { ClientBanner } from "@/components/client-banner"
 import { locales } from "@/i18n/config"
 import "./globals.css"
@@ -55,7 +56,9 @@ export default function RootLayout({
       <body className="font-secondary antialiased">
         <ClientBanner />
         <AuthProvider>
-          <ThemeProvider>{children}</ThemeProvider>
+          <OrganizationProvider>
+            <ThemeProvider>{children}</ThemeProvider>
+          </OrganizationProvider>
         </AuthProvider>
       </body>
     </html>

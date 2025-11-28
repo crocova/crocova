@@ -14,6 +14,7 @@ export interface User {
 export enum UserRole {
   USER = "USER",
   ADMIN = "ADMIN",
+  SUPERADMIN = "SUPERADMIN",
 }
 
 // User statuses
@@ -114,4 +115,169 @@ export interface OAuthProfile {
   email: string
   name: string
   picture?: string
+}
+
+// Organization types
+export interface Organization {
+  id: string
+  name: string
+  slug: string
+  description: string | null
+  logo: string | null
+  website: string | null
+  billingEmail: string | null
+  plan: OrganizationPlan
+  status: OrganizationStatus
+  settings: Record<string, unknown>
+  owner_id: string
+  memberCount?: number
+  teamCount?: number
+  created_at: Date
+  updated_at: Date
+}
+
+export enum OrganizationPlan {
+  FREE = "FREE",
+  PRO = "PRO",
+  ENTERPRISE = "ENTERPRISE",
+}
+
+export enum OrganizationStatus {
+  ACTIVE = "ACTIVE",
+  SUSPENDED = "SUSPENDED",
+  ARCHIVED = "ARCHIVED",
+}
+
+export enum OrganizationRole {
+  OWNER = "OWNER",
+  ADMIN = "ADMIN",
+  MEMBER = "MEMBER",
+  VIEWER = "VIEWER",
+}
+
+export interface OrganizationMember {
+  id: string
+  userId: string
+  organizationId: string
+  role: OrganizationRole
+  status: MemberStatus
+  permissions: Record<string, unknown>
+  joinedAt: Date
+  user?: {
+    id: string
+    name: string | null
+    email: string
+    image: string | null
+  }
+}
+
+export enum MemberStatus {
+  ACTIVE = "ACTIVE",
+  SUSPENDED = "SUSPENDED",
+}
+
+export interface OrganizationInvitation {
+  id: string
+  email: string
+  token: string
+  role: OrganizationRole
+  status: InvitationStatus
+  message: string | null
+  organization_id: string
+  invited_by: string
+  expires_at: Date
+  accepted_at: Date | null
+  created_at: Date
+  organizations?: {
+    name: string
+    slug: string
+  }
+  users?: {
+    name: string | null
+    email: string
+  }
+}
+
+// Team types
+export interface Team {
+  id: string
+  name: string
+  description: string | null
+  organizationId: string
+  settings: Record<string, unknown>
+  memberCount?: number
+  createdBy?: {
+    id: string
+    name: string | null
+    email: string
+    image: string | null
+  }
+  createdAt: Date
+}
+
+export enum TeamRole {
+  LEAD = "LEAD",
+  MEMBER = "MEMBER",
+}
+
+export interface TeamMember {
+  id: string
+  userId: string
+  teamId: string
+  role: TeamRole
+  joinedAt: Date
+  user?: {
+    id: string
+    name: string | null
+    email: string
+    image: string | null
+  }
+}
+
+// Organization DTOs
+export interface CreateOrganizationDto {
+  name: string
+  description?: string
+  website?: string
+  billingEmail?: string
+}
+
+export interface UpdateOrganizationDto {
+  name?: string
+  description?: string
+  website?: string
+  billingEmail?: string
+  settings?: Record<string, unknown>
+}
+
+// Team DTOs
+export interface CreateTeamDto {
+  name: string
+  description?: string
+}
+
+export interface UpdateTeamDto {
+  name?: string
+  description?: string
+  settings?: Record<string, unknown>
+}
+
+// Organization Invitation DTOs
+export interface CreateOrgInvitationDto {
+  email: string
+  role?: OrganizationRole
+  message?: string
+}
+
+// Admin types (Superadmin only)
+export interface AdminStats {
+  totalOrganizations: number
+  totalUsers: number
+  totalActiveUsers: number
+}
+
+export interface CreateOrgWithOwnerDto {
+  organizationName: string
+  ownerEmail: string
+  ownerName?: string
 }

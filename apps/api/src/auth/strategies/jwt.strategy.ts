@@ -35,6 +35,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       role: user.role,
       status: user.status,
       image: user.image,
+      current_organization_id: user.current_organization_id,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     }

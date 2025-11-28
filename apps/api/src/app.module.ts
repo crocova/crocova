@@ -9,6 +9,12 @@ import { EmailModule } from "./email/email.module"
 import { InvitationsModule } from "./invitations/invitations.module"
 import { AuditModule } from "./audit/audit.module"
 import { HealthModule } from "./health/health.module"
+import { OrganizationsModule } from "./organizations/organizations.module"
+import { OrganizationMembersModule } from "./organization-members/organization-members.module"
+import { OrganizationInvitationsModule } from "./organization-invitations/organization-invitations.module"
+import { TeamsModule } from "./teams/teams.module"
+import { TeamMembersModule } from "./team-members/team-members.module"
+import { AdminModule } from "./admin/admin.module"
 import configuration from "./config/configuration"
 import { validate } from "./config/env.validation"
 
@@ -26,6 +32,15 @@ import { validate } from "./config/env.validation"
     InvitationsModule,
     AuditModule,
     HealthModule,
+    // Organization management
+    OrganizationsModule,
+    OrganizationMembersModule,
+    OrganizationInvitationsModule,
+    // Team management
+    TeamsModule,
+    TeamMembersModule,
+    // Platform admin
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

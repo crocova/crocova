@@ -4,6 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model Account {
@@ -241,6 +242,7 @@ model teams {
 }
 
 enum UserRole {
+  SUPERADMIN
   ADMIN
   USER
   PENDING

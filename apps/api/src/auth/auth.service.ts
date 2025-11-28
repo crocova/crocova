@@ -5,6 +5,7 @@ import { UsersService } from "../users/users.service"
 import { SessionsService } from "./sessions.service"
 import { AuditService } from "../audit/audit.service"
 import { InvitationsService } from "../invitations/invitations.service"
+import { OrganizationInvitationsService } from "../organization-invitations/organization-invitations.service"
 import { EmailService } from "../email/email.service"
 import { User } from "@prisma/client"
 
@@ -31,6 +32,7 @@ export class AuthService {
     private sessionsService: SessionsService,
     private auditService: AuditService,
     private invitationsService: InvitationsService,
+    private organizationInvitationsService: OrganizationInvitationsService,
     private emailService: EmailService
   ) {}
 
@@ -64,11 +66,16 @@ export class AuthService {
           name: user.name || "User",
         })
       } else {
+        // Check superadmin whitelist first (higher priority)
+        const superadminWhitelist =
+          this.configService.get<string[]>("app.superadminWhitelist") || []
+        const isSuperadmin = superadminWhitelist.includes(googleUser.email)
+
         // Check if this email is in admin whitelist
         const adminWhitelist = this.configService.get<string[]>("app.adminWhitelist") || []
         const isAdmin = adminWhitelist.includes(googleUser.email)
 
-        // Create user without invitation (pending status unless admin)
+        // Create user without invitation (pending status unless admin/superadmin)
         user = await this.usersService.createOrUpdateFromOAuth({
           email: googleUser.email,
           name: googleUser.name,
@@ -77,16 +84,41 @@ export class AuthService {
           providerId: googleUser.providerId,
         })
 
-        if (isAdmin) {
+        if (isSuperadmin) {
+          // Update to superadmin role and active status
+          user = await this.usersService.update(user.id, {
+            role: "SUPERADMIN",
+            status: "ACTIVE",
+          })
+        } else if (isAdmin) {
           // Update to admin role and active status
           user = await this.usersService.update(user.id, {
             role: "ADMIN",
             status: "ACTIVE",
           })
+        } else {
+          // Check for pending organization invitation
+          const orgInvitation =
+            await this.organizationInvitationsService.findPendingByEmail(googleUser.email)
+
+          if (orgInvitation) {
+            // Accept the org invitation (creates membership and activates user)
+            await this.organizationInvitationsService.accept(orgInvitation.token, user.id)
+
+            // Refresh user to get updated status
+            user = await this.usersService.findById(user.id)
+
+            // Send welcome email
+            await this.emailService.sendWelcome({
+              to: user.email,
+              name: user.name || "User",
+            })
+          }
         }
       }
     } else {
       // Update existing user
+      console.log(`[AUTH] Existing user found: ${googleUser.email}, status: ${user.status}`)
       user = await this.usersService.createOrUpdateFromOAuth({
         email: googleUser.email,
         name: googleUser.name,
@@ -94,6 +126,50 @@ export class AuthService {
         provider: googleUser.provider,
         providerId: googleUser.providerId,
       })
+      console.log(`[AUTH] After OAuth update, user status: ${user.status}`)
+
+      // Check whitelists for existing users too (allows role upgrades)
+      const superadminWhitelist =
+        this.configService.get<string[]>("app.superadminWhitelist") || []
+      const isSuperadmin = superadminWhitelist.includes(googleUser.email)
+
+      const adminWhitelist = this.configService.get<string[]>("app.adminWhitelist") || []
+      const isAdmin = adminWhitelist.includes(googleUser.email)
+
+      if (isSuperadmin && user.role !== "SUPERADMIN") {
+        user = await this.usersService.update(user.id, {
+          role: "SUPERADMIN",
+          status: "ACTIVE",
+        })
+      } else if (isAdmin && user.role !== "ADMIN" && user.role !== "SUPERADMIN") {
+        user = await this.usersService.update(user.id, {
+          role: "ADMIN",
+          status: "ACTIVE",
+        })
+      } else if (user.status !== "ACTIVE") {
+        // For existing users who are not active, check for pending org invitation
+        console.log(`[AUTH] User ${googleUser.email} is not active, checking for org invitation...`)
+        const orgInvitation =
+          await this.organizationInvitationsService.findPendingByEmail(googleUser.email)
+
+        console.log(`[AUTH] Org invitation found:`, orgInvitation ? `Yes (token: ${orgInvitation.token.substring(0, 8)}...)` : "No")
+
+        if (orgInvitation) {
+          // Accept the org invitation (creates membership and activates user)
+          console.log(`[AUTH] Accepting org invitation for ${googleUser.email}...`)
+          await this.organizationInvitationsService.accept(orgInvitation.token, user.id)
+
+          // Refresh user to get updated status
+          user = await this.usersService.findById(user.id)
+          console.log(`[AUTH] User status after accept: ${user.status}`)
+
+          // Send welcome email
+          await this.emailService.sendWelcome({
+            to: user.email,
+            name: user.name || "User",
+          })
+        }
+      }
     }
 
     // Check if user is active
