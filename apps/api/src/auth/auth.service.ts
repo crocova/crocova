@@ -3,7 +3,7 @@ import { JwtService } from "@nestjs/jwt"
 import { ConfigService } from "@nestjs/config"
 import { UsersService } from "../users/users.service"
 import { SessionsService } from "./sessions.service"
-import { AuditService } from "../audit/audit.service"
+import { AuthEventsService } from "./auth-events.service"
 import { InvitationsService } from "../invitations/invitations.service"
 import { OrganizationInvitationsService } from "../organization-invitations/organization-invitations.service"
 import { EmailService } from "../email/email.service"
@@ -30,12 +30,13 @@ export class AuthService {
     private jwtService: JwtService,
     private configService: ConfigService,
     private sessionsService: SessionsService,
-    private auditService: AuditService,
+    private authEventsService: AuthEventsService,
     private invitationsService: InvitationsService,
     private organizationInvitationsService: OrganizationInvitationsService,
     private emailService: EmailService
   ) {}
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async googleLogin(googleUser: any, request?: any): Promise<AuthTokens & { user: any }> {
     // Check if user exists or create new one
     let user = await this.usersService.findByEmail(googleUser.email)
@@ -98,8 +99,9 @@ export class AuthService {
           })
         } else {
           // Check for pending organization invitation
-          const orgInvitation =
-            await this.organizationInvitationsService.findPendingByEmail(googleUser.email)
+          const orgInvitation = await this.organizationInvitationsService.findPendingByEmail(
+            googleUser.email
+          )
 
           if (orgInvitation) {
             // Accept the org invitation (creates membership and activates user)
@@ -129,8 +131,7 @@ export class AuthService {
       console.log(`[AUTH] After OAuth update, user status: ${user.status}`)
 
       // Check whitelists for existing users too (allows role upgrades)
-      const superadminWhitelist =
-        this.configService.get<string[]>("app.superadminWhitelist") || []
+      const superadminWhitelist = this.configService.get<string[]>("app.superadminWhitelist") || []
       const isSuperadmin = superadminWhitelist.includes(googleUser.email)
 
       const adminWhitelist = this.configService.get<string[]>("app.adminWhitelist") || []
@@ -149,10 +150,14 @@ export class AuthService {
       } else if (user.status !== "ACTIVE") {
         // For existing users who are not active, check for pending org invitation
         console.log(`[AUTH] User ${googleUser.email} is not active, checking for org invitation...`)
-        const orgInvitation =
-          await this.organizationInvitationsService.findPendingByEmail(googleUser.email)
+        const orgInvitation = await this.organizationInvitationsService.findPendingByEmail(
+          googleUser.email
+        )
 
-        console.log(`[AUTH] Org invitation found:`, orgInvitation ? `Yes (token: ${orgInvitation.token.substring(0, 8)}...)` : "No")
+        console.log(
+          `[AUTH] Org invitation found:`,
+          orgInvitation ? `Yes (token: ${orgInvitation.token.substring(0, 8)}...)` : "No"
+        )
 
         if (orgInvitation) {
           // Accept the org invitation (creates membership and activates user)
@@ -180,14 +185,15 @@ export class AuthService {
     }
 
     // Log the sign-in event
-    const auditInfo = request ? this.auditService.getRequestInfo(request) : {}
-    await this.auditService.log({
-      action: "USER_SIGN_IN",
+    const requestInfo = request
+      ? this.authEventsService.getRequestInfo(request)
+      : { ipAddress: null, userAgent: null }
+    await this.authEventsService.logSignIn({
       userId: user.id,
-      targetId: user.id,
-      targetType: "User",
+      email: user.email,
+      ipAddress: requestInfo.ipAddress || undefined,
+      userAgent: requestInfo.userAgent || undefined,
       metadata: { method: "google" },
-      ...auditInfo,
     })
 
     const tokens = await this.generateTokens(user)
@@ -225,28 +231,27 @@ export class AuthService {
     }
 
     // Log token refresh
-    await this.auditService.log({
-      action: "TOKEN_REFRESHED",
+    await this.authEventsService.logTokenRefresh({
       userId: user.id,
-      targetId: user.id,
-      targetType: "User",
+      email: user.email,
     })
 
     return this.generateTokens(user)
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async logout(sessionToken: string, userId: string, request?: any): Promise<void> {
     // Delete the session
     await this.sessionsService.delete(sessionToken)
 
     // Log the sign-out event
-    const auditInfo = request ? this.auditService.getRequestInfo(request) : {}
-    await this.auditService.log({
-      action: "USER_SIGN_OUT",
+    const requestInfo = request
+      ? this.authEventsService.getRequestInfo(request)
+      : { ipAddress: null, userAgent: null }
+    await this.authEventsService.logSignOut({
       userId,
-      targetId: userId,
-      targetType: "User",
-      ...auditInfo,
+      ipAddress: requestInfo.ipAddress || undefined,
+      userAgent: requestInfo.userAgent || undefined,
     })
   }
 
@@ -257,6 +262,7 @@ export class AuthService {
       return null
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const user = await this.usersService.findById((session as any).user.id)
 
     if (!user || user.status !== "ACTIVE") {

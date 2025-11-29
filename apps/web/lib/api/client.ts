@@ -1,6 +1,5 @@
 import type {
   AuthTokens,
-  LoginResponse,
   User,
   CreateInvitationDto,
   Invitation,
@@ -413,8 +412,10 @@ class ApiClient {
     return this.request<Team[]>(`/organizations/${organizationId}/teams`)
   }
 
-  async getTeam(teamId: string): Promise<Team & { members: TeamMember[] }> {
-    return this.request<Team & { members: TeamMember[] }>(`/teams/${teamId}`)
+  async getTeam(organizationId: string, teamId: string): Promise<Team & { members: TeamMember[] }> {
+    return this.request<Team & { members: TeamMember[] }>(
+      `/organizations/${organizationId}/teams/${teamId}`
+    )
   }
 
   async createTeam(organizationId: string, data: CreateTeamDto): Promise<Team> {
@@ -424,15 +425,15 @@ class ApiClient {
     })
   }
 
-  async updateTeam(teamId: string, data: UpdateTeamDto): Promise<Team> {
-    return this.request<Team>(`/teams/${teamId}`, {
+  async updateTeam(organizationId: string, teamId: string, data: UpdateTeamDto): Promise<Team> {
+    return this.request<Team>(`/organizations/${organizationId}/teams/${teamId}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     })
   }
 
-  async deleteTeam(teamId: string): Promise<{ success: boolean }> {
-    return this.request<{ success: boolean }>(`/teams/${teamId}`, {
+  async deleteTeam(organizationId: string, teamId: string): Promise<{ success: boolean }> {
+    return this.request<{ success: boolean }>(`/organizations/${organizationId}/teams/${teamId}`, {
       method: "DELETE",
     })
   }
@@ -480,7 +481,9 @@ class ApiClient {
     return this.request<AdminStats>("/admin/stats")
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async getAdminOrganizations(): Promise<any[]> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return this.request<any[]>("/admin/organizations")
   }
 

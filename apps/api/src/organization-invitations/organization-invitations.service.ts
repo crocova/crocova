@@ -5,7 +5,7 @@ import {
   ForbiddenException,
 } from "@nestjs/common"
 import { PrismaService } from "../prisma/prisma.service"
-import { AuditService } from "../audit/audit.service"
+import { OrganizationEventsService } from "../organizations/organization-events.service"
 import { EmailService } from "../email/email.service"
 import { OrganizationRole, InvitationStatus, MemberStatus } from "@prisma/client"
 import { randomBytes } from "crypto"
@@ -14,7 +14,7 @@ import { randomBytes } from "crypto"
 export class OrganizationInvitationsService {
   constructor(
     private prisma: PrismaService,
-    private auditService: AuditService,
+    private organizationEventsService: OrganizationEventsService,
     private emailService: EmailService
   ) {}
 
@@ -92,15 +92,12 @@ export class OrganizationInvitationsService {
       },
     })
 
-    await this.auditService.log({
-      action: "ORGANIZATION_INVITATION_SENT",
-      userId: invitedByUserId,
-      metadata: {
-        organizationId,
-        email: data.email,
-        role: data.role || OrganizationRole.MEMBER,
-      },
-    })
+    await this.organizationEventsService.logInvitationSent(
+      organizationId,
+      invitedByUserId,
+      data.email,
+      data.role || OrganizationRole.MEMBER
+    )
 
     // Send invitation email
     await this.emailService.sendInvitation({
@@ -284,15 +281,12 @@ export class OrganizationInvitationsService {
       },
     })
 
-    await this.auditService.log({
-      action: "ORGANIZATION_INVITATION_ACCEPTED",
+    await this.organizationEventsService.logInvitationAccepted(
+      invitation.organization_id,
       userId,
-      metadata: {
-        organizationId: invitation.organization_id,
-        email: invitation.email,
-        role: invitation.role,
-      },
-    })
+      invitation.email,
+      invitation.role
+    )
 
     return { success: true, organizationId: invitation.organization_id }
   }
@@ -315,15 +309,12 @@ export class OrganizationInvitationsService {
       data: { status: InvitationStatus.REVOKED },
     })
 
-    await this.auditService.log({
-      action: "ORGANIZATION_INVITATION_REVOKED",
-      userId: revokedByUserId,
-      metadata: {
-        organizationId: invitation.organization_id,
-        email: invitation.email,
-        invitationId,
-      },
-    })
+    await this.organizationEventsService.logInvitationRevoked(
+      invitation.organization_id,
+      revokedByUserId,
+      invitation.email,
+      invitationId
+    )
 
     return { success: true }
   }
@@ -345,7 +336,10 @@ export class OrganizationInvitationsService {
       throw new NotFoundException("Invitation not found")
     }
 
-    if (invitation.status !== InvitationStatus.PENDING && invitation.status !== InvitationStatus.EXPIRED) {
+    if (
+      invitation.status !== InvitationStatus.PENDING &&
+      invitation.status !== InvitationStatus.EXPIRED
+    ) {
       throw new BadRequestException("Cannot resend this invitation")
     }
 

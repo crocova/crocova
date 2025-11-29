@@ -1,11 +1,6 @@
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-  ForbiddenException,
-} from "@nestjs/common"
+import { Injectable, BadRequestException, NotFoundException } from "@nestjs/common"
 import { PrismaService } from "../prisma/prisma.service"
-import { AuditService } from "../audit/audit.service"
+import { OrganizationEventsService } from "../organizations/organization-events.service"
 import { OrganizationRole, MemberStatus } from "@prisma/client"
 import { randomBytes } from "crypto"
 
@@ -13,7 +8,7 @@ import { randomBytes } from "crypto"
 export class OrganizationMembersService {
   constructor(
     private prisma: PrismaService,
-    private auditService: AuditService
+    private organizationEventsService: OrganizationEventsService
   ) {}
 
   async findAll(organizationId: string) {
@@ -33,10 +28,7 @@ export class OrganizationMembersService {
           },
         },
       },
-      orderBy: [
-        { role: "asc" },
-        { joined_at: "asc" },
-      ],
+      orderBy: [{ role: "asc" }, { joined_at: "asc" }],
     })
 
     return members.map((m) => ({
@@ -141,15 +133,12 @@ export class OrganizationMembersService {
       },
     })
 
-    await this.auditService.log({
-      action: "ORGANIZATION_MEMBER_ADDED",
-      userId: addedByUserId,
-      metadata: {
-        organizationId,
-        memberId: data.userId,
-        role: data.role || OrganizationRole.MEMBER,
-      },
-    })
+    await this.organizationEventsService.logMemberAdded(
+      organizationId,
+      addedByUserId,
+      data.userId,
+      data.role || OrganizationRole.MEMBER
+    )
 
     return member
   }
@@ -212,16 +201,13 @@ export class OrganizationMembersService {
       },
     })
 
-    await this.auditService.log({
-      action: "ORGANIZATION_MEMBER_ROLE_CHANGED",
-      userId: updatedByUserId,
-      metadata: {
-        organizationId,
-        memberId: targetUserId,
-        oldRole,
-        newRole,
-      },
-    })
+    await this.organizationEventsService.logMemberRoleChanged(
+      organizationId,
+      updatedByUserId,
+      targetUserId,
+      oldRole,
+      newRole
+    )
 
     return updated
   }
@@ -260,15 +246,12 @@ export class OrganizationMembersService {
       data: { current_organization_id: null },
     })
 
-    await this.auditService.log({
-      action: "ORGANIZATION_MEMBER_REMOVED",
-      userId: removedByUserId,
-      metadata: {
-        organizationId,
-        memberId: targetUserId,
-        role: member.role,
-      },
-    })
+    await this.organizationEventsService.logMemberRemoved(
+      organizationId,
+      removedByUserId,
+      targetUserId,
+      { role: member.role }
+    )
 
     return { success: true }
   }

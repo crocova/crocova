@@ -40,6 +40,7 @@ export class AuthController {
   @ApiOperation({ summary: "Google OAuth callback" })
   @Get("google/callback")
   @UseGuards(GoogleOAuthGuard)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async googleAuthRedirect(@Req() req: any, @Res() res: Response) {
     const result = await this.authService.googleLogin(req.user, req)
 
@@ -56,6 +57,7 @@ export class AuthController {
   @ApiOperation({ summary: "Refresh access token" })
   @Post("refresh")
   @UseGuards(RefreshTokenGuard)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async refreshTokens(@Req() req: any) {
     const userId = req.user.sub
     const refreshToken = req.user.refreshToken
@@ -68,6 +70,7 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Post("logout")
   @HttpCode(HttpStatus.OK)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async logout(@Headers("authorization") auth: string, @Req() req: any) {
     const token = auth?.replace("Bearer ", "")
     await this.authService.logout(token, req.user.id, req)

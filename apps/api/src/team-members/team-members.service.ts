@@ -1,11 +1,6 @@
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-  ForbiddenException,
-} from "@nestjs/common"
+import { Injectable, BadRequestException, NotFoundException } from "@nestjs/common"
 import { PrismaService } from "../prisma/prisma.service"
-import { AuditService } from "../audit/audit.service"
+import { OrganizationEventsService } from "../organizations/organization-events.service"
 import { TeamRole } from "@prisma/client"
 import { randomBytes } from "crypto"
 
@@ -13,7 +8,7 @@ import { randomBytes } from "crypto"
 export class TeamMembersService {
   constructor(
     private prisma: PrismaService,
-    private auditService: AuditService
+    private organizationEventsService: OrganizationEventsService
   ) {}
 
   async findAll(teamId: string) {
@@ -112,15 +107,13 @@ export class TeamMembersService {
         },
       })
 
-      await this.auditService.log({
-        action: "TEAM_MEMBER_ADDED",
-        userId: addedByUserId,
-        metadata: {
-          teamId,
-          memberId: data.userId,
-          role: data.role || TeamRole.MEMBER,
-        },
-      })
+      await this.organizationEventsService.logTeamMemberAdded(
+        team.organization_id,
+        addedByUserId,
+        teamId,
+        data.userId,
+        data.role || TeamRole.MEMBER
+      )
 
       return restored
     }
@@ -144,15 +137,13 @@ export class TeamMembersService {
       },
     })
 
-    await this.auditService.log({
-      action: "TEAM_MEMBER_ADDED",
-      userId: addedByUserId,
-      metadata: {
-        teamId,
-        memberId: data.userId,
-        role: data.role || TeamRole.MEMBER,
-      },
-    })
+    await this.organizationEventsService.logTeamMemberAdded(
+      team.organization_id,
+      addedByUserId,
+      teamId,
+      data.userId,
+      data.role || TeamRole.MEMBER
+    )
 
     return member
   }
@@ -163,6 +154,14 @@ export class TeamMembersService {
     updatedByUserId: string,
     newRole: TeamRole
   ) {
+    const team = await this.prisma.teams.findUnique({
+      where: { id: teamId },
+    })
+
+    if (!team) {
+      throw new NotFoundException("Team not found")
+    }
+
     const member = await this.prisma.team_members.findUnique({
       where: {
         team_id_user_id: {
@@ -205,21 +204,27 @@ export class TeamMembersService {
       },
     })
 
-    await this.auditService.log({
-      action: "TEAM_MEMBER_ROLE_CHANGED",
-      userId: updatedByUserId,
-      metadata: {
-        teamId,
-        memberId: targetUserId,
-        oldRole,
-        newRole,
-      },
-    })
+    await this.organizationEventsService.logTeamMemberRoleChanged(
+      team.organization_id,
+      updatedByUserId,
+      teamId,
+      targetUserId,
+      oldRole,
+      newRole
+    )
 
     return updated
   }
 
   async removeMember(teamId: string, targetUserId: string, removedByUserId: string) {
+    const team = await this.prisma.teams.findUnique({
+      where: { id: teamId },
+    })
+
+    if (!team) {
+      throw new NotFoundException("Team not found")
+    }
+
     const member = await this.prisma.team_members.findUnique({
       where: {
         team_id_user_id: {
@@ -269,15 +274,13 @@ export class TeamMembersService {
       data: { deleted_at: new Date() },
     })
 
-    await this.auditService.log({
-      action: "TEAM_MEMBER_REMOVED",
-      userId: removedByUserId,
-      metadata: {
-        teamId,
-        memberId: targetUserId,
-        role: member.role,
-      },
-    })
+    await this.organizationEventsService.logTeamMemberRemoved(
+      team.organization_id,
+      removedByUserId,
+      teamId,
+      targetUserId,
+      { role: member.role }
+    )
 
     return { success: true }
   }

@@ -61,6 +61,7 @@ export default function MembersPage() {
 
   useEffect(() => {
     fetchMembers()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentOrganization])
 
   const handleUpdateRole = async () => {

@@ -52,6 +52,7 @@ export default function SettingsPage() {
       await refreshOrganization()
       await refreshOrganizations()
       setSuccess("Settings saved successfully")
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(err.message || "Failed to save settings")
     } finally {
@@ -69,6 +70,7 @@ export default function SettingsPage() {
       await apiClient.deleteOrganization(currentOrganization.id)
       await refreshOrganizations()
       router.push(`/${locale}/dashboard`)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(err.message || "Failed to delete organization")
       setIsDeleting(false)

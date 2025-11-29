@@ -36,13 +36,16 @@
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "cache": true
+    },
+    "lint:fix": {
+      "cache": false
     },
     "format": {
       "cache": false
     },
     "format:check": {
-      "cache": false
+      "cache": true
     },
     "db:generate": {
       "cache": false

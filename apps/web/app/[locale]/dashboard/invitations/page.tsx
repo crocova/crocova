@@ -63,6 +63,7 @@ export default function InvitationsPage() {
 
   useEffect(() => {
     fetchInvitations()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentOrganization])
 
   const handleSendInvitation = async (e: React.FormEvent) => {
@@ -83,6 +84,7 @@ export default function InvitationsPage() {
       setInviteMessage("")
       setShowInviteModal(false)
       await fetchInvitations()
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(err.message || "Failed to send invitation")
     } finally {

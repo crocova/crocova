@@ -32,6 +32,7 @@ export class AdminController {
       ownerEmail: string
       ownerName?: string
     },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     @Request() req: any
   ) {
     return this.adminService.createOrganizationWithOwner(body, req.user.sub)

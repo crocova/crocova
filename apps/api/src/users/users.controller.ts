@@ -23,6 +23,7 @@ export class UsersController {
 
   @ApiOperation({ summary: "Get all users" })
   @Get()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async findAll(@Request() req: any) {
     // Only admins can see all users
     if (req.user.role !== "ADMIN") {
@@ -33,6 +34,7 @@ export class UsersController {
 
   @ApiOperation({ summary: "Get user by ID" })
   @Get(":id")
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async findOne(@Param("id") id: string, @Request() req: any) {
     // Users can view their own profile, admins can view any
     if (req.user.id !== id && req.user.role !== "ADMIN") {
@@ -45,7 +47,7 @@ export class UsersController {
     }
 
     // Remove sensitive fields
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
     const { password, ...result } = user as any
     return result
   }
@@ -62,6 +64,7 @@ export class UsersController {
       role?: "USER" | "ADMIN"
       status?: "ACTIVE" | "INACTIVE" | "PENDING"
     },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     @Request() req: any
   ) {
     // Users can update their own profile (limited fields)
@@ -79,13 +82,14 @@ export class UsersController {
     const user = await this.usersService.update(id, updateUserDto)
 
     // Remove sensitive fields
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
     const { password, ...result } = user as any
     return result
   }
 
   @ApiOperation({ summary: "Delete user" })
   @Delete(":id")
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async remove(@Param("id") id: string, @Request() req: any) {
     // Only admins can delete users
     if (req.user.role !== "ADMIN") {

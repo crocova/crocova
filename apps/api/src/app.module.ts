@@ -7,7 +7,6 @@ import { UsersModule } from "./users/users.module"
 import { PrismaModule } from "./prisma/prisma.module"
 import { EmailModule } from "./email/email.module"
 import { InvitationsModule } from "./invitations/invitations.module"
-import { AuditModule } from "./audit/audit.module"
 import { HealthModule } from "./health/health.module"
 import { OrganizationsModule } from "./organizations/organizations.module"
 import { OrganizationMembersModule } from "./organization-members/organization-members.module"
@@ -30,7 +29,6 @@ import { validate } from "./config/env.validation"
     AuthModule,
     UsersModule,
     InvitationsModule,
-    AuditModule,
     HealthModule,
     // Organization management
     OrganizationsModule,

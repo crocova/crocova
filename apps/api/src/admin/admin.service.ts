@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from "@nestjs/common"
 import { PrismaService } from "../prisma/prisma.service"
-import { AuditService } from "../audit/audit.service"
+import { OrganizationEventsService } from "../organizations/organization-events.service"
 import { OrganizationRole, OrganizationStatus, UserStatus } from "@prisma/client"
 import { randomBytes } from "crypto"
 
@@ -8,7 +8,7 @@ import { randomBytes } from "crypto"
 export class AdminService {
   constructor(
     private prisma: PrismaService,
-    private auditService: AuditService
+    private organizationEventsService: OrganizationEventsService
   ) {}
 
   async getStats() {
@@ -147,16 +147,11 @@ export class AdminService {
       })
     }
 
-    // Audit log
-    await this.auditService.log({
-      action: "ORGANIZATION_CREATED",
-      userId: superadminId,
-      metadata: {
-        organizationId: organization.id,
-        name: organization.name,
-        ownerEmail: data.ownerEmail,
-        createdBySuperadmin: true,
-      },
+    // Log organization created event
+    await this.organizationEventsService.logOrgCreated(organization.id, superadminId, {
+      name: organization.name,
+      ownerEmail: data.ownerEmail,
+      createdBySuperadmin: true,
     })
 
     return {

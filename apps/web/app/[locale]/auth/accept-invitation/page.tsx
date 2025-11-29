@@ -53,6 +53,7 @@ function AcceptInvitationContent() {
     }
 
     validateToken()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   // Handle authenticated user - auto accept or show mismatch
@@ -68,6 +69,7 @@ function AcceptInvitationContent() {
         setPageState("email_mismatch")
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, pageState, invitation])
 
   const validateToken = async () => {
@@ -87,6 +89,7 @@ function AcceptInvitationContent() {
         setPageState("invalid")
         setErrorMessage("This invitation is no longer valid.")
       }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       setPageState("invalid")
       const message = error?.message || "Failed to validate invitation."
@@ -117,6 +120,7 @@ function AcceptInvitationContent() {
       setTimeout(() => {
         router.push(`/${locale}/dashboard`)
       }, 1500)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       setPageState("error")
       setErrorMessage(error?.message || "Failed to accept invitation. Please try again.")

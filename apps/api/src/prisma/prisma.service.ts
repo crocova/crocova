@@ -15,7 +15,8 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     this.session = this.prismaClient.session
     this.verificationToken = this.prismaClient.verificationToken
     this.invitation = this.prismaClient.invitation
-    this.auditLog = this.prismaClient.auditLog
+    this.auth_events = this.prismaClient.auth_events
+    this.organization_events = this.prismaClient.organization_events
     this.organizations = this.prismaClient.organizations
     this.organization_members = this.prismaClient.organization_members
     this.organization_invitations = this.prismaClient.organization_invitations
@@ -34,7 +35,8 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   session: PrismaClient["session"]
   verificationToken: PrismaClient["verificationToken"]
   invitation: PrismaClient["invitation"]
-  auditLog: PrismaClient["auditLog"]
+  auth_events: PrismaClient["auth_events"]
+  organization_events: PrismaClient["organization_events"]
   organizations: PrismaClient["organizations"]
   organization_members: PrismaClient["organization_members"]
   organization_invitations: PrismaClient["organization_invitations"]

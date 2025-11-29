@@ -1,11 +1,6 @@
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-  ForbiddenException,
-} from "@nestjs/common"
+import { Injectable, BadRequestException, NotFoundException } from "@nestjs/common"
 import { PrismaService } from "../prisma/prisma.service"
-import { AuditService } from "../audit/audit.service"
+import { OrganizationEventsService } from "../organizations/organization-events.service"
 import { TeamRole } from "@prisma/client"
 import { randomBytes } from "crypto"
 
@@ -13,7 +8,7 @@ import { randomBytes } from "crypto"
 export class TeamsService {
   constructor(
     private prisma: PrismaService,
-    private auditService: AuditService
+    private organizationEventsService: OrganizationEventsService
   ) {}
 
   async create(
@@ -59,15 +54,12 @@ export class TeamsService {
       },
     })
 
-    await this.auditService.log({
-      action: "TEAM_CREATED",
-      userId: createdByUserId,
-      metadata: {
-        organizationId,
-        teamId: team.id,
-        name: team.name,
-      },
-    })
+    await this.organizationEventsService.logTeamCreated(
+      organizationId,
+      createdByUserId,
+      team.id,
+      team.name
+    )
 
     return team
   }
@@ -201,14 +193,12 @@ export class TeamsService {
       },
     })
 
-    await this.auditService.log({
-      action: "TEAM_UPDATED",
-      userId: updatedByUserId,
-      metadata: {
-        teamId,
-        changes: Object.keys(data),
-      },
-    })
+    await this.organizationEventsService.logTeamUpdated(
+      team.organization_id,
+      updatedByUserId,
+      teamId,
+      Object.keys(data)
+    )
 
     return updated
   }
@@ -233,15 +223,12 @@ export class TeamsService {
       data: { deleted_at: new Date() },
     })
 
-    await this.auditService.log({
-      action: "TEAM_DELETED",
-      userId: deletedByUserId,
-      metadata: {
-        teamId,
-        name: team.name,
-        organizationId: team.organization_id,
-      },
-    })
+    await this.organizationEventsService.logTeamDeleted(
+      team.organization_id,
+      deletedByUserId,
+      teamId,
+      { name: team.name }
+    )
 
     return { success: true }
   }

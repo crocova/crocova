@@ -1,11 +1,6 @@
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-  ForbiddenException,
-} from "@nestjs/common"
+import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common"
 import { PrismaService } from "../prisma/prisma.service"
-import { AuditService } from "../audit/audit.service"
+import { OrganizationEventsService } from "./organization-events.service"
 import { OrganizationRole, OrganizationStatus } from "@prisma/client"
 import { randomBytes } from "crypto"
 
@@ -13,7 +8,7 @@ import { randomBytes } from "crypto"
 export class OrganizationsService {
   constructor(
     private prisma: PrismaService,
-    private auditService: AuditService
+    private organizationEventsService: OrganizationEventsService
   ) {}
 
   async create(
@@ -72,11 +67,9 @@ export class OrganizationsService {
       data: { current_organization_id: organization.id },
     })
 
-    // Audit log
-    await this.auditService.log({
-      action: "ORGANIZATION_CREATED",
-      userId,
-      metadata: { organizationId: organization.id, name: organization.name },
+    // Log organization created event
+    await this.organizationEventsService.logOrgCreated(organization.id, userId, {
+      name: organization.name,
     })
 
     return organization
@@ -165,11 +158,7 @@ export class OrganizationsService {
       },
     })
 
-    await this.auditService.log({
-      action: "ORGANIZATION_UPDATED",
-      userId,
-      metadata: { organizationId: id, changes: Object.keys(data) },
-    })
+    await this.organizationEventsService.logOrgUpdated(id, userId, Object.keys(data))
 
     return org
   }
@@ -190,11 +179,7 @@ export class OrganizationsService {
       data: { current_organization_id: null },
     })
 
-    await this.auditService.log({
-      action: "ORGANIZATION_DELETED",
-      userId,
-      metadata: { organizationId: id },
-    })
+    await this.organizationEventsService.logOrgDeleted(id, userId)
 
     return { success: true }
   }

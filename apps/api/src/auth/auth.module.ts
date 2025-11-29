@@ -8,10 +8,10 @@ import { JwtStrategy } from "./strategies/jwt.strategy"
 import { GoogleStrategy } from "./strategies/google.strategy"
 import { RefreshTokenStrategy } from "./strategies/refresh-token.strategy"
 import { SessionsService } from "./sessions.service"
+import { AuthEventsService } from "./auth-events.service"
 import { UsersModule } from "../users/users.module"
 import { InvitationsModule } from "../invitations/invitations.module"
 import { OrganizationInvitationsModule } from "../organization-invitations/organization-invitations.module"
-import { AuditModule } from "../audit/audit.module"
 import { EmailModule } from "../email/email.module"
 
 @Module({
@@ -20,7 +20,6 @@ import { EmailModule } from "../email/email.module"
     UsersModule,
     InvitationsModule,
     OrganizationInvitationsModule,
-    AuditModule,
     EmailModule,
     PassportModule,
     JwtModule.registerAsync({
@@ -33,7 +32,14 @@ import { EmailModule } from "../email/email.module"
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, SessionsService, JwtStrategy, GoogleStrategy, RefreshTokenStrategy],
-  exports: [AuthService, SessionsService],
+  providers: [
+    AuthService,
+    SessionsService,
+    AuthEventsService,
+    JwtStrategy,
+    GoogleStrategy,
+    RefreshTokenStrategy,
+  ],
+  exports: [AuthService, SessionsService, AuthEventsService],
 })
 export class AuthModule {}

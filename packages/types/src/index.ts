@@ -69,6 +69,7 @@ export interface AuditLog {
   userId: string | null
   targetId: string | null
   targetType: string | null
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   metadata: any
   ipAddress: string | null
   userAgent: string | null

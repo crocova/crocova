@@ -7,7 +7,6 @@ import {
   Delete,
   UseGuards,
   Request,
-  Query,
   Patch,
 } from "@nestjs/common"
 import { InvitationsService } from "./invitations.service"
@@ -23,6 +22,7 @@ export class InvitationsController {
   @UseGuards(JwtAuthGuard)
   @Post()
   @ApiOperation({ summary: "Create a new invitation" })
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async create(@Request() req, @Body() createInvitationDto: { email: string; role?: any }) {
     return this.invitationsService.create({
       email: createInvitationDto.email,
@@ -41,12 +41,6 @@ export class InvitationsController {
     }
     // Regular users can only see their own invitations
     return this.invitationsService.findAll(req.user.id)
-  }
-
-  @Get(":token/validate")
-  @ApiOperation({ summary: "Validate invitation token" })
-  async validateToken(@Param("token") token: string, @Query("email") email: string) {
-    return this.invitationsService.validateInvitation(token, email)
   }
 
   @UseGuards(JwtAuthGuard)

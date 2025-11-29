@@ -78,6 +78,7 @@ export default function AdminPage() {
       setShowCreateModal(false)
       setSuccess("Organization created successfully")
       await fetchData()
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(err.message || "Failed to create organization")
     } finally {

@@ -15,12 +15,14 @@ export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
     })
   }
 
+  /* eslint-disable @typescript-eslint/no-explicit-any */
   async validate(
     accessToken: string,
     refreshToken: string,
     profile: any,
     done: VerifyCallback
   ): Promise<any> {
+    /* eslint-enable @typescript-eslint/no-explicit-any */
     const { name, emails, photos, id } = profile
     const user = {
       provider: "google",

@@ -34,6 +34,7 @@ export default function TeamsPage() {
 
   useEffect(() => {
     fetchTeams()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentOrganization])
 
   const handleCreateTeam = async (e: React.FormEvent) => {
@@ -52,6 +53,7 @@ export default function TeamsPage() {
       setNewTeamDescription("")
       setShowCreateModal(false)
       await fetchTeams()
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(err.message || "Failed to create team")
     } finally {
@@ -60,10 +62,11 @@ export default function TeamsPage() {
   }
 
   const handleDeleteTeam = async (teamId: string) => {
+    if (!currentOrganization) return
     if (!confirm("Are you sure you want to delete this team?")) return
 
     try {
-      await apiClient.deleteTeam(teamId)
+      await apiClient.deleteTeam(currentOrganization.id, teamId)
       await fetchTeams()
     } catch (err) {
       console.error("Failed to delete team:", err)

@@ -39,23 +39,6 @@ export class OrganizationMembersController {
     return this.membersService.findAll(organizationId)
   }
 
-  @Get(":userId")
-  @ApiOperation({ summary: "Get a specific member" })
-  async findOne(
-    @Param("organizationId") organizationId: string,
-    @Param("userId") userId: string,
-    @Request() req
-  ) {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
-    return this.membersService.findOne(organizationId, userId)
-  }
-
   @Post()
   @ApiOperation({ summary: "Add a member to the organization" })
   async addMember(

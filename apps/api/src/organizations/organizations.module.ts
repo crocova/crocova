@@ -1,12 +1,11 @@
 import { Module } from "@nestjs/common"
 import { OrganizationsService } from "./organizations.service"
 import { OrganizationsController } from "./organizations.controller"
-import { AuditModule } from "../audit/audit.module"
+import { OrganizationEventsService } from "./organization-events.service"
 
 @Module({
-  imports: [AuditModule],
   controllers: [OrganizationsController],
-  providers: [OrganizationsService],
-  exports: [OrganizationsService],
+  providers: [OrganizationsService, OrganizationEventsService],
+  exports: [OrganizationsService, OrganizationEventsService],
 })
 export class OrganizationsModule {}

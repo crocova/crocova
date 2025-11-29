@@ -109,25 +109,40 @@ model Invitation {
   @@map("invitations")
 }
 
-model AuditLog {
-  id              String      @id @default(cuid())
-  action          AuditAction
-  userId          String?     @map("user_id")
-  organization_id String?
-  email           String?
-  metadata        Json?
-  ipAddress       String?     @map("ip_address")
-  userAgent       String?     @map("user_agent")
-  createdAt       DateTime    @default(now()) @map("created_at")
-  updated_at      DateTime  @updatedAt
-  deleted_at      DateTime?
+// Auth events - sign in, sign out, token refresh
+model auth_events {
+  id         String          @id @default(cuid())
+  action     AuthEventAction
+  user_id    String?
+  email      String?
+  ip_address String?
+  user_agent String?
+  metadata   Json?
+  created_at DateTime        @default(now())
 
-  @@index([userId])
+  @@index([user_id])
   @@index([action])
-  @@index([createdAt])
-  @@index([deleted_at])
+  @@index([created_at])
+  @@index([email])
+}
+
+// Organization events - org CRUD, members, teams
+model organization_events {
+  id              String                  @id @default(cuid())
+  action          OrganizationEventAction
+  organization_id String
+  user_id         String?                 // Who performed the action
+  target_user_id  String?                 // Who was affected (for member events)
+  target_team_id  String?                 // Which team (for team events)
+  metadata        Json?
+  created_at      DateTime                @default(now())
+
   @@index([organization_id])
-  @@map("audit_logs")
+  @@index([user_id])
+  @@index([action])
+  @@index([created_at])
+  @@index([target_user_id])
+  @@index([target_team_id])
 }
 
 model organization_invitations {
@@ -261,16 +276,13 @@ enum InvitationStatus {
   REVOKED
 }
 
-enum AuditAction {
-  USER_CREATED
-  USER_UPDATED
-  USER_DELETED
-  USER_LOGIN
-  USER_LOGOUT
-  INVITATION_SENT
-  INVITATION_ACCEPTED
-  INVITATION_REVOKED
-  INVITATION_EXPIRED
+enum AuthEventAction {
+  USER_SIGN_IN
+  USER_SIGN_OUT
+  TOKEN_REFRESHED
+}
+
+enum OrganizationEventAction {
   ORGANIZATION_CREATED
   ORGANIZATION_UPDATED
   ORGANIZATION_DELETED

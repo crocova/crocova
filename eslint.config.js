@@ -1,3 +1,4 @@
+const path = require("path")
 const js = require("@eslint/js")
 const typescript = require("@typescript-eslint/eslint-plugin")
 const typescriptParser = require("@typescript-eslint/parser")
@@ -107,7 +108,7 @@ module.exports = [
     languageOptions: {
       parser: typescriptParser,
       parserOptions: {
-        project: "./apps/api/tsconfig.json",
+        project: path.resolve(__dirname, "apps/api/tsconfig.json"),
         sourceType: "module",
       },
       globals: {
