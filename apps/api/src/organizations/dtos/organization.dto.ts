@@ -1,0 +1,90 @@
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
+import { Expose, Type, Exclude } from "class-transformer"
+import { OrganizationStatus, OrganizationPlan, OrganizationRole } from "@prisma/client"
+import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
+
+export class OrganizationDto {
+  @ApiProperty({ description: "Organization unique identifier" })
+  @Expose()
+  id: string
+
+  @ApiProperty({ description: "Organization name" })
+  @Expose()
+  name: string
+
+  @ApiProperty({ description: "Organization slug (URL-friendly name)" })
+  @Expose()
+  slug: string
+
+  @ApiPropertyOptional({ description: "Organization description", nullable: true })
+  @Expose()
+  description: string | null
+
+  @ApiPropertyOptional({ description: "Organization logo URL", nullable: true })
+  @Expose()
+  logo: string | null
+
+  @ApiPropertyOptional({ description: "Organization website", nullable: true })
+  @Expose()
+  website: string | null
+
+  @ApiPropertyOptional({ description: "Billing email address", nullable: true })
+  @Expose()
+  billingEmail: string | null
+
+  @ApiProperty({ enum: OrganizationPlan, description: "Organization plan" })
+  @Expose()
+  plan: OrganizationPlan
+
+  @ApiPropertyOptional({ description: "Plan expiration date", nullable: true })
+  @Expose()
+  planValidUntil: Date | null
+
+  @ApiProperty({ enum: OrganizationStatus, description: "Organization status" })
+  @Expose()
+  status: OrganizationStatus
+
+  @ApiProperty({ description: "Organization settings" })
+  @Expose()
+  settings: Record<string, unknown>
+
+  @ApiProperty({ description: "Owner user ID" })
+  @Expose()
+  ownerId: string
+
+  @ApiProperty({ description: "Creation date" })
+  @Expose()
+  createdAt: Date
+
+  @ApiProperty({ description: "Last update date" })
+  @Expose()
+  updatedAt: Date
+
+  @Exclude()
+  deleted_at?: Date | null
+}
+
+export class OrganizationWithDetailsDto extends OrganizationDto {
+  @ApiPropertyOptional({ type: UserSummaryDto, description: "Organization owner" })
+  @Expose()
+  @Type(() => UserSummaryDto)
+  owner?: UserSummaryDto
+
+  @ApiPropertyOptional({ description: "Number of members in the organization" })
+  @Expose()
+  memberCount?: number
+
+  @ApiPropertyOptional({ description: "Number of teams in the organization" })
+  @Expose()
+  teamCount?: number
+}
+
+export class OrganizationWithUserRoleDto extends OrganizationDto {
+  @ApiPropertyOptional({ description: "Number of members in the organization" })
+  @Expose()
+  memberCount?: number
+
+  @ApiProperty({ enum: OrganizationRole, description: "Current user's role in the organization" })
+  @Expose()
+  userRole: OrganizationRole
+}

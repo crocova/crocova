@@ -1,0 +1,115 @@
+import { Injectable, BadRequestException } from "@nestjs/common"
+import { AdminRepository } from "../repositories/admin.repository"
+import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
+import { UserStatus } from "@prisma/client"
+import {
+  AdminStatsDto,
+  AdminOrganizationDto,
+  CreateOrganizationWithOwnerResponseDto,
+} from "../dtos"
+
+@Injectable()
+export class AdminService {
+  constructor(
+    private adminRepository: AdminRepository,
+    private organizationEventsService: OrganizationEventsService
+  ) {}
+
+  async getStats(): Promise<AdminStatsDto> {
+    const [totalOrganizations, totalUsers, totalActiveUsers] = await Promise.all([
+      this.adminRepository.countOrganizations(),
+      this.adminRepository.countUsers(),
+      this.adminRepository.countActiveUsers(),
+    ])
+
+    return {
+      totalOrganizations,
+      totalUsers,
+      totalActiveUsers,
+    }
+  }
+
+  async getAllOrganizations(): Promise<AdminOrganizationDto[]> {
+    return this.adminRepository.findAllOrganizations()
+  }
+
+  async createOrganizationWithOwner(
+    data: {
+      organizationName: string
+      ownerEmail: string
+      ownerName?: string
+    },
+    superadminId: string
+  ): Promise<CreateOrganizationWithOwnerResponseDto> {
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(data.ownerEmail)) {
+      throw new BadRequestException("Invalid email format")
+    }
+
+    // Find or create the owner user
+    let owner = await this.adminRepository.findUserByEmail(data.ownerEmail)
+
+    if (!owner) {
+      // Create new user with ACTIVE status
+      owner = await this.adminRepository.createUser({
+        email: data.ownerEmail,
+        name: data.ownerName,
+      })
+    } else if (owner.status !== UserStatus.ACTIVE) {
+      // Activate the user if not already active
+      owner = await this.adminRepository.activateUser(owner.id)
+    }
+
+    // Generate slug from organization name
+    const baseSlug = data.organizationName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+
+    // Check if slug exists and make unique
+    let slug = baseSlug
+    let counter = 1
+    while (await this.adminRepository.findOrgBySlug(slug)) {
+      slug = `${baseSlug}-${counter}`
+      counter++
+    }
+
+    // Create organization with user as owner
+    const organization = await this.adminRepository.createOrganization({
+      name: data.organizationName,
+      slug,
+      ownerId: owner.id,
+    })
+
+    // Add user as owner member
+    await this.adminRepository.createOwnerMembership(organization.id, owner.id)
+
+    // Set as user's current organization if they don't have one
+    if (!owner.current_organization_id) {
+      await this.adminRepository.setUserCurrentOrg(owner.id, organization.id)
+    }
+
+    // Log organization created event
+    await this.organizationEventsService.logOrgCreated(organization.id, superadminId, {
+      name: organization.name,
+      ownerEmail: data.ownerEmail,
+      createdBySuperadmin: true,
+    })
+
+    return {
+      organization: {
+        id: organization.id,
+        name: organization.name,
+        slug: organization.slug,
+        status: organization.status,
+        createdAt: organization.created_at,
+      },
+      owner: {
+        id: owner.id,
+        name: owner.name,
+        email: owner.email,
+      },
+    }
+  }
+}

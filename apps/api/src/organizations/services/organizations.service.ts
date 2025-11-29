@@ -1,0 +1,133 @@
+import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common"
+import { OrganizationsRepository } from "../repositories/organizations.repository"
+import { OrganizationEventsService } from "./organization-events.service"
+import { OrganizationRole } from "@prisma/client"
+import {
+  OrganizationDto,
+  OrganizationWithDetailsDto,
+  OrganizationWithUserRoleDto,
+} from "../dtos/organization.dto"
+import { CreateOrganizationDto } from "../dtos/create-organization.dto"
+import { UpdateOrganizationDto } from "../dtos/update-organization.dto"
+
+@Injectable()
+export class OrganizationsService {
+  constructor(
+    private organizationsRepository: OrganizationsRepository,
+    private organizationEventsService: OrganizationEventsService
+  ) {}
+
+  async create(userId: string, data: CreateOrganizationDto): Promise<OrganizationDto> {
+    // Generate slug from name
+    const baseSlug = data.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+
+    // Check if slug exists and make unique
+    let slug = baseSlug
+    let counter = 1
+    while (await this.organizationsRepository.findBySlug(slug)) {
+      slug = `${baseSlug}-${counter}`
+      counter++
+    }
+
+    // Create organization with user as owner
+    const organization = await this.organizationsRepository.createWithOwnerMembership({
+      name: data.name,
+      slug,
+      description: data.description,
+      website: data.website,
+      billingEmail: data.billingEmail,
+      ownerId: userId,
+    })
+
+    // Log organization created event
+    await this.organizationEventsService.logOrgCreated(organization.id, userId, {
+      name: organization.name,
+    })
+
+    return organization
+  }
+
+  async findAllForUser(userId: string): Promise<OrganizationWithUserRoleDto[]> {
+    return this.organizationsRepository.findMembershipsByUserId(userId)
+  }
+
+  async findById(id: string): Promise<OrganizationWithDetailsDto> {
+    const org = await this.organizationsRepository.findById(id)
+
+    if (!org) {
+      throw new NotFoundException("Organization not found")
+    }
+
+    return org
+  }
+
+  async update(id: string, userId: string, data: UpdateOrganizationDto): Promise<OrganizationDto> {
+    // Check user has permission
+    await this.requireRole(id, userId, [OrganizationRole.OWNER, OrganizationRole.ADMIN])
+
+    const org = await this.organizationsRepository.update(id, {
+      name: data.name,
+      description: data.description,
+      website: data.website,
+      billingEmail: data.billingEmail,
+      settings: data.settings as object,
+    })
+
+    await this.organizationEventsService.logOrgUpdated(id, userId, Object.keys(data))
+
+    return org
+  }
+
+  async delete(id: string, userId: string): Promise<{ success: boolean }> {
+    // Only owner can delete
+    await this.requireRole(id, userId, [OrganizationRole.OWNER])
+
+    await this.organizationsRepository.softDelete(id)
+
+    await this.organizationEventsService.logOrgDeleted(id, userId)
+
+    return { success: true }
+  }
+
+  async switchOrganization(
+    userId: string,
+    organizationId: string
+  ): Promise<{ success: boolean; organizationId: string }> {
+    // Verify user is a member
+    const membership = await this.organizationsRepository.findMembership(organizationId, userId)
+
+    if (!membership || membership.status !== "ACTIVE") {
+      throw new ForbiddenException("You are not a member of this organization")
+    }
+
+    await this.organizationsRepository.updateUserCurrentOrganization(userId, organizationId)
+
+    return { success: true, organizationId }
+  }
+
+  async getMembership(organizationId: string, userId: string) {
+    return this.organizationsRepository.findMembership(organizationId, userId)
+  }
+
+  async requireRole(organizationId: string, userId: string, roles: OrganizationRole[]) {
+    const membership = await this.getMembership(organizationId, userId)
+
+    if (!membership || membership.status !== "ACTIVE") {
+      throw new ForbiddenException("You are not a member of this organization")
+    }
+
+    if (!roles.includes(membership.role)) {
+      throw new ForbiddenException("You do not have permission to perform this action")
+    }
+
+    return membership
+  }
+
+  async isMember(organizationId: string, userId: string): Promise<boolean> {
+    const membership = await this.getMembership(organizationId, userId)
+    return !!membership && membership.status === "ACTIVE"
+  }
+}

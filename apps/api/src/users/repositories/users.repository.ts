@@ -1,0 +1,119 @@
+import { Injectable } from "@nestjs/common"
+import { PrismaService } from "../../prisma/prisma.service"
+import { User, UserStatus, UserRole, Prisma } from "@prisma/client"
+import { plainToInstance } from "class-transformer"
+import { UserDto } from "../dtos/user.dto"
+import { CreateUserDto } from "../dtos/create-user.dto"
+
+@Injectable()
+export class UsersRepository {
+  constructor(private prisma: PrismaService) {}
+
+  private toDto(user: User): UserDto {
+    return plainToInstance(
+      UserDto,
+      {
+        ...user,
+        currentOrganizationId: user.current_organization_id,
+      },
+      { excludeExtraneousValues: true }
+    )
+  }
+
+  private toDtoArray(users: User[]): UserDto[] {
+    return users.map((user) => this.toDto(user))
+  }
+
+  async findById(id: string): Promise<UserDto | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+    })
+
+    return user ? this.toDto(user) : null
+  }
+
+  async findByEmail(email: string): Promise<UserDto | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+    })
+
+    return user ? this.toDto(user) : null
+  }
+
+  async findAll(params?: {
+    skip?: number
+    take?: number
+    where?: Prisma.UserWhereInput
+    orderBy?: Prisma.UserOrderByWithRelationInput
+  }): Promise<UserDto[]> {
+    const { skip, take, where, orderBy } = params || {}
+
+    const users = await this.prisma.user.findMany({
+      skip,
+      take,
+      where,
+      orderBy,
+    })
+
+    return this.toDtoArray(users)
+  }
+
+  async create(data: CreateUserDto): Promise<UserDto> {
+    const user = await this.prisma.user.create({
+      data: {
+        email: data.email,
+        name: data.name,
+        image: data.image,
+        role: data.role || UserRole.USER,
+        status: data.status || UserStatus.PENDING,
+      },
+    })
+
+    return this.toDto(user)
+  }
+
+  async update(id: string, data: Prisma.UserUpdateInput): Promise<UserDto> {
+    const user = await this.prisma.user.update({
+      where: { id },
+      data,
+    })
+
+    return this.toDto(user)
+  }
+
+  async delete(id: string): Promise<UserDto> {
+    const user = await this.prisma.user.delete({
+      where: { id },
+    })
+
+    return this.toDto(user)
+  }
+
+  async createWithAccount(data: {
+    email: string
+    name: string
+    image?: string
+    role?: UserRole
+    status?: UserStatus
+    account: {
+      provider: string
+      providerAccountId: string
+      type: string
+    }
+  }): Promise<UserDto> {
+    const user = await this.prisma.user.create({
+      data: {
+        email: data.email,
+        name: data.name,
+        image: data.image,
+        role: data.role || UserRole.USER,
+        status: data.status || UserStatus.PENDING,
+        accounts: {
+          create: data.account,
+        },
+      },
+    })
+
+    return this.toDto(user)
+  }
+}
