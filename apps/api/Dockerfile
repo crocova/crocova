@@ -68,4 +68,4 @@ ENV PORT=4000
 ENV HOSTNAME="0.0.0.0"
 
 # Start the API server
-CMD ["node", "apps/api/dist/src/main"]
+CMD ["node", "apps/api/dist/main"]
