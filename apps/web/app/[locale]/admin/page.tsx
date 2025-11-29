@@ -4,28 +4,15 @@ import { useState, useEffect } from "react"
 import { CardContainer } from "@/components/ui-v3/molecules/card-container"
 import { Button } from "@/components/ui-v3/atoms/button"
 import { apiClient } from "@/lib/api/client"
-import type { AdminStats, CreateOrgWithOwnerDto } from "@crocova/types"
-
-interface AdminOrganization {
-  id: string
-  name: string
-  slug: string
-  description: string | null
-  status: string
-  plan: string
-  memberCount: number
-  owner: {
-    id: string
-    name: string | null
-    email: string
-    image: string | null
-  }
-  created_at: Date
-}
+import type {
+  AdminStatsDto,
+  AdminOrganizationDto,
+  CreateOrganizationWithOwnerDto,
+} from "@crocova/types"
 
 export default function AdminPage() {
-  const [stats, setStats] = useState<AdminStats | null>(null)
-  const [organizations, setOrganizations] = useState<AdminOrganization[]>([])
+  const [stats, setStats] = useState<AdminStatsDto | null>(null)
+  const [organizations, setOrganizations] = useState<AdminOrganizationDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [showCreateModal, setShowCreateModal] = useState(false)
 
@@ -66,7 +53,7 @@ export default function AdminPage() {
     setSuccess(null)
 
     try {
-      const data: CreateOrgWithOwnerDto = {
+      const data: CreateOrganizationWithOwnerDto = {
         organizationName: orgName.trim(),
         ownerEmail: ownerEmail.trim(),
         ownerName: ownerName.trim() || undefined,
@@ -252,7 +239,7 @@ export default function AdminPage() {
                   </td>
                   <td className="px-4 py-4">
                     <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700 capitalize">
-                      {org.plan.toLowerCase()}
+                      {org.plan?.toLowerCase() || "free"}
                     </span>
                   </td>
                   <td className="px-4 py-4">
@@ -266,7 +253,7 @@ export default function AdminPage() {
                       {org.status}
                     </span>
                   </td>
-                  <td className="px-4 py-4 text-sm text-gray-500">{formatDate(org.created_at)}</td>
+                  <td className="px-4 py-4 text-sm text-gray-500">{formatDate(org.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

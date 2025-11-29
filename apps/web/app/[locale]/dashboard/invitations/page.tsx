@@ -5,7 +5,7 @@ import { CardContainer } from "@/components/ui-v3/molecules/card-container"
 import { Button } from "@/components/ui-v3/atoms/button"
 import { useOrganization } from "@/contexts/organization"
 import { apiClient } from "@/lib/api/client"
-import { OrganizationRole, type OrganizationInvitation } from "@crocova/types"
+import { OrganizationRole, type OrganizationInvitationWithDetailsDto } from "@crocova/types"
 
 const statusColors = {
   PENDING: "bg-amber-100 text-amber-700",
@@ -30,7 +30,7 @@ const roleOptions: OrganizationRole[] = [
 export default function InvitationsPage() {
   const { currentOrganization, canManageMembers } = useOrganization()
 
-  const [invitations, setInvitations] = useState<OrganizationInvitation[]>([])
+  const [invitations, setInvitations] = useState<OrganizationInvitationWithDetailsDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [showInviteModal, setShowInviteModal] = useState(false)
   const [statusFilter, setStatusFilter] = useState<string>("all")
@@ -44,7 +44,8 @@ export default function InvitationsPage() {
 
   // Revoke modal state
   const [showRevokeModal, setShowRevokeModal] = useState(false)
-  const [revokingInvitation, setRevokingInvitation] = useState<OrganizationInvitation | null>(null)
+  const [revokingInvitation, setRevokingInvitation] =
+    useState<OrganizationInvitationWithDetailsDto | null>(null)
   const [isRevoking, setIsRevoking] = useState(false)
 
   const fetchInvitations = async () => {
@@ -103,7 +104,7 @@ export default function InvitationsPage() {
     }
   }
 
-  const openRevokeModal = (invitation: OrganizationInvitation) => {
+  const openRevokeModal = (invitation: OrganizationInvitationWithDetailsDto) => {
     setRevokingInvitation(invitation)
     setShowRevokeModal(true)
   }
@@ -132,7 +133,7 @@ export default function InvitationsPage() {
   const expiringCount = invitations.filter(
     (inv) =>
       inv.status === "PENDING" &&
-      new Date(inv.expires_at) < new Date(Date.now() + 3 * 24 * 60 * 60 * 1000)
+      new Date(inv.expiresAt) < new Date(Date.now() + 3 * 24 * 60 * 60 * 1000)
   ).length
 
   const formatDate = (date: Date | string) => {
@@ -242,14 +243,14 @@ export default function InvitationsPage() {
               {filteredInvitations.map((invitation) => {
                 const isExpiringSoon =
                   invitation.status === "PENDING" &&
-                  new Date(invitation.expires_at) < new Date(Date.now() + 3 * 24 * 60 * 60 * 1000)
+                  new Date(invitation.expiresAt) < new Date(Date.now() + 3 * 24 * 60 * 60 * 1000)
 
                 return (
                   <tr key={invitation.id} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="px-4 py-4">
                       <p className="font-medium text-gray-900">{invitation.email}</p>
                       <p className="text-xs text-gray-500">
-                        Sent {formatDate(invitation.created_at)}
+                        Sent {formatDate(invitation.createdAt)}
                       </p>
                     </td>
                     <td className="px-4 py-4">
@@ -274,12 +275,12 @@ export default function InvitationsPage() {
                       <p
                         className={`text-sm ${isExpiringSoon ? "font-medium text-amber-600" : "text-gray-500"}`}
                       >
-                        {formatDate(invitation.expires_at)}
+                        {formatDate(invitation.expiresAt)}
                       </p>
                       {isExpiringSoon && <p className="text-xs text-amber-600">Expiring soon</p>}
                     </td>
                     <td className="px-4 py-4 text-sm text-gray-500">
-                      {invitation.users?.name || invitation.users?.email || "Unknown"}
+                      {invitation.inviter?.name || invitation.inviter?.email || "Unknown"}
                     </td>
                     {canManageMembers && (
                       <td className="px-4 py-4 text-right">

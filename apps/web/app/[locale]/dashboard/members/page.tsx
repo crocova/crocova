@@ -8,7 +8,7 @@ import { Avatar } from "@/components/ui-v3/atoms/avatar"
 import { useOrganization } from "@/contexts/organization"
 import { useAuth } from "@/contexts/auth"
 import { apiClient } from "@/lib/api/client"
-import { OrganizationRole, type OrganizationMember } from "@crocova/types"
+import { OrganizationRole, type OrganizationMemberWithUserDto } from "@crocova/types"
 import Link from "next/link"
 
 const roleColors = {
@@ -35,13 +35,13 @@ export default function MembersPage() {
   const params = useParams()
   const locale = (params?.locale as string) || "en"
 
-  const [members, setMembers] = useState<OrganizationMember[]>([])
+  const [members, setMembers] = useState<OrganizationMemberWithUserDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [roleFilter, setRoleFilter] = useState<string>("all")
 
   // Edit member state
-  const [editingMember, setEditingMember] = useState<OrganizationMember | null>(null)
+  const [editingMember, setEditingMember] = useState<OrganizationMemberWithUserDto | null>(null)
   const [newRole, setNewRole] = useState<OrganizationRole>(OrganizationRole.MEMBER)
   const [isUpdating, setIsUpdating] = useState(false)
 

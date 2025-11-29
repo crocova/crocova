@@ -1,24 +1,27 @@
 import type {
-  AuthTokens,
-  User,
+  AuthTokensDto,
+  UserDto,
   CreateInvitationDto,
-  Invitation,
+  InvitationDto,
   UpdateUserDto,
   ValidateInvitationDto,
-  Organization,
-  OrganizationMember,
-  OrganizationInvitation,
+  OrganizationDto,
+  OrganizationMemberWithUserDto,
+  OrganizationInvitationWithDetailsDto,
   OrganizationRole,
-  Team,
-  TeamMember,
+  TeamWithDetailsDto,
+  TeamWithMembersDto,
+  TeamMemberWithUserDto,
   TeamRole,
   CreateOrganizationDto,
   UpdateOrganizationDto,
   CreateTeamDto,
   UpdateTeamDto,
-  CreateOrgInvitationDto,
-  AdminStats,
-  CreateOrgWithOwnerDto,
+  CreateOrganizationInvitationDto,
+  AdminStatsDto,
+  AdminOrganizationDto,
+  CreateOrganizationWithOwnerDto,
+  CreateOrganizationWithOwnerResponseDto,
 } from "@crocova/types"
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
@@ -79,7 +82,7 @@ class ApiClient {
     return response.json()
   }
 
-  setTokens(tokens: AuthTokens) {
+  setTokens(tokens: AuthTokensDto) {
     this.accessToken = tokens.accessToken
     this.refreshToken = tokens.refreshToken
 
@@ -116,7 +119,7 @@ class ApiClient {
         return false
       }
 
-      const tokens: AuthTokens = await response.json()
+      const tokens: AuthTokensDto = await response.json()
       this.setTokens(tokens)
       return true
     } catch {
@@ -137,12 +140,12 @@ class ApiClient {
     }
   }
 
-  async getProfile(): Promise<User> {
-    return this.request<User>("/auth/profile")
+  async getProfile(): Promise<UserDto> {
+    return this.request<UserDto>("/auth/profile")
   }
 
-  async validateSession(sessionToken: string): Promise<{ user: User }> {
-    return this.request<{ user: User }>("/auth/session", {
+  async validateSession(sessionToken: string): Promise<{ user: UserDto }> {
+    return this.request<{ user: UserDto }>("/auth/session", {
       method: "POST",
       body: JSON.stringify({ sessionToken }),
     })
@@ -156,16 +159,16 @@ class ApiClient {
   }
 
   // User endpoints
-  async getUsers(): Promise<User[]> {
-    return this.request<User[]>("/users")
+  async getUsers(): Promise<UserDto[]> {
+    return this.request<UserDto[]>("/users")
   }
 
-  async getUser(id: string): Promise<User> {
-    return this.request<User>(`/users/${id}`)
+  async getUser(id: string): Promise<UserDto> {
+    return this.request<UserDto>(`/users/${id}`)
   }
 
-  async updateUser(id: string, data: UpdateUserDto): Promise<User> {
-    return this.request<User>(`/users/${id}`, {
+  async updateUser(id: string, data: UpdateUserDto): Promise<UserDto> {
+    return this.request<UserDto>(`/users/${id}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     })
@@ -178,19 +181,19 @@ class ApiClient {
   }
 
   // Invitation endpoints
-  async createInvitation(data: CreateInvitationDto): Promise<Invitation> {
-    return this.request<Invitation>("/invitations", {
+  async createInvitation(data: CreateInvitationDto): Promise<InvitationDto> {
+    return this.request<InvitationDto>("/invitations", {
       method: "POST",
       body: JSON.stringify(data),
     })
   }
 
-  async getInvitations(): Promise<Invitation[]> {
-    return this.request<Invitation[]>("/invitations")
+  async getInvitations(): Promise<InvitationDto[]> {
+    return this.request<InvitationDto[]>("/invitations")
   }
 
-  async acceptInvitation(token: string): Promise<Invitation> {
-    return this.request<Invitation>(`/invitations/${token}/accept`, {
+  async acceptInvitation(token: string): Promise<InvitationDto> {
+    return this.request<InvitationDto>(`/invitations/${token}/accept`, {
       method: "POST",
     })
   }
@@ -201,8 +204,8 @@ class ApiClient {
     })
   }
 
-  async resendInvitation(id: string): Promise<Invitation> {
-    return this.request<Invitation>(`/invitations/${id}/resend`, {
+  async resendInvitation(id: string): Promise<InvitationDto> {
+    return this.request<InvitationDto>(`/invitations/${id}/resend`, {
       method: "PATCH",
     })
   }
@@ -224,7 +227,7 @@ class ApiClient {
 
   async handleOAuthCallback(
     params: URLSearchParams
-  ): Promise<{ accessToken: string; refreshToken: string; user: User } | null> {
+  ): Promise<{ accessToken: string; refreshToken: string; user: UserDto } | null> {
     const accessToken = params.get("accessToken")
     const refreshToken = params.get("refreshToken")
 
@@ -248,31 +251,31 @@ class ApiClient {
   // Organization endpoints
   // ========================================
 
-  async getMyOrganizations(): Promise<(Organization & { userRole: OrganizationRole })[]> {
-    return this.request<(Organization & { userRole: OrganizationRole })[]>("/organizations/my")
+  async getMyOrganizations(): Promise<(OrganizationDto & { userRole: OrganizationRole })[]> {
+    return this.request<(OrganizationDto & { userRole: OrganizationRole })[]>("/organizations/my")
   }
 
-  async getCurrentOrganization(): Promise<Organization | null> {
+  async getCurrentOrganization(): Promise<OrganizationDto | null> {
     try {
-      return await this.request<Organization>("/organizations/current")
+      return await this.request<OrganizationDto>("/organizations/current")
     } catch {
       return null
     }
   }
 
-  async getOrganization(id: string): Promise<Organization> {
-    return this.request<Organization>(`/organizations/${id}`)
+  async getOrganization(id: string): Promise<OrganizationDto> {
+    return this.request<OrganizationDto>(`/organizations/${id}`)
   }
 
-  async createOrganization(data: CreateOrganizationDto): Promise<Organization> {
-    return this.request<Organization>("/organizations", {
+  async createOrganization(data: CreateOrganizationDto): Promise<OrganizationDto> {
+    return this.request<OrganizationDto>("/organizations", {
       method: "POST",
       body: JSON.stringify(data),
     })
   }
 
-  async updateOrganization(id: string, data: UpdateOrganizationDto): Promise<Organization> {
-    return this.request<Organization>(`/organizations/${id}`, {
+  async updateOrganization(id: string, data: UpdateOrganizationDto): Promise<OrganizationDto> {
+    return this.request<OrganizationDto>(`/organizations/${id}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     })
@@ -299,15 +302,15 @@ class ApiClient {
   // Organization Members endpoints
   // ========================================
 
-  async getOrganizationMembers(organizationId: string): Promise<OrganizationMember[]> {
-    return this.request<OrganizationMember[]>(`/organizations/${organizationId}/members`)
+  async getOrganizationMembers(organizationId: string): Promise<OrganizationMemberWithUserDto[]> {
+    return this.request<OrganizationMemberWithUserDto[]>(`/organizations/${organizationId}/members`)
   }
 
   async addOrganizationMember(
     organizationId: string,
     data: { userId: string; role?: OrganizationRole }
-  ): Promise<OrganizationMember> {
-    return this.request<OrganizationMember>(`/organizations/${organizationId}/members`, {
+  ): Promise<OrganizationMemberWithUserDto> {
+    return this.request<OrganizationMemberWithUserDto>(`/organizations/${organizationId}/members`, {
       method: "POST",
       body: JSON.stringify(data),
     })
@@ -317,11 +320,14 @@ class ApiClient {
     organizationId: string,
     userId: string,
     data: { role?: OrganizationRole }
-  ): Promise<OrganizationMember> {
-    return this.request<OrganizationMember>(`/organizations/${organizationId}/members/${userId}`, {
-      method: "PATCH",
-      body: JSON.stringify(data),
-    })
+  ): Promise<OrganizationMemberWithUserDto> {
+    return this.request<OrganizationMemberWithUserDto>(
+      `/organizations/${organizationId}/members/${userId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }
+    )
   }
 
   async removeOrganizationMember(
@@ -346,25 +352,32 @@ class ApiClient {
   // Organization Invitations endpoints
   // ========================================
 
-  async getOrganizationInvitations(organizationId: string): Promise<OrganizationInvitation[]> {
-    return this.request<OrganizationInvitation[]>(`/organizations/${organizationId}/invitations`)
+  async getOrganizationInvitations(
+    organizationId: string
+  ): Promise<OrganizationInvitationWithDetailsDto[]> {
+    return this.request<OrganizationInvitationWithDetailsDto[]>(
+      `/organizations/${organizationId}/invitations`
+    )
   }
 
   async createOrganizationInvitation(
     organizationId: string,
-    data: CreateOrgInvitationDto
-  ): Promise<OrganizationInvitation> {
-    return this.request<OrganizationInvitation>(`/organizations/${organizationId}/invitations`, {
-      method: "POST",
-      body: JSON.stringify(data),
-    })
+    data: CreateOrganizationInvitationDto
+  ): Promise<OrganizationInvitationWithDetailsDto> {
+    return this.request<OrganizationInvitationWithDetailsDto>(
+      `/organizations/${organizationId}/invitations`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      }
+    )
   }
 
   async resendOrganizationInvitation(
     organizationId: string,
     invitationId: string
-  ): Promise<OrganizationInvitation> {
-    return this.request<OrganizationInvitation>(
+  ): Promise<OrganizationInvitationWithDetailsDto> {
+    return this.request<OrganizationInvitationWithDetailsDto>(
       `/organizations/${organizationId}/invitations/${invitationId}/resend`,
       {
         method: "POST",
@@ -398,35 +411,40 @@ class ApiClient {
     return this.request(`/organization-invitations/${token}/validate`)
   }
 
-  async acceptOrganizationInvitation(token: string): Promise<OrganizationMember> {
-    return this.request<OrganizationMember>(`/organization-invitations/${token}/accept`, {
-      method: "POST",
-    })
+  async acceptOrganizationInvitation(token: string): Promise<OrganizationMemberWithUserDto> {
+    return this.request<OrganizationMemberWithUserDto>(
+      `/organization-invitations/${token}/accept`,
+      {
+        method: "POST",
+      }
+    )
   }
 
   // ========================================
   // Team endpoints
   // ========================================
 
-  async getTeams(organizationId: string): Promise<Team[]> {
-    return this.request<Team[]>(`/organizations/${organizationId}/teams`)
+  async getTeams(organizationId: string): Promise<TeamWithDetailsDto[]> {
+    return this.request<TeamWithDetailsDto[]>(`/organizations/${organizationId}/teams`)
   }
 
-  async getTeam(organizationId: string, teamId: string): Promise<Team & { members: TeamMember[] }> {
-    return this.request<Team & { members: TeamMember[] }>(
-      `/organizations/${organizationId}/teams/${teamId}`
-    )
+  async getTeam(organizationId: string, teamId: string): Promise<TeamWithMembersDto> {
+    return this.request<TeamWithMembersDto>(`/organizations/${organizationId}/teams/${teamId}`)
   }
 
-  async createTeam(organizationId: string, data: CreateTeamDto): Promise<Team> {
-    return this.request<Team>(`/organizations/${organizationId}/teams`, {
+  async createTeam(organizationId: string, data: CreateTeamDto): Promise<TeamWithDetailsDto> {
+    return this.request<TeamWithDetailsDto>(`/organizations/${organizationId}/teams`, {
       method: "POST",
       body: JSON.stringify(data),
     })
   }
 
-  async updateTeam(organizationId: string, teamId: string, data: UpdateTeamDto): Promise<Team> {
-    return this.request<Team>(`/organizations/${organizationId}/teams/${teamId}`, {
+  async updateTeam(
+    organizationId: string,
+    teamId: string,
+    data: UpdateTeamDto
+  ): Promise<TeamWithDetailsDto> {
+    return this.request<TeamWithDetailsDto>(`/organizations/${organizationId}/teams/${teamId}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     })
@@ -442,15 +460,15 @@ class ApiClient {
   // Team Members endpoints
   // ========================================
 
-  async getTeamMembers(teamId: string): Promise<TeamMember[]> {
-    return this.request<TeamMember[]>(`/teams/${teamId}/members`)
+  async getTeamMembers(teamId: string): Promise<TeamMemberWithUserDto[]> {
+    return this.request<TeamMemberWithUserDto[]>(`/teams/${teamId}/members`)
   }
 
   async addTeamMember(
     teamId: string,
     data: { userId: string; role?: TeamRole }
-  ): Promise<TeamMember> {
-    return this.request<TeamMember>(`/teams/${teamId}/members`, {
+  ): Promise<TeamMemberWithUserDto> {
+    return this.request<TeamMemberWithUserDto>(`/teams/${teamId}/members`, {
       method: "POST",
       body: JSON.stringify(data),
     })
@@ -460,8 +478,8 @@ class ApiClient {
     teamId: string,
     userId: string,
     data: { role?: TeamRole }
-  ): Promise<TeamMember> {
-    return this.request<TeamMember>(`/teams/${teamId}/members/${userId}`, {
+  ): Promise<TeamMemberWithUserDto> {
+    return this.request<TeamMemberWithUserDto>(`/teams/${teamId}/members/${userId}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     })
@@ -477,21 +495,18 @@ class ApiClient {
   // Admin endpoints (Superadmin only)
   // ========================================
 
-  async getAdminStats(): Promise<AdminStats> {
-    return this.request<AdminStats>("/admin/stats")
+  async getAdminStats(): Promise<AdminStatsDto> {
+    return this.request<AdminStatsDto>("/admin/stats")
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async getAdminOrganizations(): Promise<any[]> {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return this.request<any[]>("/admin/organizations")
+  async getAdminOrganizations(): Promise<AdminOrganizationDto[]> {
+    return this.request<AdminOrganizationDto[]>("/admin/organizations")
   }
 
-  async createOrganizationWithOwner(data: CreateOrgWithOwnerDto): Promise<{
-    organization: { id: string; name: string; slug: string; status: string; created_at: Date }
-    owner: { id: string; name: string | null; email: string }
-  }> {
-    return this.request("/admin/organizations", {
+  async createOrganizationWithOwner(
+    data: CreateOrganizationWithOwnerDto
+  ): Promise<CreateOrganizationWithOwnerResponseDto> {
+    return this.request<CreateOrganizationWithOwnerResponseDto>("/admin/organizations", {
       method: "POST",
       body: JSON.stringify(data),
     })

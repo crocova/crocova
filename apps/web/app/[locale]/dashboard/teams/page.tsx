@@ -6,11 +6,11 @@ import { Button } from "@/components/ui-v3/atoms/button"
 import { Avatar } from "@/components/ui-v3/atoms/avatar"
 import { useOrganization } from "@/contexts/organization"
 import { apiClient } from "@/lib/api/client"
-import type { Team } from "@crocova/types"
+import type { TeamWithDetailsDto } from "@crocova/types"
 
 export default function TeamsPage() {
   const { currentOrganization, canManageTeams } = useOrganization()
-  const [teams, setTeams] = useState<Team[]>([])
+  const [teams, setTeams] = useState<TeamWithDetailsDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [newTeamName, setNewTeamName] = useState("")

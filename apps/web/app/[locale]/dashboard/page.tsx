@@ -8,7 +8,7 @@ import { Button } from "@/components/ui-v3/atoms/button"
 import { apiClient } from "@/lib/api/client"
 import { useParams } from "next/navigation"
 import Link from "next/link"
-import type { Team } from "@crocova/types"
+import type { TeamWithDetailsDto } from "@crocova/types"
 
 // Icons
 const UsersIcon = () => (
@@ -61,7 +61,7 @@ export default function DashboardPage() {
     activeTeams: 0,
     pendingInvitations: 0,
   })
-  const [teams, setTeams] = useState<Team[]>([])
+  const [teams, setTeams] = useState<TeamWithDetailsDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {

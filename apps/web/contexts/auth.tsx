@@ -2,11 +2,11 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import type { User } from "@crocova/types"
+import type { UserDto } from "@crocova/types"
 import { apiClient } from "@/lib/api/client"
 
 interface AuthContextType {
-  user: User | null
+  user: UserDto | null
   isLoading: boolean
   error: string | null
   logout: () => Promise<void>
@@ -17,7 +17,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useState<UserDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()

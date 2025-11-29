@@ -2,6 +2,20 @@
   "name": "@crocova/api",
   "version": "1.3.0",
   "private": true,
+  "exports": {
+    "./types": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js",
+      "require": "./dist/types/index.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "types": [
+        "./dist/types/index.d.ts"
+      ]
+    }
+  },
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",
@@ -25,7 +39,6 @@
     "db:seed": "prisma db seed"
   },
   "dependencies": {
-    "@crocova/types": "workspace:*",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^3.3.0",
     "@nestjs/core": "^11.0.0",

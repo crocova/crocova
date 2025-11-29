@@ -1,15 +1,15 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react"
-import type { Organization, OrganizationRole } from "@crocova/types"
+import type { OrganizationDto, OrganizationRole } from "@crocova/types"
 import { apiClient } from "@/lib/api/client"
 import { useAuth } from "./auth"
 
 interface OrganizationContextType {
   // Current organization
-  currentOrganization: Organization | null
+  currentOrganization: OrganizationDto | null
   // All organizations the user belongs to
-  organizations: (Organization & { userRole: OrganizationRole })[]
+  organizations: (OrganizationDto & { userRole: OrganizationRole })[]
   // Current user's role in the current organization
   currentRole: OrganizationRole | null
   // Loading states
@@ -19,7 +19,7 @@ interface OrganizationContextType {
   error: string | null
   // Actions
   switchOrganization: (organizationId: string) => Promise<void>
-  createOrganization: (name: string, description?: string) => Promise<Organization>
+  createOrganization: (name: string, description?: string) => Promise<OrganizationDto>
   refreshOrganization: () => Promise<void>
   refreshOrganizations: () => Promise<void>
   // Helpers
@@ -34,9 +34,9 @@ const OrganizationContext = createContext<OrganizationContextType | undefined>(u
 export function OrganizationProvider({ children }: { children: React.ReactNode }) {
   const { user, isLoading: authLoading } = useAuth()
 
-  const [currentOrganization, setCurrentOrganization] = useState<Organization | null>(null)
+  const [currentOrganization, setCurrentOrganization] = useState<OrganizationDto | null>(null)
   const [organizations, setOrganizations] = useState<
-    (Organization & { userRole: OrganizationRole })[]
+    (OrganizationDto & { userRole: OrganizationRole })[]
   >([])
   const [isLoading, setIsLoading] = useState(true)
   const [isInitialized, setIsInitialized] = useState(false)
