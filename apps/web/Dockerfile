@@ -26,8 +26,8 @@ COPY apps/api/prisma ./apps/api/prisma/
 # Install ALL dependencies (including devDependencies for build tools like turbo)
 RUN pnpm install --frozen-lockfile
 
-# Generate Prisma client (schema is at apps/api/prisma/schema.prisma)
-RUN npx prisma generate --schema=./apps/api/prisma/schema.prisma
+# Generate Prisma client (use pnpm exec to use the installed version, not latest)
+RUN pnpm exec prisma generate --schema=./apps/api/prisma/schema.prisma
 
 # Copy source code
 COPY . .
