@@ -1,0 +1,251 @@
+"use client"
+
+import { OrganizationRole, type OrganizationMemberWithUserDto } from "@crocova/types"
+
+import { Avatar } from "../atoms/avatar"
+import { Badge } from "../atoms/badge"
+import { Button } from "../atoms/button"
+import { PlusIcon, UsersIcon } from "../atoms/icons"
+import { Input } from "../atoms/input"
+import { Select } from "../atoms/select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../atoms/table"
+import { CardContainer } from "../molecules/card-container"
+import { EmptyState } from "../molecules/empty-state"
+import { FormField } from "../molecules/form-field"
+import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
+import { Modal, ModalFooter } from "../molecules/modal"
+import { PageHeader } from "../molecules/page-header"
+
+const roleOptions = [
+  { value: OrganizationRole.ADMIN, label: "ADMIN" },
+  { value: OrganizationRole.MEMBER, label: "MEMBER" },
+  { value: OrganizationRole.VIEWER, label: "VIEWER" },
+]
+
+const roleFilterOptions = [
+  { value: "all", label: "All Roles" },
+  { value: "OWNER", label: "Owner" },
+  { value: "ADMIN", label: "Admin" },
+  { value: "MEMBER", label: "Member" },
+  { value: "VIEWER", label: "Viewer" },
+]
+
+interface MembersTemplateProps {
+  // Data
+  members: OrganizationMemberWithUserDto[]
+  filteredMembers: OrganizationMemberWithUserDto[]
+  currentUserId: string | undefined
+
+  // State
+  isLoading: boolean
+  searchQuery: string
+  roleFilter: string
+  canManageMembers: boolean
+  isOwner: boolean
+
+  // Edit modal state
+  editingMember: OrganizationMemberWithUserDto | null
+  newRole: OrganizationRole
+  isUpdating: boolean
+
+  // Handlers
+  onSearchChange: (value: string) => void
+  onRoleFilterChange: (value: string) => void
+  onInviteClick: () => void
+  onEditMember: (member: OrganizationMemberWithUserDto) => void
+  onCloseEditModal: () => void
+  onNewRoleChange: (role: OrganizationRole) => void
+  onUpdateRole: () => void
+  onRemoveMember: (userId: string) => void
+}
+
+export function MembersTemplate({
+  members: _members,
+  filteredMembers,
+  currentUserId,
+  isLoading,
+  searchQuery,
+  roleFilter,
+  canManageMembers,
+  isOwner,
+  editingMember,
+  newRole,
+  isUpdating,
+  onSearchChange,
+  onRoleFilterChange,
+  onInviteClick,
+  onEditMember,
+  onCloseEditModal,
+  onNewRoleChange,
+  onUpdateRole,
+  onRemoveMember,
+}: MembersTemplateProps) {
+  const formatDate = (date: Date | string) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    })
+  }
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="p-8">
+        <PageHeaderSkeleton />
+        <LoadingSkeleton variant="table" count={5} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="p-8">
+      {/* Header */}
+      <PageHeader
+        title="Members"
+        subtitle="Manage organization members and their roles"
+        actions={
+          canManageMembers && (
+            <Button onClick={onInviteClick}>
+              <PlusIcon size="sm" className="mr-2" />
+              Invite Member
+            </Button>
+          )
+        }
+      />
+
+      {/* Filters */}
+      <div className="mb-6 flex flex-wrap items-center gap-4">
+        <div className="min-w-[200px] flex-1">
+          <Input
+            type="text"
+            placeholder="Search by name or email..."
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+          />
+        </div>
+        <Select
+          options={roleFilterOptions}
+          value={roleFilter}
+          onChange={(e) => onRoleFilterChange(e.target.value)}
+          className="w-auto"
+        />
+      </div>
+
+      {/* Members Table */}
+      <CardContainer padding="sm" shadow="sm">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-b border-gray-200">
+                <TableHead>Member</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Joined</TableHead>
+                {canManageMembers && <TableHead align="right">Actions</TableHead>}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredMembers.map((member) => (
+                <TableRow key={member.id} className="border-b border-gray-100 hover:bg-gray-50">
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar
+                        src={member.user?.image}
+                        fallback={member.user?.name?.[0] || member.user?.email?.[0] || "?"}
+                        size="sm"
+                      />
+                      <div>
+                        <p className="font-medium text-gray-900">
+                          {member.user?.name || "Unknown"}
+                          {member.userId === currentUserId && (
+                            <span className="ml-2 text-xs text-gray-500">(You)</span>
+                          )}
+                        </p>
+                        <p className="text-sm text-gray-500">{member.user?.email}</p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={member.role as "OWNER" | "ADMIN" | "MEMBER" | "VIEWER"}>
+                      {member.role}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={member.status as "ACTIVE" | "SUSPENDED"}>{member.status}</Badge>
+                  </TableCell>
+                  <TableCell className="text-sm text-gray-500">
+                    {formatDate(member.joinedAt)}
+                  </TableCell>
+                  {canManageMembers && (
+                    <TableCell align="right">
+                      <div className="flex items-center justify-end gap-2">
+                        {member.role !== "OWNER" && member.userId !== currentUserId && isOwner && (
+                          <Button variant="ghost" size="sm" onClick={() => onEditMember(member)}>
+                            Edit
+                          </Button>
+                        )}
+                        {member.role !== "OWNER" && member.userId !== currentUserId && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-red-600 hover:bg-red-50"
+                            onClick={() => onRemoveMember(member.userId)}
+                          >
+                            Remove
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+
+        {filteredMembers.length === 0 && (
+          <EmptyState icon={<UsersIcon size="lg" />} title="No members found" />
+        )}
+      </CardContainer>
+
+      {/* Edit Member Modal */}
+      <Modal isOpen={!!editingMember} onClose={onCloseEditModal} title="Edit Member Role" size="md">
+        {editingMember && (
+          <>
+            <div className="mb-6">
+              <div className="flex items-center gap-3">
+                <Avatar
+                  src={editingMember.user?.image}
+                  fallback={editingMember.user?.name?.[0] || "?"}
+                  size="md"
+                />
+                <div>
+                  <p className="font-medium text-gray-900">{editingMember.user?.name}</p>
+                  <p className="text-sm text-gray-500">{editingMember.user?.email}</p>
+                </div>
+              </div>
+            </div>
+
+            <FormField label="Role">
+              <Select
+                options={roleOptions}
+                value={newRole}
+                onChange={(e) => onNewRoleChange(e.target.value as OrganizationRole)}
+              />
+            </FormField>
+
+            <ModalFooter>
+              <Button variant="outline" onClick={onCloseEditModal} disabled={isUpdating}>
+                Cancel
+              </Button>
+              <Button onClick={onUpdateRole} disabled={isUpdating}>
+                {isUpdating ? "Saving..." : "Save Changes"}
+              </Button>
+            </ModalFooter>
+          </>
+        )}
+      </Modal>
+    </div>
+  )
+}

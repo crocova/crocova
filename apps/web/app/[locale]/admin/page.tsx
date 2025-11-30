@@ -8,9 +8,30 @@ import type {
   CreateOrganizationWithOwnerDto,
 } from "@crocova/types"
 
+import { Badge } from "@/components/ui-v3/atoms/badge"
 import { Button } from "@/components/ui-v3/atoms/button"
+import { CheckIcon, PlusIcon, UsersIcon } from "@/components/ui-v3/atoms/icons"
+import { Input } from "@/components/ui-v3/atoms/input"
 import { CardContainer } from "@/components/ui-v3/molecules/card-container"
+import { FormField } from "@/components/ui-v3/molecules/form-field"
+import { LoadingSkeleton, PageHeaderSkeleton } from "@/components/ui-v3/molecules/loading-skeleton"
+import { Modal, ModalFooter } from "@/components/ui-v3/molecules/modal"
+import { PageHeader } from "@/components/ui-v3/molecules/page-header"
 import { apiClient } from "@/lib/api/client"
+
+// Building icon for organizations
+function BuildingIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+      />
+    </svg>
+  )
+}
 
 export default function AdminPage() {
   const [stats, setStats] = useState<AdminStatsDto | null>(null)
@@ -75,6 +96,11 @@ export default function AdminPage() {
     }
   }
 
+  const handleCloseModal = () => {
+    setShowCreateModal(false)
+    setError(null)
+  }
+
   const formatDate = (date: Date | string) => {
     return new Date(date).toLocaleDateString("en-US", {
       month: "short",
@@ -87,15 +113,13 @@ export default function AdminPage() {
   if (isLoading) {
     return (
       <div className="p-8">
-        <div className="mb-8">
-          <div className="h-8 w-48 animate-pulse rounded bg-gray-200" />
-          <div className="mt-2 h-4 w-64 animate-pulse rounded bg-gray-200" />
-        </div>
-        <div className="grid gap-6 md:grid-cols-3">
+        <PageHeaderSkeleton />
+        <div className="mb-8 grid gap-6 md:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-32 animate-pulse rounded-2xl bg-gray-200" />
           ))}
         </div>
+        <LoadingSkeleton variant="card" count={1} />
       </div>
     )
   }
@@ -103,18 +127,16 @@ export default function AdminPage() {
   return (
     <div className="p-8">
       {/* Header */}
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-primary text-3xl font-bold text-gray-900">Platform Admin</h1>
-          <p className="mt-1 text-gray-600">Manage organizations and users across the platform</p>
-        </div>
-        <Button onClick={() => setShowCreateModal(true)}>
-          <svg className="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          Create Organization
-        </Button>
-      </div>
+      <PageHeader
+        title="Platform Admin"
+        subtitle="Manage organizations and users across the platform"
+        actions={
+          <Button onClick={() => setShowCreateModal(true)}>
+            <PlusIcon size="sm" className="mr-2" />
+            Create Organization
+          </Button>
+        }
+      />
 
       {/* Success/Error Messages */}
       {success && (
@@ -127,19 +149,7 @@ export default function AdminPage() {
         <CardContainer padding="md" shadow="sm">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100">
-              <svg
-                className="h-6 w-6 text-[#a800b7]"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                />
-              </svg>
+              <BuildingIcon className="h-6 w-6 text-[#a800b7]" />
             </div>
             <div>
               <p className="text-sm text-gray-500">Total Organizations</p>
@@ -151,19 +161,7 @@ export default function AdminPage() {
         <CardContainer padding="md" shadow="sm">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
-              <svg
-                className="h-6 w-6 text-blue-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-                />
-              </svg>
+              <UsersIcon size="md" className="text-blue-600" />
             </div>
             <div>
               <p className="text-sm text-gray-500">Total Users</p>
@@ -175,19 +173,7 @@ export default function AdminPage() {
         <CardContainer padding="md" shadow="sm">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
-              <svg
-                className="h-6 w-6 text-green-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+              <CheckIcon size="md" className="text-green-600" />
             </div>
             <div>
               <p className="text-sm text-gray-500">Active Users</p>
@@ -240,20 +226,12 @@ export default function AdminPage() {
                     <p className="text-sm text-gray-900">{org.memberCount}</p>
                   </td>
                   <td className="px-4 py-4">
-                    <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700 capitalize">
-                      {org.plan?.toLowerCase() || "free"}
-                    </span>
+                    <Badge variant="neutral">{org.plan?.toLowerCase() || "free"}</Badge>
                   </td>
                   <td className="px-4 py-4">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        org.status === "ACTIVE"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-700"
-                      }`}
-                    >
+                    <Badge variant={org.status === "ACTIVE" ? "ACTIVE" : "neutral"}>
                       {org.status}
-                    </span>
+                    </Badge>
                   </td>
                   <td className="px-4 py-4 text-sm text-gray-500">{formatDate(org.createdAt)}</td>
                 </tr>
@@ -264,19 +242,7 @@ export default function AdminPage() {
 
         {organizations.length === 0 && (
           <div className="py-12 text-center">
-            <svg
-              className="mx-auto h-12 w-12 text-gray-400"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-              />
-            </svg>
+            <BuildingIcon className="mx-auto h-12 w-12 text-gray-400" />
             <p className="mt-4 text-gray-500">No organizations yet</p>
             <Button className="mt-4" onClick={() => setShowCreateModal(true)}>
               Create your first organization
@@ -286,101 +252,64 @@ export default function AdminPage() {
       </CardContainer>
 
       {/* Create Organization Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <CardContainer padding="lg" shadow="xl" className="w-full max-w-md">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-gray-900">Create Organization</h2>
-              <button
-                onClick={() => {
-                  setShowCreateModal(false)
-                  setError(null)
-                }}
-                className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-              >
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div>
+      <Modal
+        isOpen={showCreateModal}
+        onClose={handleCloseModal}
+        title="Create Organization"
+        size="md"
+      >
+        <form onSubmit={handleCreateOrganization}>
+          <div className="space-y-4">
+            <FormField label="Organization Name" required>
+              <Input
+                type="text"
+                value={orgName}
+                onChange={(e) => setOrgName(e.target.value)}
+                placeholder="Acme Corporation"
+                required
+              />
+            </FormField>
+            <FormField label="Owner Email" required>
+              <Input
+                type="email"
+                value={ownerEmail}
+                onChange={(e) => setOwnerEmail(e.target.value)}
+                placeholder="owner@example.com"
+                required
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                The owner will be created if they don&apos;t exist
+              </p>
+            </FormField>
+            <FormField label="Owner Name (optional)">
+              <Input
+                type="text"
+                value={ownerName}
+                onChange={(e) => setOwnerName(e.target.value)}
+                placeholder="John Doe"
+              />
+            </FormField>
+          </div>
 
-            <form onSubmit={handleCreateOrganization}>
-              <div className="space-y-4">
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
-                    Organization Name
-                  </label>
-                  <input
-                    type="text"
-                    value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
-                    placeholder="Acme Corporation"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#a800b7] focus:ring-1 focus:ring-[#a800b7] focus:outline-none"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
-                    Owner Email
-                  </label>
-                  <input
-                    type="email"
-                    value={ownerEmail}
-                    onChange={(e) => setOwnerEmail(e.target.value)}
-                    placeholder="owner@example.com"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#a800b7] focus:ring-1 focus:ring-[#a800b7] focus:outline-none"
-                    required
-                  />
-                  <p className="mt-1 text-xs text-gray-500">
-                    The owner will be created if they don&apos;t exist
-                  </p>
-                </div>
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
-                    Owner Name (optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={ownerName}
-                    onChange={(e) => setOwnerName(e.target.value)}
-                    placeholder="John Doe"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#a800b7] focus:ring-1 focus:ring-[#a800b7] focus:outline-none"
-                  />
-                </div>
-              </div>
+          {error && (
+            <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</div>
+          )}
 
-              {error && (
-                <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</div>
-              )}
-
-              <div className="mt-6 flex justify-end gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setShowCreateModal(false)
-                    setError(null)
-                  }}
-                  disabled={isCreating}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={isCreating || !orgName.trim() || !ownerEmail.trim()}
-                >
-                  {isCreating ? "Creating..." : "Create Organization"}
-                </Button>
-              </div>
-            </form>
-          </CardContainer>
-        </div>
-      )}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleCloseModal}
+              disabled={isCreating}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isCreating || !orgName.trim() || !ownerEmail.trim()}>
+              {isCreating ? "Creating..." : "Create Organization"}
+            </Button>
+          </ModalFooter>
+        </form>
+      </Modal>
     </div>
   )
 }

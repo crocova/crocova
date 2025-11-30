@@ -3,6 +3,7 @@
 import Link from "next/link"
 
 import { Button } from "../atoms/button"
+import { Heading } from "../atoms/heading"
 import { Logo } from "../atoms/logo"
 import { CardContainer } from "../molecules/card-container"
 import { PageHeader } from "../organisms/page-header"
@@ -31,7 +32,9 @@ export function ErrorPage({ errorType, errorMessages, translations, locale }: Er
             <Logo size="lg" />
 
             <div className="space-y-2">
-              <h1 className="font-primary text-2xl font-bold text-red-600">{translations.title}</h1>
+              <Heading level={1} size="xl" className="text-red-600">
+                {translations.title}
+              </Heading>
               <p className="font-secondary text-sm text-gray-700">{errorMessage}</p>
             </div>
 

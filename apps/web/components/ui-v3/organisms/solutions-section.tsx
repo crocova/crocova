@@ -1,3 +1,4 @@
+import { Section } from "../atoms/semantic"
 import { IconCard } from "../molecules/icon-card"
 import { SectionHeader } from "../molecules/section-header"
 
@@ -15,7 +16,7 @@ interface SolutionsSectionProps {
 
 export function SolutionsSection({ title, subtitle, solutions }: SolutionsSectionProps) {
   return (
-    <section className="bg-gradient-to-b from-purple-50/40 to-white py-32">
+    <Section padding="xl" bg="gradient">
       <div className="mx-auto max-w-7xl px-8">
         <SectionHeader title={title} subtitle={subtitle} />
         <div className="mt-16 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-16">
@@ -30,6 +31,6 @@ export function SolutionsSection({ title, subtitle, solutions }: SolutionsSectio
           ))}
         </div>
       </div>
-    </section>
+    </Section>
   )
 }

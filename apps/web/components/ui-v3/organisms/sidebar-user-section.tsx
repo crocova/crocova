@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/auth"
 import { cn } from "@/lib/utils"
 
 import { Avatar } from "../atoms/avatar"
+import { Button } from "../atoms/button"
 
 interface SidebarUserSectionProps {
   collapsed?: boolean
@@ -27,12 +28,14 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
         {!collapsed && (
           <div className="flex-1 overflow-hidden">
             <p className="truncate text-sm font-medium text-gray-900">{user.name || "User"}</p>
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={logout}
-              className="text-xs text-gray-500 transition-colors hover:text-gray-700"
+              className="h-auto p-0 text-xs text-gray-500 transition-colors hover:bg-transparent hover:text-gray-700"
             >
               Sign out
-            </button>
+            </Button>
           </div>
         )}
       </div>

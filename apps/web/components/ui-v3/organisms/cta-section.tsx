@@ -1,6 +1,8 @@
 import Link from "next/link"
 
 import { Button } from "../atoms/button"
+import { Heading } from "../atoms/heading"
+import { Section } from "../atoms/semantic"
 
 interface CTASectionProps {
   title: string | React.ReactNode
@@ -18,11 +20,11 @@ export function CTASection({
   subtext,
 }: CTASectionProps) {
   return (
-    <section className="bg-white py-32">
+    <Section padding="xl" bg="white">
       <div className="mx-auto max-w-4xl px-8 text-center">
-        <h2 className="font-primary mb-6 text-4xl leading-tight font-bold text-gray-900 lg:text-5xl">
+        <Heading level={2} size="3xl" className="mb-6 lg:text-5xl">
           {title}
-        </h2>
+        </Heading>
 
         <p className="font-secondary mb-10 text-lg text-gray-600 lg:text-xl">{description}</p>
 
@@ -34,6 +36,6 @@ export function CTASection({
 
         {subtext && <p className="font-secondary mt-6 text-sm text-gray-400">{subtext}</p>}
       </div>
-    </section>
+    </Section>
   )
 }

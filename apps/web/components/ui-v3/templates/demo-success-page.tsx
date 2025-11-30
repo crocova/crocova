@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useParams } from "next/navigation"
 
 import { Button } from "@/components/ui-v3/atoms/button"
+import { Heading } from "@/components/ui-v3/atoms/heading"
 import { Logo } from "@/components/ui-v3/atoms/logo"
 import { SuccessIcon } from "@/components/ui-v3/atoms/success-icon"
 import { StepCard } from "@/components/ui-v3/molecules/step-card"
@@ -77,9 +78,9 @@ export function DemoSuccessPage({
         </div>
 
         {/* Title and Message */}
-        <h1 className="font-primary mb-6 text-5xl font-bold text-gray-900 lg:text-6xl">
+        <Heading level={1} size="3xl" className="mb-6 text-5xl lg:text-6xl">
           {finalTitle}
-        </h1>
+        </Heading>
 
         <p className="font-primary mb-4 text-2xl text-gray-600">{finalSubtitle}</p>
 
@@ -99,9 +100,9 @@ export function DemoSuccessPage({
         {/* What's Next Section */}
         {showNextSteps && finalNextSteps.length > 0 && (
           <div className="mt-16 border-t border-gray-200 pt-12">
-            <h2 className="font-primary mb-8 text-2xl font-bold text-gray-900">
+            <Heading level={2} size="xl" className="mb-8">
               {t("demo.success.nextSteps.title")}
-            </h2>
+            </Heading>
 
             <div className="grid grid-cols-1 gap-8 text-left md:grid-cols-3">
               {finalNextSteps.map((step) => (

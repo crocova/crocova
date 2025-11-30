@@ -1,0 +1,23 @@
+// Icon components barrel export
+// All icons follow atomic design - pure presentational with size prop
+
+export { CheckIcon } from "./check-icon"
+export {
+  ChevronIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "./chevron-icon"
+export { CloseIcon } from "./close-icon"
+export { CollapseIcon } from "./collapse-icon"
+export { DashboardIcon } from "./dashboard-icon"
+export { EditIcon } from "./edit-icon"
+export { MailIcon, InvitationsIcon } from "./mail-icon"
+export { PlusIcon } from "./plus-icon"
+export { SettingsIcon } from "./settings-icon"
+export { ShieldIcon, AdminIcon } from "./shield-icon"
+export { TeamsIcon } from "./teams-icon"
+export { TrashIcon } from "./trash-icon"
+export { UsersIcon, MembersIcon } from "./users-icon"
+export { WarningIcon } from "./warning-icon"

@@ -8,99 +8,21 @@ import { useOrganization } from "@/contexts/organization"
 import { apiClient } from "@/lib/api/client"
 import { cn } from "@/lib/utils"
 
+import { Button } from "../atoms/button"
+import {
+  AdminIcon,
+  CollapseIcon,
+  DashboardIcon,
+  InvitationsIcon,
+  MembersIcon,
+  SettingsIcon,
+  TeamsIcon,
+} from "../atoms/icons"
+import { Aside, Nav } from "../atoms/semantic"
 import { BrandIdentity } from "../molecules/brand-identity"
-import { OrganizationSwitcher } from "../molecules/organization-switcher"
 import { SidebarNavGroup } from "../molecules/sidebar-nav-group"
-import { SidebarUserSection } from "../molecules/sidebar-user-section"
-
-// Icons
-const DashboardIcon = () => (
-  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-    />
-  </svg>
-)
-
-const TeamsIcon = () => (
-  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-    />
-  </svg>
-)
-
-const MembersIcon = () => (
-  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-    />
-  </svg>
-)
-
-const InvitationsIcon = () => (
-  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-    />
-  </svg>
-)
-
-const SettingsIcon = () => (
-  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-    />
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-    />
-  </svg>
-)
-
-const AdminIcon = () => (
-  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-    />
-  </svg>
-)
-
-const CollapseIcon = ({ collapsed }: { collapsed: boolean }) => (
-  <svg
-    className={cn("h-5 w-5 transition-transform", collapsed && "rotate-180")}
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
-    />
-  </svg>
-)
+import { OrganizationSwitcher } from "./organization-switcher"
+import { SidebarUserSection } from "./sidebar-user-section"
 
 interface SidebarProps {
   className?: string
@@ -147,16 +69,22 @@ export function Sidebar({ className }: SidebarProps) {
   }
 
   const mainItems = [
-    { href: `/${locale}/dashboard`, icon: <DashboardIcon />, label: "Overview" },
-    { href: `/${locale}/dashboard/teams`, icon: <TeamsIcon />, label: "Teams" },
+    { href: `/${locale}/dashboard`, icon: <DashboardIcon size="sm" />, label: "Overview" },
+    { href: `/${locale}/dashboard/teams`, icon: <TeamsIcon size="sm" />, label: "Teams" },
     ...(canManageMembers
-      ? [{ href: `/${locale}/dashboard/members`, icon: <MembersIcon />, label: "Members" }]
+      ? [
+          {
+            href: `/${locale}/dashboard/members`,
+            icon: <MembersIcon size="sm" />,
+            label: "Members",
+          },
+        ]
       : []),
     ...(canManageMembers
       ? [
           {
             href: `/${locale}/dashboard/invitations`,
-            icon: <InvitationsIcon />,
+            icon: <InvitationsIcon size="sm" />,
             label: "Invitations",
             badge: pendingInvitations > 0 ? pendingInvitations : undefined,
           },
@@ -165,16 +93,16 @@ export function Sidebar({ className }: SidebarProps) {
   ]
 
   const settingsItems = [
-    { href: `/${locale}/dashboard/settings`, icon: <SettingsIcon />, label: "Settings" },
+    { href: `/${locale}/dashboard/settings`, icon: <SettingsIcon size="sm" />, label: "Settings" },
   ]
 
   const platformItems =
     user?.role === "SUPERADMIN"
-      ? [{ href: `/${locale}/admin`, icon: <AdminIcon />, label: "Admin" }]
+      ? [{ href: `/${locale}/admin`, icon: <AdminIcon size="sm" />, label: "Admin" }]
       : []
 
   return (
-    <aside
+    <Aside
       className={cn(
         "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-gray-200 bg-white transition-all duration-300",
         collapsed ? "w-[72px]" : "w-64",
@@ -190,16 +118,18 @@ export function Sidebar({ className }: SidebarProps) {
             <BrandIdentity size="sm" href={`/${locale}/dashboard`} className="[&>span]:hidden" />
           </div>
         )}
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={toggleCollapsed}
           className={cn(
-            "rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600",
+            "p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600",
             collapsed && "hidden"
           )}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <CollapseIcon collapsed={collapsed} />
-        </button>
+        </Button>
       </div>
 
       {/* Organization Switcher */}
@@ -208,13 +138,13 @@ export function Sidebar({ className }: SidebarProps) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+      <Nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
         <SidebarNavGroup title="Main" items={mainItems} collapsed={collapsed} />
         <SidebarNavGroup title="Organization" items={settingsItems} collapsed={collapsed} />
         {platformItems.length > 0 && (
           <SidebarNavGroup title="Platform" items={platformItems} collapsed={collapsed} />
         )}
-      </nav>
+      </Nav>
 
       {/* User Section */}
       <div className="pb-4">
@@ -223,22 +153,17 @@ export function Sidebar({ className }: SidebarProps) {
 
       {/* Expand button when collapsed */}
       {collapsed && (
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           onClick={toggleCollapsed}
-          className="absolute top-20 -right-3 flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-400 shadow-sm transition-colors hover:bg-gray-50 hover:text-gray-600"
+          className="absolute top-20 -right-3 flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white p-0 text-gray-400 shadow-sm hover:bg-gray-50 hover:text-gray-600"
           title="Expand sidebar"
         >
-          <svg className="h-3 w-3 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
-            />
-          </svg>
-        </button>
+          <CollapseIcon collapsed={true} size="xs" />
+        </Button>
       )}
-    </aside>
+    </Aside>
   )
 }
 

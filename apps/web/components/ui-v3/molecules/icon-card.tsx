@@ -1,3 +1,5 @@
+import { Heading } from "../atoms/heading"
+
 interface IconCardProps {
   icon: React.ReactNode
   title: string
@@ -16,7 +18,9 @@ export function IconCard({ icon, title, description, theme = "solution" }: IconC
       >
         <div className={`h-10 w-10 ${iconColor}`}>{icon}</div>
       </div>
-      <h3 className="font-primary mb-3 text-xl leading-tight font-bold text-gray-900">{title}</h3>
+      <Heading level={3} size="lg" className="mb-3">
+        {title}
+      </Heading>
       <p className="font-secondary text-base text-gray-600">{description}</p>
     </div>
   )

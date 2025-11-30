@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { Button } from "@/components/ui-v3/atoms/button"
 import { Dropdown, DropdownOption } from "@/components/ui-v3/atoms/dropdown"
+import { Form } from "@/components/ui-v3/atoms/form"
 import { Input } from "@/components/ui-v3/atoms/input"
 import { Textarea } from "@/components/ui-v3/atoms/textarea"
 import { FormField } from "@/components/ui-v3/molecules/form-field"
@@ -92,7 +93,7 @@ export function DemoForm({ onSubmit, isLoading }: DemoFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <Form onSubmit={handleSubmit} spacing="lg">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <FormField label={t("demo.form.fields.fullName.label")} error={errors.fullName} required>
           <Input
@@ -174,6 +175,6 @@ export function DemoForm({ onSubmit, isLoading }: DemoFormProps) {
         </Button>
         <p className="font-secondary text-center text-sm text-gray-500">{t("demo.form.footer")}</p>
       </div>
-    </form>
+    </Form>
   )
 }

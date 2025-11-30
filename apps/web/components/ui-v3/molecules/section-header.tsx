@@ -1,3 +1,5 @@
+import { Heading } from "../atoms/heading"
+
 interface SectionHeaderProps {
   title: string | React.ReactNode
   subtitle?: string
@@ -9,9 +11,9 @@ export function SectionHeader({ title, subtitle, alignment = "center" }: Section
 
   return (
     <div className={alignmentClass}>
-      <h2 className="font-primary mb-6 text-4xl leading-tight font-bold text-gray-900 lg:text-5xl">
+      <Heading level={2} size="3xl" className="mb-6 lg:text-5xl">
         {title}
-      </h2>
+      </Heading>
       {subtitle && <p className="font-secondary text-lg text-gray-600 lg:text-xl">{subtitle}</p>}
     </div>
   )

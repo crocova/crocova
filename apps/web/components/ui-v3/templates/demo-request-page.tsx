@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { Heading } from "@/components/ui-v3/atoms/heading"
+import { Main } from "@/components/ui-v3/atoms/semantic"
 import { CardContainer } from "@/components/ui-v3/molecules/card-container"
 import { DemoForm, DemoFormData } from "@/components/ui-v3/organisms/demo-form"
 import { PageHeader } from "@/components/ui-v3/organisms/page-header"
@@ -29,11 +31,11 @@ export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {
       <PageHeader />
 
       {/* Main Content */}
-      <main className="mx-auto max-w-4xl px-8 py-16 lg:py-24">
+      <Main className="mx-auto max-w-4xl px-8 py-16 lg:py-24">
         <div className="mb-12 text-center">
-          <h1 className="font-primary mb-4 text-4xl font-bold text-gray-900 lg:text-5xl">
+          <Heading level={1} size="3xl" className="mb-4 lg:text-5xl">
             {t("demo.request.title")}
-          </h1>
+          </Heading>
           <p className="font-secondary mx-auto max-w-2xl text-xl text-gray-600">
             {t("demo.request.subtitle")}
           </p>
@@ -97,7 +99,7 @@ export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {
             </div>
           </div>
         </div>
-      </main>
+      </Main>
     </div>
   )
 }

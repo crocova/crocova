@@ -8,7 +8,7 @@ import { locales, type Locale } from "@/i18n/config"
 import { setLocaleCookie } from "@/lib/cookies"
 import { setLocalePreference } from "@/lib/user-preferences"
 
-import { Dropdown, type DropdownOption } from "./dropdown"
+import { Dropdown, type DropdownOption } from "../atoms/dropdown"
 
 const localeLabels: Record<Locale, string> = {
   en: "EN",

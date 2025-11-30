@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils"
 
+import { Heading } from "../atoms/heading"
 import { NavLink } from "../atoms/nav-link"
 
 interface NavItem {
@@ -22,9 +23,9 @@ export function SidebarNavGroup({ title, items, collapsed, className }: SidebarN
   return (
     <div className={cn("space-y-1", className)}>
       {title && !collapsed && (
-        <h3 className="mb-2 px-3 text-xs font-semibold tracking-wider text-gray-400 uppercase">
+        <Heading level={3} size="xs" className="mb-2 px-3 tracking-wider text-gray-400 uppercase">
           {title}
-        </h3>
+        </Heading>
       )}
       {items.map((item) => (
         <NavLink

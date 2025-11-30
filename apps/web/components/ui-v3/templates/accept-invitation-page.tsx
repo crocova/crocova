@@ -4,6 +4,7 @@ import { format } from "date-fns"
 
 import { SignInButton } from "@/components/auth/sign-in-button"
 
+import { Heading } from "../atoms/heading"
 import { Logo } from "../atoms/logo"
 import { CardContainer } from "../molecules/card-container"
 
@@ -37,7 +38,9 @@ export function AcceptInvitationPage({
           <Logo size="lg" />
 
           <div className="space-y-2">
-            <h1 className="font-primary text-2xl font-bold text-gray-900">{translations.title}</h1>
+            <Heading level={1} size="xl">
+              {translations.title}
+            </Heading>
           </div>
 
           <div className="w-full space-y-4 rounded-xl bg-purple-50 p-4 text-left">

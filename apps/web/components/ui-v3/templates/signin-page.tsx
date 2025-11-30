@@ -2,6 +2,7 @@
 
 import { SignInButton } from "@/components/auth/sign-in-button"
 
+import { Heading } from "../atoms/heading"
 import { Logo } from "../atoms/logo"
 import { CardContainer } from "../molecules/card-container"
 import { PageHeader } from "../organisms/page-header"
@@ -22,7 +23,9 @@ export function SignInPage({ title, subtitle, callbackUrl, locale }: SignInPageP
           <div className="flex flex-col items-center space-y-6 text-center">
             <Logo size="lg" />
             <div className="space-y-2">
-              <h1 className="font-primary text-2xl font-bold text-gray-900">{title}</h1>
+              <Heading level={1} size="xl">
+                {title}
+              </Heading>
               <p className="font-secondary text-sm text-gray-600">{subtitle}</p>
             </div>
             <SignInButton callbackUrl={callbackUrl} locale={locale} className="w-full" />

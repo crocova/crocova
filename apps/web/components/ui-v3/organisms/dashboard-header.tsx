@@ -5,8 +5,9 @@ import { useParams } from "next/navigation"
 import { UserMenu } from "@/components/auth/user-menu"
 import { useAuth } from "@/contexts/auth"
 
-import { LanguageSwitcher } from "../atoms/language-switcher"
+import { Header } from "../atoms/semantic"
 import { BrandIdentity } from "../molecules/brand-identity"
+import { LanguageSwitcher } from "../molecules/language-switcher"
 
 export function DashboardHeader() {
   const { user } = useAuth()
@@ -16,7 +17,7 @@ export function DashboardHeader() {
   // Show loading skeleton while session is loading
   if (!user) {
     return (
-      <header className="border-b border-gray-200 bg-white">
+      <Header className="border-b border-gray-200 bg-white">
         <div className="mx-auto max-w-7xl px-8 py-2">
           <div className="flex items-center justify-between">
             <BrandIdentity size="sm" href={`/${locale}/dashboard`} />
@@ -26,12 +27,12 @@ export function DashboardHeader() {
             </div>
           </div>
         </div>
-      </header>
+      </Header>
     )
   }
 
   return (
-    <header className="border-b border-gray-200 bg-white">
+    <Header className="border-b border-gray-200 bg-white">
       <div className="mx-auto max-w-7xl px-8 py-2">
         <div className="flex items-center justify-between">
           <BrandIdentity size="sm" href={`/${locale}/dashboard`} />
@@ -41,6 +42,6 @@ export function DashboardHeader() {
           </div>
         </div>
       </div>
-    </header>
+    </Header>
   )
 }

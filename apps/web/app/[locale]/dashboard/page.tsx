@@ -7,44 +7,12 @@ import { useParams } from "next/navigation"
 import type { TeamWithDetailsDto } from "@crocova/types"
 
 import { Button } from "@/components/ui-v3/atoms/button"
+import { MailIcon, SettingsIcon, TeamsIcon, UsersIcon } from "@/components/ui-v3/atoms/icons"
 import { CardContainer } from "@/components/ui-v3/molecules/card-container"
+import { LoadingSkeleton, PageHeaderSkeleton } from "@/components/ui-v3/molecules/loading-skeleton"
 import { useAuth } from "@/contexts/auth"
 import { useOrganization } from "@/contexts/organization"
 import { apiClient } from "@/lib/api/client"
-
-// Icons
-const UsersIcon = () => (
-  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-    />
-  </svg>
-)
-
-const TeamsIcon = () => (
-  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-    />
-  </svg>
-)
-
-const MailIcon = () => (
-  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-    />
-  </svg>
-)
 
 interface Stats {
   totalMembers: number
@@ -120,14 +88,14 @@ export default function DashboardPage() {
     {
       label: "Total Members",
       value: stats.totalMembers.toString(),
-      icon: <UsersIcon />,
+      icon: <UsersIcon size="md" />,
       color: "purple" as const,
       href: `/${locale}/dashboard/members`,
     },
     {
       label: "Active Teams",
       value: stats.activeTeams.toString(),
-      icon: <TeamsIcon />,
+      icon: <TeamsIcon size="md" />,
       color: "blue" as const,
       href: `/${locale}/dashboard/teams`,
     },
@@ -136,7 +104,7 @@ export default function DashboardPage() {
           {
             label: "Pending Invitations",
             value: stats.pendingInvitations.toString(),
-            icon: <MailIcon />,
+            icon: <MailIcon size="md" />,
             color: "amber" as const,
             href: `/${locale}/dashboard/invitations`,
           },
@@ -148,15 +116,13 @@ export default function DashboardPage() {
   if (isLoading) {
     return (
       <div className="p-8">
-        <div className="mb-8">
-          <div className="h-8 w-48 animate-pulse rounded bg-gray-200" />
-          <div className="mt-2 h-4 w-64 animate-pulse rounded bg-gray-200" />
-        </div>
+        <PageHeaderSkeleton />
         <div className="mb-8 grid gap-6 md:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-32 animate-pulse rounded-lg bg-gray-200" />
           ))}
         </div>
+        <LoadingSkeleton variant="card" count={2} />
       </div>
     )
   }
@@ -166,8 +132,8 @@ export default function DashboardPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-purple-100">
-            <TeamsIcon />
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-purple-100 text-[#a800b7]">
+            <TeamsIcon size="lg" />
           </div>
           <h2 className="mb-2 text-xl font-semibold text-gray-900">No Organization</h2>
           <p className="mb-4 text-gray-600">Create an organization to get started</p>
@@ -268,33 +234,20 @@ export default function DashboardPage() {
               {canManageMembers && (
                 <Link href={`/${locale}/dashboard/invitations`} className="block">
                   <Button variant="default" className="w-full justify-start">
-                    <MailIcon />
+                    <MailIcon size="md" />
                     <span className="ml-2">Invite Member</span>
                   </Button>
                 </Link>
               )}
               <Link href={`/${locale}/dashboard/teams`} className="block">
                 <Button variant="outline" className="w-full justify-start">
-                  <TeamsIcon />
+                  <TeamsIcon size="md" />
                   <span className="ml-2">Create Team</span>
                 </Button>
               </Link>
               <Link href={`/${locale}/dashboard/settings`} className="block">
                 <Button variant="ghost" className="w-full justify-start">
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
+                  <SettingsIcon size="md" />
                   <span className="ml-2">Settings</span>
                 </Button>
               </Link>

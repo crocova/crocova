@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from "react"
 import { useOrganization } from "@/contexts/organization"
 import { cn } from "@/lib/utils"
 
+import { Button } from "../atoms/button"
+import { Form } from "../atoms/form"
+import { Input } from "../atoms/input"
+
 interface OrganizationSwitcherProps {
   collapsed?: boolean
   className?: string
@@ -75,10 +79,11 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
   if (!currentOrganization) {
     return (
       <div className={cn("px-3", className)} ref={dropdownRef}>
-        <button
+        <Button
+          variant="ghost"
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
-            "flex w-full items-center gap-3 rounded-lg bg-purple-50 px-3 py-2.5 transition-colors hover:bg-purple-100",
+            "flex h-auto w-full items-center gap-3 rounded-lg bg-purple-50 px-3 py-2.5 transition-colors hover:bg-purple-100",
             collapsed && "justify-center px-2"
           )}
         >
@@ -97,28 +102,23 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
               <p className="text-sm font-medium text-purple-900">Create Organization</p>
             </div>
           )}
-        </button>
+        </Button>
 
         {/* Create organization dropdown */}
         {isOpen && !collapsed && (
           <div className="absolute top-full right-3 left-3 z-50 mt-1 rounded-lg border border-gray-200 bg-white p-3 shadow-lg">
-            <form onSubmit={handleCreateOrg}>
-              <input
+            <Form onSubmit={handleCreateOrg} spacing="sm">
+              <Input
                 type="text"
                 value={newOrgName}
                 onChange={(e) => setNewOrgName(e.target.value)}
                 placeholder="Organization name"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:outline-none"
                 autoFocus
               />
-              <button
-                type="submit"
-                disabled={!newOrgName.trim()}
-                className="mt-2 w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white transition-colors hover:bg-purple-700 disabled:bg-gray-300"
-              >
+              <Button type="submit" disabled={!newOrgName.trim()} className="w-full">
                 Create
-              </button>
-            </form>
+              </Button>
+            </Form>
           </div>
         )}
       </div>
@@ -127,10 +127,11 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
 
   return (
     <div className={cn("relative px-3", className)} ref={dropdownRef}>
-      <button
+      <Button
+        variant="ghost"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "flex w-full items-center gap-3 rounded-lg bg-gray-50 px-3 py-2.5 transition-colors hover:bg-gray-100",
+          "flex h-auto w-full items-center gap-3 rounded-lg bg-gray-50 px-3 py-2.5 transition-colors hover:bg-gray-100",
           collapsed && "justify-center px-2"
         )}
       >
@@ -156,7 +157,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
         )}
-      </button>
+      </Button>
 
       {/* Dropdown menu */}
       {isOpen && !collapsed && (
@@ -164,11 +165,12 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
           {/* Organization list */}
           <div className="max-h-48 overflow-y-auto">
             {organizations.map((org) => (
-              <button
+              <Button
                 key={org.id}
+                variant="ghost"
                 onClick={() => handleSwitchOrg(org.id)}
                 className={cn(
-                  "flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-gray-50",
+                  "flex h-auto w-full items-center gap-3 rounded-none px-3 py-2 text-left transition-colors hover:bg-gray-50",
                   org.id === currentOrganization.id && "bg-purple-50"
                 )}
               >
@@ -194,7 +196,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
                     />
                   </svg>
                 )}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -203,9 +205,10 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
 
           {/* Create new organization */}
           {!isCreating ? (
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setIsCreating(true)}
-              className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-gray-50"
+              className="flex h-auto w-full items-center gap-3 rounded-none px-3 py-2 text-left transition-colors hover:bg-gray-50"
             >
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -218,37 +221,34 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
                 </svg>
               </div>
               <span className="text-sm font-medium text-gray-700">Create organization</span>
-            </button>
+            </Button>
           ) : (
-            <form onSubmit={handleCreateOrg} className="px-3 py-2">
-              <input
+            <Form onSubmit={handleCreateOrg} className="px-3 py-2" spacing="sm">
+              <Input
                 type="text"
                 value={newOrgName}
                 onChange={(e) => setNewOrgName(e.target.value)}
                 placeholder="Organization name"
-                className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:outline-none"
                 autoFocus
               />
               <div className="mt-2 flex gap-2">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     setIsCreating(false)
                     setNewOrgName("")
                   }}
-                  className="flex-1 rounded-lg border border-gray-300 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={!newOrgName.trim()}
-                  className="flex-1 rounded-lg bg-purple-600 py-1.5 text-sm font-medium text-white transition-colors hover:bg-purple-700 disabled:bg-gray-300"
-                >
+                </Button>
+                <Button type="submit" size="sm" disabled={!newOrgName.trim()} className="flex-1">
                   Create
-                </button>
+                </Button>
               </div>
-            </form>
+            </Form>
           )}
         </div>
       )}

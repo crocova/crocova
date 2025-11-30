@@ -1,3 +1,4 @@
+import { Section } from "../atoms/semantic"
 import { SectionHeader } from "../molecules/section-header"
 import { StatCard } from "../molecules/stat-card"
 
@@ -13,7 +14,7 @@ interface StatsSectionProps {
 
 export function StatsSection({ title, stats }: StatsSectionProps) {
   return (
-    <section className="bg-gray-50 py-32">
+    <Section padding="xl" bg="gray">
       <div className="mx-auto max-w-6xl px-8">
         <SectionHeader title={title} />
         <div className="mt-16 grid grid-cols-1 gap-16 md:grid-cols-3">
@@ -22,6 +23,6 @@ export function StatsSection({ title, stats }: StatsSectionProps) {
           ))}
         </div>
       </div>
-    </section>
+    </Section>
   )
 }
