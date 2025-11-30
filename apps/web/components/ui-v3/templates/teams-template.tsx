@@ -2,6 +2,8 @@
 
 import type { TeamWithDetailsDto } from "@crocova/types"
 
+import { useTranslations } from "@/lib/i18n"
+
 import { Avatar } from "../atoms/avatar"
 import { Button } from "../atoms/button"
 import { Form } from "../atoms/form"
@@ -56,6 +58,8 @@ export function TeamsTemplate({
   onCreateTeam,
   onDeleteTeam,
 }: TeamsTemplateProps) {
+  const t = useTranslations()
+
   const formatDate = (date: Date | string) => {
     return new Date(date).toLocaleDateString("en-US", {
       month: "short",
@@ -78,13 +82,13 @@ export function TeamsTemplate({
     <div className="p-8">
       {/* Header */}
       <PageHeader
-        title="Teams"
-        subtitle="Manage your organization's teams"
+        title={t("teams.title")}
+        subtitle={t("teams.subtitle")}
         actions={
           canManageTeams && (
             <Button onClick={onOpenCreateModal}>
               <PlusIcon size="sm" className="mr-2" />
-              Create Team
+              {t("teams.create")}
             </Button>
           )
         }
@@ -94,9 +98,11 @@ export function TeamsTemplate({
       {teams.length === 0 ? (
         <EmptyState
           icon={<TeamsIcon size="lg" />}
-          title="No teams yet"
-          description="Create your first team to get started"
-          action={canManageTeams ? { label: "Create Team", onClick: onOpenCreateModal } : undefined}
+          title={t("teams.noTeams")}
+          description={t("teams.noTeamsDescription")}
+          action={
+            canManageTeams ? { label: t("teams.create"), onClick: onOpenCreateModal } : undefined
+          }
         />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -108,7 +114,7 @@ export function TeamsTemplate({
               className="flex h-auto min-h-[200px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-gray-500 transition-colors hover:border-[#a800b7] hover:bg-purple-50 hover:text-[#a800b7]"
             >
               <PlusIcon size="lg" className="mb-2" />
-              <span className="text-sm font-medium">Create New Team</span>
+              <span className="text-sm font-medium">{t("teams.createNew")}</span>
             </Button>
           )}
 
@@ -131,7 +137,7 @@ export function TeamsTemplate({
                       size="sm"
                       onClick={() => onDeleteTeam(team.id)}
                       className="rounded-lg p-1 text-gray-400 hover:bg-red-50 hover:text-red-600"
-                      title="Delete team"
+                      title={t("teams.delete")}
                     >
                       <TrashIcon size="sm" />
                     </Button>
@@ -143,7 +149,7 @@ export function TeamsTemplate({
                 {team.name}
               </Heading>
               <p className="mt-1 line-clamp-2 text-sm text-gray-500">
-                {team.description || "No description"}
+                {team.description || t("teams.noDescription")}
               </p>
 
               <div className="mt-4 flex items-center justify-between">
@@ -155,7 +161,7 @@ export function TeamsTemplate({
                       size="sm"
                     />
                     <div>
-                      <p className="text-xs text-gray-500">Created by</p>
+                      <p className="text-xs text-gray-500">{t("teams.createdBy")}</p>
                       <p className="text-sm font-medium text-gray-900">
                         {team.createdBy.name || team.createdBy.email}
                       </p>
@@ -163,13 +169,15 @@ export function TeamsTemplate({
                   </div>
                 )}
                 <div className="text-right">
-                  <p className="text-xs text-gray-500">Members</p>
+                  <p className="text-xs text-gray-500">{t("teams.members")}</p>
                   <p className="text-sm font-semibold text-gray-900">{team.memberCount || 0}</p>
                 </div>
               </div>
 
               <div className="mt-4 border-t border-gray-100 pt-4">
-                <p className="text-xs text-gray-500">Created {formatDate(team.createdAt)}</p>
+                <p className="text-xs text-gray-500">
+                  {t("teams.created")} {formatDate(team.createdAt)}
+                </p>
               </div>
             </CardContainer>
           ))}
@@ -177,22 +185,27 @@ export function TeamsTemplate({
       )}
 
       {/* Create Team Modal */}
-      <Modal isOpen={showCreateModal} onClose={onCloseCreateModal} title="Create Team" size="md">
+      <Modal
+        isOpen={showCreateModal}
+        onClose={onCloseCreateModal}
+        title={t("teams.create")}
+        size="md"
+      >
         <Form onSubmit={onCreateTeam} spacing="md">
-          <FormField label="Team Name" required>
+          <FormField label={t("teams.name")} required>
             <Input
               type="text"
               value={newTeamName}
               onChange={(e) => onTeamNameChange(e.target.value)}
-              placeholder="e.g. Engineering"
+              placeholder={t("teams.namePlaceholder")}
               required
             />
           </FormField>
-          <FormField label="Description">
+          <FormField label={t("teams.description")}>
             <Textarea
               value={newTeamDescription}
               onChange={(e) => onTeamDescriptionChange(e.target.value)}
-              placeholder="What does this team do?"
+              placeholder={t("teams.descriptionPlaceholder")}
               className="min-h-[80px]"
             />
           </FormField>
@@ -208,10 +221,10 @@ export function TeamsTemplate({
               onClick={onCloseCreateModal}
               disabled={isCreating}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={isCreating || !newTeamName.trim()}>
-              {isCreating ? "Creating..." : "Create Team"}
+              {isCreating ? t("teams.creating") : t("teams.create")}
             </Button>
           </ModalFooter>
         </Form>

@@ -1,15 +1,31 @@
 import * as React from "react"
 
+import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "default" | "outline" | "ghost"
   size?: "sm" | "default" | "lg"
   isLoading?: boolean
+  loadingText?: string
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "default", size = "default", isLoading, children, ...props }, ref) => {
+  (
+    {
+      className,
+      variant = "default",
+      size = "default",
+      isLoading,
+      loadingText,
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    const t = useTranslations()
+    const displayLoadingText = loadingText ?? t("common.loading")
+
     return (
       <button
         className={cn(
@@ -53,7 +69,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               ></path>
             </svg>
-            Loading...
+            {displayLoadingText}
           </>
         ) : (
           children

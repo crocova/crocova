@@ -103,6 +103,9 @@ module.exports = [
       "react-hooks/exhaustive-deps": "warn",
       "crocova/require-dto-in-api-client": "error",
       "crocova/no-html-in-compositions": "error",
+      "crocova/no-hardcoded-text": "error",
+      "crocova/no-direct-composition-imports": "error",
+      "crocova/require-translation-keys-exist": "error",
     },
   },
 

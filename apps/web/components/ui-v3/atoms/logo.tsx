@@ -1,5 +1,7 @@
 import Image from "next/image"
 
+import { useTranslations } from "@/lib/i18n"
+
 interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl"
   className?: string
@@ -13,6 +15,7 @@ const sizeMap = {
 }
 
 export function Logo({ size = "md", className }: LogoProps) {
+  const t = useTranslations()
   const dimensions = sizeMap[size]
 
   return (
@@ -22,7 +25,7 @@ export function Logo({ size = "md", className }: LogoProps) {
     >
       <Image
         src="/logo.svg"
-        alt="Crocova Logo"
+        alt={t("common.logoAlt")}
         width={dimensions}
         height={dimensions}
         style={{ width: "auto", height: "auto", maxWidth: "100%", maxHeight: "100%" }}

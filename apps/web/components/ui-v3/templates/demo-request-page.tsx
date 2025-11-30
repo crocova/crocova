@@ -5,9 +5,12 @@ import * as React from "react"
 import { Heading } from "@/components/ui-v3/atoms/heading"
 import { Main } from "@/components/ui-v3/atoms/semantic"
 import { CardContainer } from "@/components/ui-v3/molecules/card-container"
-import { DemoForm, DemoFormData } from "@/components/ui-v3/organisms/demo-form"
+import { DemoForm, type DemoFormData } from "@/components/ui-v3/organisms/demo-form"
 import { PageHeader } from "@/components/ui-v3/organisms/page-header"
 import { useTranslations } from "@/lib/i18n"
+
+// Re-export type for consumers
+export type { DemoFormData }
 
 interface DemoRequestPageProps {
   onSubmit?: (data: DemoFormData) => Promise<void>

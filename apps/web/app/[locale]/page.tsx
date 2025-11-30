@@ -3,8 +3,7 @@
 import { useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
-import { DemoFormData } from "@/components/ui-v3/organisms/demo-form"
-import { HomePage } from "@/components/ui-v3/templates/home-page"
+import { HomePage, type DemoFormData } from "@/components/ui-v3/templates/home-page"
 import { useTranslations } from "@/lib/i18n"
 
 export default function Home() {

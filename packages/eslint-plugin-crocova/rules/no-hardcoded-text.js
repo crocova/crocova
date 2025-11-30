@@ -1,0 +1,228 @@
+"use strict"
+
+// Attributes that are technical/non-translatable
+const TECHNICAL_ATTRIBUTES = new Set([
+  "className",
+  "class",
+  "id",
+  "name",
+  "type",
+  "href",
+  "src",
+  "srcSet",
+  "data-testid",
+  "data-cy",
+  "role",
+  "htmlFor",
+  "for",
+  "key",
+  "ref",
+  "style",
+  "tabIndex",
+  "autoComplete",
+  "autoFocus",
+  "disabled",
+  "required",
+  "checked",
+  "selected",
+  "multiple",
+  "readOnly",
+  "maxLength",
+  "minLength",
+  "min",
+  "max",
+  "step",
+  "pattern",
+  "accept",
+  "method",
+  "action",
+  "target",
+  "rel",
+  "download",
+  "media",
+  "sizes",
+  "crossOrigin",
+  "loading",
+  "decoding",
+  "fetchPriority",
+  "referrerPolicy",
+  "sandbox",
+  "allow",
+  "allowFullScreen",
+  "width",
+  "height",
+  "cols",
+  "rows",
+  "size",
+  "wrap",
+  "spellCheck",
+  "inputMode",
+  "enterKeyHint",
+  "dir",
+  "lang",
+  "translate",
+  "hidden",
+  "draggable",
+  "contentEditable",
+  "suppressContentEditableWarning",
+  "suppressHydrationWarning",
+  "itemProp",
+  "itemScope",
+  "itemType",
+  "xmlns",
+  "xmlnsXlink",
+  "xmlBase",
+  "xmlLang",
+  "xmlSpace",
+  "viewBox",
+  "fill",
+  "stroke",
+  "strokeWidth",
+  "strokeLinecap",
+  "strokeLinejoin",
+  "d",
+  "cx",
+  "cy",
+  "r",
+  "rx",
+  "ry",
+  "x",
+  "y",
+  "x1",
+  "x2",
+  "y1",
+  "y2",
+  "points",
+  "transform",
+  "opacity",
+  "clipPath",
+  "mask",
+  "variant",
+  "as",
+  "asChild",
+  "align",
+  "justify",
+  "spacing",
+  "padding",
+  "shadow",
+  "level",
+  "error",
+  "fallback",
+])
+
+// Patterns that are not user-visible text
+const ALLOWED_PATTERNS = [
+  /^\s*$/, // Whitespace only
+  /^[0-9.,\-+%$€£¥]+$/, // Numbers, currency
+  /^[*#@&|<>=/\\]+$/, // Symbols
+  /^[\s\n\r\t]+$/, // Just whitespace/newlines
+  /^https?:\/\//, // URLs
+  /^mailto:/, // Email links
+  /^tel:/, // Phone links
+  /^\//, // Paths starting with /
+  /^#/, // Hash links
+  /^\.\./, // Relative paths
+  /^[a-z0-9_-]+$/i, // Single word identifiers (camelCase, snake_case, kebab-case)
+]
+
+function isComponentFile(filename) {
+  const normalized = filename.replace(/\\/g, "/")
+  const isReact = normalized.endsWith(".tsx") || normalized.endsWith(".jsx")
+  const isComponent =
+    normalized.includes("/atoms/") ||
+    normalized.includes("/molecules/") ||
+    normalized.includes("/organisms/") ||
+    normalized.includes("/templates/")
+  return isReact && isComponent
+}
+
+function isAllowedText(text) {
+  if (!text || typeof text !== "string") return true
+  const trimmed = text.trim()
+  if (!trimmed) return true
+  if (trimmed.length === 1) return true // Single characters allowed
+  return ALLOWED_PATTERNS.some((pattern) => pattern.test(trimmed))
+}
+
+function getAttributeName(attr) {
+  if (attr.name.type === "JSXIdentifier") return attr.name.name
+  if (attr.name.type === "JSXNamespacedName") {
+    return `${attr.name.namespace.name}:${attr.name.name.name}`
+  }
+  return null
+}
+
+module.exports = {
+  meta: {
+    type: "problem",
+    docs: {
+      description: "Disallow hardcoded text in components - use i18n translations",
+      recommended: true,
+    },
+    messages: {
+      hardcodedJsxText: 'Hardcoded text "{{ text }}" found. Use useTranslations() hook: t("key")',
+      hardcodedAttribute:
+        'Hardcoded text in {{ attr }} attribute. Use useTranslations() hook: t("key")',
+    },
+    schema: [],
+  },
+  create(context) {
+    const filename = context.getFilename()
+    if (!isComponentFile(filename)) return {}
+
+    return {
+      // Detect text directly in JSX: <div>Hello World</div>
+      JSXText(node) {
+        const text = node.value
+        if (!isAllowedText(text)) {
+          context.report({
+            node,
+            messageId: "hardcodedJsxText",
+            data: { text: text.trim().substring(0, 30) + (text.trim().length > 30 ? "..." : "") },
+          })
+        }
+      },
+
+      // Detect string literals in JSX attributes
+      JSXAttribute(node) {
+        const attrName = getAttributeName(node)
+        if (!attrName) return
+
+        // Skip technical attributes
+        if (TECHNICAL_ATTRIBUTES.has(attrName)) return
+        if (attrName.startsWith("data-")) return
+        if (attrName.startsWith("on")) return // Event handlers
+        if (attrName.startsWith("aria-")) return // Skip all aria attributes for now
+
+        // Check string literal values
+        if (node.value && node.value.type === "Literal" && typeof node.value.value === "string") {
+          const text = node.value.value
+          if (!isAllowedText(text)) {
+            context.report({
+              node: node.value,
+              messageId: "hardcodedAttribute",
+              data: { attr: attrName },
+            })
+          }
+        }
+      },
+
+      // Detect string literals in JSX expressions: <div>{"Hello"}</div>
+      JSXExpressionContainer(node) {
+        // Skip if parent is an attribute (handled by JSXAttribute)
+        if (node.parent.type === "JSXAttribute") return
+
+        if (node.expression.type === "Literal" && typeof node.expression.value === "string") {
+          const text = node.expression.value
+          if (!isAllowedText(text)) {
+            context.report({
+              node: node.expression,
+              messageId: "hardcodedJsxText",
+              data: { text: text.substring(0, 30) + (text.length > 30 ? "..." : "") },
+            })
+          }
+        }
+      },
+    }
+  },
+}

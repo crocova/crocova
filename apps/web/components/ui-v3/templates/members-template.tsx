@@ -2,6 +2,8 @@
 
 import { OrganizationRole, type OrganizationMemberWithUserDto } from "@crocova/types"
 
+import { useTranslations } from "@/lib/i18n"
+
 import { Avatar } from "../atoms/avatar"
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
@@ -15,20 +17,6 @@ import { FormField } from "../molecules/form-field"
 import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
-
-const roleOptions = [
-  { value: OrganizationRole.ADMIN, label: "ADMIN" },
-  { value: OrganizationRole.MEMBER, label: "MEMBER" },
-  { value: OrganizationRole.VIEWER, label: "VIEWER" },
-]
-
-const roleFilterOptions = [
-  { value: "all", label: "All Roles" },
-  { value: "OWNER", label: "Owner" },
-  { value: "ADMIN", label: "Admin" },
-  { value: "MEMBER", label: "Member" },
-  { value: "VIEWER", label: "Viewer" },
-]
 
 interface MembersTemplateProps {
   // Data
@@ -80,6 +68,22 @@ export function MembersTemplate({
   onUpdateRole,
   onRemoveMember,
 }: MembersTemplateProps) {
+  const t = useTranslations()
+
+  const roleOptions = [
+    { value: OrganizationRole.ADMIN, label: "ADMIN" },
+    { value: OrganizationRole.MEMBER, label: "MEMBER" },
+    { value: OrganizationRole.VIEWER, label: "VIEWER" },
+  ]
+
+  const roleFilterOptions = [
+    { value: "all", label: t("roles.allRoles") },
+    { value: "OWNER", label: t("roles.owner") },
+    { value: "ADMIN", label: t("roles.admin") },
+    { value: "MEMBER", label: t("roles.member") },
+    { value: "VIEWER", label: t("roles.viewer") },
+  ]
+
   const formatDate = (date: Date | string) => {
     return new Date(date).toLocaleDateString("en-US", {
       month: "short",
@@ -102,13 +106,13 @@ export function MembersTemplate({
     <div className="p-8">
       {/* Header */}
       <PageHeader
-        title="Members"
-        subtitle="Manage organization members and their roles"
+        title={t("members.title")}
+        subtitle={t("members.subtitle")}
         actions={
           canManageMembers && (
             <Button onClick={onInviteClick}>
               <PlusIcon size="sm" className="mr-2" />
-              Invite Member
+              {t("members.invite")}
             </Button>
           )
         }
@@ -119,7 +123,7 @@ export function MembersTemplate({
         <div className="min-w-[200px] flex-1">
           <Input
             type="text"
-            placeholder="Search by name or email..."
+            placeholder={t("members.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
           />
@@ -159,7 +163,7 @@ export function MembersTemplate({
                         <p className="font-medium text-gray-900">
                           {member.user?.name || "Unknown"}
                           {member.userId === currentUserId && (
-                            <span className="ml-2 text-xs text-gray-500">(You)</span>
+                            <span className="ml-2 text-xs text-gray-500">{t("members.you")}</span>
                           )}
                         </p>
                         <p className="text-sm text-gray-500">{member.user?.email}</p>
@@ -205,12 +209,17 @@ export function MembersTemplate({
         </div>
 
         {filteredMembers.length === 0 && (
-          <EmptyState icon={<UsersIcon size="lg" />} title="No members found" />
+          <EmptyState icon={<UsersIcon size="lg" />} title={t("members.noMembers")} />
         )}
       </CardContainer>
 
       {/* Edit Member Modal */}
-      <Modal isOpen={!!editingMember} onClose={onCloseEditModal} title="Edit Member Role" size="md">
+      <Modal
+        isOpen={!!editingMember}
+        onClose={onCloseEditModal}
+        title={t("members.editRole")}
+        size="md"
+      >
         {editingMember && (
           <>
             <div className="mb-6">
@@ -227,7 +236,7 @@ export function MembersTemplate({
               </div>
             </div>
 
-            <FormField label="Role">
+            <FormField label={t("members.role")}>
               <Select
                 options={roleOptions}
                 value={newRole}
@@ -237,10 +246,10 @@ export function MembersTemplate({
 
             <ModalFooter>
               <Button variant="outline" onClick={onCloseEditModal} disabled={isUpdating}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button onClick={onUpdateRole} disabled={isUpdating}>
-                {isUpdating ? "Saving..." : "Save Changes"}
+                {isUpdating ? t("common.saving") : t("common.saveChanges")}
               </Button>
             </ModalFooter>
           </>

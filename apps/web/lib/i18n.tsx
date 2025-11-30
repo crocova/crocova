@@ -36,7 +36,7 @@ export function useTranslations() {
     throw new Error("useTranslations must be used within I18nProvider")
   }
 
-  return (key: string): string => {
+  return (key: string, params?: Record<string, string | number>): string => {
     const keys = key.split(".")
     let value: unknown = context.messages
 
@@ -48,6 +48,17 @@ export function useTranslations() {
       }
     }
 
-    return typeof value === "string" ? value : key
+    if (typeof value !== "string") {
+      return key
+    }
+
+    // Interpolate parameters like {name} with provided values
+    if (params) {
+      return value.replace(/\{(\w+)\}/g, (_, paramKey) => {
+        return params[paramKey]?.toString() ?? `{${paramKey}}`
+      })
+    }
+
+    return value
   }
 }

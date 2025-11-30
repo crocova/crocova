@@ -6,6 +6,7 @@ import { useParams } from "next/navigation"
 import { useAuth } from "@/contexts/auth"
 import { useOrganization } from "@/contexts/organization"
 import { apiClient } from "@/lib/api/client"
+import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { Button } from "../atoms/button"
@@ -29,6 +30,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ className }: SidebarProps) {
+  const t = useTranslations()
   const params = useParams()
   const locale = (params?.locale as string) || "en"
   const { currentOrganization, canManageMembers } = useOrganization()
@@ -126,7 +128,7 @@ export function Sidebar({ className }: SidebarProps) {
             "p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600",
             collapsed && "hidden"
           )}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? t("navigation.expandSidebar") : t("navigation.collapseSidebar")}
         >
           <CollapseIcon collapsed={collapsed} />
         </Button>
@@ -158,7 +160,7 @@ export function Sidebar({ className }: SidebarProps) {
           size="sm"
           onClick={toggleCollapsed}
           className="absolute top-20 -right-3 flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white p-0 text-gray-400 shadow-sm hover:bg-gray-50 hover:text-gray-600"
-          title="Expand sidebar"
+          title={t("navigation.expandSidebar")}
         >
           <CollapseIcon collapsed={true} size="xs" />
         </Button>

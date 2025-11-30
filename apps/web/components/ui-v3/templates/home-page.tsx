@@ -1,13 +1,16 @@
 "use client"
 
 import { CTASection } from "@/components/ui-v3/organisms/cta-section"
-import { DemoFormData } from "@/components/ui-v3/organisms/demo-form"
+import { type DemoFormData } from "@/components/ui-v3/organisms/demo-form"
 import { HeroSection } from "@/components/ui-v3/organisms/hero-section"
 import { PageFooter } from "@/components/ui-v3/organisms/page-footer"
 import { PageHeader } from "@/components/ui-v3/organisms/page-header"
 import { Problem, ProblemsSection } from "@/components/ui-v3/organisms/problems-section"
 import { Solution, SolutionsSection } from "@/components/ui-v3/organisms/solutions-section"
 import { Stat, StatsSection } from "@/components/ui-v3/organisms/stats-section"
+
+// Re-export type for consumers
+export type { DemoFormData }
 
 interface HomePageProps {
   heroTitle: React.ReactNode

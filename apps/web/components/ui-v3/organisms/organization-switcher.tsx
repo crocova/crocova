@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import { useOrganization } from "@/contexts/organization"
+import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { Button } from "../atoms/button"
@@ -15,6 +16,7 @@ interface OrganizationSwitcherProps {
 }
 
 export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitcherProps) {
+  const t = useTranslations()
   const { currentOrganization, organizations, switchOrganization, isLoading, createOrganization } =
     useOrganization()
   const [isOpen, setIsOpen] = useState(false)
@@ -99,7 +101,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
           </div>
           {!collapsed && (
             <div className="flex-1 text-left">
-              <p className="text-sm font-medium text-purple-900">Create Organization</p>
+              <p className="text-sm font-medium text-purple-900">{t("organization.create")}</p>
             </div>
           )}
         </Button>
@@ -112,11 +114,11 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
                 type="text"
                 value={newOrgName}
                 onChange={(e) => setNewOrgName(e.target.value)}
-                placeholder="Organization name"
+                placeholder={t("organization.namePlaceholder")}
                 autoFocus
               />
               <Button type="submit" disabled={!newOrgName.trim()} className="w-full">
-                Create
+                {t("common.create")}
               </Button>
             </Form>
           </div>
@@ -220,7 +222,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
                   />
                 </svg>
               </div>
-              <span className="text-sm font-medium text-gray-700">Create organization</span>
+              <span className="text-sm font-medium text-gray-700">{t("organization.create")}</span>
             </Button>
           ) : (
             <Form onSubmit={handleCreateOrg} className="px-3 py-2" spacing="sm">
@@ -228,7 +230,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
                 type="text"
                 value={newOrgName}
                 onChange={(e) => setNewOrgName(e.target.value)}
-                placeholder="Organization name"
+                placeholder={t("organization.namePlaceholder")}
                 autoFocus
               />
               <div className="mt-2 flex gap-2">
@@ -242,10 +244,10 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
                   }}
                   className="flex-1"
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </Button>
                 <Button type="submit" size="sm" disabled={!newOrgName.trim()} className="flex-1">
-                  Create
+                  {t("common.create")}
                 </Button>
               </div>
             </Form>

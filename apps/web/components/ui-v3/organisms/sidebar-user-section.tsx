@@ -1,6 +1,7 @@
 "use client"
 
 import { useAuth } from "@/contexts/auth"
+import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { Avatar } from "../atoms/avatar"
@@ -12,6 +13,7 @@ interface SidebarUserSectionProps {
 }
 
 export function SidebarUserSection({ collapsed, className }: SidebarUserSectionProps) {
+  const t = useTranslations()
   const { user, logout } = useAuth()
 
   if (!user) return null
@@ -34,7 +36,7 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
               onClick={logout}
               className="h-auto p-0 text-xs text-gray-500 transition-colors hover:bg-transparent hover:text-gray-700"
             >
-              Sign out
+              {t("common.signOut")}
             </Button>
           </div>
         )}

@@ -2,6 +2,8 @@
 
 import type { OrganizationDto } from "@crocova/types"
 
+import { useTranslations } from "@/lib/i18n"
+
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
@@ -70,9 +72,11 @@ export function SettingsTemplate({
   onDeleteConfirmTextChange,
   onDelete,
 }: SettingsTemplateProps) {
+  const t = useTranslations()
+
   return (
     <div className="p-8">
-      <PageHeader title="Settings" subtitle="Manage your organization settings" />
+      <PageHeader title={t("settings.title")} subtitle={t("settings.subtitle")} />
 
       <div className="max-w-2xl space-y-6">
         {/* Success/Error Messages */}
@@ -86,12 +90,12 @@ export function SettingsTemplate({
         {/* General Settings */}
         <CardContainer padding="md" shadow="sm">
           <Heading level={2} size="md">
-            General
+            {t("settings.general")}
           </Heading>
-          <p className="mt-1 text-sm text-gray-500">Basic organization information</p>
+          <p className="mt-1 text-sm text-gray-500">{t("settings.generalDescription")}</p>
 
           <div className="mt-6 space-y-4">
-            <FormField label="Organization Name" required>
+            <FormField label={t("settings.name")} required>
               <Input
                 type="text"
                 value={orgName}
@@ -100,32 +104,32 @@ export function SettingsTemplate({
               />
             </FormField>
 
-            <FormField label="Description">
+            <FormField label={t("settings.description")}>
               <Textarea
                 value={orgDescription}
                 onChange={(e) => onOrgDescriptionChange(e.target.value)}
-                placeholder="What does your organization do?"
+                placeholder={t("settings.descriptionPlaceholder")}
                 disabled={!canEdit}
                 className="min-h-[80px]"
               />
             </FormField>
 
-            <FormField label="Website">
+            <FormField label={t("settings.website")}>
               <Input
                 type="url"
                 value={orgWebsite}
                 onChange={(e) => onOrgWebsiteChange(e.target.value)}
-                placeholder="https://example.com"
+                placeholder={t("settings.websitePlaceholder")}
                 disabled={!canEdit}
               />
             </FormField>
 
-            <FormField label="Billing Email">
+            <FormField label={t("settings.billingEmail")}>
               <Input
                 type="email"
                 value={orgBillingEmail}
                 onChange={(e) => onOrgBillingEmailChange(e.target.value)}
-                placeholder="billing@example.com"
+                placeholder={t("settings.billingEmailPlaceholder")}
                 disabled={!canEdit}
               />
             </FormField>
@@ -134,7 +138,7 @@ export function SettingsTemplate({
           {canEdit && (
             <div className="mt-6 flex justify-end">
               <Button onClick={onSave} disabled={isSaving || !orgName.trim()}>
-                {isSaving ? "Saving..." : "Save Changes"}
+                {isSaving ? t("common.saving") : t("common.saveChanges")}
               </Button>
             </div>
           )}
@@ -143,9 +147,9 @@ export function SettingsTemplate({
         {/* Organization Logo */}
         <CardContainer padding="md" shadow="sm">
           <Heading level={2} size="md">
-            Organization Logo
+            {t("settings.logo")}
           </Heading>
-          <p className="mt-1 text-sm text-gray-500">Upload your organization&apos;s logo</p>
+          <p className="mt-1 text-sm text-gray-500">{t("settings.logoDescription")}</p>
 
           <div className="mt-6 flex items-center gap-6">
             <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-purple-100 text-2xl font-bold text-[#a800b7]">
@@ -154,9 +158,9 @@ export function SettingsTemplate({
             {canEdit && (
               <div>
                 <Button variant="outline" size="sm" disabled>
-                  Upload Logo
+                  {t("settings.uploadLogo")}
                 </Button>
-                <p className="mt-2 text-xs text-gray-500">Coming soon</p>
+                <p className="mt-2 text-xs text-gray-500">{t("settings.comingSoon")}</p>
               </div>
             )}
           </div>
@@ -165,13 +169,13 @@ export function SettingsTemplate({
         {/* Billing */}
         <CardContainer padding="md" shadow="sm">
           <Heading level={2} size="md">
-            Billing
+            {t("billing.title")}
           </Heading>
-          <p className="mt-1 text-sm text-gray-500">Manage your subscription and billing</p>
+          <p className="mt-1 text-sm text-gray-500">{t("billing.subtitle")}</p>
 
           <div className="mt-6 flex items-center justify-between rounded-lg bg-gray-50 p-4">
             <div>
-              <p className="font-medium text-gray-900">Current Plan</p>
+              <p className="font-medium text-gray-900">{t("billing.currentPlan")}</p>
               <p className="text-sm text-gray-500 capitalize">
                 {organization.plan?.toLowerCase() || "Free"} Plan
               </p>
@@ -182,7 +186,7 @@ export function SettingsTemplate({
           {isOwner && (
             <div className="mt-4">
               <Button variant="outline" disabled>
-                Upgrade Plan (Coming Soon)
+                {t("billing.upgradePlan")}
               </Button>
             </div>
           )}
@@ -192,16 +196,16 @@ export function SettingsTemplate({
         {isOwner && (
           <CardContainer padding="md" shadow="sm" className="border-red-200">
             <Heading level={2} size="md" className="text-red-600">
-              Danger Zone
+              {t("dangerZone.title")}
             </Heading>
-            <p className="mt-1 text-sm text-gray-500">Irreversible and destructive actions</p>
+            <p className="mt-1 text-sm text-gray-500">{t("dangerZone.subtitle")}</p>
 
             <div className="mt-6 space-y-4">
               <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-4">
                 <div>
-                  <p className="font-medium text-red-600">Delete Organization</p>
+                  <p className="font-medium text-red-600">{t("dangerZone.deleteOrganization")}</p>
                   <p className="text-sm text-red-500">
-                    Permanently delete this organization and all its data
+                    {t("dangerZone.deleteOrganizationDescription")}
                   </p>
                 </div>
                 <Button
@@ -210,7 +214,7 @@ export function SettingsTemplate({
                   className="border-red-300 text-red-600 hover:bg-red-100"
                   onClick={onOpenDeleteModal}
                 >
-                  Delete
+                  {t("common.delete")}
                 </Button>
               </div>
             </div>
@@ -222,7 +226,7 @@ export function SettingsTemplate({
       <Modal
         isOpen={showDeleteModal}
         onClose={onCloseDeleteModal}
-        title="Delete Organization"
+        title={t("dangerZone.deleteOrganization")}
         size="md"
         showCloseButton={false}
       >
@@ -242,14 +246,11 @@ export function SettingsTemplate({
               />
             </svg>
           </div>
-          <p className="mt-4 text-sm text-gray-500">
-            Are you sure you want to delete this organization? This action cannot be undone. All
-            teams, members, and data will be permanently deleted.
-          </p>
+          <p className="mt-4 text-sm text-gray-500">{t("dangerZone.deleteConfirmation")}</p>
         </div>
 
         <div className="mt-6">
-          <FormField label={`Type "${organization.name}" to confirm`}>
+          <FormField label={t("dangerZone.typeToConfirm").replace("{name}", organization.name)}>
             <Input
               type="text"
               value={deleteConfirmText}
@@ -262,14 +263,14 @@ export function SettingsTemplate({
 
         <ModalFooter>
           <Button variant="outline" onClick={onCloseDeleteModal} disabled={isDeleting}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             className="bg-red-600 hover:bg-red-700 active:bg-red-800"
             onClick={onDelete}
             disabled={isDeleting || deleteConfirmText !== organization.name}
           >
-            {isDeleting ? "Deleting..." : "Delete Organization"}
+            {isDeleting ? t("common.deleting") : t("dangerZone.deleteOrganization")}
           </Button>
         </ModalFooter>
       </Modal>

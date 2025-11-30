@@ -1,35 +1,15 @@
 "use client"
 
 import { Suspense, useEffect, useState } from "react"
-import { FiAlertCircle, FiCheckCircle, FiXCircle } from "react-icons/fi"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 
-import { SignInButton } from "@/components/auth/sign-in-button"
-import { Button } from "@/components/ui-v3/atoms/button"
-import { Logo } from "@/components/ui-v3/atoms/logo"
-import { CardContainer } from "@/components/ui-v3/molecules/card-container"
-import { PageHeader } from "@/components/ui-v3/organisms/page-header"
+import {
+  AcceptInvitationTemplate,
+  type AcceptInvitationPageState,
+  type InvitationData,
+} from "@/components/ui-v3/templates/accept-invitation-template"
 import { useAuth } from "@/contexts/auth"
 import { apiClient } from "@/lib/api/client"
-
-type PageState =
-  | "loading"
-  | "valid"
-  | "invalid"
-  | "email_mismatch"
-  | "accepting"
-  | "success"
-  | "error"
-
-interface InvitationData {
-  email: string
-  role: string
-  organization: {
-    id: string
-    name: string
-    slug: string
-  }
-}
 
 function AcceptInvitationContent() {
   const params = useParams()
@@ -40,7 +20,7 @@ function AcceptInvitationContent() {
 
   const { user, isLoading: authLoading, logout } = useAuth()
 
-  const [pageState, setPageState] = useState<PageState>("loading")
+  const [pageState, setPageState] = useState<AcceptInvitationPageState>("loading")
   const [invitation, setInvitation] = useState<InvitationData | null>(null)
   const [errorMessage, setErrorMessage] = useState<string>("")
 
@@ -133,197 +113,25 @@ function AcceptInvitationContent() {
     setPageState("valid")
   }
 
-  const formatRole = (role: string) => {
-    return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase()
+  const handleNavigateToSignIn = () => {
+    router.push(`/${locale}/auth/signin`)
   }
 
-  // Loading state
-  if (pageState === "loading" || authLoading) {
-    return (
-      <div className="flex min-h-screen flex-col bg-gray-50">
-        <PageHeader />
-        <div className="flex flex-1 items-center justify-center px-4">
-          <CardContainer className="w-full max-w-md">
-            <div className="flex flex-col items-center space-y-4 text-center">
-              <div className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600"></div>
-              <p className="text-gray-600">Validating invitation...</p>
-            </div>
-          </CardContainer>
-        </div>
-      </div>
-    )
-  }
+  // Show loading state while auth is loading
+  const effectivePageState = authLoading ? "loading" : pageState
 
-  // Invalid token
-  if (pageState === "invalid") {
-    return (
-      <div className="flex min-h-screen flex-col bg-gray-50">
-        <PageHeader />
-        <div className="flex flex-1 items-center justify-center px-4">
-          <CardContainer className="w-full max-w-md">
-            <div className="flex flex-col items-center space-y-6 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-                <FiXCircle className="h-8 w-8 text-red-600" />
-              </div>
-              <div className="space-y-2">
-                <h1 className="font-primary text-2xl font-bold text-gray-900">
-                  Invalid Invitation
-                </h1>
-                <p className="font-secondary text-sm text-gray-600">{errorMessage}</p>
-              </div>
-              <Button onClick={() => router.push(`/${locale}/auth/signin`)} className="w-full">
-                Go to Sign In
-              </Button>
-            </div>
-          </CardContainer>
-        </div>
-      </div>
-    )
-  }
-
-  // Email mismatch
-  if (pageState === "email_mismatch" && invitation) {
-    return (
-      <div className="flex min-h-screen flex-col bg-gray-50">
-        <PageHeader />
-        <div className="flex flex-1 items-center justify-center px-4">
-          <CardContainer className="w-full max-w-md">
-            <div className="flex flex-col items-center space-y-6 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
-                <FiAlertCircle className="h-8 w-8 text-amber-600" />
-              </div>
-              <div className="space-y-2">
-                <h1 className="font-primary text-2xl font-bold text-gray-900">Wrong Account</h1>
-                <p className="font-secondary text-sm text-gray-600">
-                  You&apos;re signed in as <strong>{user?.email}</strong>, but this invitation is
-                  for <strong>{invitation.email}</strong>.
-                </p>
-              </div>
-              <Button onClick={handleSignOut} variant="outline" className="w-full">
-                Sign out and try again
-              </Button>
-            </div>
-          </CardContainer>
-        </div>
-      </div>
-    )
-  }
-
-  // Accepting state
-  if (pageState === "accepting") {
-    return (
-      <div className="flex min-h-screen flex-col bg-gray-50">
-        <PageHeader />
-        <div className="flex flex-1 items-center justify-center px-4">
-          <CardContainer className="w-full max-w-md">
-            <div className="flex flex-col items-center space-y-4 text-center">
-              <div className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600"></div>
-              <p className="text-gray-600">Accepting invitation...</p>
-            </div>
-          </CardContainer>
-        </div>
-      </div>
-    )
-  }
-
-  // Success state
-  if (pageState === "success" && invitation) {
-    return (
-      <div className="flex min-h-screen flex-col bg-gray-50">
-        <PageHeader />
-        <div className="flex flex-1 items-center justify-center px-4">
-          <CardContainer className="w-full max-w-md">
-            <div className="flex flex-col items-center space-y-6 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-                <FiCheckCircle className="h-8 w-8 text-green-600" />
-              </div>
-              <div className="space-y-2">
-                <h1 className="font-primary text-2xl font-bold text-gray-900">
-                  Welcome to {invitation.organization.name}!
-                </h1>
-                <p className="font-secondary text-sm text-gray-600">
-                  You&apos;ve successfully joined as a {formatRole(invitation.role)}. Redirecting to
-                  dashboard...
-                </p>
-              </div>
-            </div>
-          </CardContainer>
-        </div>
-      </div>
-    )
-  }
-
-  // Error state
-  if (pageState === "error") {
-    return (
-      <div className="flex min-h-screen flex-col bg-gray-50">
-        <PageHeader />
-        <div className="flex flex-1 items-center justify-center px-4">
-          <CardContainer className="w-full max-w-md">
-            <div className="flex flex-col items-center space-y-6 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-                <FiXCircle className="h-8 w-8 text-red-600" />
-              </div>
-              <div className="space-y-2">
-                <h1 className="font-primary text-2xl font-bold text-gray-900">
-                  Something went wrong
-                </h1>
-                <p className="font-secondary text-sm text-gray-600">{errorMessage}</p>
-              </div>
-              <Button onClick={() => validateToken()} className="w-full">
-                Try Again
-              </Button>
-            </div>
-          </CardContainer>
-        </div>
-      </div>
-    )
-  }
-
-  // Valid invitation - show sign in (only when user is not authenticated)
-  if (pageState === "valid" && invitation && !user) {
-    const callbackUrl = `/${locale}/auth/accept-invitation?token=${token}`
-
-    return (
-      <div className="flex min-h-screen flex-col bg-gray-50">
-        <PageHeader />
-        <div className="flex flex-1 items-center justify-center px-4">
-          <CardContainer className="w-full max-w-md">
-            <div className="flex flex-col items-center space-y-6 text-center">
-              <Logo size="lg" />
-              <div className="space-y-2">
-                <h1 className="font-primary text-2xl font-bold text-gray-900">
-                  You&apos;ve been invited!
-                </h1>
-                <p className="font-secondary text-sm text-gray-600">
-                  Join <strong>{invitation.organization.name}</strong> as a{" "}
-                  {formatRole(invitation.role)}
-                </p>
-              </div>
-              <SignInButton callbackUrl={callbackUrl} locale={locale} className="w-full" />
-              <p className="font-secondary text-xs text-gray-500">
-                Sign in with <strong>{invitation.email}</strong> to accept this invitation
-              </p>
-            </div>
-          </CardContainer>
-        </div>
-      </div>
-    )
-  }
-
-  // Fallback loading state
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <PageHeader />
-      <div className="flex flex-1 items-center justify-center px-4">
-        <CardContainer className="w-full max-w-md">
-          <div className="flex flex-col items-center space-y-4 text-center">
-            <div className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600"></div>
-            <p className="text-gray-600">Loading...</p>
-          </div>
-        </CardContainer>
-      </div>
-    </div>
+    <AcceptInvitationTemplate
+      pageState={effectivePageState}
+      invitation={invitation}
+      errorMessage={errorMessage}
+      userEmail={user?.email}
+      locale={locale}
+      token={token}
+      onSignOut={handleSignOut}
+      onRetry={validateToken}
+      onNavigateToSignIn={handleNavigateToSignIn}
+    />
   )
 }
 

@@ -2,8 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation"
 
-import { DemoFormData } from "@/components/ui-v3/organisms/demo-form"
-import { DemoRequestPage } from "@/components/ui-v3/templates/demo-request-page"
+import { DemoRequestPage, type DemoFormData } from "@/components/ui-v3/templates/demo-request-page"
 
 export default function DemoPage() {
   const router = useRouter()

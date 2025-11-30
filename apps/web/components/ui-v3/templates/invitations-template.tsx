@@ -2,6 +2,8 @@
 
 import { OrganizationRole, type OrganizationInvitationWithDetailsDto } from "@crocova/types"
 
+import { useTranslations } from "@/lib/i18n"
+
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
 import { Form } from "../atoms/form"
@@ -17,19 +19,6 @@ import { FormField } from "../molecules/form-field"
 import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
-
-const roleOptions = [
-  { value: OrganizationRole.ADMIN, label: "ADMIN" },
-  { value: OrganizationRole.MEMBER, label: "MEMBER" },
-  { value: OrganizationRole.VIEWER, label: "VIEWER" },
-]
-
-const statusTabs = [
-  { value: "all", label: "All" },
-  { value: "PENDING", label: "Pending" },
-  { value: "ACCEPTED", label: "Accepted" },
-  { value: "EXPIRED", label: "Expired" },
-]
 
 interface InvitationsTemplateProps {
   // Data
@@ -99,6 +88,21 @@ export function InvitationsTemplate({
   onCloseRevokeModal,
   onRevoke,
 }: InvitationsTemplateProps) {
+  const t = useTranslations()
+
+  const roleOptions = [
+    { value: OrganizationRole.ADMIN, label: "ADMIN" },
+    { value: OrganizationRole.MEMBER, label: "MEMBER" },
+    { value: OrganizationRole.VIEWER, label: "VIEWER" },
+  ]
+
+  const statusTabs = [
+    { value: "all", label: t("common.all") },
+    { value: "PENDING", label: t("status.pending") },
+    { value: "ACCEPTED", label: t("status.accepted") },
+    { value: "EXPIRED", label: t("status.expired") },
+  ]
+
   const formatDate = (date: Date | string) => {
     return new Date(date).toLocaleDateString("en-US", {
       month: "short",
@@ -123,13 +127,13 @@ export function InvitationsTemplate({
     <div className="p-8">
       {/* Header */}
       <PageHeader
-        title="Invitations"
+        title={t("invitations.title")}
         subtitle={subtitle}
         actions={
           canManageMembers && (
             <Button onClick={onOpenInviteModal}>
               <PlusIcon size="sm" className="mr-2" />
-              Send Invitation
+              {t("invitations.send")}
             </Button>
           )
         }
@@ -156,12 +160,12 @@ export function InvitationsTemplate({
           <Table>
             <TableHeader>
               <TableRow className="border-b border-gray-200">
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Expires</TableHead>
-                <TableHead>Sent By</TableHead>
-                {canManageMembers && <TableHead align="right">Actions</TableHead>}
+                <TableHead>{t("invitations.email")}</TableHead>
+                <TableHead>{t("members.role")}</TableHead>
+                <TableHead>{t("members.status")}</TableHead>
+                <TableHead>{t("invitations.expires")}</TableHead>
+                <TableHead>{t("invitations.sentBy")}</TableHead>
+                {canManageMembers && <TableHead align="right">{t("members.actions")}</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -201,7 +205,9 @@ export function InvitationsTemplate({
                       >
                         {formatDate(invitation.expiresAt)}
                       </p>
-                      {isExpiringSoon && <p className="text-xs text-amber-600">Expiring soon</p>}
+                      {isExpiringSoon && (
+                        <p className="text-xs text-amber-600">{t("invitations.expiringSoon")}</p>
+                      )}
                     </TableCell>
                     <TableCell className="text-sm text-gray-500">
                       {invitation.inviter?.name || invitation.inviter?.email || "Unknown"}
@@ -250,10 +256,10 @@ export function InvitationsTemplate({
         {filteredInvitations.length === 0 && (
           <EmptyState
             icon={<MailIcon size="lg" />}
-            title="No invitations found"
+            title={t("invitations.noInvitations")}
             action={
               canManageMembers
-                ? { label: "Send your first invitation", onClick: onOpenInviteModal }
+                ? { label: t("invitations.sendFirst"), onClick: onOpenInviteModal }
                 : undefined
             }
           />
@@ -264,31 +270,31 @@ export function InvitationsTemplate({
       <Modal
         isOpen={showInviteModal}
         onClose={onCloseInviteModal}
-        title="Send Invitation"
+        title={t("invitations.send")}
         size="md"
       >
         <Form onSubmit={onSendInvitation} spacing="md">
-          <FormField label="Email Address" required>
+          <FormField label={t("invitations.email")} required>
             <Input
               type="email"
               value={inviteEmail}
               onChange={(e) => onInviteEmailChange(e.target.value)}
-              placeholder="colleague@example.com"
+              placeholder={t("invitations.emailPlaceholder")}
               required
             />
           </FormField>
-          <FormField label="Role" required>
+          <FormField label={t("members.role")} required>
             <Select
               options={roleOptions}
               value={inviteRole}
               onChange={(e) => onInviteRoleChange(e.target.value as OrganizationRole)}
             />
           </FormField>
-          <FormField label="Message (optional)">
+          <FormField label={t("invitations.message")}>
             <Textarea
               value={inviteMessage}
               onChange={(e) => onInviteMessageChange(e.target.value)}
-              placeholder="Add a personal message to the invitation..."
+              placeholder={t("invitations.messagePlaceholder")}
               className="min-h-[80px]"
             />
           </FormField>
@@ -304,10 +310,10 @@ export function InvitationsTemplate({
               onClick={onCloseInviteModal}
               disabled={isSending}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={isSending || !inviteEmail.trim()}>
-              {isSending ? "Sending..." : "Send Invitation"}
+              {isSending ? t("common.saving") : t("invitations.send")}
             </Button>
           </ModalFooter>
         </Form>
@@ -318,10 +324,10 @@ export function InvitationsTemplate({
         isOpen={showRevokeModal}
         onClose={onCloseRevokeModal}
         onConfirm={onRevoke}
-        title="Revoke Invitation"
+        title={t("invitations.revokeInvitation")}
         message={`Are you sure you want to revoke the invitation for ${revokingInvitation?.email}? They will no longer be able to join the organization with this invitation.`}
-        confirmLabel="Revoke Invitation"
-        cancelLabel="Cancel"
+        confirmLabel={t("invitations.revokeConfirm")}
+        cancelLabel={t("common.cancel")}
         variant="danger"
         isLoading={isRevoking}
       />
