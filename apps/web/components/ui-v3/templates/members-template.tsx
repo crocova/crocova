@@ -7,9 +7,9 @@ import { useTranslations } from "@/lib/i18n"
 import { Avatar } from "../atoms/avatar"
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
+import { Dropdown } from "../atoms/dropdown"
 import { PlusIcon, UsersIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
-import { Select } from "../atoms/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../atoms/table"
 import { CardContainer } from "../molecules/card-container"
 import { EmptyState } from "../molecules/empty-state"
@@ -128,10 +128,11 @@ export function MembersTemplate({
             onChange={(e) => onSearchChange(e.target.value)}
           />
         </div>
-        <Select
+        <Dropdown
           options={roleFilterOptions}
           value={roleFilter}
-          onChange={(e) => onRoleFilterChange(e.target.value)}
+          onChange={onRoleFilterChange}
+          size="md"
           className="w-auto"
         />
       </div>
@@ -237,10 +238,11 @@ export function MembersTemplate({
             </div>
 
             <FormField label={t("members.role")}>
-              <Select
+              <Dropdown
                 options={roleOptions}
                 value={newRole}
-                onChange={(e) => onNewRoleChange(e.target.value as OrganizationRole)}
+                onChange={(value) => onNewRoleChange(value as OrganizationRole)}
+                size="md"
               />
             </FormField>
 

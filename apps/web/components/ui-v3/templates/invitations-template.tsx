@@ -6,10 +6,10 @@ import { useTranslations } from "@/lib/i18n"
 
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
+import { Dropdown } from "../atoms/dropdown"
 import { Form } from "../atoms/form"
 import { MailIcon, PlusIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
-import { Select } from "../atoms/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../atoms/table"
 import { Textarea } from "../atoms/textarea"
 import { CardContainer } from "../molecules/card-container"
@@ -284,10 +284,11 @@ export function InvitationsTemplate({
             />
           </FormField>
           <FormField label={t("members.role")} required>
-            <Select
+            <Dropdown
               options={roleOptions}
               value={inviteRole}
-              onChange={(e) => onInviteRoleChange(e.target.value as OrganizationRole)}
+              onChange={(value) => onInviteRoleChange(value as OrganizationRole)}
+              size="md"
             />
           </FormField>
           <FormField label={t("invitations.message")}>

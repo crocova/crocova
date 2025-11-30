@@ -16,6 +16,12 @@ interface DropdownProps {
   className?: string
   error?: boolean
   disabled?: boolean
+  size?: "sm" | "md"
+}
+
+const sizeClasses = {
+  sm: "h-9 px-3 py-2 text-sm",
+  md: "h-12 px-4 py-3 text-base",
 }
 
 export function Dropdown({
@@ -26,6 +32,7 @@ export function Dropdown({
   className = "",
   error = false,
   disabled = false,
+  size = "sm",
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -74,7 +81,7 @@ export function Dropdown({
         type="button"
         onClick={handleToggle}
         disabled={disabled}
-        className={`font-secondary flex h-9 items-center justify-between gap-1 rounded-xl border bg-white px-3 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none ${
+        className={`font-secondary flex items-center justify-between gap-1 rounded-xl border bg-white transition-colors focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none ${sizeClasses[size]} ${
           error
             ? "border-red-600 text-red-900 focus-visible:border-red-600 focus-visible:ring-red-600"
             : "border-gray-300 text-gray-700 hover:border-gray-400 focus-visible:border-purple-600 focus-visible:ring-purple-600"
