@@ -18,6 +18,7 @@ import {
   MembersIcon,
   SettingsIcon,
   TeamsIcon,
+  UsersIcon,
 } from "../atoms/icons"
 import { Aside, Nav } from "../atoms/semantic"
 import { BrandIdentity } from "../molecules/brand-identity"
@@ -71,14 +72,22 @@ export function Sidebar({ className }: SidebarProps) {
   }
 
   const mainItems = [
-    { href: `/${locale}/dashboard`, icon: <DashboardIcon size="sm" />, label: "Overview" },
-    { href: `/${locale}/dashboard/teams`, icon: <TeamsIcon size="sm" />, label: "Teams" },
+    {
+      href: `/${locale}/dashboard`,
+      icon: <DashboardIcon size="sm" />,
+      label: t("navigation.overview"),
+    },
+    {
+      href: `/${locale}/dashboard/teams`,
+      icon: <TeamsIcon size="sm" />,
+      label: t("navigation.teams"),
+    },
     ...(canManageMembers
       ? [
           {
             href: `/${locale}/dashboard/members`,
             icon: <MembersIcon size="sm" />,
-            label: "Members",
+            label: t("navigation.members"),
           },
         ]
       : []),
@@ -87,7 +96,7 @@ export function Sidebar({ className }: SidebarProps) {
           {
             href: `/${locale}/dashboard/invitations`,
             icon: <InvitationsIcon size="sm" />,
-            label: "Invitations",
+            label: t("navigation.invitations"),
             badge: pendingInvitations > 0 ? pendingInvitations : undefined,
           },
         ]
@@ -95,12 +104,21 @@ export function Sidebar({ className }: SidebarProps) {
   ]
 
   const settingsItems = [
-    { href: `/${locale}/dashboard/settings`, icon: <SettingsIcon size="sm" />, label: "Settings" },
+    {
+      href: `/${locale}/dashboard/settings`,
+      icon: <SettingsIcon size="sm" />,
+      label: t("navigation.settings"),
+    },
+    {
+      href: `/${locale}/dashboard/account`,
+      icon: <UsersIcon size="sm" />,
+      label: t("navigation.account"),
+    },
   ]
 
   const platformItems =
     user?.role === "SUPERADMIN"
-      ? [{ href: `/${locale}/admin`, icon: <AdminIcon size="sm" />, label: "Admin" }]
+      ? [{ href: `/${locale}/admin`, icon: <AdminIcon size="sm" />, label: t("navigation.admin") }]
       : []
 
   return (
@@ -141,10 +159,18 @@ export function Sidebar({ className }: SidebarProps) {
 
       {/* Navigation */}
       <Nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
-        <SidebarNavGroup title="Main" items={mainItems} collapsed={collapsed} />
-        <SidebarNavGroup title="Organization" items={settingsItems} collapsed={collapsed} />
+        <SidebarNavGroup title={t("navigation.main")} items={mainItems} collapsed={collapsed} />
+        <SidebarNavGroup
+          title={t("navigation.organization")}
+          items={settingsItems}
+          collapsed={collapsed}
+        />
         {platformItems.length > 0 && (
-          <SidebarNavGroup title="Platform" items={platformItems} collapsed={collapsed} />
+          <SidebarNavGroup
+            title={t("navigation.platform")}
+            items={platformItems}
+            collapsed={collapsed}
+          />
         )}
       </Nav>
 

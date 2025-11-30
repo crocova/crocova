@@ -222,11 +222,15 @@
     }
   },
   "navigation": {
+    "main": "Principal",
+    "organization": "Organização",
+    "platform": "Plataforma",
     "overview": "Visão Geral",
     "teams": "Equipes",
     "members": "Membros",
     "invitations": "Convites",
     "settings": "Configurações",
+    "account": "Conta",
     "admin": "Admin",
     "expandSidebar": "Expandir barra lateral",
     "collapseSidebar": "Recolher barra lateral"
@@ -370,5 +374,13 @@
     "admin": "Admin",
     "member": "Membro",
     "viewer": "Visualizador"
+  },
+  "account": {
+    "title": "Configurações da Conta",
+    "subtitle": "Gerencie suas preferências pessoais",
+    "profile": "Perfil",
+    "noName": "Sem nome definido",
+    "language": "Idioma",
+    "languageDescription": "Selecione seu idioma preferido para a interface"
   }
 }

@@ -110,6 +110,29 @@ const TECHNICAL_ATTRIBUTES = new Set([
   "fallback",
 ])
 
+// Object property keys that typically contain user-visible text
+// Note: "text" is excluded as it's ambiguous (could be CSS classes like "text-gray-500")
+const USER_FACING_PROPERTY_KEYS = new Set([
+  "label",
+  "title",
+  "message",
+  "description",
+  "placeholder",
+  "content",
+  "subtitle",
+  "heading",
+  "caption",
+  "tooltip",
+  "hint",
+  "errorMessage",
+  "successMessage",
+  "warningMessage",
+  "infoMessage",
+  "helperText",
+  "emptyText",
+  "loadingText",
+])
+
 // Patterns that are not user-visible text
 const ALLOWED_PATTERNS = [
   /^\s*$/, // Whitespace only
@@ -163,6 +186,8 @@ module.exports = {
       hardcodedJsxText: 'Hardcoded text "{{ text }}" found. Use useTranslations() hook: t("key")',
       hardcodedAttribute:
         'Hardcoded text in {{ attr }} attribute. Use useTranslations() hook: t("key")',
+      hardcodedProperty:
+        'Hardcoded text in "{{ key }}" property. Use useTranslations() hook: t("key")',
     },
     schema: [],
   },
@@ -219,6 +244,28 @@ module.exports = {
               node: node.expression,
               messageId: "hardcodedJsxText",
               data: { text: text.substring(0, 30) + (text.length > 30 ? "..." : "") },
+            })
+          }
+        }
+      },
+
+      // Detect string literals in object properties: { label: "Hello" }
+      Property(node) {
+        // Get the property key name
+        const keyName = node.key.type === "Identifier" ? node.key.name : null
+        if (!keyName) return
+
+        // Only check user-facing property keys
+        if (!USER_FACING_PROPERTY_KEYS.has(keyName)) return
+
+        // Check if value is a string literal
+        if (node.value.type === "Literal" && typeof node.value.value === "string") {
+          const text = node.value.value
+          if (!isAllowedText(text)) {
+            context.report({
+              node: node.value,
+              messageId: "hardcodedProperty",
+              data: { key: keyName },
             })
           }
         }

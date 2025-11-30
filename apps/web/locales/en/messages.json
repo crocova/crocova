@@ -222,11 +222,15 @@
     }
   },
   "navigation": {
+    "main": "Main",
+    "organization": "Organization",
+    "platform": "Platform",
     "overview": "Overview",
     "teams": "Teams",
     "members": "Members",
     "invitations": "Invitations",
     "settings": "Settings",
+    "account": "Account",
     "admin": "Admin",
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar"
@@ -370,5 +374,13 @@
     "admin": "Admin",
     "member": "Member",
     "viewer": "Viewer"
+  },
+  "account": {
+    "title": "Account Settings",
+    "subtitle": "Manage your personal preferences",
+    "profile": "Profile",
+    "noName": "No name set",
+    "language": "Language",
+    "languageDescription": "Select your preferred language for the interface"
   }
 }

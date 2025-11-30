@@ -1,4 +1,5 @@
 // Page-specific templates (full UI)
+export { AccountTemplate } from "./account-template"
 export { InvitationsTemplate } from "./invitations-template"
 export { MembersTemplate } from "./members-template"
 export { TeamsTemplate } from "./teams-template"
