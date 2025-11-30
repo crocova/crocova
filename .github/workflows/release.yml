@@ -1,13 +1,9 @@
-name: Release API App
+name: Release
 
 on:
   push:
     branches:
       - main
-    paths:
-      - 'apps/api/**'
-      - 'packages/**'
-      - 'pnpm-lock.yaml'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +14,7 @@ permissions:
 
 jobs:
   release:
-    name: Release API
+    name: Release
     runs-on: ubuntu-latest
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
 
@@ -56,19 +52,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check for changes in API app
-        id: api-changes
-        run: |
-          if git diff --name-only HEAD~1 HEAD | grep -E '^apps/api/|^packages/' > /dev/null; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-          else
-            echo "changed=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Release API App
-        if: steps.api-changes.outputs.changed == 'true'
+      - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          cd apps/api
-          npx semantic-release
+        run: npx semantic-release
