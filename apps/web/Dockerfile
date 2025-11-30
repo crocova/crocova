@@ -16,7 +16,12 @@ COPY package.json pnpm-workspace.yaml turbo.json pnpm-lock.yaml ./
 
 # Copy package.json files for all workspaces
 COPY apps/web/package.json ./apps/web/
+COPY apps/api/package.json ./apps/api/
 COPY packages/types/package.json ./packages/types/
+COPY packages/eslint-plugin-crocova/package.json ./packages/eslint-plugin-crocova/
+
+# Copy Prisma schema (needed for @prisma/client generation during install)
+COPY apps/api/prisma ./apps/api/prisma/
 
 # Install ALL dependencies (including devDependencies for build tools like turbo)
 RUN pnpm install --frozen-lockfile
