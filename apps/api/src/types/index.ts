@@ -31,6 +31,7 @@ export type {
   OrganizationDto,
   OrganizationWithDetailsDto,
   OrganizationWithUserRoleDto,
+  SwitchOrganizationResponseDto,
 } from "../organizations/dtos"
 export type { CreateOrganizationDto } from "../organizations/dtos"
 export type { UpdateOrganizationDto } from "../organizations/dtos"

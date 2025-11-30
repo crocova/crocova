@@ -38,7 +38,13 @@ pre-commit:
       glob: "*.{js,jsx,ts,tsx}"
       run: npm run lint
       fail_text: |
-        ❌ ESLint errors or warnings found!
+        ESLint errors found!
+
+        If you see 'crocova/no-prisma-in-services' errors:
+        - Services must NOT import PrismaService
+        - Services must NOT use this.prisma.*
+        - Services can ONLY import enums from @prisma/client
+        - Move database operations to repository files
 
         Run: npm run lint
         Fix the issues and try again.

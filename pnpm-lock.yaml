@@ -47,6 +47,9 @@ importers:
       eslint-config-prettier:
         specifier: ^9.1.0
         version: 9.1.2(eslint@9.39.1(jiti@2.6.1))
+      eslint-plugin-crocova:
+        specifier: workspace:*
+        version: link:packages/eslint-plugin-crocova
       eslint-plugin-react:
         specifier: 7.37.5
         version: 7.37.5(eslint@9.39.1(jiti@2.6.1))
@@ -277,6 +280,12 @@ importers:
       typescript:
         specifier: ^5
         version: 5.9.3
+
+  packages/eslint-plugin-crocova:
+    dependencies:
+      eslint:
+        specifier: '>=9.0.0'
+        version: 9.39.1(jiti@2.6.1)
 
   packages/types:
     dependencies:

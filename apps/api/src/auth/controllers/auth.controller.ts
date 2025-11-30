@@ -116,16 +116,7 @@ export class AuthController {
       throw new UnauthorizedException("Invalid session")
     }
 
-    return {
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        status: user.status,
-        image: user.image,
-      },
-    }
+    return { user }
   }
 
   @ApiOperation({ summary: "Get current user profile" })

@@ -4,6 +4,22 @@ import { User, UserStatus, UserRole, Prisma } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 import { UserDto } from "../dtos/user.dto"
 import { CreateUserDto } from "../dtos/create-user.dto"
+import { UpdateUserDto } from "../dtos/update-user.dto"
+
+// Re-export types for use by services (optional query params)
+export interface UserFindAllParams {
+  skip?: number
+  take?: number
+  where?: {
+    id?: string
+    email?: string
+    status?: UserStatus
+    role?: UserRole
+  }
+  orderBy?: {
+    [key: string]: "asc" | "desc"
+  }
+}
 
 @Injectable()
 export class UsersRepository {
@@ -40,19 +56,14 @@ export class UsersRepository {
     return user ? this.toDto(user) : null
   }
 
-  async findAll(params?: {
-    skip?: number
-    take?: number
-    where?: Prisma.UserWhereInput
-    orderBy?: Prisma.UserOrderByWithRelationInput
-  }): Promise<UserDto[]> {
+  async findAll(params?: UserFindAllParams): Promise<UserDto[]> {
     const { skip, take, where, orderBy } = params || {}
 
     const users = await this.prisma.user.findMany({
       skip,
       take,
-      where,
-      orderBy,
+      where: where as Prisma.UserWhereInput,
+      orderBy: orderBy as Prisma.UserOrderByWithRelationInput,
     })
 
     return this.toDtoArray(users)
@@ -72,10 +83,10 @@ export class UsersRepository {
     return this.toDto(user)
   }
 
-  async update(id: string, data: Prisma.UserUpdateInput): Promise<UserDto> {
+  async update(id: string, data: UpdateUserDto): Promise<UserDto> {
     const user = await this.prisma.user.update({
       where: { id },
-      data,
+      data: data as Prisma.UserUpdateInput,
     })
 
     return this.toDto(user)

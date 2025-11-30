@@ -1,14 +1,18 @@
 import type {
   AuthTokensDto,
+  AuthLoginResponseDto,
   UserDto,
   CreateInvitationDto,
   InvitationDto,
   UpdateUserDto,
   ValidateInvitationDto,
+  ValidateInvitationResponseDto,
+  SessionUserResponseDto,
   OrganizationDto,
   OrganizationMemberWithUserDto,
   OrganizationInvitationWithDetailsDto,
   OrganizationRole,
+  SwitchOrganizationResponseDto,
   TeamWithDetailsDto,
   TeamWithMembersDto,
   TeamMemberWithUserDto,
@@ -22,6 +26,9 @@ import type {
   AdminOrganizationDto,
   CreateOrganizationWithOwnerDto,
   CreateOrganizationWithOwnerResponseDto,
+  MessageResponseDto,
+  SuccessResponseDto,
+  ValidateTokenResponseDto,
 } from "@crocova/types"
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
@@ -132,7 +139,7 @@ class ApiClient {
 
   async logout(): Promise<void> {
     try {
-      await this.request("/auth/logout", {
+      await this.request<void>("/auth/logout", {
         method: "POST",
       })
     } finally {
@@ -144,15 +151,15 @@ class ApiClient {
     return this.request<UserDto>("/auth/profile")
   }
 
-  async validateSession(sessionToken: string): Promise<{ user: UserDto }> {
-    return this.request<{ user: UserDto }>("/auth/session", {
+  async validateSession(sessionToken: string): Promise<SessionUserResponseDto> {
+    return this.request<SessionUserResponseDto>("/auth/session", {
       method: "POST",
       body: JSON.stringify({ sessionToken }),
     })
   }
 
-  async validateInvitation(data: ValidateInvitationDto): Promise<{ isValid: boolean }> {
-    return this.request<{ isValid: boolean }>("/auth/validate-invitation", {
+  async validateInvitation(data: ValidateInvitationDto): Promise<ValidateInvitationResponseDto> {
+    return this.request<ValidateInvitationResponseDto>("/auth/validate-invitation", {
       method: "POST",
       body: JSON.stringify(data),
     })
@@ -174,8 +181,8 @@ class ApiClient {
     })
   }
 
-  async deleteUser(id: string): Promise<{ message: string }> {
-    return this.request<{ message: string }>(`/users/${id}`, {
+  async deleteUser(id: string): Promise<MessageResponseDto> {
+    return this.request<MessageResponseDto>(`/users/${id}`, {
       method: "DELETE",
     })
   }
@@ -198,8 +205,8 @@ class ApiClient {
     })
   }
 
-  async revokeInvitation(id: string): Promise<void> {
-    await this.request(`/invitations/${id}`, {
+  async revokeInvitation(id: string): Promise<MessageResponseDto> {
+    return this.request<MessageResponseDto>(`/invitations/${id}`, {
       method: "DELETE",
     })
   }
@@ -225,9 +232,7 @@ class ApiClient {
     }
   }
 
-  async handleOAuthCallback(
-    params: URLSearchParams
-  ): Promise<{ accessToken: string; refreshToken: string; user: UserDto } | null> {
+  async handleOAuthCallback(params: URLSearchParams): Promise<AuthLoginResponseDto | null> {
     const accessToken = params.get("accessToken")
     const refreshToken = params.get("refreshToken")
 
@@ -244,7 +249,7 @@ class ApiClient {
       accessToken,
       refreshToken,
       user,
-    }
+    } as AuthLoginResponseDto
   }
 
   // ========================================
@@ -281,21 +286,16 @@ class ApiClient {
     })
   }
 
-  async deleteOrganization(id: string): Promise<{ success: boolean }> {
-    return this.request<{ success: boolean }>(`/organizations/${id}`, {
+  async deleteOrganization(id: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(`/organizations/${id}`, {
       method: "DELETE",
     })
   }
 
-  async switchOrganization(
-    organizationId: string
-  ): Promise<{ success: boolean; organizationId: string }> {
-    return this.request<{ success: boolean; organizationId: string }>(
-      `/organizations/${organizationId}/switch`,
-      {
-        method: "POST",
-      }
-    )
+  async switchOrganization(organizationId: string): Promise<SwitchOrganizationResponseDto> {
+    return this.request<SwitchOrganizationResponseDto>(`/organizations/${organizationId}/switch`, {
+      method: "POST",
+    })
   }
 
   // ========================================
@@ -333,17 +333,14 @@ class ApiClient {
   async removeOrganizationMember(
     organizationId: string,
     userId: string
-  ): Promise<{ success: boolean }> {
-    return this.request<{ success: boolean }>(
-      `/organizations/${organizationId}/members/${userId}`,
-      {
-        method: "DELETE",
-      }
-    )
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(`/organizations/${organizationId}/members/${userId}`, {
+      method: "DELETE",
+    })
   }
 
-  async leaveOrganization(organizationId: string): Promise<{ success: boolean }> {
-    return this.request<{ success: boolean }>(`/organizations/${organizationId}/members/leave`, {
+  async leaveOrganization(organizationId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(`/organizations/${organizationId}/members/leave`, {
       method: "POST",
     })
   }
@@ -388,8 +385,8 @@ class ApiClient {
   async revokeOrganizationInvitation(
     organizationId: string,
     invitationId: string
-  ): Promise<{ success: boolean }> {
-    return this.request<{ success: boolean }>(
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
       `/organizations/${organizationId}/invitations/${invitationId}`,
       {
         method: "DELETE",
@@ -397,18 +394,8 @@ class ApiClient {
     )
   }
 
-  async validateOrganizationInvitation(token: string): Promise<{
-    valid: boolean
-    email: string
-    role: string
-    organization: {
-      id: string
-      name: string
-      slug: string
-      description?: string | null
-    }
-  }> {
-    return this.request(`/organization-invitations/${token}/validate`)
+  async validateOrganizationInvitation(token: string): Promise<ValidateTokenResponseDto> {
+    return this.request<ValidateTokenResponseDto>(`/organization-invitations/${token}/validate`)
   }
 
   async acceptOrganizationInvitation(token: string): Promise<OrganizationMemberWithUserDto> {
@@ -450,8 +437,8 @@ class ApiClient {
     })
   }
 
-  async deleteTeam(organizationId: string, teamId: string): Promise<{ success: boolean }> {
-    return this.request<{ success: boolean }>(`/organizations/${organizationId}/teams/${teamId}`, {
+  async deleteTeam(organizationId: string, teamId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(`/organizations/${organizationId}/teams/${teamId}`, {
       method: "DELETE",
     })
   }
@@ -485,8 +472,8 @@ class ApiClient {
     })
   }
 
-  async removeTeamMember(teamId: string, userId: string): Promise<{ success: boolean }> {
-    return this.request<{ success: boolean }>(`/teams/${teamId}/members/${userId}`, {
+  async removeTeamMember(teamId: string, userId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(`/teams/${teamId}/members/${userId}`, {
       method: "DELETE",
     })
   }

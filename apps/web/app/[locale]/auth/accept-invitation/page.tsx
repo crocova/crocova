@@ -78,14 +78,14 @@ function AcceptInvitationContent() {
     try {
       const result = await apiClient.validateOrganizationInvitation(token)
 
-      if (result.valid) {
+      if (result.valid && result.organization) {
         setInvitation({
           email: result.email,
           role: result.role,
           organization: result.organization,
         })
         setPageState("valid")
-      } else {
+      } else if (!result.valid) {
         setPageState("invalid")
         setErrorMessage("This invitation is no longer valid.")
       }

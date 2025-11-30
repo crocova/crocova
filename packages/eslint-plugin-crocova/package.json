@@ -1,0 +1,9 @@
+{
+  "name": "eslint-plugin-crocova",
+  "version": "1.0.0",
+  "description": "Custom ESLint rules for Crocova - enforces repository pattern",
+  "main": "index.js",
+  "peerDependencies": {
+    "eslint": ">=9.0.0"
+  }
+}

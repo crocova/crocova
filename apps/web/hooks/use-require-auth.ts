@@ -52,7 +52,8 @@ export function useRequireAuth(options: UseRequireAuthOptions = {}) {
     if (requiredRole) {
       const requiredRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole]
 
-      if (!requiredRoles.includes(user.role)) {
+      // Cast to string for comparison since enum values are the same
+      if (!requiredRoles.includes(user.role as UserRole)) {
         router.push(`/${locale}/auth/unauthorized`)
         return
       }

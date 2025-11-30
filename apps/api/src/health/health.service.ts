@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
-import { PrismaService } from "../prisma/prisma.service"
+import { HealthRepository } from "./repositories/health.repository"
 import * as os from "os"
 
 export interface HealthCheckResult {
@@ -37,7 +37,7 @@ export class HealthService {
   private readonly startTime: Date
 
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly healthRepository: HealthRepository,
     private readonly configService: ConfigService
   ) {
     this.startTime = new Date()
@@ -76,11 +76,11 @@ export class HealthService {
     const services: string[] = []
     let isReady = true
 
-    // Check database connectivity
-    try {
-      await this.prisma.$queryRaw`SELECT 1`
+    // Check database connectivity via repository
+    const dbConnected = await this.healthRepository.checkDatabaseConnection()
+    if (dbConnected) {
       services.push("database")
-    } catch {
+    } else {
       isReady = false
     }
 
@@ -104,26 +104,14 @@ export class HealthService {
     const freeMemory = os.freemem()
     const usedMemory = totalMemory - freeMemory
 
-    // Database health check with response time
-    let dbStatus: "connected" | "disconnected" | "error" = "disconnected"
-    let dbResponseTime: number | undefined
-    let dbError: string | undefined
-
-    try {
-      const startTime = Date.now()
-      await this.prisma.$queryRaw`SELECT 1`
-      dbResponseTime = Date.now() - startTime
-      dbStatus = "connected"
-    } catch (error) {
-      dbStatus = "error"
-      dbError = error instanceof Error ? error.message : "Unknown database error"
-    }
+    // Database health check via repository
+    const dbHealth = await this.healthRepository.getDatabaseHealth()
 
     // Determine overall health status
     let overallStatus: "healthy" | "unhealthy" | "degraded" = "healthy"
-    if (dbStatus === "error") {
+    if (dbHealth.status === "error") {
       overallStatus = "unhealthy"
-    } else if (dbResponseTime && dbResponseTime > 1000) {
+    } else if (dbHealth.responseTimeMs && dbHealth.responseTimeMs > 1000) {
       overallStatus = "degraded"
     }
 
@@ -135,9 +123,9 @@ export class HealthService {
       environment: this.configService.get<string>("server.nodeEnv"),
       services: {
         database: {
-          status: dbStatus,
-          responseTime: dbResponseTime,
-          error: dbError,
+          status: dbHealth.status,
+          responseTime: dbHealth.responseTimeMs,
+          error: dbHealth.error,
         },
         memory: {
           used: this.formatBytes(usedMemory),

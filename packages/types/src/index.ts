@@ -81,6 +81,7 @@ export type {
   OrganizationDto,
   OrganizationWithDetailsDto,
   OrganizationWithUserRoleDto,
+  SwitchOrganizationResponseDto,
   CreateOrganizationDto,
   UpdateOrganizationDto,
 } from "@crocova/api/types"

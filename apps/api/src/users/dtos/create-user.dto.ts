@@ -40,11 +40,6 @@ export class CreateUserDto {
   status?: UserStatus
 }
 
-export class CreateUserWithAccountDto extends CreateUserDto {
-  @ApiProperty({ description: "OAuth account information" })
-  account: CreateAccountDto
-}
-
 export class CreateAccountDto {
   @ApiProperty({ example: "google", description: "OAuth provider name" })
   @IsString()
@@ -57,4 +52,9 @@ export class CreateAccountDto {
   @ApiProperty({ example: "oauth", description: "Account type" })
   @IsString()
   type: string
+}
+
+export class CreateUserWithAccountDto extends CreateUserDto {
+  @ApiProperty({ description: "OAuth account information" })
+  account: CreateAccountDto
 }

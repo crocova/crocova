@@ -88,3 +88,13 @@ export class OrganizationWithUserRoleDto extends OrganizationDto {
   @Expose()
   userRole: OrganizationRole
 }
+
+export class SwitchOrganizationResponseDto {
+  @ApiProperty({ description: "Whether the switch was successful" })
+  @Expose()
+  success: boolean
+
+  @ApiProperty({ description: "The organization ID that was switched to" })
+  @Expose()
+  organizationId: string
+}

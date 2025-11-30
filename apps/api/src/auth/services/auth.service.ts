@@ -199,14 +199,7 @@ export class AuthService {
 
     return {
       ...tokens,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        status: user.status,
-        image: user.image,
-      },
+      user,
     }
   }
 

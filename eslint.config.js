@@ -6,6 +6,7 @@ const prettier = require("eslint-config-prettier")
 const nextPlugin = require("@next/eslint-plugin-next")
 const reactPlugin = require("eslint-plugin-react")
 const reactHooksPlugin = require("eslint-plugin-react-hooks")
+const crocovaPlugin = require("./packages/eslint-plugin-crocova")
 
 module.exports = [
   // Base configuration for all files
@@ -76,6 +77,7 @@ module.exports = [
       "@next/next": nextPlugin,
       react: reactPlugin,
       "react-hooks": reactHooksPlugin,
+      crocova: crocovaPlugin,
     },
     languageOptions: {
       parser: typescriptParser,
@@ -99,6 +101,7 @@ module.exports = [
       "@next/next/no-html-link-for-pages": "off",
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
+      "crocova/require-dto-in-api-client": "error",
     },
   },
 
@@ -132,6 +135,7 @@ module.exports = [
     },
     plugins: {
       "@typescript-eslint": typescript,
+      crocova: crocovaPlugin,
     },
     rules: {
       ...typescript.configs.recommended.rules,
@@ -139,6 +143,9 @@ module.exports = [
       "@typescript-eslint/explicit-function-return-type": "off",
       "@typescript-eslint/explicit-module-boundary-types": "off",
       "@typescript-eslint/no-explicit-any": "warn",
+      "crocova/no-prisma-in-services": "error",
+      "crocova/no-prisma-in-controllers": "error",
+      "crocova/no-repositories-in-controllers": "error",
     },
   },
 

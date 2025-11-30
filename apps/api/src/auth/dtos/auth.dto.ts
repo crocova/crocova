@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { Expose, Type } from "class-transformer"
+import { UserDto } from "../../users/dtos"
 
 export class AuthTokensDto {
   @ApiProperty({ description: "JWT access token" })
@@ -38,17 +39,17 @@ export class UserProfileDto {
 }
 
 export class AuthLoginResponseDto extends AuthTokensDto {
-  @ApiProperty({ type: UserProfileDto, description: "User profile" })
+  @ApiProperty({ type: UserDto, description: "User profile" })
   @Expose()
-  @Type(() => UserProfileDto)
-  user: UserProfileDto
+  @Type(() => UserDto)
+  user: UserDto
 }
 
 export class SessionUserResponseDto {
-  @ApiProperty({ type: UserProfileDto, description: "User profile" })
+  @ApiProperty({ type: UserDto, description: "User profile" })
   @Expose()
-  @Type(() => UserProfileDto)
-  user: UserProfileDto
+  @Type(() => UserDto)
+  user: UserDto
 }
 
 export class LogoutResponseDto {

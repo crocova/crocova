@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common"
-import { UsersRepository } from "../repositories/users.repository"
+import { UsersRepository, UserFindAllParams } from "../repositories/users.repository"
 import { AccountsRepository } from "../repositories/accounts.repository"
-import { UserStatus, UserRole, Prisma } from "@prisma/client"
+import { UserStatus, UserRole } from "@prisma/client"
 import { UserDto } from "../dtos/user.dto"
 import { CreateUserDto } from "../dtos/create-user.dto"
 import { UpdateUserDto } from "../dtos/update-user.dto"
@@ -31,7 +31,7 @@ export class UsersService {
       throw new NotFoundException("User not found")
     }
 
-    return this.usersRepository.update(id, data as Prisma.UserUpdateInput)
+    return this.usersRepository.update(id, data)
   }
 
   async delete(id: string): Promise<UserDto> {
@@ -43,12 +43,7 @@ export class UsersService {
     return this.usersRepository.delete(id)
   }
 
-  async findAll(params?: {
-    skip?: number
-    take?: number
-    where?: Prisma.UserWhereInput
-    orderBy?: Prisma.UserOrderByWithRelationInput
-  }): Promise<UserDto[]> {
+  async findAll(params?: UserFindAllParams): Promise<UserDto[]> {
     return this.usersRepository.findAll(params)
   }
 
