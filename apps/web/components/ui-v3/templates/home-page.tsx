@@ -1,13 +1,13 @@
 "use client"
 
-import { PageHeader } from "@/components/ui-v3/organisms/page-header"
-import { HeroSection } from "@/components/ui-v3/organisms/hero-section"
-import { ProblemsSection, Problem } from "@/components/ui-v3/organisms/problems-section"
-import { SolutionsSection, Solution } from "@/components/ui-v3/organisms/solutions-section"
-import { StatsSection, Stat } from "@/components/ui-v3/organisms/stats-section"
 import { CTASection } from "@/components/ui-v3/organisms/cta-section"
-import { PageFooter } from "@/components/ui-v3/organisms/page-footer"
 import { DemoFormData } from "@/components/ui-v3/organisms/demo-form"
+import { HeroSection } from "@/components/ui-v3/organisms/hero-section"
+import { PageFooter } from "@/components/ui-v3/organisms/page-footer"
+import { PageHeader } from "@/components/ui-v3/organisms/page-header"
+import { Problem, ProblemsSection } from "@/components/ui-v3/organisms/problems-section"
+import { Solution, SolutionsSection } from "@/components/ui-v3/organisms/solutions-section"
+import { Stat, StatsSection } from "@/components/ui-v3/organisms/stats-section"
 
 interface HomePageProps {
   heroTitle: React.ReactNode

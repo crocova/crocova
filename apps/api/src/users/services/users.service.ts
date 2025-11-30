@@ -1,10 +1,11 @@
 import { Injectable, NotFoundException } from "@nestjs/common"
-import { UsersRepository, UserFindAllParams } from "../repositories/users.repository"
-import { AccountsRepository } from "../repositories/accounts.repository"
-import { UserStatus, UserRole } from "@prisma/client"
-import { UserDto } from "../dtos/user.dto"
+import { UserRole, UserStatus } from "@prisma/client"
+
 import { CreateUserDto } from "../dtos/create-user.dto"
 import { UpdateUserDto } from "../dtos/update-user.dto"
+import { UserDto } from "../dtos/user.dto"
+import { AccountsRepository } from "../repositories/accounts.repository"
+import { UserFindAllParams, UsersRepository } from "../repositories/users.repository"
 
 @Injectable()
 export class UsersService {

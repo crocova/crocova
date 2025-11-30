@@ -1,8 +1,9 @@
 import { Injectable } from "@nestjs/common"
-import { AuthEventsRepository } from "../repositories/auth-events.repository"
 import { AuthEventAction } from "@prisma/client"
 import { Request } from "express"
+
 import { AuthEventDto } from "../dtos"
+import { AuthEventsRepository } from "../repositories/auth-events.repository"
 
 @Injectable()
 export class AuthEventsService {

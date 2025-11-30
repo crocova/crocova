@@ -1,13 +1,14 @@
 "use client"
 
-import Image from "next/image"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { locales, type Locale } from "@/i18n/config"
-import { useParams } from "next/navigation"
-import { Dropdown, type DropdownOption } from "./dropdown"
-import { setLocalePreference } from "@/lib/user-preferences"
-import { setLocaleCookie } from "@/lib/cookies"
 import { Suspense } from "react"
+import Image from "next/image"
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation"
+
+import { locales, type Locale } from "@/i18n/config"
+import { setLocaleCookie } from "@/lib/cookies"
+import { setLocalePreference } from "@/lib/user-preferences"
+
+import { Dropdown, type DropdownOption } from "./dropdown"
 
 const localeLabels: Record<Locale, string> = {
   en: "EN",

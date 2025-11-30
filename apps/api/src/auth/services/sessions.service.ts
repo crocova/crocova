@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
-import { SessionsRepository } from "../repositories/sessions.repository"
+
 import { SessionDto, SessionWithUserDto } from "../dtos"
+import { SessionsRepository } from "../repositories/sessions.repository"
 
 @Injectable()
 export class SessionsService {

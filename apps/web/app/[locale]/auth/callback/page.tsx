@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+
 import { useAuth } from "@/contexts/auth"
 
 export default function OAuthCallbackPage() {

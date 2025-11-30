@@ -1,7 +1,8 @@
 import { Injectable } from "@nestjs/common"
-import { PrismaService } from "../../prisma/prisma.service"
 import { Account } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
+
+import { PrismaService } from "../../prisma/prisma.service"
 import { AccountDto } from "../dtos/account.dto"
 
 @Injectable()

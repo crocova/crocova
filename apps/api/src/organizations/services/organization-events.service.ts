@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
-import { OrganizationEventsRepository } from "../repositories/organization-events.repository"
 import { OrganizationEventAction } from "@prisma/client"
+
+import { OrganizationEventsRepository } from "../repositories/organization-events.repository"
 
 @Injectable()
 export class OrganizationEventsService {

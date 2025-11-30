@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { IsString, IsOptional, IsEnum, IsNotEmpty } from "class-validator"
 import { OrganizationRole } from "@prisma/client"
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator"
 
 export class AddMemberDto {
   @ApiProperty({ description: "User ID to add as member" })

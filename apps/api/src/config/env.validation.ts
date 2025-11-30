@@ -1,15 +1,15 @@
 import { plainToClass, Transform } from "class-transformer"
 import {
-  IsString,
-  IsNumber,
-  IsOptional,
-  validateSync,
+  IsEmail,
   IsEnum,
   IsNotEmpty,
-  ValidateIf,
-  IsEmail,
-  Min,
+  IsNumber,
+  IsOptional,
+  IsString,
   Max,
+  Min,
+  ValidateIf,
+  validateSync,
 } from "class-validator"
 
 enum Environment {

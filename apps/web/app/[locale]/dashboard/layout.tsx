@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react"
+
 import {
   Sidebar,
-  SIDEBAR_WIDTH,
   SIDEBAR_COLLAPSED_WIDTH,
+  SIDEBAR_WIDTH,
 } from "@/components/ui-v3/organisms/sidebar"
 import { useRequireAuth } from "@/hooks/use-require-auth"
 

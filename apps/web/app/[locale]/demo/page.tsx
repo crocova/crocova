@@ -1,9 +1,9 @@
 "use client"
 
-import { DemoRequestPage } from "@/components/ui-v3/templates/demo-request-page"
+import { useParams, useRouter } from "next/navigation"
+
 import { DemoFormData } from "@/components/ui-v3/organisms/demo-form"
-import { useRouter } from "next/navigation"
-import { useParams } from "next/navigation"
+import { DemoRequestPage } from "@/components/ui-v3/templates/demo-request-page"
 
 export default function DemoPage() {
   const router = useRouter()

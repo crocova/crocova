@@ -1,13 +1,14 @@
 "use client"
 
-import { useAuth } from "@/contexts/auth"
-import { useParams } from "next/navigation"
-import { Button } from "@/components/ui-v3/atoms/button"
+import { useState } from "react"
 import { FcGoogle } from "react-icons/fc"
+import { useParams } from "next/navigation"
+
+import { Button } from "@/components/ui-v3/atoms/button"
+import { useAuth } from "@/contexts/auth"
+import type { Locale } from "@/i18n/config"
 import { setLocaleCookie } from "@/lib/cookies"
 import { setLocalePreference } from "@/lib/user-preferences"
-import type { Locale } from "@/i18n/config"
-import { useState } from "react"
 
 interface SignInButtonProps {
   callbackUrl?: string

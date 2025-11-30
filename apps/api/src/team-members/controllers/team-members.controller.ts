@@ -1,23 +1,24 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  UseGuards,
-  Request,
   ForbiddenException,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Request,
+  UseGuards,
 } from "@nestjs/common"
-import { TeamMembersService } from "../services/team-members.service"
-import { TeamsService } from "../../teams/services/teams.service"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
-import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiParam } from "@nestjs/swagger"
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
 import { OrganizationRole } from "@prisma/client"
-import { TeamMemberWithUserDto, AddTeamMemberDto, UpdateTeamMemberRoleDto } from "../dtos"
+
+import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos"
+import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { TeamsService } from "../../teams/services/teams.service"
+import { AddTeamMemberDto, TeamMemberWithUserDto, UpdateTeamMemberRoleDto } from "../dtos"
+import { TeamMembersService } from "../services/team-members.service"
 
 @ApiTags("team-members")
 @ApiBearerAuth()

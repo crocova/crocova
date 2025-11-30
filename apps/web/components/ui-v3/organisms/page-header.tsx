@@ -2,10 +2,12 @@
 
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { BrandIdentity } from "../molecules/brand-identity"
-import { LanguageSwitcher } from "../atoms/language-switcher"
-import { Button } from "../atoms/button"
+
 import { useTranslations } from "@/lib/i18n"
+
+import { Button } from "../atoms/button"
+import { LanguageSwitcher } from "../atoms/language-switcher"
+import { BrandIdentity } from "../molecules/brand-identity"
 
 export function PageHeader() {
   const params = useParams()

@@ -1,16 +1,16 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useParams, useSearchParams, useRouter } from "next/navigation"
-import { useAuth } from "@/contexts/auth"
-import { apiClient } from "@/lib/api/client"
+import { Suspense, useEffect, useState } from "react"
+import { FiAlertCircle, FiCheckCircle, FiXCircle } from "react-icons/fi"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
+
+import { SignInButton } from "@/components/auth/sign-in-button"
+import { Button } from "@/components/ui-v3/atoms/button"
 import { Logo } from "@/components/ui-v3/atoms/logo"
 import { CardContainer } from "@/components/ui-v3/molecules/card-container"
-import { Button } from "@/components/ui-v3/atoms/button"
 import { PageHeader } from "@/components/ui-v3/organisms/page-header"
-import { SignInButton } from "@/components/auth/sign-in-button"
-import { FiAlertCircle, FiCheckCircle, FiXCircle } from "react-icons/fi"
-import { Suspense } from "react"
+import { useAuth } from "@/contexts/auth"
+import { apiClient } from "@/lib/api/client"
 
 type PageState =
   | "loading"

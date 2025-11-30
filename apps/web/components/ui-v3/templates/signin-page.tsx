@@ -1,8 +1,9 @@
 "use client"
 
+import { SignInButton } from "@/components/auth/sign-in-button"
+
 import { Logo } from "../atoms/logo"
 import { CardContainer } from "../molecules/card-container"
-import { SignInButton } from "@/components/auth/sign-in-button"
 import { PageHeader } from "../organisms/page-header"
 
 interface SignInPageProps {

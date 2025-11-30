@@ -1,7 +1,9 @@
+import * as os from "os"
+
 import { Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
+
 import { HealthRepository } from "./repositories/health.repository"
-import * as os from "os"
 
 export interface HealthCheckResult {
   status: "healthy" | "unhealthy" | "degraded"

@@ -1,10 +1,12 @@
-import { Injectable } from "@nestjs/common"
-import { PrismaService } from "../../prisma/prisma.service"
-import { Session } from "@prisma/client"
 import * as crypto from "crypto"
+
+import { Injectable } from "@nestjs/common"
+import { Session } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
-import { SessionDto, SessionWithUserDto } from "../dtos"
+
 import { UserSummaryDto } from "../../common/dtos"
+import { PrismaService } from "../../prisma/prisma.service"
+import { SessionDto, SessionWithUserDto } from "../dtos"
 
 type SessionWithUser = Session & {
   user: { id: string; name: string | null; email: string; image: string | null }

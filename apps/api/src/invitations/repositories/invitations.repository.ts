@@ -1,9 +1,10 @@
 import { Injectable } from "@nestjs/common"
-import { PrismaService } from "../../prisma/prisma.service"
-import { Invitation, InvitationStatus, UserRole, Prisma } from "@prisma/client"
+import { Invitation, InvitationStatus, Prisma, UserRole } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
-import { InvitationDto, InvitationWithInviterDto } from "../dtos/invitation.dto"
+
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
+import { PrismaService } from "../../prisma/prisma.service"
+import { InvitationDto, InvitationWithInviterDto } from "../dtos/invitation.dto"
 
 type InvitationWithRelations = Invitation & {
   inviter?: { id: string; name: string | null; email: string } | null

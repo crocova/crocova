@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { IsString, IsOptional, MinLength, MaxLength } from "class-validator"
+import { IsOptional, IsString, MaxLength, MinLength } from "class-validator"
 
 export class CreateTeamDto {
   @ApiProperty({ example: "Engineering", description: "Team name" })

@@ -1,12 +1,13 @@
 "use client"
 
-import { Logo } from "@/components/ui-v3/atoms/logo"
+import Link from "next/link"
+import { useParams } from "next/navigation"
+
 import { Button } from "@/components/ui-v3/atoms/button"
+import { Logo } from "@/components/ui-v3/atoms/logo"
 import { SuccessIcon } from "@/components/ui-v3/atoms/success-icon"
 import { StepCard } from "@/components/ui-v3/molecules/step-card"
-import Link from "next/link"
 import { useTranslations } from "@/lib/i18n"
-import { useParams } from "next/navigation"
 
 interface NextStep {
   stepNumber: number

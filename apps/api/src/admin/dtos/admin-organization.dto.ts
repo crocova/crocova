@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
+import { OrganizationPlan, OrganizationStatus } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
-import { OrganizationStatus, OrganizationPlan } from "@prisma/client"
+
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 
 export class AdminOrganizationDto {

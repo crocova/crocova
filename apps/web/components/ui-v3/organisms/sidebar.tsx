@@ -1,15 +1,17 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
+
+import { useAuth } from "@/contexts/auth"
+import { useOrganization } from "@/contexts/organization"
+import { apiClient } from "@/lib/api/client"
+import { cn } from "@/lib/utils"
+
 import { BrandIdentity } from "../molecules/brand-identity"
 import { OrganizationSwitcher } from "../molecules/organization-switcher"
 import { SidebarNavGroup } from "../molecules/sidebar-nav-group"
 import { SidebarUserSection } from "../molecules/sidebar-user-section"
-import { useOrganization } from "@/contexts/organization"
-import { useAuth } from "@/contexts/auth"
-import { apiClient } from "@/lib/api/client"
-import { cn } from "@/lib/utils"
 
 // Icons
 const DashboardIcon = () => (

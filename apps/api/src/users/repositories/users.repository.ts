@@ -1,10 +1,11 @@
 import { Injectable } from "@nestjs/common"
-import { PrismaService } from "../../prisma/prisma.service"
-import { User, UserStatus, UserRole, Prisma } from "@prisma/client"
+import { Prisma, User, UserRole, UserStatus } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
-import { UserDto } from "../dtos/user.dto"
+
+import { PrismaService } from "../../prisma/prisma.service"
 import { CreateUserDto } from "../dtos/create-user.dto"
 import { UpdateUserDto } from "../dtos/update-user.dto"
+import { UserDto } from "../dtos/user.dto"
 
 // Re-export types for use by services (optional query params)
 export interface UserFindAllParams {

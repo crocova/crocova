@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { Expose, Type } from "class-transformer"
+
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 
 export class SessionDto {

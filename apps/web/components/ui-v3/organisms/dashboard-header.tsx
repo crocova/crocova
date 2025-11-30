@@ -1,10 +1,12 @@
 "use client"
 
 import { useParams } from "next/navigation"
-import { BrandIdentity } from "../molecules/brand-identity"
-import { LanguageSwitcher } from "../atoms/language-switcher"
+
 import { UserMenu } from "@/components/auth/user-menu"
 import { useAuth } from "@/contexts/auth"
+
+import { LanguageSwitcher } from "../atoms/language-switcher"
+import { BrandIdentity } from "../molecules/brand-identity"
 
 export function DashboardHeader() {
   const { user } = useAuth()

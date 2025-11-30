@@ -1,25 +1,26 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  UseGuards,
-  Request,
   ForbiddenException,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Request,
+  UseGuards,
 } from "@nestjs/common"
-import { TeamsService } from "../services/teams.service"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
-import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiParam } from "@nestjs/swagger"
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
 import { OrganizationRole } from "@prisma/client"
-import { TeamDto, TeamWithDetailsDto, TeamWithMembersDto } from "../dtos/team.dto"
-import { CreateTeamDto } from "../dtos/create-team.dto"
-import { UpdateTeamDto } from "../dtos/update-team.dto"
-import { UserDto } from "../../users/dtos/user.dto"
+
+import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
+import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { UserDto } from "../../users/dtos/user.dto"
+import { CreateTeamDto } from "../dtos/create-team.dto"
+import { TeamDto, TeamWithDetailsDto, TeamWithMembersDto } from "../dtos/team.dto"
+import { UpdateTeamDto } from "../dtos/update-team.dto"
+import { TeamsService } from "../services/teams.service"
 
 @ApiTags("teams")
 @ApiBearerAuth()

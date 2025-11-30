@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from "@nestjs/swagger"
-import { IsString, IsOptional, IsEnum, MinLength, IsUrl } from "class-validator"
 import { UserRole, UserStatus } from "@prisma/client"
+import { IsEnum, IsOptional, IsString, IsUrl, MinLength } from "class-validator"
 
 export class UpdateUserDto {
   @ApiPropertyOptional({ example: "John Doe", description: "User display name" })

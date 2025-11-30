@@ -1,7 +1,8 @@
 import { Injectable } from "@nestjs/common"
-import { PrismaService } from "../../prisma/prisma.service"
-import { AuthEventAction, Prisma, auth_events } from "@prisma/client"
+import { auth_events, AuthEventAction, Prisma } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
+
+import { PrismaService } from "../../prisma/prisma.service"
 import { AuthEventDto } from "../dtos"
 
 @Injectable()

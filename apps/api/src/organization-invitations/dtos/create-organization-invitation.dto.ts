@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { IsEmail, IsOptional, IsEnum, IsString, MaxLength } from "class-validator"
 import { OrganizationRole } from "@prisma/client"
+import { IsEmail, IsEnum, IsOptional, IsString, MaxLength } from "class-validator"
 
 export class CreateOrganizationInvitationDto {
   @ApiProperty({ example: "user@example.com", description: "Email address to invite" })

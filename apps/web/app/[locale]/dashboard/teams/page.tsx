@@ -1,12 +1,14 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { CardContainer } from "@/components/ui-v3/molecules/card-container"
-import { Button } from "@/components/ui-v3/atoms/button"
+import { useEffect, useState } from "react"
+
+import type { TeamWithDetailsDto } from "@crocova/types"
+
 import { Avatar } from "@/components/ui-v3/atoms/avatar"
+import { Button } from "@/components/ui-v3/atoms/button"
+import { CardContainer } from "@/components/ui-v3/molecules/card-container"
 import { useOrganization } from "@/contexts/organization"
 import { apiClient } from "@/lib/api/client"
-import type { TeamWithDetailsDto } from "@crocova/types"
 
 export default function TeamsPage() {
   const { currentOrganization, canManageTeams } = useOrganization()

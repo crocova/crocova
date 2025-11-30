@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { Expose, Exclude, Type } from "class-transformer"
 import { InvitationStatus, UserRole } from "@prisma/client"
+import { Exclude, Expose, Type } from "class-transformer"
+
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 
 export class InvitationDto {

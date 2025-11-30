@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { locales, defaultLocale } from "./i18n/config"
+
 import { getServerLocaleCookie, setServerLocaleCookie } from "@/lib/cookies"
+
+import { defaultLocale, locales } from "./i18n/config"
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname

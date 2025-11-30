@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
+
 import { useOrganization } from "@/contexts/organization"
 import { cn } from "@/lib/utils"
 

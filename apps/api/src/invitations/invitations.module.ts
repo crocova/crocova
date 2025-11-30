@@ -1,8 +1,9 @@
-import { Module, forwardRef } from "@nestjs/common"
-import { InvitationsService } from "./services/invitations.service"
+import { forwardRef, Module } from "@nestjs/common"
+
+import { UsersModule } from "../users/users.module"
 import { InvitationsController } from "./controllers/invitations.controller"
 import { InvitationsRepository } from "./repositories/invitations.repository"
-import { UsersModule } from "../users/users.module"
+import { InvitationsService } from "./services/invitations.service"
 
 @Module({
   imports: [forwardRef(() => UsersModule)],

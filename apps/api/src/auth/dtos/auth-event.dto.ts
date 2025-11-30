@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { Expose, Exclude } from "class-transformer"
 import { AuthEventAction } from "@prisma/client"
+import { Exclude, Expose } from "class-transformer"
 
 export class AuthEventDto {
   @ApiProperty({ description: "Event ID" })

@@ -1,21 +1,22 @@
 import {
-  Controller,
-  Get,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  UseGuards,
-  Request,
   ForbiddenException,
+  Get,
   NotFoundException,
+  Param,
+  Patch,
+  Request,
+  UseGuards,
 } from "@nestjs/common"
-import { UsersService } from "../services/users.service"
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
+
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiParam } from "@nestjs/swagger"
-import { UserDto } from "../dtos/user.dto"
-import { UpdateUserDto } from "../dtos/update-user.dto"
 import { MessageResponseDto } from "../../common/dtos/success-response.dto"
+import { UpdateUserDto } from "../dtos/update-user.dto"
+import { UserDto } from "../dtos/user.dto"
+import { UsersService } from "../services/users.service"
 
 @ApiTags("Users")
 @ApiBearerAuth()

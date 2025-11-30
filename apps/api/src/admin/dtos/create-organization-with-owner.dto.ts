@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { IsString, IsNotEmpty, IsEmail, IsOptional } from "class-validator"
-import { Expose, Type } from "class-transformer"
 import { OrganizationStatus } from "@prisma/client"
+import { Expose, Type } from "class-transformer"
+import { IsEmail, IsNotEmpty, IsOptional, IsString } from "class-validator"
 
 export class CreateOrganizationWithOwnerDto {
   @ApiProperty({ description: "Organization name" })

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { Expose, Exclude } from "class-transformer"
+import { Exclude, Expose } from "class-transformer"
 
 export class AccountDto {
   @ApiProperty({ description: "Account unique identifier" })

@@ -1,9 +1,10 @@
-import { Injectable, BadRequestException, NotFoundException } from "@nestjs/common"
-import { OrganizationMembersRepository } from "../repositories/organization-members.repository"
-import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common"
 import { OrganizationRole } from "@prisma/client"
-import { OrganizationMemberWithUserDto } from "../dtos/organization-member.dto"
+
+import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
 import { AddMemberDto } from "../dtos/add-member.dto"
+import { OrganizationMemberWithUserDto } from "../dtos/organization-member.dto"
+import { OrganizationMembersRepository } from "../repositories/organization-members.repository"
 
 @Injectable()
 export class OrganizationMembersService {

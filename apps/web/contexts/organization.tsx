@@ -1,8 +1,11 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react"
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react"
+
 import type { OrganizationDto, OrganizationRole } from "@crocova/types"
+
 import { apiClient } from "@/lib/api/client"
+
 import { useAuth } from "./auth"
 
 interface OrganizationContextType {

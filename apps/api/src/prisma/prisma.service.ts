@@ -1,6 +1,7 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common"
-import { getPrismaClient, closePrismaConnection } from "./prisma.factory"
 import { PrismaClient } from "@prisma/client"
+
+import { closePrismaConnection, getPrismaClient } from "./prisma.factory"
 
 @Injectable()
 export class PrismaService implements OnModuleInit, OnModuleDestroy {

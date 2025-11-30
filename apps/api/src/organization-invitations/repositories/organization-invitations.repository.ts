@@ -1,19 +1,21 @@
+import { randomBytes } from "crypto"
+
 import { Injectable } from "@nestjs/common"
-import { PrismaService } from "../../prisma/prisma.service"
 import {
-  OrganizationRole,
   InvitationStatus,
   MemberStatus,
   organization_invitations,
+  OrganizationRole,
 } from "@prisma/client"
-import { randomBytes } from "crypto"
 import { plainToInstance } from "class-transformer"
+
+import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
+import { PrismaService } from "../../prisma/prisma.service"
 import {
   OrganizationInvitationDto,
   OrganizationInvitationWithDetailsDto,
   OrganizationSummaryDto,
 } from "../dtos/organization-invitation.dto"
-import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 
 type InvitationWithRelations = organization_invitations & {
   organizations?: { id: string; name: string; slug: string; description?: string | null }

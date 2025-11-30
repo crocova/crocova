@@ -1,8 +1,9 @@
-import chalk from "chalk"
-import boxen from "boxen"
 import { execSync } from "child_process"
 import fs from "fs"
 import path from "path"
+
+import boxen from "boxen"
+import chalk from "chalk"
 
 interface BannerConfig {
   version: string

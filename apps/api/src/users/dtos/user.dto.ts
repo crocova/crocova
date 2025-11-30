@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { Expose, Exclude } from "class-transformer"
 import { UserRole, UserStatus } from "@prisma/client"
+import { Exclude, Expose } from "class-transformer"
 
 export class UserDto {
   @ApiProperty({ description: "User unique identifier" })

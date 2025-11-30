@@ -1,5 +1,5 @@
-import type { NextConfig } from "next"
 import { execSync } from "child_process"
+import type { NextConfig } from "next"
 
 // Get git commit hash at build time
 function getGitCommitHash(): string {

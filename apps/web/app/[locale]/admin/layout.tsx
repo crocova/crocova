@@ -1,11 +1,12 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useRouter, useParams } from "next/navigation"
+import { useEffect, useState } from "react"
+import { useParams, useRouter } from "next/navigation"
+
 import {
   Sidebar,
-  SIDEBAR_WIDTH,
   SIDEBAR_COLLAPSED_WIDTH,
+  SIDEBAR_WIDTH,
 } from "@/components/ui-v3/organisms/sidebar"
 import { useAuth } from "@/contexts/auth"
 

@@ -2,9 +2,10 @@
 
 import { useEffect } from "react"
 import { useParams } from "next/navigation"
-import { setLocalePreference, getLocalePreference } from "@/lib/user-preferences"
-import { setLocaleCookie, getLocaleCookie } from "@/lib/cookies"
+
 import type { Locale } from "@/i18n/config"
+import { getLocaleCookie, setLocaleCookie } from "@/lib/cookies"
+import { getLocalePreference, setLocalePreference } from "@/lib/user-preferences"
 
 /**
  * Hook to sync locale between URL, localStorage, and cookie

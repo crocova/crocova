@@ -1,9 +1,11 @@
 "use client"
 
 import { useEffect } from "react"
-import { useRouter, useParams } from "next/navigation"
-import { useAuth } from "@/contexts/auth"
+import { useParams, useRouter } from "next/navigation"
+
 import type { UserRole } from "@crocova/types"
+
+import { useAuth } from "@/contexts/auth"
 
 interface UseRequireAuthOptions {
   /** Required role(s) to access the page */

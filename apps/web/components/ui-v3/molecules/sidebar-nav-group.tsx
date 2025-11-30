@@ -1,7 +1,8 @@
 "use client"
 
-import { NavLink } from "../atoms/nav-link"
 import { cn } from "@/lib/utils"
+
+import { NavLink } from "../atoms/nav-link"
 
 interface NavItem {
   href: string

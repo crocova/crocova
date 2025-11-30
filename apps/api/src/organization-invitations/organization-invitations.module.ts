@@ -1,9 +1,10 @@
 import { Module } from "@nestjs/common"
-import { OrganizationInvitationsService } from "./services/organization-invitations.service"
+
+import { EmailModule } from "../email/email.module"
+import { OrganizationsModule } from "../organizations/organizations.module"
 import { OrganizationInvitationsController } from "./controllers/organization-invitations.controller"
 import { OrganizationInvitationsRepository } from "./repositories/organization-invitations.repository"
-import { OrganizationsModule } from "../organizations/organizations.module"
-import { EmailModule } from "../email/email.module"
+import { OrganizationInvitationsService } from "./services/organization-invitations.service"
 
 @Module({
   imports: [OrganizationsModule, EmailModule],

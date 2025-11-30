@@ -1,9 +1,10 @@
 "use client"
 
 import Link from "next/link"
+
+import { Button } from "../atoms/button"
 import { Logo } from "../atoms/logo"
 import { CardContainer } from "../molecules/card-container"
-import { Button } from "../atoms/button"
 
 interface UnauthorizedPageProps {
   translations: {

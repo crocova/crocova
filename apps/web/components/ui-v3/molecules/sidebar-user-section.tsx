@@ -1,8 +1,9 @@
 "use client"
 
-import { Avatar } from "../atoms/avatar"
 import { useAuth } from "@/contexts/auth"
 import { cn } from "@/lib/utils"
+
+import { Avatar } from "../atoms/avatar"
 
 interface SidebarUserSectionProps {
   collapsed?: boolean

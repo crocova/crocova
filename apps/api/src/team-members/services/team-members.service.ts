@@ -1,9 +1,10 @@
-import { Injectable, BadRequestException, NotFoundException } from "@nestjs/common"
-import { TeamMembersRepository } from "../repositories/team-members.repository"
-import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common"
 import { TeamRole } from "@prisma/client"
-import { TeamMemberWithUserDto } from "../dtos"
+
 import { SuccessResponseDto } from "../../common/dtos"
+import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
+import { TeamMemberWithUserDto } from "../dtos"
+import { TeamMembersRepository } from "../repositories/team-members.repository"
 
 @Injectable()
 export class TeamMembersService {

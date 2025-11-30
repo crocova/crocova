@@ -1,10 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import { PageHeader } from "../organisms/page-header"
+
+import { Button } from "../atoms/button"
 import { Logo } from "../atoms/logo"
 import { CardContainer } from "../molecules/card-container"
-import { Button } from "../atoms/button"
+import { PageHeader } from "../organisms/page-header"
 
 interface ErrorPageProps {
   errorType: string

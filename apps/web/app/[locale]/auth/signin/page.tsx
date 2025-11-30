@@ -1,9 +1,10 @@
 "use client"
 
+import { Suspense } from "react"
+import { useParams, useSearchParams } from "next/navigation"
+
 import { SignInPage } from "@/components/ui-v3/templates/signin-page"
 import { useTranslations } from "@/lib/i18n"
-import { useParams, useSearchParams } from "next/navigation"
-import { Suspense } from "react"
 
 function SignInContent() {
   const params = useParams()

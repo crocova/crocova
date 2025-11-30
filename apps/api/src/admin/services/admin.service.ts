@@ -1,12 +1,13 @@
-import { Injectable, BadRequestException } from "@nestjs/common"
-import { AdminRepository } from "../repositories/admin.repository"
-import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
+import { BadRequestException, Injectable } from "@nestjs/common"
 import { UserStatus } from "@prisma/client"
+
+import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
 import {
-  AdminStatsDto,
   AdminOrganizationDto,
+  AdminStatsDto,
   CreateOrganizationWithOwnerResponseDto,
 } from "../dtos"
+import { AdminRepository } from "../repositories/admin.repository"
 
 @Injectable()
 export class AdminService {

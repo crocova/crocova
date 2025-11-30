@@ -1,8 +1,9 @@
 "use client"
 
-import { useAuth } from "@/contexts/auth"
+import { useEffect, useRef, useState } from "react"
+
 import { Avatar } from "@/components/ui-v3/atoms/avatar"
-import { useState, useRef, useEffect } from "react"
+import { useAuth } from "@/contexts/auth"
 
 interface UserMenuProps {
   user: {

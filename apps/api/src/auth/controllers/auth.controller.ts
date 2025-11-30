@@ -1,34 +1,35 @@
 import {
-  Controller,
-  Post,
   Body,
-  UseGuards,
-  Request,
+  Controller,
   Get,
-  Req,
-  Res,
-  UnauthorizedException,
   Headers,
   HttpCode,
   HttpStatus,
+  Post,
+  Req,
+  Request,
+  Res,
+  UnauthorizedException,
+  UseGuards,
 } from "@nestjs/common"
-import { AuthService } from "../services/auth.service"
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiResponse } from "@nestjs/swagger"
-import { JwtAuthGuard } from "../guards/jwt-auth.guard"
-import { GoogleOAuthGuard } from "../guards/google-oauth.guard"
-import { RefreshTokenGuard } from "../guards/refresh-token.guard"
-import { UsersService } from "../../users/services/users.service"
 import { ConfigService } from "@nestjs/config"
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger"
 import { Response } from "express"
+
+import { UserDto } from "../../users/dtos/user.dto"
+import { UsersService } from "../../users/services/users.service"
 import {
   AuthTokensDto,
   LogoutResponseDto,
   SessionUserResponseDto,
+  ValidateInvitationDto,
   ValidateInvitationResponseDto,
   ValidateSessionDto,
-  ValidateInvitationDto,
 } from "../dtos"
-import { UserDto } from "../../users/dtos/user.dto"
+import { GoogleOAuthGuard } from "../guards/google-oauth.guard"
+import { JwtAuthGuard } from "../guards/jwt-auth.guard"
+import { RefreshTokenGuard } from "../guards/refresh-token.guard"
+import { AuthService } from "../services/auth.service"
 
 @ApiTags("Authentication")
 @Controller("auth")

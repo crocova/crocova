@@ -1,14 +1,15 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common"
-import { JwtService } from "@nestjs/jwt"
 import { ConfigService } from "@nestjs/config"
-import { UsersService } from "../../users/services/users.service"
-import { SessionsService } from "./sessions.service"
-import { AuthEventsService } from "./auth-events.service"
+import { JwtService } from "@nestjs/jwt"
+
+import { EmailService } from "../../email/email.service"
 import { InvitationsService } from "../../invitations/services/invitations.service"
 import { OrganizationInvitationsService } from "../../organization-invitations/services/organization-invitations.service"
-import { EmailService } from "../../email/email.service"
 import { UserDto } from "../../users/dtos/user.dto"
-import { AuthTokensDto, AuthLoginResponseDto } from "../dtos"
+import { UsersService } from "../../users/services/users.service"
+import { AuthLoginResponseDto, AuthTokensDto } from "../dtos"
+import { AuthEventsService } from "./auth-events.service"
+import { SessionsService } from "./sessions.service"
 
 export interface JwtPayload {
   sub: string

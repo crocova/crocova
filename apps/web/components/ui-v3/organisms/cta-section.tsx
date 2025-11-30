@@ -1,5 +1,6 @@
-import { Button } from "../atoms/button"
 import Link from "next/link"
+
+import { Button } from "../atoms/button"
 
 interface CTASectionProps {
   title: string | React.ReactNode

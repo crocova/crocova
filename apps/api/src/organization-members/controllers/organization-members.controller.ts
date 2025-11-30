@@ -1,24 +1,25 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  UseGuards,
+  Get,
+  Param,
+  Patch,
+  Post,
   Request,
+  UseGuards,
 } from "@nestjs/common"
-import { OrganizationMembersService } from "../services/organization-members.service"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
-import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiParam } from "@nestjs/swagger"
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
 import { OrganizationRole } from "@prisma/client"
-import { OrganizationMemberWithUserDto } from "../dtos/organization-member.dto"
-import { AddMemberDto } from "../dtos/add-member.dto"
-import { UpdateMemberRoleDto } from "../dtos/update-member-role.dto"
-import { UserDto } from "../../users/dtos/user.dto"
+
+import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
+import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { UserDto } from "../../users/dtos/user.dto"
+import { AddMemberDto } from "../dtos/add-member.dto"
+import { OrganizationMemberWithUserDto } from "../dtos/organization-member.dto"
+import { UpdateMemberRoleDto } from "../dtos/update-member-role.dto"
+import { OrganizationMembersService } from "../services/organization-members.service"
 
 @ApiTags("organization-members")
 @ApiBearerAuth()

@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger"
-import { IsEnum } from "class-validator"
 import { OrganizationRole } from "@prisma/client"
+import { IsEnum } from "class-validator"
 
 export class UpdateMemberRoleDto {
   @ApiProperty({

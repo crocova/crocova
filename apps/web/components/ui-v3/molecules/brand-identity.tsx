@@ -1,6 +1,8 @@
 import Link from "next/link"
-import { Logo } from "../atoms/logo"
+
 import { useTranslations } from "@/lib/i18n"
+
+import { Logo } from "../atoms/logo"
 
 interface BrandIdentityProps {
   size?: "sm" | "md" | "lg"

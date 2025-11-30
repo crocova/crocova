@@ -1,7 +1,8 @@
 "use client"
 
-import { BrandIdentity } from "../molecules/brand-identity"
 import { useTranslations } from "@/lib/i18n"
+
+import { BrandIdentity } from "../molecules/brand-identity"
 
 export function PageFooter() {
   const t = useTranslations()

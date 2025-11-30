@@ -1,8 +1,9 @@
 import { Module } from "@nestjs/common"
-import { TeamsService } from "./services/teams.service"
+
+import { OrganizationsModule } from "../organizations/organizations.module"
 import { TeamsController } from "./controllers/teams.controller"
 import { TeamsRepository } from "./repositories/teams.repository"
-import { OrganizationsModule } from "../organizations/organizations.module"
+import { TeamsService } from "./services/teams.service"
 
 @Module({
   imports: [OrganizationsModule],

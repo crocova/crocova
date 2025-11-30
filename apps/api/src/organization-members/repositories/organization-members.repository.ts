@@ -1,13 +1,15 @@
-import { Injectable } from "@nestjs/common"
-import { PrismaService } from "../../prisma/prisma.service"
-import { OrganizationRole, MemberStatus, organization_members } from "@prisma/client"
 import { randomBytes } from "crypto"
+
+import { Injectable } from "@nestjs/common"
+import { MemberStatus, organization_members, OrganizationRole } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
+
+import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
+import { PrismaService } from "../../prisma/prisma.service"
 import {
   OrganizationMemberDto,
   OrganizationMemberWithUserDto,
 } from "../dtos/organization-member.dto"
-import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 
 type MemberWithUser = organization_members & {
   users: { id: string; name: string | null; email: string; image: string | null; status?: string }

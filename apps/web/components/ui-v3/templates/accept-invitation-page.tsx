@@ -1,9 +1,11 @@
 "use client"
 
+import { format } from "date-fns"
+
+import { SignInButton } from "@/components/auth/sign-in-button"
+
 import { Logo } from "../atoms/logo"
 import { CardContainer } from "../molecules/card-container"
-import { SignInButton } from "@/components/auth/sign-in-button"
-import { format } from "date-fns"
 
 interface AcceptInvitationPageProps {
   invitation: {

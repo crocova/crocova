@@ -1,5 +1,5 @@
-import { SectionHeader } from "../molecules/section-header"
 import { IconCard } from "../molecules/icon-card"
+import { SectionHeader } from "../molecules/section-header"
 
 export interface Solution {
   icon: React.ReactNode
