@@ -1,8 +1,11 @@
 import { execSync } from "child_process"
 import type { NextConfig } from "next"
 
-// Get git commit hash at build time
+// Get git commit hash - prefer env var (from Docker build), fallback to git command
 function getGitCommitHash(): string {
+  if (process.env.NEXT_PUBLIC_GIT_COMMIT && process.env.NEXT_PUBLIC_GIT_COMMIT !== "unknown") {
+    return process.env.NEXT_PUBLIC_GIT_COMMIT
+  }
   try {
     const commit = execSync("git rev-parse HEAD", { encoding: "utf-8" }).trim()
     return commit
@@ -11,13 +14,19 @@ function getGitCommitHash(): string {
   }
 }
 
-// Get build timestamp
+// Get build timestamp - prefer env var (from Docker build), fallback to current time
 function getBuildTime(): string {
+  if (process.env.NEXT_PUBLIC_BUILD_TIME) {
+    return process.env.NEXT_PUBLIC_BUILD_TIME
+  }
   return new Date().toISOString().replace("T", " ").substring(0, 19) + " UTC"
 }
 
-// Get package version
+// Get package version - prefer env var (from Docker build), fallback to package.json
 function getPackageVersion(): string {
+  if (process.env.NEXT_PUBLIC_APP_VERSION && process.env.NEXT_PUBLIC_APP_VERSION !== "0.0.0") {
+    return process.env.NEXT_PUBLIC_APP_VERSION
+  }
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const packageJson = require("./package.json")

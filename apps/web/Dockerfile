@@ -10,6 +10,9 @@ WORKDIR /app
 # Accept build arguments for Next.js public environment variables
 ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_APP_URL
+ARG NEXT_PUBLIC_GIT_COMMIT=unknown
+ARG NEXT_PUBLIC_APP_VERSION=0.0.0
+ARG NEXT_PUBLIC_BUILD_TIME
 
 # Copy monorepo configuration files
 COPY package.json pnpm-workspace.yaml turbo.json pnpm-lock.yaml ./
@@ -35,6 +38,9 @@ COPY . .
 # Set environment variables for the build (after dependencies are installed)
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
+ENV NEXT_PUBLIC_GIT_COMMIT=$NEXT_PUBLIC_GIT_COMMIT
+ENV NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION
+ENV NEXT_PUBLIC_BUILD_TIME=$NEXT_PUBLIC_BUILD_TIME
 ENV NODE_ENV=production
 
 # Build the application with environment variables
