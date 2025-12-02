@@ -4,6 +4,8 @@ export { InvitationsTemplate } from "./invitations-template"
 export { MembersTemplate } from "./members-template"
 export { TeamsTemplate } from "./teams-template"
 export { SettingsTemplate } from "./settings-template"
+export { JourneysListTemplate } from "./journeys-list-template"
+export { JourneyFormTemplate } from "./journey-form-template"
 
 // Public pages
 export { AcceptInvitationPage } from "./accept-invitation-page"

@@ -15,6 +15,7 @@ import {
   CollapseIcon,
   DashboardIcon,
   InvitationsIcon,
+  JourneyIcon,
   MembersIcon,
   SettingsIcon,
   TeamsIcon,
@@ -76,6 +77,11 @@ export function Sidebar({ className }: SidebarProps) {
       href: `/${locale}/dashboard`,
       icon: <DashboardIcon size="sm" />,
       label: t("navigation.overview"),
+    },
+    {
+      href: `/${locale}/dashboard/journeys`,
+      icon: <JourneyIcon size="sm" />,
+      label: t("navigation.journeys"),
     },
     {
       href: `/${locale}/dashboard/teams`,

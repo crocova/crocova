@@ -2,6 +2,7 @@
 // All icons follow atomic design - pure presentational with size prop
 
 export { CheckIcon } from "./check-icon"
+export { ClockIcon } from "./clock-icon"
 export {
   ChevronIcon,
   ChevronDownIcon,
@@ -21,3 +22,8 @@ export { TeamsIcon } from "./teams-icon"
 export { TrashIcon } from "./trash-icon"
 export { UsersIcon, MembersIcon } from "./users-icon"
 export { WarningIcon } from "./warning-icon"
+export { JourneyIcon } from "./journey-icon"
+export { DragHandleIcon } from "./drag-handle-icon"
+export { EyeIcon } from "./eye-icon"
+export { EyeOffIcon } from "./eye-off-icon"
+export { LockIcon } from "./lock-icon"

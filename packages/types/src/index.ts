@@ -58,6 +58,23 @@ export enum TeamRole {
 }
 
 // ==============================================
+// Journey Enums
+// ==============================================
+
+export enum JourneyStatus {
+  DRAFT = "DRAFT",
+  PUBLISHED = "PUBLISHED",
+  CLOSED = "CLOSED",
+}
+
+export enum CustomFieldType {
+  TEXT = "TEXT",
+  TEXTAREA = "TEXTAREA",
+  RADIO = "RADIO",
+  DROPDOWN = "DROPDOWN",
+}
+
+// ==============================================
 // Re-export DTO types from API (type-only, no runtime)
 // ==============================================
 
@@ -163,4 +180,90 @@ export interface OAuthProfile {
   email: string
   name: string
   picture?: string
+}
+
+// ==============================================
+// Journey DTOs (Frontend-first, backend will match later)
+// ==============================================
+
+export interface CustomFieldOptionDto {
+  id: string
+  label: string
+  value: string
+  order: number
+}
+
+export interface CustomFieldDto {
+  id: string
+  type: CustomFieldType
+  label: string
+  placeholder?: string
+  required: boolean
+  order: number
+  options?: CustomFieldOptionDto[]
+}
+
+export interface FixedFieldConfig {
+  enabled: boolean
+  required: boolean
+}
+
+export type FixedFieldKey = "name" | "email" | "cv" | "phone"
+
+export type PreviewLayout = "classic" | "modern"
+
+export interface JourneyDto {
+  id: string
+  title: string
+  description: string
+  internalNotes?: string
+  status: JourneyStatus
+  department?: string
+  location?: string
+  fixedFields: {
+    name: FixedFieldConfig
+    email: FixedFieldConfig
+    cv: FixedFieldConfig
+    phone: FixedFieldConfig
+  }
+  fixedFieldsOrder?: FixedFieldKey[]
+  previewLayout?: PreviewLayout
+  fastTrack?: boolean
+  customFields: CustomFieldDto[]
+  organizationId: string
+  createdById: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface JourneyWithDetailsDto extends JourneyDto {
+  createdBy: {
+    id: string
+    name: string | null
+    email: string
+  }
+  applicantCount: number
+}
+
+export interface CreateJourneyDto {
+  title: string
+  description: string
+  internalNotes?: string
+  status?: JourneyStatus
+  department?: string
+  location?: string
+  customFields?: Omit<CustomFieldDto, "id">[]
+}
+
+export interface UpdateJourneyDto extends Partial<CreateJourneyDto> {
+  fixedFields?: {
+    name?: FixedFieldConfig
+    email?: FixedFieldConfig
+    cv?: FixedFieldConfig
+    phone?: FixedFieldConfig
+  }
+  fixedFieldsOrder?: FixedFieldKey[]
+  previewLayout?: PreviewLayout
+  fastTrack?: boolean
+  customFields?: CustomFieldDto[]
 }
