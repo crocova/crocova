@@ -19,14 +19,22 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
   if (!user) return null
 
   return (
-    <div className={cn("border-t border-gray-200 px-3 pt-4", className)}>
-      <div className={cn("flex items-center gap-3", collapsed && "justify-center")}>
+    <div className={className}>
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-xl p-2 transition-all duration-200",
+          "hover:bg-gray-50/80",
+          collapsed && "justify-center"
+        )}
+      >
         <Avatar
           src={user.image}
           alt={user.name || user.email}
           fallback={user.name?.[0] || user.email[0]}
           size="sm"
+          className="shrink-0"
         />
+
         {!collapsed && (
           <div className="flex-1 overflow-hidden">
             <p className="truncate text-sm font-medium text-gray-900">{user.name || "User"}</p>
