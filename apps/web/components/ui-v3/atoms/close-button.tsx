@@ -22,7 +22,7 @@ const CloseButton = React.forwardRef<HTMLButtonElement, CloseButtonProps>(
       <button
         type="button"
         className={cn(
-          "rounded-lg text-gray-400 transition-colors",
+          "rounded-sm text-gray-400 transition-colors",
           "hover:bg-gray-100 hover:text-gray-600",
           "focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:outline-none",
           button,

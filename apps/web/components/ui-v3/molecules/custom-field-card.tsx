@@ -114,7 +114,7 @@ export function CustomFieldCard({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "rounded-xl border bg-white transition-all",
+        "rounded-sm border bg-white transition-all",
         isDragging ? "border-purple-300 opacity-90 shadow-lg" : "border-gray-200",
         errors?.label && "border-red-300"
       )}
@@ -155,7 +155,7 @@ export function CustomFieldCard({
             variant="ghost"
             size="sm"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
             aria-label={isExpanded ? "Collapse field settings" : "Expand field settings"}
           >
             {isExpanded ? <ChevronUpIcon size="sm" /> : <ChevronDownIcon size="sm" />}
@@ -165,7 +165,7 @@ export function CustomFieldCard({
             variant="ghost"
             size="sm"
             onClick={onDelete}
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+            className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
             aria-label="Delete field"
           >
             <TrashIcon size="sm" />
@@ -280,7 +280,7 @@ export function SortableFixedFieldCard({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex items-center gap-3 rounded-xl border bg-gray-50 px-4 py-3 transition-all",
+        "flex items-center gap-3 rounded-sm border bg-gray-50 px-4 py-3 transition-all",
         isDragging ? "border-purple-300 opacity-90 shadow-lg" : "border-gray-200"
       )}
     >
@@ -312,7 +312,7 @@ export function SortableFixedFieldCard({
         {canToggleEnabled &&
           (lockedVisible ? (
             <div
-              className="cursor-not-allowed rounded-lg p-1.5 text-purple-400"
+              className="cursor-not-allowed rounded-sm p-1.5 text-purple-400"
               title={t("journeys.form.phoneLockedForFastTrack")}
             >
               <LockIcon size="sm" />
@@ -324,7 +324,7 @@ export function SortableFixedFieldCard({
               size="sm"
               onClick={() => onEnabledChange?.(!enabled)}
               className={cn(
-                "rounded-lg p-1.5 transition-colors",
+                "rounded-sm p-1.5 transition-colors",
                 enabled
                   ? "text-gray-500 hover:bg-gray-100 hover:text-gray-700"
                   : "text-gray-300 hover:bg-gray-100 hover:text-gray-500"

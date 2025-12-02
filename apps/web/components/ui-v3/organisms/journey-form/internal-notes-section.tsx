@@ -18,9 +18,9 @@ export function InternalNotesSection({
 
   return (
     <div className="px-6 py-6">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+      <div className="rounded-sm border border-amber-200 bg-amber-50 p-5">
         <div className="mb-4 flex items-start gap-3">
-          <div className="shrink-0 rounded-lg bg-amber-100 p-2">
+          <div className="shrink-0 rounded-sm bg-amber-100 p-2">
             <LockIcon size="sm" className="text-amber-700" />
           </div>
           <div className="min-w-0">

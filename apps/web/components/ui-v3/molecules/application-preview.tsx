@@ -71,7 +71,7 @@ function EmptyPreview() {
 
   return (
     <div className="flex h-full min-h-[400px] flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100">
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-sm bg-gray-100">
         <svg
           className="h-8 w-8 text-gray-400"
           fill="none"

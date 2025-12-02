@@ -30,7 +30,7 @@ export function CardContainer({
 
   return (
     <div
-      className={`rounded-2xl bg-white ${paddingClass} ${shadowClass} ${borderClass} ${className}`}
+      className={`rounded-sm bg-white ${paddingClass} ${shadowClass} ${borderClass} ${className}`}
     >
       {children}
     </div>

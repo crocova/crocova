@@ -29,7 +29,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         className={cn(
-          "font-primary inline-flex items-center justify-center gap-2 rounded-3xl font-semibold transition-all duration-200",
+          "font-primary inline-flex items-center justify-center gap-2 rounded-sm font-semibold transition-all duration-200",
           "focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 focus-visible:outline-none",
           "disabled:pointer-events-none disabled:opacity-50",
           // Variants

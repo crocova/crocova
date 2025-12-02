@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import type { PreviewLayout } from "@/types/journey"
 
 import { Button } from "../atoms/button"
+import { CheckIcon } from "../atoms/icons"
 import { Label } from "../atoms/label"
 
 interface LayoutSelectorProps {
@@ -67,7 +68,7 @@ function LayoutCard({ selected, onClick, label, description, children }: LayoutC
       variant="ghost"
       onClick={onClick}
       className={cn(
-        "relative flex h-auto flex-col rounded-xl border-2 p-3 text-left transition-all",
+        "relative flex h-auto flex-col rounded-sm border-2 p-3 text-left transition-all",
         "hover:border-purple-300 hover:bg-purple-50/50",
         selected
           ? "border-purple-500 bg-purple-50/50 ring-1 ring-purple-500"
@@ -77,14 +78,12 @@ function LayoutCard({ selected, onClick, label, description, children }: LayoutC
       {/* Selection indicator */}
       {selected && (
         <div className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-purple-500">
-          <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-          </svg>
+          <CheckIcon size="xs" className="text-white" />
         </div>
       )}
 
       {/* Mini preview */}
-      <div className="mb-3 overflow-hidden rounded-lg border border-gray-200 bg-gray-50 p-2">
+      <div className="mb-3 overflow-hidden rounded-sm border border-gray-200 bg-gray-50 p-2">
         {children}
       </div>
 

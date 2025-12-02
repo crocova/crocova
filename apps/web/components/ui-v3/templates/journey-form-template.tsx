@@ -114,7 +114,7 @@ function PreviewDock({ isVisible, onRestore, title }: PreviewDockProps) {
 
   return (
     <div className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2">
-      <div className="flex items-end gap-2 rounded-2xl border border-white/30 bg-white/20 p-2 shadow-xl backdrop-blur-xl">
+      <div className="flex items-end gap-2 rounded-sm border border-white/30 bg-white/20 p-2 shadow-xl backdrop-blur-xl">
         <Button
           type="button"
           variant="ghost"
@@ -122,7 +122,7 @@ function PreviewDock({ isVisible, onRestore, title }: PreviewDockProps) {
           className="group relative h-auto min-h-0 rounded-none p-0 transition-transform hover:scale-105 hover:bg-transparent active:bg-transparent"
         >
           {/* Mini preview thumbnail */}
-          <div className="flex h-12 w-16 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md">
+          <div className="flex h-12 w-16 flex-col overflow-hidden rounded-sm border border-gray-200 bg-white shadow-md">
             {/* Mini title bar */}
             <div className="flex items-center gap-1 bg-gray-100 px-1.5 py-0.5">
               <div className="h-1 w-1 rounded-full bg-[#FF5F57]" />
@@ -494,7 +494,7 @@ export function JourneyFormTemplate({
               variant="ghost"
               onClick={() => expandPanel("form")}
               className={cn(
-                "h-auto rounded-xl border border-gray-200 bg-white p-2.5 shadow-sm",
+                "h-auto rounded-sm border border-gray-200 bg-white p-2.5 shadow-sm",
                 "hover:border-purple-200 hover:bg-purple-50 hover:shadow-md",
                 "group transition-all duration-150"
               )}
@@ -530,7 +530,7 @@ export function JourneyFormTemplate({
                 }}
               >
                 {/* Unified Form Container */}
-                <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                <div className="overflow-hidden rounded-sm border border-gray-200 bg-white shadow-sm">
                   {/* Basic Info Section */}
                   <div data-section="basic-info">
                     <BasicInfoSection
@@ -812,7 +812,7 @@ export function JourneyFormTemplate({
               variant="ghost"
               onClick={() => expandPanel("preview")}
               className={cn(
-                "h-auto rounded-xl border border-gray-200 bg-white p-2.5 shadow-sm",
+                "h-auto rounded-sm border border-gray-200 bg-white p-2.5 shadow-sm",
                 "hover:border-purple-200 hover:bg-purple-50 hover:shadow-md",
                 "group transition-all duration-150"
               )}
@@ -896,9 +896,9 @@ export function JourneyFormTemplate({
                     type="button"
                     variant="ghost"
                     onClick={handleWindowRestore}
-                    className="flex h-auto flex-col items-center gap-3 rounded-2xl border border-white/30 bg-white/20 px-8 py-6 shadow-xl backdrop-blur-xl transition-all hover:bg-white/30"
+                    className="flex h-auto flex-col items-center gap-3 rounded-sm border border-white/30 bg-white/20 px-8 py-6 shadow-xl backdrop-blur-xl transition-all hover:bg-white/30"
                   >
-                    <div className="flex h-16 w-20 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md">
+                    <div className="flex h-16 w-20 flex-col overflow-hidden rounded-sm border border-gray-200 bg-white shadow-md">
                       <div className="flex items-center gap-1 bg-gray-100 px-2 py-1">
                         <div className="h-1.5 w-1.5 rounded-full bg-[#FF5F57]" />
                         <div className="h-1.5 w-1.5 rounded-full bg-[#FFBD2E]" />
@@ -1011,9 +1011,9 @@ export function JourneyFormTemplate({
                     type="button"
                     variant="ghost"
                     onClick={handleWindowRestore}
-                    className="flex h-auto flex-col items-center gap-3 rounded-2xl border border-white/30 bg-white/20 px-8 py-6 shadow-xl backdrop-blur-xl transition-all hover:bg-white/30"
+                    className="flex h-auto flex-col items-center gap-3 rounded-sm border border-white/30 bg-white/20 px-8 py-6 shadow-xl backdrop-blur-xl transition-all hover:bg-white/30"
                   >
-                    <div className="flex h-16 w-20 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md">
+                    <div className="flex h-16 w-20 flex-col overflow-hidden rounded-sm border border-gray-200 bg-white shadow-md">
                       <div className="flex items-center gap-1 bg-gray-100 px-2 py-1">
                         <div className="h-1.5 w-1.5 rounded-full bg-[#FF5F57]" />
                         <div className="h-1.5 w-1.5 rounded-full bg-[#FFBD2E]" />

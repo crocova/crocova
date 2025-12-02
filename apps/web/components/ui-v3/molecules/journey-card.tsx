@@ -50,7 +50,7 @@ export function JourneyCard({ journey, onEdit, onDelete, canManage }: JourneyCar
       <div onClick={onEdit} className="space-y-4">
         {/* Header with Status */}
         <div className="flex items-start justify-between">
-          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100 text-[#a800b7]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-purple-100 text-[#a800b7]">
             <JourneyIcon size="md" />
           </div>
           <div className="flex items-center gap-2">
@@ -64,7 +64,7 @@ export function JourneyCard({ journey, onEdit, onDelete, canManage }: JourneyCar
                   variant="ghost"
                   size="sm"
                   onClick={onEdit}
-                  className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                  className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                   title={t("common.edit")}
                 >
                   <EditIcon size="sm" />
@@ -73,7 +73,7 @@ export function JourneyCard({ journey, onEdit, onDelete, canManage }: JourneyCar
                   variant="ghost"
                   size="sm"
                   onClick={onDelete}
-                  className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                  className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
                   title={t("common.delete")}
                 >
                   <TrashIcon size="sm" />
@@ -146,12 +146,12 @@ export function AddJourneyCard({ onClick }: AddJourneyCardProps) {
       onClick={onClick}
       className={cn(
         "flex h-auto min-h-[240px] flex-col items-center justify-center",
-        "rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-6",
+        "rounded-sm border-2 border-dashed border-gray-300 bg-gray-50 p-6",
         "text-gray-500 transition-colors",
         "hover:border-[#a800b7] hover:bg-purple-50 hover:text-[#a800b7]"
       )}
     >
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-gray-200 group-hover:bg-purple-100">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-sm bg-gray-200 group-hover:bg-purple-100">
         <JourneyIcon size="md" />
       </div>
       <span className="text-sm font-medium">{t("journeys.form.createNewJourney")}</span>

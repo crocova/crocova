@@ -59,7 +59,7 @@ export function SidebarNavSection({
         <Link
           href={href}
           className={cn(
-            "flex h-auto w-full flex-col items-center justify-center gap-1.5 rounded-xl py-3 transition-colors duration-200",
+            "flex h-auto w-full flex-col items-center justify-center gap-1.5 rounded-sm py-3 transition-colors duration-200",
             isSectionActive
               ? "bg-purple-50/80 text-[#a800b7]"
               : "text-gray-500 hover:bg-gray-50 hover:text-gray-700",
@@ -68,7 +68,7 @@ export function SidebarNavSection({
         >
           <span
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-xl transition-colors duration-200",
+              "flex h-9 w-9 items-center justify-center rounded-sm transition-colors duration-200",
               isSectionActive ? "bg-purple-100 text-[#a800b7]" : "bg-gray-100 text-gray-500"
             )}
           >
@@ -90,7 +90,7 @@ export function SidebarNavSection({
           <Button
             variant="ghost"
             className={cn(
-              "flex h-auto w-full flex-col items-center justify-center gap-1.5 rounded-xl py-3 transition-colors duration-200",
+              "flex h-auto w-full flex-col items-center justify-center gap-1.5 rounded-sm py-3 transition-colors duration-200",
               isSectionActive
                 ? "bg-purple-50/80 text-[#a800b7]"
                 : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
@@ -98,7 +98,7 @@ export function SidebarNavSection({
           >
             <span
               className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-xl transition-colors duration-200",
+                "flex h-9 w-9 items-center justify-center rounded-sm transition-colors duration-200",
                 isSectionActive ? "bg-purple-100 text-[#a800b7]" : "bg-gray-100 text-gray-500"
               )}
             >
@@ -129,7 +129,7 @@ export function SidebarNavSection({
           }
         }}
         className={cn(
-          "group relative flex h-auto w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
+          "group relative flex h-auto w-full items-center justify-start gap-3 rounded-sm px-3 py-2.5 text-sm font-medium",
           "transition-colors duration-200",
           isSectionActive
             ? [
@@ -144,7 +144,7 @@ export function SidebarNavSection({
       >
         <span
           className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-200",
+            "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm transition-colors duration-200",
             isSectionActive
               ? "bg-purple-100 text-[#a800b7]"
               : "bg-gray-100 text-gray-500 group-hover:bg-gray-200"

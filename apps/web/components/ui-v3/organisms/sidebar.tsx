@@ -155,7 +155,7 @@ export function Sidebar({ className }: SidebarProps) {
             size="sm"
             onClick={toggleCollapsed}
             className={cn(
-              "h-8 w-8 rounded-lg p-0",
+              "h-8 w-8 rounded-sm p-0",
               "text-gray-400 hover:bg-gray-100 hover:text-gray-600",
               "transition-all duration-200"
             )}

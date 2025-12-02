@@ -186,7 +186,7 @@ export function CustomFieldsSection({
         </div>
 
         {customFields.length === 0 ? (
-          <div className="rounded-xl border-2 border-dashed border-gray-200 py-8 text-center">
+          <div className="rounded-sm border-2 border-dashed border-gray-200 py-8 text-center">
             <p className="text-sm text-gray-500">{t("journeys.form.noCustomFields")}</p>
             <p className="mt-1 text-xs text-gray-400">{t("journeys.form.noCustomFieldsHelper")}</p>
           </div>

@@ -107,7 +107,7 @@ export function SidebarPopover({ trigger, title, href, items, className }: Sideb
       }}
       className={cn(
         // Glassmorphism effect
-        "z-[100] min-w-52 rounded-2xl",
+        "z-[100] min-w-52 rounded-sm",
         "bg-white/95 backdrop-blur-xl",
         "border border-gray-200/60",
         "shadow-xl shadow-gray-200/50",
@@ -122,13 +122,13 @@ export function SidebarPopover({ trigger, title, href, items, className }: Sideb
         <Link
           href={href}
           className={cn(
-            "group flex items-center gap-3 rounded-t-2xl px-4 py-3 text-sm font-semibold transition-all duration-200",
+            "group flex items-center gap-3 rounded-t-sm px-4 py-3 text-sm font-semibold transition-all duration-200",
             isSectionActive ? "bg-purple-50/80 text-[#a800b7]" : "text-gray-900 hover:bg-gray-50"
           )}
         >
           <span
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-lg transition-all",
+              "flex h-8 w-8 items-center justify-center rounded-sm transition-all",
               isSectionActive
                 ? "bg-purple-100 text-[#a800b7]"
                 : "bg-gray-100 text-gray-500 group-hover:bg-gray-200"
@@ -161,7 +161,7 @@ export function SidebarPopover({ trigger, title, href, items, className }: Sideb
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
+                  "group relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium",
                   "transition-colors duration-200",
                   isActive
                     ? [
@@ -175,7 +175,7 @@ export function SidebarPopover({ trigger, title, href, items, className }: Sideb
                 {item.icon && (
                   <span
                     className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all",
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-sm transition-all",
                       isActive
                         ? "bg-purple-100 text-[#a800b7]"
                         : "bg-gray-100 text-gray-500 group-hover:bg-gray-200"

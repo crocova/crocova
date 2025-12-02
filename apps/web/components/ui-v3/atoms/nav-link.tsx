@@ -37,7 +37,7 @@ export function NavLink({
     <Link
       href={href}
       className={cn(
-        "group relative flex items-center gap-3 rounded-xl text-sm font-medium",
+        "group relative flex items-center gap-3 rounded-sm text-sm font-medium",
         "transition-colors duration-200",
         compact ? "px-2 py-1.5" : "px-3 py-2.5",
         isActive
@@ -55,7 +55,7 @@ export function NavLink({
       {icon && (
         <span
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-lg transition-colors duration-200",
+            "flex shrink-0 items-center justify-center rounded-sm transition-colors duration-200",
             compact ? "h-6 w-6" : "h-8 w-8",
             isActive
               ? "bg-purple-100 text-[#a800b7]"

@@ -34,7 +34,7 @@ function ToolbarButton({ onClick, active, disabled, children, title }: ToolbarBu
       disabled={disabled}
       title={title}
       className={cn(
-        "rounded-md p-1.5 transition-colors",
+        "rounded-sm p-1.5 transition-colors",
         "hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50",
         active && "bg-purple-100 text-purple-700"
       )}
@@ -94,7 +94,7 @@ function ToolbarDropdown({ options, value, onChange, title, className }: Toolbar
         onClick={() => setIsOpen(!isOpen)}
         title={title}
         className={cn(
-          "flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm",
+          "flex items-center gap-1 rounded-sm px-2.5 py-1.5 text-sm",
           "border border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500",
           "font-medium text-gray-700 transition-colors"
@@ -120,7 +120,7 @@ function ToolbarDropdown({ options, value, onChange, title, className }: Toolbar
       {isOpen && (
         <div className="animate-in fade-in slide-in-from-top-2 absolute left-0 z-50 mt-1.5 min-w-full origin-top-left duration-150">
           <div
-            className="ring-opacity-5 min-w-[120px] rounded-lg border border-gray-200 bg-white py-1 shadow-lg ring-1 ring-black"
+            className="ring-opacity-5 min-w-[120px] rounded-sm border border-gray-200 bg-white py-1 shadow-lg ring-1 ring-black"
             role="listbox"
           >
             {options.map((option) => (
@@ -209,7 +209,7 @@ function ColorPicker({ color, onChange, title, icon }: ColorPickerProps) {
         onClick={() => setIsOpen(!isOpen)}
         title={title}
         className={cn(
-          "rounded-md p-1.5 transition-colors",
+          "rounded-sm p-1.5 transition-colors",
           "hover:bg-gray-100",
           "flex items-center gap-1"
         )}
@@ -221,7 +221,7 @@ function ColorPicker({ color, onChange, title, icon }: ColorPickerProps) {
         />
       </button>
       {isOpen && (
-        <div className="absolute top-full left-0 z-50 mt-1 grid grid-cols-4 gap-1 rounded-lg border border-gray-200 bg-white p-2 shadow-lg">
+        <div className="absolute top-full left-0 z-50 mt-1 grid grid-cols-4 gap-1 rounded-sm border border-gray-200 bg-white p-2 shadow-lg">
           {PRESET_COLORS.map((c) => (
             <button
               key={c}
@@ -696,7 +696,7 @@ const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorProps>(
       <div
         ref={ref}
         className={cn(
-          "font-secondary w-full overflow-hidden rounded-xl border bg-white transition-colors",
+          "font-secondary w-full overflow-hidden rounded-sm border bg-white transition-colors",
           "focus-within:ring-2 focus-within:ring-offset-0",
           error
             ? "border-red-600 focus-within:ring-red-600"

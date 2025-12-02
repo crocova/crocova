@@ -81,7 +81,7 @@ export function Dropdown({
         type="button"
         onClick={handleToggle}
         disabled={disabled}
-        className={`font-secondary flex items-center justify-between gap-1 rounded-xl border bg-white transition-colors focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none ${sizeClasses[size]} ${
+        className={`font-secondary flex items-center justify-between gap-1 rounded-sm border bg-white transition-colors focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none ${sizeClasses[size]} ${
           error
             ? "border-red-600 text-red-900 focus-visible:border-red-600 focus-visible:ring-red-600"
             : "border-gray-300 text-gray-700 hover:border-gray-400 focus-visible:border-purple-600 focus-visible:ring-purple-600"
@@ -108,7 +108,7 @@ export function Dropdown({
       {isOpen && (
         <div className="animate-in fade-in slide-in-from-top-2 absolute right-0 z-50 mt-2 min-w-full origin-top-right duration-200">
           <div
-            className="ring-opacity-5 rounded-xl border border-gray-200 bg-white shadow-lg ring-1 ring-black"
+            className="ring-opacity-5 rounded-sm border border-gray-200 bg-white shadow-lg ring-1 ring-black"
             role="listbox"
           >
             <div className="py-1">

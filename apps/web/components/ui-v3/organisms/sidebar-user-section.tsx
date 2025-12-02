@@ -22,7 +22,7 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
     <div className={className}>
       <div
         className={cn(
-          "flex items-center gap-3 rounded-xl p-2 transition-all duration-200",
+          "flex items-center gap-3 rounded-sm p-2 transition-all duration-200",
           "hover:bg-gray-50/80",
           collapsed && "justify-center"
         )}

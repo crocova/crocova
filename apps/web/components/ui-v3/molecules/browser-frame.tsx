@@ -32,7 +32,7 @@ export function BrowserFrame({
   return (
     <div
       className={cn(
-        "flex flex-col overflow-hidden rounded-xl",
+        "flex flex-col overflow-hidden rounded-sm",
         "border border-gray-300/60 shadow-2xl",
         "bg-white",
         // Animation classes are now passed via className prop from parent
@@ -149,7 +149,7 @@ export function BrowserFrame({
 
         {/* Tab / Title - centered */}
         <div className="flex flex-1 justify-center">
-          <div className="flex items-center gap-2 rounded-md border border-gray-200/50 bg-white/60 px-4 py-1">
+          <div className="flex items-center gap-2 rounded-sm border border-gray-200/50 bg-white/60 px-4 py-1">
             <svg
               className="h-3.5 w-3.5 text-gray-400"
               fill="none"
@@ -179,7 +179,7 @@ export function BrowserFrame({
         <div className="flex items-center gap-0.5 text-gray-400">
           <Button
             variant="ghost"
-            className="h-auto rounded-md p-1.5 transition-colors hover:bg-gray-200/60"
+            className="h-auto rounded-sm p-1.5 transition-colors hover:bg-gray-200/60"
             tabIndex={-1}
             aria-label="Navigate back"
             disabled
@@ -195,7 +195,7 @@ export function BrowserFrame({
           </Button>
           <Button
             variant="ghost"
-            className="h-auto rounded-md p-1.5 transition-colors hover:bg-gray-200/60"
+            className="h-auto rounded-sm p-1.5 transition-colors hover:bg-gray-200/60"
             tabIndex={-1}
             aria-label="Navigate forward"
             disabled
@@ -206,7 +206,7 @@ export function BrowserFrame({
           </Button>
           <Button
             variant="ghost"
-            className="h-auto rounded-md p-1.5 transition-colors hover:bg-gray-200/60"
+            className="h-auto rounded-sm p-1.5 transition-colors hover:bg-gray-200/60"
             tabIndex={-1}
             aria-label="Refresh page"
             disabled
@@ -223,7 +223,7 @@ export function BrowserFrame({
         </div>
 
         {/* URL bar */}
-        <div className="flex flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 shadow-sm">
+        <div className="flex flex-1 items-center gap-2 rounded-sm border border-gray-200 bg-white px-3 py-1.5 shadow-sm">
           {/* Lock icon */}
           <svg
             className="h-3.5 w-3.5 flex-shrink-0 text-gray-400"
@@ -245,7 +245,7 @@ export function BrowserFrame({
         <div className="flex items-center gap-0.5 text-gray-400">
           <Button
             variant="ghost"
-            className="h-auto rounded-md p-1.5 transition-colors hover:bg-gray-200/60"
+            className="h-auto rounded-sm p-1.5 transition-colors hover:bg-gray-200/60"
             tabIndex={-1}
             aria-label="Share"
             disabled

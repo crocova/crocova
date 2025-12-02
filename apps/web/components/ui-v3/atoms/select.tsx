@@ -22,7 +22,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       <div className="relative">
         <select
           className={cn(
-            "font-secondary flex h-12 w-full appearance-none rounded-xl border bg-white px-4 py-3 pr-10 text-base transition-colors",
+            "font-secondary flex h-12 w-full appearance-none rounded-sm border bg-white px-4 py-3 pr-10 text-base transition-colors",
             "focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none",
             "disabled:cursor-not-allowed disabled:opacity-50",
             error

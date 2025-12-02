@@ -72,11 +72,11 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
       <div className={className}>
         <div
           className={cn(
-            "flex items-center gap-3 rounded-xl bg-gray-50/80 px-3 py-3",
+            "flex items-center gap-3 rounded-sm bg-gray-50/80 px-3 py-3",
             collapsed && "justify-center"
           )}
         >
-          <div className="h-10 w-10 animate-pulse rounded-xl bg-gray-200" />
+          <div className="h-10 w-10 animate-pulse rounded-sm bg-gray-200" />
           {!collapsed && <div className="h-4 w-24 animate-pulse rounded bg-gray-200" />}
         </div>
       </div>
@@ -91,7 +91,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
           variant="ghost"
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
-            "flex h-auto w-full items-center gap-3 rounded-xl px-3 py-3",
+            "flex h-auto w-full items-center gap-3 rounded-sm px-3 py-3",
             "bg-purple-50/80 hover:bg-purple-100/80",
             "shadow-sm hover:shadow-md",
             "transition-all duration-200",
@@ -100,7 +100,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
         >
           <div
             className={cn(
-              "flex shrink-0 items-center justify-center rounded-xl",
+              "flex shrink-0 items-center justify-center rounded-sm",
               "bg-gradient-to-br from-purple-500 to-[#a800b7]",
               "text-white shadow-md",
               collapsed ? "h-10 w-10" : "h-10 w-10"
@@ -127,7 +127,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
           <div
             className={cn(
               "absolute top-full right-0 left-0 z-50 mt-2",
-              "rounded-2xl p-4",
+              "rounded-sm p-4",
               "bg-white/95 backdrop-blur-xl",
               "border border-gray-200/60",
               "shadow-xl shadow-gray-200/50"
@@ -157,7 +157,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
         variant="ghost"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "group flex h-auto w-full items-center gap-3 rounded-xl px-3 py-3",
+          "group flex h-auto w-full items-center gap-3 rounded-sm px-3 py-3",
           "bg-white/60 hover:bg-white",
           "border border-gray-200/60",
           "shadow-sm hover:shadow-md",
@@ -167,7 +167,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
       >
         <div
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-xl text-sm font-bold",
+            "flex shrink-0 items-center justify-center rounded-sm text-sm font-bold",
             "bg-gradient-to-br from-purple-500 to-[#a800b7]",
             "text-white shadow-md",
             "transition-transform duration-200 group-hover:scale-105",
@@ -198,7 +198,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
         <div
           className={cn(
             "absolute top-full right-0 left-0 z-50 mt-2",
-            "rounded-2xl py-2",
+            "rounded-sm py-2",
             "bg-white/95 backdrop-blur-xl",
             "border border-gray-200/60",
             "shadow-xl shadow-gray-200/50",
@@ -213,7 +213,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
                 variant="ghost"
                 onClick={() => handleSwitchOrg(org.id)}
                 className={cn(
-                  "group relative flex h-auto w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left",
+                  "group relative flex h-auto w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left",
                   "transition-all duration-200",
                   org.id === currentOrganization.id
                     ? [
@@ -226,7 +226,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
               >
                 <div
                   className={cn(
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold",
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-xs font-bold",
                     "transition-all duration-200",
                     org.id === currentOrganization.id
                       ? "bg-gradient-to-br from-purple-500 to-[#a800b7] text-white shadow-sm"
@@ -268,14 +268,14 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
                 variant="ghost"
                 onClick={() => setIsCreating(true)}
                 className={cn(
-                  "group flex h-auto w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left",
+                  "group flex h-auto w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left",
                   "transition-all duration-200",
                   "hover:translate-x-0.5 hover:bg-gray-50"
                 )}
               >
                 <div
                   className={cn(
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm",
                     "bg-gray-100 text-gray-500",
                     "transition-all duration-200 group-hover:scale-105 group-hover:bg-gray-200"
                   )}
