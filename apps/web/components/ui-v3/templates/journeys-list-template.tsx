@@ -10,9 +10,13 @@ import { Input } from "../atoms/input"
 import { Select } from "../atoms/select"
 import { EmptyState } from "../molecules/empty-state"
 import { AddJourneyCard, JourneyCard } from "../molecules/journey-card"
+import { JourneyTable, type SortColumn, type SortDirection } from "../molecules/journey-table"
 import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
+import { ViewToggle, type ViewMode } from "../molecules/view-toggle"
+
+export type { SortColumn, SortDirection }
 
 interface JourneysListTemplateProps {
   // Data
@@ -25,6 +29,12 @@ interface JourneysListTemplateProps {
   // Filters
   searchQuery: string
   statusFilter: JourneyStatus | "ALL"
+  viewMode: ViewMode
+
+  // Sort
+  sortColumn: SortColumn | null
+  sortDirection: SortDirection
+  onSort: (column: SortColumn) => void
 
   // Delete modal state
   journeyToDelete: JourneyWithDetailsDto | null
@@ -33,6 +43,7 @@ interface JourneysListTemplateProps {
   // Handlers
   onSearchChange: (query: string) => void
   onStatusFilterChange: (status: JourneyStatus | "ALL") => void
+  onViewModeChange: (mode: ViewMode) => void
   onCreateJourney: () => void
   onEditJourney: (journeyId: string) => void
   onDeleteJourney: (journey: JourneyWithDetailsDto) => void
@@ -46,10 +57,15 @@ export function JourneysListTemplate({
   canManageJourneys,
   searchQuery,
   statusFilter,
+  viewMode,
+  sortColumn,
+  sortDirection,
+  onSort,
   journeyToDelete,
   isDeleting,
   onSearchChange,
   onStatusFilterChange,
+  onViewModeChange,
   onCreateJourney,
   onEditJourney,
   onDeleteJourney,
@@ -70,7 +86,10 @@ export function JourneysListTemplate({
     return (
       <div className="p-8">
         <PageHeaderSkeleton />
-        <LoadingSkeleton variant="card" count={3} />
+        <LoadingSkeleton
+          variant={viewMode === "list" ? "table" : "card"}
+          count={viewMode === "list" ? 5 : 3}
+        />
       </div>
     )
   }
@@ -95,20 +114,23 @@ export function JourneysListTemplate({
 
       {/* Filters */}
       {hasJourneys && (
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row">
-          <Input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t("common.search")}
-            className="sm:max-w-xs"
-          />
-          <Select
-            options={statusFilterOptions}
-            value={statusFilter}
-            onChange={(e) => onStatusFilterChange(e.target.value as JourneyStatus | "ALL")}
-            className="sm:max-w-xs"
-          />
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <Input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={t("common.search")}
+              className="sm:max-w-xs"
+            />
+            <Select
+              options={statusFilterOptions}
+              value={statusFilter}
+              onChange={(e) => onStatusFilterChange(e.target.value as JourneyStatus | "ALL")}
+              className="sm:max-w-xs"
+            />
+          </div>
+          <ViewToggle value={viewMode} onChange={onViewModeChange} />
         </div>
       )}
 
@@ -123,6 +145,16 @@ export function JourneysListTemplate({
               ? { label: t("journeys.create"), onClick: onCreateJourney }
               : undefined
           }
+        />
+      ) : viewMode === "list" ? (
+        <JourneyTable
+          journeys={journeys}
+          onEdit={onEditJourney}
+          onDelete={onDeleteJourney}
+          canManage={canManageJourneys}
+          sortColumn={sortColumn}
+          sortDirection={sortDirection}
+          onSort={onSort}
         />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

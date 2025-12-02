@@ -23,7 +23,9 @@
     "search": "Buscar",
     "all": "Todos",
     "logoAlt": "Logo da Crocova",
-    "tryAgain": "Tentar Novamente"
+    "tryAgain": "Tentar Novamente",
+    "actions": "Ações",
+    "viewMode": "Modo de visualização"
   },
   "home": {
     "hero": {
@@ -270,6 +272,15 @@
     "edit": "Editar Jornada",
     "noJourneys": "Nenhuma jornada ainda",
     "noJourneysDescription": "Crie sua primeira vaga para começar a receber candidaturas",
+    "viewList": "Visualização em lista",
+    "viewCards": "Visualização em cards",
+    "table": {
+      "title": "Título",
+      "status": "Status",
+      "department": "Departamento",
+      "location": "Localização",
+      "created": "Criado"
+    },
     "form": {
       "createSubtitle": "Configure uma nova vaga e formulário de candidatura",
       "editSubtitle": "Atualize sua vaga e formulário de candidatura",

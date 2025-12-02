@@ -23,7 +23,9 @@
     "search": "Search",
     "all": "All",
     "logoAlt": "Crocova Logo",
-    "tryAgain": "Try Again"
+    "tryAgain": "Try Again",
+    "actions": "Actions",
+    "viewMode": "View mode"
   },
   "home": {
     "hero": {
@@ -270,6 +272,15 @@
     "edit": "Edit Journey",
     "noJourneys": "No journeys yet",
     "noJourneysDescription": "Create your first job posting to start receiving applications",
+    "viewList": "List view",
+    "viewCards": "Cards view",
+    "table": {
+      "title": "Title",
+      "status": "Status",
+      "department": "Department",
+      "location": "Location",
+      "created": "Created"
+    },
     "form": {
       "createSubtitle": "Set up a new job posting and application form",
       "editSubtitle": "Update your job posting and application form",

@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation"
 import type { JourneyStatus, JourneyWithDetailsDto } from "@crocova/types"
 
 import { JourneysListTemplate } from "@/components/ui-v3/templates"
+import type { SortColumn, SortDirection, ViewMode } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
 import { filterMockJourneys } from "@/lib/mock-data/journeys"
 
@@ -19,6 +20,9 @@ export default function JourneysPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<JourneyStatus | "ALL">("ALL")
+  const [viewMode, setViewMode] = useState<ViewMode>("list")
+  const [sortColumn, setSortColumn] = useState<SortColumn | null>("createdAt")
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
   const [journeyToDelete, setJourneyToDelete] = useState<JourneyWithDetailsDto | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
 
@@ -39,6 +43,40 @@ export default function JourneysPage() {
   const filteredJourneys = useMemo(() => {
     return filterMockJourneys(statusFilter, searchQuery)
   }, [searchQuery, statusFilter])
+
+  // Sort filtered journeys
+  const sortedJourneys = useMemo(() => {
+    if (!sortColumn) return filteredJourneys
+
+    return [...filteredJourneys].sort((a, b) => {
+      let aVal: string | number | null | undefined = a[sortColumn]
+      let bVal: string | number | null | undefined = b[sortColumn]
+
+      // Handle null/undefined
+      if (aVal == null) return 1
+      if (bVal == null) return -1
+
+      // String comparison (case-insensitive)
+      if (typeof aVal === "string" && typeof bVal === "string") {
+        aVal = aVal.toLowerCase()
+        bVal = bVal.toLowerCase()
+      }
+
+      if (aVal < bVal) return sortDirection === "asc" ? -1 : 1
+      if (aVal > bVal) return sortDirection === "asc" ? 1 : -1
+      return 0
+    })
+  }, [filteredJourneys, sortColumn, sortDirection])
+
+  // Sort handler
+  const handleSort = (column: SortColumn) => {
+    if (sortColumn === column) {
+      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
+    } else {
+      setSortColumn(column)
+      setSortDirection("asc")
+    }
+  }
 
   // Handlers
   const handleCreateJourney = () => {
@@ -85,15 +123,20 @@ export default function JourneysPage() {
 
   return (
     <JourneysListTemplate
-      journeys={filteredJourneys}
+      journeys={sortedJourneys}
       isLoading={isLoading}
       canManageJourneys={canManageJourneys}
       searchQuery={searchQuery}
       statusFilter={statusFilter}
+      viewMode={viewMode}
+      sortColumn={sortColumn}
+      sortDirection={sortDirection}
+      onSort={handleSort}
       journeyToDelete={journeyToDelete}
       isDeleting={isDeleting}
       onSearchChange={setSearchQuery}
       onStatusFilterChange={setStatusFilter}
+      onViewModeChange={setViewMode}
       onCreateJourney={handleCreateJourney}
       onEditJourney={handleEditJourney}
       onDeleteJourney={handleDeleteJourney}

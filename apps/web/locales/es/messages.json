@@ -23,7 +23,9 @@
     "search": "Buscar",
     "all": "Todos",
     "logoAlt": "Logo de Crocova",
-    "tryAgain": "Intentar de Nuevo"
+    "tryAgain": "Intentar de Nuevo",
+    "actions": "Acciones",
+    "viewMode": "Modo de vista"
   },
   "home": {
     "hero": {
@@ -270,6 +272,15 @@
     "edit": "Editar Proceso",
     "noJourneys": "Aún no hay procesos",
     "noJourneysDescription": "Crea tu primera publicación de empleo para recibir solicitudes",
+    "viewList": "Vista de lista",
+    "viewCards": "Vista de tarjetas",
+    "table": {
+      "title": "Título",
+      "status": "Estado",
+      "department": "Departamento",
+      "location": "Ubicación",
+      "created": "Creado"
+    },
     "form": {
       "createSubtitle": "Configura una nueva publicación de empleo y formulario de solicitud",
       "editSubtitle": "Actualiza tu publicación de empleo y formulario de solicitud",
