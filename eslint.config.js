@@ -109,6 +109,18 @@ module.exports = [
     },
   },
 
+  // Legal pages - skip atomic design rules (static content pages)
+  {
+    files: [
+      "apps/web/components/ui-v3/templates/terms-page.tsx",
+      "apps/web/components/ui-v3/templates/privacy-page.tsx",
+    ],
+    rules: {
+      "crocova/no-html-in-compositions": "off",
+      "crocova/no-hardcoded-text": "off",
+    },
+  },
+
   // NestJS API specific configuration
   {
     files: ["apps/api/**/*.ts"],

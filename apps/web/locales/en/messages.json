@@ -757,5 +757,304 @@
     "highlight": "Highlight",
     "undo": "Undo",
     "redo": "Redo"
+  },
+  "legal": {
+    "footer": {
+      "terms": "Terms and Conditions",
+      "privacy": "Privacy Policy"
+    },
+    "terms": {
+      "title": "Terms and Conditions",
+      "lastUpdated": "Last Updated",
+      "effectiveDate": "December 3, 2025",
+      "sections": {
+        "introduction": {
+          "title": "1. Introduction",
+          "content1": "Welcome to Crocova. These Terms and Conditions (\"Terms\") govern your access to and use of the Crocova platform, including our website, applications, and AI-powered recruitment services (collectively, the \"Service\").",
+          "content2": "By accessing or using our Service, you agree to be bound by these Terms. If you disagree with any part of these Terms, you may not access or use our Service. These Terms apply to all users, including organizations, recruiters, and job candidates."
+        },
+        "definitions": {
+          "title": "2. Definitions",
+          "service": "\"Service\"",
+          "serviceDesc": "The Crocova platform, including all features, tools, and functionalities provided.",
+          "user": "\"User\"",
+          "userDesc": "Any individual or entity accessing or using the Service.",
+          "organization": "\"Organization\"",
+          "organizationDesc": "A business entity that subscribes to and uses the Service for recruitment purposes.",
+          "candidate": "\"Candidate\"",
+          "candidateDesc": "An individual who applies for positions through the Service.",
+          "content": "\"Content\"",
+          "contentDesc": "Any data, text, files, information, resumes, job postings, or other materials submitted to or through the Service."
+        },
+        "eligibility": {
+          "title": "3. Eligibility",
+          "content1": "To use our Service, you must be at least 18 years old and capable of entering into a binding legal agreement. If you are using the Service on behalf of an organization, you represent and warrant that you have the authority to bind that organization to these Terms.",
+          "content2": "The Service is designed for business use in recruitment and hiring processes. You may not use the Service for personal, non-business purposes unless specifically permitted."
+        },
+        "account": {
+          "title": "4. Account Registration and Security",
+          "content1": "To access certain features of the Service, you must register for an account. When creating an account, you agree to:",
+          "item1": "Provide accurate, current, and complete information during registration",
+          "item2": "Maintain the security of your account credentials",
+          "item3": "Accept responsibility for all activities that occur under your account",
+          "item4": "Notify us immediately of any unauthorized use of your account"
+        },
+        "services": {
+          "title": "5. Service Description",
+          "content1": "Crocova provides an AI-powered recruitment platform that includes:",
+          "item1": "AI-assisted resume/CV screening and analysis",
+          "item2": "Automated video interview capabilities",
+          "item3": "Candidate management and tracking tools",
+          "item4": "Email communication templates and automation",
+          "item5": "Team collaboration features for hiring workflows"
+        },
+        "ai": {
+          "title": "6. AI Services and Automated Decision-Making",
+          "content1": "Our Service utilizes artificial intelligence and machine learning technologies to assist with recruitment tasks, including resume screening and candidate evaluation. You acknowledge and agree that:",
+          "content2": "AI-generated assessments and recommendations are provided as decision-support tools only. They do not constitute employment decisions and should not be the sole basis for any hiring decision. Human review and oversight are essential components of responsible AI use in recruitment.",
+          "content3": "Important: Organizations using our AI features are responsible for ensuring compliance with applicable employment laws, anti-discrimination regulations, and AI governance requirements in their jurisdiction."
+        },
+        "acceptableUse": {
+          "title": "7. Acceptable Use Policy",
+          "intro": "You agree not to use the Service to:",
+          "item1": "Violate any applicable laws, regulations, or third-party rights",
+          "item2": "Discriminate against candidates based on protected characteristics",
+          "item3": "Submit false, misleading, or fraudulent information",
+          "item4": "Attempt to gain unauthorized access to the Service or its systems",
+          "item5": "Interfere with or disrupt the Service's infrastructure",
+          "item6": "Use the Service for any illegal or unauthorized purpose",
+          "item7": "Scrape, harvest, or collect data from the Service without permission"
+        },
+        "responsibilities": {
+          "title": "8. User Responsibilities",
+          "content1": "As a user of our Service, you are responsible for:",
+          "item1": "Ensuring all Content you submit complies with applicable laws and these Terms",
+          "item2": "Obtaining necessary consents from candidates before processing their personal data",
+          "item3": "Maintaining appropriate data protection measures within your organization",
+          "item4": "Using AI recommendations as one factor among many in hiring decisions"
+        },
+        "ip": {
+          "title": "9. Intellectual Property Rights",
+          "content1": "The Service, including its original content, features, and functionality, is owned by Crocova and is protected by international copyright, trademark, patent, trade secret, and other intellectual property laws.",
+          "content2": "You retain ownership of all Content you submit to the Service. By submitting Content, you grant Crocova a worldwide, non-exclusive license to use, process, and store such Content solely for the purpose of providing the Service."
+        },
+        "dataPrivacy": {
+          "title": "10. Data Processing and Privacy",
+          "content1": "We process personal data in accordance with applicable data protection laws, including GDPR and CCPA where applicable. Our data processing practices are detailed in our Privacy Policy.",
+          "content2": "For detailed information about how we collect, use, and protect your data, please review our",
+          "privacyLink": "Privacy Policy"
+        },
+        "billing": {
+          "title": "11. Subscription and Billing",
+          "content1": "Certain features of the Service require a paid subscription. By subscribing to a paid plan, you agree to:",
+          "item1": "Pay all applicable fees as specified in your subscription plan",
+          "item2": "Provide accurate billing information and keep it updated",
+          "item3": "Accept automatic renewal of your subscription unless cancelled"
+        },
+        "thirdParty": {
+          "title": "12. Third-Party Services",
+          "content1": "Our Service integrates with third-party services to provide authentication and other features. These include:",
+          "item1": "Google OAuth for secure authentication",
+          "item2": "Email service providers for communication features"
+        },
+        "liability": {
+          "title": "13. Limitation of Liability",
+          "content1": "To the maximum extent permitted by applicable law, Crocova shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of profits, data, business opportunities, or goodwill.",
+          "content2": "Our total liability for any claims arising from or related to the Service shall not exceed the amount you paid us in the twelve (12) months preceding the claim."
+        },
+        "disclaimer": {
+          "title": "14. Disclaimer of Warranties",
+          "content1": "THE SERVICE IS PROVIDED \"AS IS\" AND \"AS AVAILABLE\" WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. WE DISCLAIM ALL WARRANTIES, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE SERVICE WILL BE UNINTERRUPTED, ERROR-FREE, OR COMPLETELY SECURE."
+        },
+        "indemnification": {
+          "title": "15. Indemnification",
+          "content1": "You agree to indemnify, defend, and hold harmless Crocova and its officers, directors, employees, and agents from any claims, damages, losses, liabilities, and expenses (including legal fees) arising from your use of the Service, violation of these Terms, or infringement of any third-party rights."
+        },
+        "termination": {
+          "title": "16. Termination",
+          "content1": "We may suspend or terminate your access to the Service immediately, without prior notice, if you breach these Terms or if we reasonably believe such action is necessary to protect the Service or other users.",
+          "content2": "Upon termination, your right to use the Service will cease immediately. You may request export of your data within 30 days of termination, subject to applicable laws and our data retention policies."
+        },
+        "changes": {
+          "title": "17. Changes to Terms",
+          "content1": "We reserve the right to modify these Terms at any time. We will notify users of material changes via email or through the Service. Your continued use of the Service after such modifications constitutes acceptance of the updated Terms."
+        },
+        "governing": {
+          "title": "18. Governing Law and Dispute Resolution",
+          "content1": "These Terms shall be governed by and construed in accordance with applicable laws, without regard to conflict of law principles. Any disputes arising from these Terms or the Service shall be resolved through binding arbitration or in the courts of competent jurisdiction."
+        },
+        "severability": {
+          "title": "19. Severability",
+          "content1": "If any provision of these Terms is found to be unenforceable or invalid, that provision shall be limited or eliminated to the minimum extent necessary, and the remaining provisions shall remain in full force and effect."
+        },
+        "contact": {
+          "title": "20. Contact Information",
+          "content1": "If you have any questions about these Terms, please contact us at:",
+          "address": "Address"
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "lastUpdated": "Last Updated",
+      "effectiveDate": "December 3, 2025",
+      "sections": {
+        "introduction": {
+          "title": "1. Introduction",
+          "content1": "At Crocova (\"we\", \"us\", or \"our\"), we are committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your data when you use our AI-powered recruitment platform.",
+          "content2": "This policy applies to all users of our Service, including organizations, recruiters, team members, and job candidates. We comply with applicable data protection laws, including the General Data Protection Regulation (GDPR) and the California Consumer Privacy Act (CCPA)."
+        },
+        "controller": {
+          "title": "2. Data Controller",
+          "content1": "Crocova acts as the data controller for personal information collected through our Service. For candidate data processed on behalf of organizations, we act as a data processor, with the organization being the data controller."
+        },
+        "collection": {
+          "title": "3. Information We Collect",
+          "intro": "We collect several types of information to provide and improve our Service:",
+          "personal": {
+            "title": "Personal Information",
+            "item1": "Name and contact information (email address, phone number)",
+            "item2": "Company name and job title",
+            "item3": "Profile information from authentication providers (e.g., Google profile data)",
+            "item4": "Communication preferences"
+          },
+          "account": {
+            "title": "Account Information",
+            "item1": "Login credentials and authentication tokens",
+            "item2": "Organization membership and role information",
+            "item3": "Account settings and preferences"
+          },
+          "recruitment": {
+            "title": "Recruitment Data",
+            "item1": "Resumes, CVs, and application materials uploaded to the platform",
+            "item2": "Job postings and recruitment workflow configurations",
+            "item3": "Candidate evaluation data and notes",
+            "item4": "Email templates and communication history"
+          },
+          "technical": {
+            "title": "Technical Data",
+            "item1": "IP address and device information",
+            "item2": "Browser type and version",
+            "item3": "Usage patterns and interaction data",
+            "item4": "Authentication event logs (for security purposes)"
+          }
+        },
+        "usage": {
+          "title": "4. How We Use Your Information",
+          "intro": "We use the collected information for the following purposes:",
+          "item1": "Providing, operating, and maintaining our recruitment platform",
+          "item2": "Processing and analyzing resumes using AI technology",
+          "item3": "Facilitating communication between organizations and candidates",
+          "item4": "Authenticating users and securing accounts",
+          "item5": "Sending service-related notifications and updates",
+          "item6": "Improving and optimizing our Service",
+          "item7": "Complying with legal obligations and protecting our rights"
+        },
+        "ai": {
+          "title": "5. AI Processing and Automated Decision-Making",
+          "content1": "Our Service uses artificial intelligence to process recruitment data. Specifically, we use AI for:",
+          "item1": "Analyzing and screening resumes/CVs to identify qualified candidates",
+          "item2": "Matching candidate profiles with job requirements",
+          "item3": "Generating insights and recommendations for hiring teams",
+          "content2": "Important: Our AI systems provide recommendations only. No automated decisions that produce legal effects or similarly significant impacts are made without human oversight. Organizations are responsible for final hiring decisions."
+        },
+        "legalBasis": {
+          "title": "6. Legal Basis for Processing (GDPR)",
+          "intro": "For users in the European Economic Area (EEA), we process personal data based on the following legal grounds:",
+          "consent": "Consent",
+          "consentDesc": "Where you have given explicit consent for specific processing activities",
+          "contract": "Contract Performance",
+          "contractDesc": "Processing necessary to fulfill our contractual obligations to you",
+          "legitimate": "Legitimate Interests",
+          "legitimateDesc": "Processing necessary for our legitimate business interests, such as improving our services and ensuring security",
+          "legal": "Legal Compliance",
+          "legalDesc": "Processing necessary to comply with applicable laws and regulations"
+        },
+        "sharing": {
+          "title": "7. Data Sharing and Disclosure",
+          "intro": "We may share your information in the following circumstances:",
+          "organization": "Within Your Organization",
+          "organizationDesc": "Team members within your organization may access shared recruitment data based on their roles and permissions",
+          "processors": "Service Providers",
+          "processorsDesc": "We use trusted third-party providers to help deliver our Service, including cloud hosting, email delivery, and authentication services. These providers are bound by data protection agreements.",
+          "legal": "Legal Requirements",
+          "legalDesc": "We may disclose information when required by law, court order, or to protect our rights and safety",
+          "noSale": "We do not sell your personal information to third parties."
+        },
+        "thirdParty": {
+          "title": "8. Third-Party Services",
+          "intro": "Our Service integrates with third-party services that have their own privacy policies:",
+          "google": "Used for secure authentication. Google's privacy policy governs the use of your Google account data.",
+          "emailProvider": "Email Service Provider",
+          "emailProviderDesc": "We use third-party email services to send notifications and communications.",
+          "hosting": "Cloud Infrastructure",
+          "hostingDesc": "Our Service is hosted on secure cloud infrastructure with appropriate data protection measures."
+        },
+        "retention": {
+          "title": "9. Data Retention",
+          "content1": "We retain personal data only as long as necessary for the purposes described in this policy:",
+          "item1": "Active account data is retained while your account remains active",
+          "item2": "Deleted data is removed within 30 days, though backups may be retained for up to 90 days",
+          "item3": "Audit logs for security purposes are retained for up to 2 years"
+        },
+        "rights": {
+          "title": "10. Your Rights",
+          "intro": "Depending on your location, you may have the following rights regarding your personal data:",
+          "access": "Right to Access",
+          "accessDesc": "Request a copy of the personal data we hold about you",
+          "rectification": "Right to Rectification",
+          "rectificationDesc": "Request correction of inaccurate or incomplete data",
+          "erasure": "Right to Erasure",
+          "erasureDesc": "Request deletion of your personal data (\"right to be forgotten\")",
+          "portability": "Right to Data Portability",
+          "portabilityDesc": "Request your data in a structured, machine-readable format",
+          "objection": "Right to Object",
+          "objectionDesc": "Object to processing based on legitimate interests or for direct marketing",
+          "withdraw": "Right to Withdraw Consent",
+          "withdrawDesc": "Withdraw previously given consent at any time",
+          "exercise": "To exercise these rights, please contact us at privacy@crocova.com. We will respond within 30 days."
+        },
+        "transfers": {
+          "title": "11. International Data Transfers",
+          "content1": "Your data may be transferred to and processed in countries other than your country of residence. We ensure appropriate safeguards are in place for such transfers, including Standard Contractual Clauses approved by relevant authorities.",
+          "content2": "When transferring data from the EEA to countries without an adequacy decision, we implement additional protections as required by GDPR."
+        },
+        "security": {
+          "title": "12. Data Security",
+          "content1": "We implement appropriate technical and organizational measures to protect your personal data, including:",
+          "item1": "Encryption of data in transit and at rest",
+          "item2": "Secure authentication mechanisms",
+          "item3": "Regular security assessments and monitoring",
+          "item4": "Access controls and audit logging"
+        },
+        "cookies": {
+          "title": "13. Cookies and Similar Technologies",
+          "content1": "We use cookies and similar technologies to operate and improve our Service:",
+          "essential": "Essential Cookies",
+          "essentialDesc": "Required for basic functionality, such as authentication and session management",
+          "functional": "Functional Cookies",
+          "functionalDesc": "Used to remember your preferences and settings"
+        },
+        "children": {
+          "title": "14. Children's Privacy",
+          "content1": "Our Service is not intended for individuals under 18 years of age. We do not knowingly collect personal information from children. If we learn that we have collected data from a child, we will take steps to delete it promptly."
+        },
+        "changes": {
+          "title": "15. Changes to This Policy",
+          "content1": "We may update this Privacy Policy from time to time. We will notify you of material changes by email or through the Service. Your continued use of the Service after such notification constitutes acceptance of the updated policy."
+        },
+        "contact": {
+          "title": "16. Contact Us",
+          "content1": "If you have questions about this Privacy Policy or our data practices, please contact us:",
+          "dpo": "Data Protection Officer",
+          "general": "General Inquiries",
+          "complaint": "You also have the right to lodge a complaint with your local data protection authority if you believe your rights have been violated."
+        },
+        "terms": {
+          "content": "This Privacy Policy should be read in conjunction with our",
+          "link": "Terms and Conditions"
+        }
+      }
+    }
   }
 }
