@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { InputRule, mergeAttributes, Node as TiptapNode } from "@tiptap/core"
 import { Color } from "@tiptap/extension-color"
 import Highlight from "@tiptap/extension-highlight"
 import Link from "@tiptap/extension-link"
@@ -9,11 +10,152 @@ import Placeholder from "@tiptap/extension-placeholder"
 import TextAlign from "@tiptap/extension-text-align"
 import { TextStyle } from "@tiptap/extension-text-style"
 import Underline from "@tiptap/extension-underline"
-import { EditorContent, useEditor, type Editor } from "@tiptap/react"
+import {
+  EditorContent,
+  NodeViewWrapper,
+  ReactNodeViewRenderer,
+  useEditor,
+  type Editor,
+} from "@tiptap/react"
+// ============================================================================
+// Variable Node View - Interactive chip with delete button
+// ============================================================================
+import type { NodeViewProps } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { EMAIL_VARIABLES, type EmailVariable } from "@/types/email-template"
+
+// ============================================================================
+// Pre-process HTML to convert {{variableName}} patterns to span elements
+// ============================================================================
+
+/**
+ * Pre-process HTML to convert {{variableName}} patterns to
+ * <span data-variable="variableName">{{variableName}}</span>
+ * so TipTap's parseHTML() can recognize them as variableMention nodes.
+ */
+function preprocessVariables(html: string): string {
+  if (!html) return html
+  // Match {{variableName}} that is NOT already inside a data-variable span
+  // Use a simple approach: replace all {{word}} patterns, then the parseHTML
+  // will handle deduplication since already-wrapped ones become nested spans
+  // which TipTap normalizes automatically
+  return html.replace(/\{\{(\w+)\}\}/g, '<span data-variable="$1">{{$1}}</span>')
+}
+
+function VariableNodeView({ node, deleteNode }: NodeViewProps) {
+  const variableKey = node.attrs.name as string
+  const syntax = `{{${variableKey}}}`
+
+  const handleRemove = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    deleteNode()
+  }
+
+  return (
+    <NodeViewWrapper as="span" className="inline">
+      <span
+        contentEditable={false}
+        className={cn(
+          "variable-chip group/chip relative inline-flex items-center gap-1",
+          "mx-0.5 rounded-full px-2 py-0.5",
+          "bg-purple-100 text-purple-700",
+          "text-xs font-medium whitespace-nowrap",
+          "cursor-pointer select-none",
+          "transition-all duration-150",
+          "hover:bg-purple-200"
+        )}
+      >
+        <span className="pointer-events-none">{syntax}</span>
+        <button
+          type="button"
+          onClick={handleRemove}
+          className={cn(
+            "absolute -top-1 -right-1",
+            "flex h-3.5 w-3.5 items-center justify-center rounded-full",
+            "bg-red-100 text-red-500",
+            "opacity-0 transition-opacity group-hover/chip:opacity-100",
+            "hover:bg-red-200 hover:text-red-600",
+            "focus:ring-1 focus:ring-red-400 focus:outline-none"
+          )}
+          aria-label={`Remove ${syntax}`}
+        >
+          <svg
+            className="h-2.5 w-2.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={3}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </span>
+    </NodeViewWrapper>
+  )
+}
+
+// ============================================================================
+// Variable Mention Extension - Styles {{variableName}} as interactive pills
+// ============================================================================
+const VariableMention = TiptapNode.create({
+  name: "variableMention",
+  group: "inline",
+  inline: true,
+  atom: true, // Non-editable, deleted as unit
+
+  addAttributes() {
+    return {
+      name: { default: null },
+    }
+  },
+
+  parseHTML() {
+    return [
+      {
+        tag: "span[data-variable]",
+        getAttrs: (element) => {
+          if (typeof element === "string") return false
+          return { name: element.getAttribute("data-variable") }
+        },
+      },
+    ]
+  },
+
+  renderHTML({ node, HTMLAttributes }) {
+    // Still needed for copy/paste and serialization
+    return [
+      "span",
+      mergeAttributes(HTMLAttributes, {
+        "data-variable": node.attrs.name,
+        class: "variable-mention",
+      }),
+      `{{${node.attrs.name}}}`,
+    ]
+  },
+
+  addNodeView() {
+    return ReactNodeViewRenderer(VariableNodeView)
+  },
+
+  addInputRules() {
+    return [
+      new InputRule({
+        find: /\{\{(\w+)\}\}$/,
+        handler: ({ state, range, match }) => {
+          const { tr } = state
+          const name = match[1]
+          if (name) {
+            tr.replaceWith(range.from, range.to, this.type.create({ name }))
+          }
+        },
+      }),
+    ]
+  },
+})
 
 // ============================================================================
 // Toolbar Button Component
@@ -589,6 +731,10 @@ function EditorToolbar({ editor }: EditorToolbarProps) {
 // ============================================================================
 // Main Rich Text Editor Component
 // ============================================================================
+export interface RichTextEditorRef {
+  editor: Editor | null
+}
+
 export interface RichTextEditorProps {
   value: string
   onChange: (html: string) => void
@@ -597,9 +743,11 @@ export interface RichTextEditorProps {
   disabled?: boolean
   className?: string
   minHeight?: string
+  onFocus?: () => void
+  onVariableClick?: (variableKey: string) => void
 }
 
-const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorProps>(
+const RichTextEditor = React.forwardRef<RichTextEditorRef, RichTextEditorProps>(
   (
     {
       value,
@@ -609,9 +757,46 @@ const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorProps>(
       disabled,
       className,
       minHeight = "200px",
+      onFocus,
+      onVariableClick,
     },
     ref
   ) => {
+    // Track whether changes are internal (from typing) vs external (from parent)
+    const isInternalChange = React.useRef(false)
+
+    // Autocomplete state
+    const [showSuggestions, setShowSuggestions] = React.useState(false)
+    const [suggestionQuery, setSuggestionQuery] = React.useState("")
+    const [selectedIndex, setSelectedIndex] = React.useState(0)
+    const [suggestionPosition, setSuggestionPosition] = React.useState({ top: 0, left: 0 })
+
+    // Filter variables for autocomplete
+    const filteredVariables = React.useMemo(() => {
+      if (!showSuggestions) return []
+      return EMAIL_VARIABLES.filter(
+        (v) =>
+          v.key.toLowerCase().includes(suggestionQuery.toLowerCase()) ||
+          v.label.toLowerCase().includes(suggestionQuery.toLowerCase())
+      ).slice(0, 8)
+    }, [showSuggestions, suggestionQuery])
+
+    // Reset selected index when filtered list changes
+    React.useEffect(() => {
+      setSelectedIndex(0)
+    }, [filteredVariables.length])
+
+    // Refs for accessing current state in event handlers (avoids stale closures)
+    const showSuggestionsRef = React.useRef(showSuggestions)
+    const filteredVariablesRef = React.useRef(filteredVariables)
+    const selectedIndexRef = React.useRef(selectedIndex)
+
+    React.useEffect(() => {
+      showSuggestionsRef.current = showSuggestions
+      filteredVariablesRef.current = filteredVariables
+      selectedIndexRef.current = selectedIndex
+    }, [showSuggestions, filteredVariables, selectedIndex])
+
     const editor = useEditor({
       extensions: [
         StarterKit.configure({
@@ -638,6 +823,7 @@ const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorProps>(
             },
           },
         }),
+        VariableMention,
         Placeholder.configure({
           placeholder,
         }),
@@ -657,13 +843,83 @@ const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorProps>(
         TextStyle,
         Color,
       ],
-      content: value,
+      content: preprocessVariables(value),
       editable: !disabled,
       immediatelyRender: false,
       onUpdate: ({ editor }) => {
+        isInternalChange.current = true
         onChange(editor.getHTML())
+
+        // Check for {{ autocomplete trigger
+        const { from } = editor.state.selection
+        const textBefore = editor.state.doc.textBetween(Math.max(0, from - 50), from, "\n")
+        const match = textBefore.match(/\{\{(\w*)$/)
+
+        if (match) {
+          setShowSuggestions(true)
+          setSuggestionQuery(match[1] || "")
+
+          // Get cursor position for popup
+          const coords = editor.view.coordsAtPos(from)
+          setSuggestionPosition({ top: coords.bottom + 4, left: coords.left })
+        } else {
+          setShowSuggestions(false)
+        }
+      },
+      onFocus: () => {
+        onFocus?.()
       },
       editorProps: {
+        handleKeyDown: (_view, event) => {
+          if (showSuggestionsRef.current && filteredVariablesRef.current.length > 0) {
+            if (event.key === "ArrowDown") {
+              event.preventDefault()
+              setSelectedIndex((i) => (i + 1) % filteredVariablesRef.current.length)
+              return true
+            }
+            if (event.key === "ArrowUp") {
+              event.preventDefault()
+              setSelectedIndex(
+                (i) =>
+                  (i - 1 + filteredVariablesRef.current.length) %
+                  filteredVariablesRef.current.length
+              )
+              return true
+            }
+            if (event.key === "Enter" || event.key === "Tab") {
+              event.preventDefault()
+              const variable = filteredVariablesRef.current[selectedIndexRef.current]
+              if (variable) {
+                // Will call selectVariable after editor is available
+                setTimeout(() => {
+                  const ed = _view.state
+                  const { from } = ed.selection
+                  const textBefore = ed.doc.textBetween(Math.max(0, from - 50), from, "\n")
+                  const match = textBefore.match(/\{\{(\w*)$/)
+                  if (match && _view.dispatch) {
+                    const deleteFrom = from - match[0].length
+                    _view.dispatch(
+                      _view.state.tr
+                        .delete(deleteFrom, from)
+                        .insert(
+                          deleteFrom,
+                          _view.state.schema.nodes.variableMention.create({ name: variable.key })
+                        )
+                    )
+                  }
+                  setShowSuggestions(false)
+                }, 0)
+              }
+              return true
+            }
+            if (event.key === "Escape") {
+              event.preventDefault()
+              setShowSuggestions(false)
+              return true
+            }
+          }
+          return false
+        },
         attributes: {
           class: cn(
             "prose prose-sm max-w-none focus:outline-none min-h-[inherit]",
@@ -685,29 +941,181 @@ const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorProps>(
       },
     })
 
-    // Update editor content when value prop changes externally
+    // Update editor content when value prop changes externally (not from typing)
     React.useEffect(() => {
-      if (editor && value !== editor.getHTML()) {
-        editor.commands.setContent(value)
+      // Skip if this change came from internal typing
+      if (isInternalChange.current) {
+        isInternalChange.current = false
+        return
+      }
+
+      if (editor) {
+        const processedValue = preprocessVariables(value)
+        editor.commands.setContent(processedValue)
       }
     }, [value, editor])
 
+    // Expose editor instance through ref
+    React.useImperativeHandle(ref, () => ({
+      editor,
+    }))
+
+    // Drag-over state for visual feedback
+    const [isDragOver, setIsDragOver] = React.useState(false)
+
+    // Reset drag state when drag ends anywhere (fixes stuck cursor)
+    React.useEffect(() => {
+      const handleDragEnd = () => setIsDragOver(false)
+      document.addEventListener("dragend", handleDragEnd)
+      return () => document.removeEventListener("dragend", handleDragEnd)
+    }, [])
+
+    // Handle drop for dragged variables
+    const handleDrop = React.useCallback(
+      (e: React.DragEvent) => {
+        setIsDragOver(false)
+        const text = e.dataTransfer.getData("text/plain")
+        if (text && editor) {
+          e.preventDefault()
+
+          // Check if this is a variable pattern like {{variableName}}
+          const variableMatch = text.match(/^\{\{(\w+)\}\}$/)
+          if (variableMatch) {
+            // Insert as variableMention node (creates chip)
+            const variableName = variableMatch[1]
+            editor
+              .chain()
+              .focus()
+              .insertContent({
+                type: "variableMention",
+                attrs: { name: variableName },
+              })
+              .run()
+          } else {
+            // Regular text - insert as-is
+            editor.chain().focus().insertContent(text).run()
+          }
+        }
+      },
+      [editor]
+    )
+
+    const handleDragOver = React.useCallback((e: React.DragEvent) => {
+      e.preventDefault()
+      e.dataTransfer.dropEffect = "copy"
+    }, [])
+
+    const handleDragEnter = React.useCallback(() => {
+      setIsDragOver(true)
+      editor?.commands.focus()
+    }, [editor])
+
+    const handleDragLeave = React.useCallback((e: React.DragEvent) => {
+      // Only set false if leaving the container entirely
+      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+        setIsDragOver(false)
+      }
+    }, [])
+
+    // Handle selecting a variable from autocomplete (for click)
+    const selectVariable = React.useCallback(
+      (variable: EmailVariable) => {
+        if (!editor) return
+
+        const { from } = editor.state.selection
+        const textBefore = editor.state.doc.textBetween(Math.max(0, from - 50), from, "\n")
+        const match = textBefore.match(/\{\{(\w*)$/)
+
+        if (match) {
+          const deleteFrom = from - match[0].length
+          editor
+            .chain()
+            .focus()
+            .deleteRange({ from: deleteFrom, to: from })
+            .insertContent({
+              type: "variableMention",
+              attrs: { name: variable.key },
+            })
+            .run()
+        }
+        setShowSuggestions(false)
+      },
+      [editor]
+    )
+
     return (
-      <div
-        ref={ref}
-        className={cn(
-          "font-secondary w-full overflow-hidden rounded-sm border bg-white transition-colors",
-          "focus-within:ring-2 focus-within:ring-offset-0",
-          error
-            ? "border-red-600 focus-within:ring-red-600"
-            : "border-gray-300 focus-within:border-purple-600 focus-within:ring-purple-600",
-          disabled && "cursor-not-allowed opacity-50",
-          className
+      <>
+        <div
+          className={cn(
+            "font-secondary w-full overflow-hidden rounded-sm border bg-white transition-colors",
+            "focus-within:ring-2 focus-within:ring-offset-0",
+            error
+              ? "border-red-600 focus-within:ring-red-600"
+              : isDragOver
+                ? "border-dashed border-purple-500 focus-within:ring-purple-600"
+                : "border-dashed border-gray-300 focus-within:border-purple-600 focus-within:ring-purple-600",
+            disabled && "cursor-not-allowed opacity-50",
+            className
+          )}
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          onDragEnter={handleDragEnter}
+          onDragLeave={handleDragLeave}
+          onClick={(e) => {
+            // Handle clicks on variable chips using event delegation
+            if (onVariableClick) {
+              const target = e.target as HTMLElement
+              const chip = target.closest(".variable-chip")
+              if (chip) {
+                // Extract variable key from the chip's text content (e.g., "{{variableName}}")
+                const text = chip.textContent || ""
+                const match = text.match(/\{\{(\w+)\}\}/)
+                if (match?.[1]) {
+                  onVariableClick(match[1])
+                }
+              }
+            }
+          }}
+        >
+          <EditorToolbar editor={editor} />
+          <EditorContent editor={editor} className="px-4 py-3" style={{ minHeight }} />
+        </div>
+
+        {/* Variable Autocomplete Popup */}
+        {showSuggestions && filteredVariables.length > 0 && (
+          <div
+            className="fixed z-50 max-h-60 overflow-y-auto rounded-sm border border-gray-200 bg-white py-1 shadow-lg"
+            style={{ top: suggestionPosition.top, left: suggestionPosition.left }}
+          >
+            {filteredVariables.map((variable, index) => (
+              <button
+                key={variable.key}
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault() // Prevent blur
+                  selectVariable(variable)
+                }}
+                className={cn(
+                  "flex w-full flex-col gap-0.5 px-3 py-2 text-left transition-colors",
+                  index === selectedIndex ? "bg-purple-50" : "hover:bg-gray-50"
+                )}
+              >
+                <span
+                  className={cn(
+                    "inline-block w-fit rounded-full px-2 py-0.5 text-xs font-medium",
+                    index === selectedIndex
+                      ? "bg-purple-200 text-purple-800"
+                      : "bg-purple-100 text-purple-700"
+                  )}
+                >
+                  {variable.syntax}
+                </span>
+                <span className="text-xs text-gray-500">{variable.label}</span>
+              </button>
+            ))}
+          </div>
         )}
-      >
-        <EditorToolbar editor={editor} />
-        <EditorContent editor={editor} className="px-4 py-3" style={{ minHeight }} />
-      </div>
+      </>
     )
   }
 )

@@ -30,6 +30,7 @@ interface OrganizationContextType {
   isAdmin: boolean
   canManageMembers: boolean
   canManageTeams: boolean
+  canManageEmailTemplates: boolean
 }
 
 const OrganizationContext = createContext<OrganizationContextType | undefined>(undefined)
@@ -54,6 +55,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   const isAdmin = currentRole === "OWNER" || currentRole === "ADMIN"
   const canManageMembers = isAdmin
   const canManageTeams = isAdmin
+  const canManageEmailTemplates = isAdmin
 
   // Fetch all organizations the user belongs to
   const fetchOrganizations = useCallback(async () => {
@@ -190,6 +192,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
     isAdmin,
     canManageMembers,
     canManageTeams,
+    canManageEmailTemplates,
   }
 
   return <OrganizationContext.Provider value={value}>{children}</OrganizationContext.Provider>

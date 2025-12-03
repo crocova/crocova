@@ -32,7 +32,7 @@ export function BrowserFrame({
   return (
     <div
       className={cn(
-        "flex flex-col overflow-hidden rounded-sm",
+        "flex h-full flex-col overflow-hidden rounded-sm",
         "border border-gray-300/60 shadow-2xl",
         "bg-white",
         // Animation classes are now passed via className prop from parent
@@ -263,7 +263,7 @@ export function BrowserFrame({
       </div>
 
       {/* Content area */}
-      <div className="flex-1 overflow-auto bg-white">{children}</div>
+      <div className="flex-1 overflow-hidden bg-white">{children}</div>
     </div>
   )
 }

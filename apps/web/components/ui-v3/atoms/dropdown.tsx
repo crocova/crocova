@@ -17,6 +17,7 @@ interface DropdownProps {
   error?: boolean
   disabled?: boolean
   size?: "sm" | "md"
+  fullWidth?: boolean
 }
 
 const sizeClasses = {
@@ -33,6 +34,7 @@ export function Dropdown({
   error = false,
   disabled = false,
   size = "sm",
+  fullWidth = false,
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -75,13 +77,13 @@ export function Dropdown({
   }
 
   return (
-    <div ref={dropdownRef} className={`relative inline-block ${className}`}>
+    <div ref={dropdownRef} className={`relative ${className}`}>
       {/* Trigger Button */}
       <button
         type="button"
         onClick={handleToggle}
         disabled={disabled}
-        className={`font-secondary flex items-center justify-between gap-1 rounded-sm border bg-white transition-colors focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none ${sizeClasses[size]} ${
+        className={`font-secondary flex ${fullWidth ? "w-full" : ""} items-center justify-between gap-1 rounded-sm border bg-white transition-colors focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none ${sizeClasses[size]} ${
           error
             ? "border-red-600 text-red-900 focus-visible:border-red-600 focus-visible:ring-red-600"
             : "border-gray-300 text-gray-700 hover:border-gray-400 focus-visible:border-purple-600 focus-visible:ring-purple-600"

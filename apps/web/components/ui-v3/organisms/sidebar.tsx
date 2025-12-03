@@ -17,6 +17,7 @@ import {
   DashboardIcon,
   InvitationsIcon,
   JourneyIcon,
+  MailIcon,
   MembersIcon,
   OrganizationIcon,
   SettingsIcon,
@@ -188,6 +189,15 @@ export function Sidebar({ className }: SidebarProps) {
           icon={<JourneyIcon size="sm" />}
           label={t("navigation.journeys")}
           href={`/${locale}/dashboard/journeys`}
+          sidebarCollapsed={collapsed}
+        />
+
+        {/* Email Templates - Single item, direct link */}
+        <SidebarNavSection
+          id="email-templates"
+          icon={<MailIcon size="sm" />}
+          label={t("navigation.emailTemplates")}
+          href={`/${locale}/dashboard/email-templates`}
           sidebarCollapsed={collapsed}
         />
 
