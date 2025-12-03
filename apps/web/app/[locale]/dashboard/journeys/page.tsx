@@ -8,6 +8,7 @@ import type { JourneyStatus, JourneyWithDetailsDto } from "@crocova/types"
 import { JourneysListTemplate } from "@/components/ui-v3/templates"
 import type { SortColumn, SortDirection, ViewMode } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
+import { useTranslations } from "@/lib/i18n"
 import { filterMockJourneys } from "@/lib/mock-data/journeys"
 
 export default function JourneysPage() {
@@ -15,6 +16,7 @@ export default function JourneysPage() {
   const params = useParams()
   const locale = params.locale as string
   const { currentOrganization, canManageTeams: canManageJourneys } = useOrganization()
+  const t = useTranslations()
 
   // State
   const [isLoading, setIsLoading] = useState(true)
@@ -114,8 +116,10 @@ export default function JourneysPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
-          <h2 className="mb-2 text-xl font-semibold text-gray-900">No Organization</h2>
-          <p className="text-gray-600">Create an organization to manage journeys</p>
+          <h2 className="mb-2 text-xl font-semibold text-gray-900">
+            {t("dashboard.noOrganization")}
+          </h2>
+          <p className="text-gray-600">{t("dashboard.createOrgToStart")}</p>
         </div>
       </div>
     )

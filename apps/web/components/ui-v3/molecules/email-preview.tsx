@@ -21,6 +21,7 @@ interface EmailPreviewProps {
   senderImage?: string | null
 }
 
+/* eslint-disable crocova/no-hardcoded-text -- Gmail UI mockup, not actual navigation */
 // Gmail sidebar navigation items
 const sidebarItems = [
   { icon: "inbox", label: "Inbox", count: 3, active: true },
@@ -29,6 +30,7 @@ const sidebarItems = [
   { icon: "send", label: "Sent" },
   { icon: "file", label: "Drafts", count: 1 },
 ]
+/* eslint-enable crocova/no-hardcoded-text */
 
 export function EmailPreview({
   subject,
@@ -426,7 +428,11 @@ export function EmailPreview({
                           minute: "2-digit",
                         })}
                       </span>
-                      <Button variant="ghost" className="h-7 w-7 rounded-full p-0" title="Star">
+                      <Button
+                        variant="ghost"
+                        className="h-7 w-7 rounded-full p-0"
+                        title={t("emailTemplates.preview.gmailStar")}
+                      >
                         <svg
                           className="h-5 w-5 text-gray-400"
                           viewBox="0 0 24 24"
@@ -441,7 +447,11 @@ export function EmailPreview({
                           />
                         </svg>
                       </Button>
-                      <Button variant="ghost" className="h-7 w-7 rounded-full p-0" title="Reply">
+                      <Button
+                        variant="ghost"
+                        className="h-7 w-7 rounded-full p-0"
+                        title={t("emailTemplates.preview.gmailReply")}
+                      >
                         <svg
                           className="h-5 w-5 text-gray-400"
                           viewBox="0 0 24 24"
@@ -456,7 +466,11 @@ export function EmailPreview({
                           />
                         </svg>
                       </Button>
-                      <Button variant="ghost" className="h-7 w-7 rounded-full p-0" title="More">
+                      <Button
+                        variant="ghost"
+                        className="h-7 w-7 rounded-full p-0"
+                        title={t("emailTemplates.preview.gmailMore")}
+                      >
                         <svg
                           className="h-5 w-5 text-gray-400"
                           viewBox="0 0 24 24"

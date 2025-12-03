@@ -108,6 +108,18 @@ const TECHNICAL_ATTRIBUTES = new Set([
   "level",
   "error",
   "fallback",
+  // Component state/mode props
+  "mode",
+  "state",
+  "status",
+  "position",
+  "side",
+  "direction",
+  "orientation",
+  "intent",
+  "severity",
+  "color",
+  "theme",
 ])
 
 // Object property keys that typically contain user-visible text
@@ -148,15 +160,119 @@ const ALLOWED_PATTERNS = [
   /^[a-z0-9_-]+$/i, // Single word identifiers (camelCase, snake_case, kebab-case)
 ]
 
+// Common UI words that should ALWAYS be translated (blocklist)
+// These are caught even though they match the single-word pattern above
+const BLOCKED_SINGLE_WORDS = new Set([
+  // Actions
+  "save",
+  "cancel",
+  "delete",
+  "edit",
+  "create",
+  "add",
+  "remove",
+  "update",
+  "submit",
+  "confirm",
+  "close",
+  "open",
+  "send",
+  "reply",
+  "forward",
+  "retry",
+  "undo",
+  "redo",
+  // Status
+  "loading",
+  "saving",
+  "deleting",
+  "processing",
+  "pending",
+  "error",
+  "success",
+  "failed",
+  "complete",
+  "completed",
+  // Navigation
+  "back",
+  "next",
+  "previous",
+  "home",
+  "settings",
+  "menu",
+  "logout",
+  "login",
+  "signin",
+  "signout",
+  "signup",
+  // Common labels
+  "star",
+  "starred",
+  "more",
+  "less",
+  "search",
+  "filter",
+  "sort",
+  "view",
+  "show",
+  "hide",
+  "yes",
+  "no",
+  "ok",
+  "okay",
+  "done",
+  "apply",
+  "reset",
+  "clear",
+  "refresh",
+  "reload",
+  // Entities
+  "user",
+  "users",
+  "name",
+  "email",
+  "password",
+  "organization",
+  "team",
+  "teams",
+  "member",
+  "members",
+  "admin",
+  "owner",
+  // Common UI text
+  "welcome",
+  "hello",
+  "hi",
+  "thanks",
+  "sorry",
+  "required",
+  "optional",
+  "active",
+  "inactive",
+  "enabled",
+  "disabled",
+  "selected",
+  "unselected",
+  "draft",
+  "published",
+  "archived",
+])
+
 function isComponentFile(filename) {
   const normalized = filename.replace(/\\/g, "/")
   const isReact = normalized.endsWith(".tsx") || normalized.endsWith(".jsx")
-  const isComponent =
+
+  // Check for component directories (atomic design pattern)
+  const isAtomicComponent =
     normalized.includes("/atoms/") ||
     normalized.includes("/molecules/") ||
     normalized.includes("/organisms/") ||
     normalized.includes("/templates/")
-  return isReact && isComponent
+
+  // Check for page/route files (Next.js App Router and Pages Router)
+  const isPageFile = normalized.includes("/app/") || normalized.includes("/pages/")
+
+  return isReact && (isAtomicComponent || isPageFile)
 }
 
 function isAllowedText(text) {
@@ -164,6 +280,12 @@ function isAllowedText(text) {
   const trimmed = text.trim()
   if (!trimmed) return true
   if (trimmed.length === 1) return true // Single characters allowed
+
+  // Check blocklist BEFORE allowed patterns - these words should always be translated
+  if (BLOCKED_SINGLE_WORDS.has(trimmed.toLowerCase())) {
+    return false
+  }
+
   return ALLOWED_PATTERNS.some((pattern) => pattern.test(trimmed))
 }
 
@@ -217,7 +339,7 @@ module.exports = {
         if (TECHNICAL_ATTRIBUTES.has(attrName)) return
         if (attrName.startsWith("data-")) return
         if (attrName.startsWith("on")) return // Event handlers
-        if (attrName.startsWith("aria-")) return // Skip all aria attributes for now
+        // NOTE: aria-* attributes ARE checked - they need translation for accessibility
 
         // Check string literal values
         if (node.value && node.value.type === "Literal" && typeof node.value.value === "string") {

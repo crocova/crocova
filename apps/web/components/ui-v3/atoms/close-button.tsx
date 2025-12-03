@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { CloseIcon } from "./icons"
@@ -17,6 +18,7 @@ const sizeMap = {
 const CloseButton = React.forwardRef<HTMLButtonElement, CloseButtonProps>(
   ({ className, size = "md", ...props }, ref) => {
     const { button, icon } = sizeMap[size]
+    const t = useTranslations()
 
     return (
       <button
@@ -32,7 +34,7 @@ const CloseButton = React.forwardRef<HTMLButtonElement, CloseButtonProps>(
         {...props}
       >
         <CloseIcon size={icon} />
-        <span className="sr-only">Close</span>
+        <span className="sr-only">{t("common.close")}</span>
       </button>
     )
   }

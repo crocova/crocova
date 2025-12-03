@@ -166,7 +166,7 @@ export function CustomFieldCard({
             size="sm"
             onClick={onDelete}
             className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
-            aria-label="Delete field"
+            aria-label={t("journeys.form.deleteField")}
           >
             <TrashIcon size="sm" />
           </Button>

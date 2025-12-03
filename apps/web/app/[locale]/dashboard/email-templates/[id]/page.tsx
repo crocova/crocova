@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
 import { EmailTemplateFormTemplate } from "@/components/ui-v3/templates/email-template-form-template"
 import { useOrganization } from "@/contexts/organization"
+import { useTranslations } from "@/lib/i18n"
 import { getMockEmailTemplateById } from "@/lib/mock-data/email-templates"
 import type { EmailTemplateFormErrors, EmailTemplateFormState } from "@/types/email-template"
 import { TemplateCategory, TemplateStatus } from "@/types/email-template"
@@ -15,6 +16,7 @@ export default function EditEmailTemplatePage() {
   const locale = params.locale as string
   const templateId = params.id as string
   const { currentOrganization } = useOrganization()
+  const t = useTranslations()
 
   // State
   const [formState, setFormState] = useState<EmailTemplateFormState | null>(null)
@@ -22,13 +24,29 @@ export default function EditEmailTemplatePage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
+  // Ref to track if component is still mounted
+  const isMountedRef = useRef(true)
+
+  // Cleanup mounted ref on unmount
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
+
   // Load template data
   useEffect(() => {
+    let cancelled = false
+
     const loadTemplate = async () => {
       setIsLoading(true)
 
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 300))
+
+      // Check if cancelled or unmounted before setting state
+      if (cancelled || !isMountedRef.current) return
 
       // Get mock data
       const template = getMockEmailTemplateById(templateId)
@@ -55,6 +73,10 @@ export default function EditEmailTemplatePage() {
     if (currentOrganization) {
       loadTemplate()
     }
+
+    return () => {
+      cancelled = true
+    }
   }, [templateId, currentOrganization, router, locale])
 
   // Validation
@@ -64,15 +86,15 @@ export default function EditEmailTemplatePage() {
     const newErrors: EmailTemplateFormErrors = {}
 
     if (!formState.name.trim()) {
-      newErrors.name = "Template name is required"
+      newErrors.name = t("emailTemplates.form.validation.nameRequired")
     }
 
     if (!formState.subject.trim()) {
-      newErrors.subject = "Email subject is required"
+      newErrors.subject = t("emailTemplates.form.validation.subjectRequired")
     }
 
     if (!formState.body.trim() || formState.body === "<p></p>") {
-      newErrors.body = "Email body is required"
+      newErrors.body = t("emailTemplates.form.validation.bodyRequired")
     }
 
     setErrors(newErrors)
@@ -114,8 +136,10 @@ export default function EditEmailTemplatePage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
-          <h2 className="mb-2 text-xl font-semibold text-gray-900">No Organization</h2>
-          <p className="text-gray-600">Create an organization to manage email templates</p>
+          <h2 className="mb-2 text-xl font-semibold text-gray-900">
+            {t("dashboard.noOrganization")}
+          </h2>
+          <p className="text-gray-600">{t("dashboard.createOrgToStart")}</p>
         </div>
       </div>
     )
@@ -127,7 +151,7 @@ export default function EditEmailTemplatePage() {
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-purple-600 border-r-transparent" />
-          <p className="mt-4 text-gray-600">Loading template...</p>
+          <p className="mt-4 text-gray-600">{t("common.loading")}</p>
         </div>
       </div>
     )

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 
 import { EmailTemplateFormTemplate } from "@/components/ui-v3/templates/email-template-form-template"
 import { useOrganization } from "@/contexts/organization"
+import { useTranslations } from "@/lib/i18n"
 import type { EmailTemplateFormErrors, EmailTemplateFormState } from "@/types/email-template"
 import {
   initialEmailTemplateFormState,
@@ -17,6 +18,7 @@ export default function NewEmailTemplatePage() {
   const params = useParams()
   const locale = params.locale as string
   const { currentOrganization } = useOrganization()
+  const t = useTranslations()
 
   // Form state
   const [formState, setFormState] = useState<EmailTemplateFormState>(initialEmailTemplateFormState)
@@ -28,15 +30,15 @@ export default function NewEmailTemplatePage() {
     const newErrors: EmailTemplateFormErrors = {}
 
     if (!formState.name.trim()) {
-      newErrors.name = "Template name is required"
+      newErrors.name = t("emailTemplates.form.validation.nameRequired")
     }
 
     if (!formState.subject.trim()) {
-      newErrors.subject = "Email subject is required"
+      newErrors.subject = t("emailTemplates.form.validation.subjectRequired")
     }
 
     if (!formState.body.trim() || formState.body === "<p></p>") {
-      newErrors.body = "Email body is required"
+      newErrors.body = t("emailTemplates.form.validation.bodyRequired")
     }
 
     setErrors(newErrors)
@@ -78,8 +80,10 @@ export default function NewEmailTemplatePage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
-          <h2 className="mb-2 text-xl font-semibold text-gray-900">No Organization</h2>
-          <p className="text-gray-600">Create an organization to manage email templates</p>
+          <h2 className="mb-2 text-xl font-semibold text-gray-900">
+            {t("dashboard.noOrganization")}
+          </h2>
+          <p className="text-gray-600">{t("dashboard.createOrgToStart")}</p>
         </div>
       </div>
     )

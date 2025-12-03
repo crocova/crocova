@@ -3,6 +3,7 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 
+import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { CloseButton } from "../atoms/close-button"
@@ -39,6 +40,7 @@ export function Modal({
   closeOnOverlayClick = true,
   closeOnEscape = true,
 }: ModalProps) {
+  const t = useTranslations()
   const [mounted, setMounted] = React.useState(false)
   const [isVisible, setIsVisible] = React.useState(false)
   const modalRef = React.useRef<HTMLDivElement>(null)
@@ -178,7 +180,7 @@ export function Modal({
                 <CloseButton
                   onClick={onClose}
                   className={cn(!title && "ml-auto")}
-                  aria-label="Close modal"
+                  aria-label={t("modal.close")}
                 />
               )}
             </div>

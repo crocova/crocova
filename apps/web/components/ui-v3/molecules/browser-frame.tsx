@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { Button } from "../atoms/button"
@@ -27,6 +28,7 @@ export function BrowserFrame({
   onMinimize,
   onMaximize,
 }: BrowserFrameProps) {
+  const t = useTranslations()
   const [isTrafficLightHovered, setIsTrafficLightHovered] = useState(false)
 
   return (
@@ -52,7 +54,7 @@ export function BrowserFrame({
             type="button"
             variant="ghost"
             onClick={onClose}
-            aria-label="Close window"
+            aria-label={t("browserFrame.closeWindow")}
             className={cn(
               // Override Button defaults: size, padding, border-radius, gap
               "h-3 min-h-0 w-3 min-w-0 gap-0 rounded-full p-0",
@@ -81,7 +83,7 @@ export function BrowserFrame({
             type="button"
             variant="ghost"
             onClick={onMinimize}
-            aria-label="Minimize window"
+            aria-label={t("browserFrame.minimizeWindow")}
             className={cn(
               // Override Button defaults: size, padding, border-radius, gap
               "h-3 min-h-0 w-3 min-w-0 gap-0 rounded-full p-0",
@@ -110,7 +112,11 @@ export function BrowserFrame({
             type="button"
             variant="ghost"
             onClick={onMaximize}
-            aria-label={windowState === "fullscreen" ? "Restore window" : "Maximize window"}
+            aria-label={
+              windowState === "fullscreen"
+                ? t("browserFrame.restoreWindow")
+                : t("browserFrame.maximizeWindow")
+            }
             className={cn(
               // Override Button defaults: size, padding, border-radius, gap
               "h-3 min-h-0 w-3 min-w-0 gap-0 rounded-full p-0",
@@ -181,7 +187,7 @@ export function BrowserFrame({
             variant="ghost"
             className="h-auto rounded-sm p-1.5 transition-colors hover:bg-gray-200/60"
             tabIndex={-1}
-            aria-label="Navigate back"
+            aria-label={t("browserFrame.navigateBack")}
             disabled
           >
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -197,7 +203,7 @@ export function BrowserFrame({
             variant="ghost"
             className="h-auto rounded-sm p-1.5 transition-colors hover:bg-gray-200/60"
             tabIndex={-1}
-            aria-label="Navigate forward"
+            aria-label={t("browserFrame.navigateForward")}
             disabled
           >
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -208,7 +214,7 @@ export function BrowserFrame({
             variant="ghost"
             className="h-auto rounded-sm p-1.5 transition-colors hover:bg-gray-200/60"
             tabIndex={-1}
-            aria-label="Refresh page"
+            aria-label={t("browserFrame.refreshPage")}
             disabled
           >
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -247,7 +253,7 @@ export function BrowserFrame({
             variant="ghost"
             className="h-auto rounded-sm p-1.5 transition-colors hover:bg-gray-200/60"
             tabIndex={-1}
-            aria-label="Share"
+            aria-label={t("browserFrame.share")}
             disabled
           >
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

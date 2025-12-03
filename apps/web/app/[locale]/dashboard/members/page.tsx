@@ -9,10 +9,12 @@ import { MembersTemplate } from "@/components/ui-v3/templates"
 import { useAuth } from "@/contexts/auth"
 import { useOrganization } from "@/contexts/organization"
 import { apiClient } from "@/lib/api/client"
+import { useTranslations } from "@/lib/i18n"
 
 export default function MembersPage() {
   const { user } = useAuth()
   const { currentOrganization, canManageMembers, isOwner } = useOrganization()
+  const t = useTranslations()
   const params = useParams()
   const router = useRouter()
   const locale = (params?.locale as string) || "en"
@@ -101,8 +103,10 @@ export default function MembersPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
-          <h2 className="mb-2 text-xl font-semibold text-gray-900">No Organization</h2>
-          <p className="text-gray-600">Create an organization to manage members</p>
+          <h2 className="mb-2 text-xl font-semibold text-gray-900">
+            {t("dashboard.noOrganization")}
+          </h2>
+          <p className="text-gray-600">{t("dashboard.createOrgToStart")}</p>
         </div>
       </div>
     )

@@ -71,9 +71,9 @@ export function MembersTemplate({
   const t = useTranslations()
 
   const roleOptions = [
-    { value: OrganizationRole.ADMIN, label: "ADMIN" },
-    { value: OrganizationRole.MEMBER, label: "MEMBER" },
-    { value: OrganizationRole.VIEWER, label: "VIEWER" },
+    { value: OrganizationRole.ADMIN, label: t("roles.admin") },
+    { value: OrganizationRole.MEMBER, label: t("roles.member") },
+    { value: OrganizationRole.VIEWER, label: t("roles.viewer") },
   ]
 
   const roleFilterOptions = [
@@ -143,11 +143,11 @@ export function MembersTemplate({
           <Table>
             <TableHeader>
               <TableRow className="border-b border-gray-200">
-                <TableHead>Member</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Joined</TableHead>
-                {canManageMembers && <TableHead align="right">Actions</TableHead>}
+                <TableHead>{t("members.member")}</TableHead>
+                <TableHead>{t("members.role")}</TableHead>
+                <TableHead>{t("members.status")}</TableHead>
+                <TableHead>{t("members.joined")}</TableHead>
+                {canManageMembers && <TableHead align="right">{t("members.actions")}</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -187,7 +187,7 @@ export function MembersTemplate({
                       <div className="flex items-center justify-end gap-2">
                         {member.role !== "OWNER" && member.userId !== currentUserId && isOwner && (
                           <Button variant="ghost" size="sm" onClick={() => onEditMember(member)}>
-                            Edit
+                            {t("common.edit")}
                           </Button>
                         )}
                         {member.role !== "OWNER" && member.userId !== currentUserId && (
@@ -197,7 +197,7 @@ export function MembersTemplate({
                             className="text-red-600 hover:bg-red-50"
                             onClick={() => onRemoveMember(member.userId)}
                           >
-                            Remove
+                            {t("common.remove")}
                           </Button>
                         )}
                       </div>

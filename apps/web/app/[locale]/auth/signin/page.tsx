@@ -24,11 +24,13 @@ function SignInContent() {
   )
 }
 
+function LoadingFallback() {
+  return <div className="flex min-h-screen items-center justify-center" aria-busy="true" />
+}
+
 export default function SignIn() {
   return (
-    <Suspense
-      fallback={<div className="flex min-h-screen items-center justify-center">Loading...</div>}
-    >
+    <Suspense fallback={<LoadingFallback />}>
       <SignInContent />
     </Suspense>
   )

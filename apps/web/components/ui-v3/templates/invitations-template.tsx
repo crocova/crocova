@@ -91,9 +91,9 @@ export function InvitationsTemplate({
   const t = useTranslations()
 
   const roleOptions = [
-    { value: OrganizationRole.ADMIN, label: "ADMIN" },
-    { value: OrganizationRole.MEMBER, label: "MEMBER" },
-    { value: OrganizationRole.VIEWER, label: "VIEWER" },
+    { value: OrganizationRole.ADMIN, label: t("roles.admin") },
+    { value: OrganizationRole.MEMBER, label: t("roles.member") },
+    { value: OrganizationRole.VIEWER, label: t("roles.viewer") },
   ]
 
   const statusTabs = [
@@ -182,7 +182,7 @@ export function InvitationsTemplate({
                     <TableCell>
                       <p className="font-medium text-gray-900">{invitation.email}</p>
                       <p className="text-xs text-gray-500">
-                        Sent {formatDate(invitation.createdAt)}
+                        {t("invitations.sentOn", { date: formatDate(invitation.createdAt) })}
                       </p>
                     </TableCell>
                     <TableCell>
@@ -210,7 +210,7 @@ export function InvitationsTemplate({
                       )}
                     </TableCell>
                     <TableCell className="text-sm text-gray-500">
-                      {invitation.inviter?.name || invitation.inviter?.email || "Unknown"}
+                      {invitation.inviter?.name || invitation.inviter?.email || t("common.unknown")}
                     </TableCell>
                     {canManageMembers && (
                       <TableCell align="right">
@@ -222,7 +222,7 @@ export function InvitationsTemplate({
                                 size="sm"
                                 onClick={() => onResend(invitation.id)}
                               >
-                                Resend
+                                {t("invitations.resend")}
                               </Button>
                               <Button
                                 variant="ghost"
@@ -230,7 +230,7 @@ export function InvitationsTemplate({
                                 className="text-red-600 hover:bg-red-50"
                                 onClick={() => onOpenRevokeModal(invitation)}
                               >
-                                Revoke
+                                {t("invitations.revoke")}
                               </Button>
                             </>
                           )}
@@ -240,7 +240,7 @@ export function InvitationsTemplate({
                               size="sm"
                               onClick={() => onResend(invitation.id)}
                             >
-                              Resend
+                              {t("invitations.resend")}
                             </Button>
                           )}
                         </div>
@@ -326,7 +326,7 @@ export function InvitationsTemplate({
         onClose={onCloseRevokeModal}
         onConfirm={onRevoke}
         title={t("invitations.revokeInvitation")}
-        message={`Are you sure you want to revoke the invitation for ${revokingInvitation?.email}? They will no longer be able to join the organization with this invitation.`}
+        message={t("invitations.revokeMessage", { email: revokingInvitation?.email || "" })}
         confirmLabel={t("invitations.revokeConfirm")}
         cancelLabel={t("common.cancel")}
         variant="danger"

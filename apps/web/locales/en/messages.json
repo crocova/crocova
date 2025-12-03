@@ -25,7 +25,22 @@
     "logoAlt": "Crocova Logo",
     "tryAgain": "Try Again",
     "actions": "Actions",
-    "viewMode": "View mode"
+    "viewMode": "View mode",
+    "close": "Close",
+    "unknown": "Unknown"
+  },
+  "modal": {
+    "close": "Close modal"
+  },
+  "browserFrame": {
+    "closeWindow": "Close window",
+    "minimizeWindow": "Minimize window",
+    "maximizeWindow": "Maximize window",
+    "restoreWindow": "Restore window",
+    "navigateBack": "Navigate back",
+    "navigateForward": "Navigate forward",
+    "refreshPage": "Refresh page",
+    "share": "Share"
   },
   "home": {
     "hero": {
@@ -243,7 +258,8 @@
   },
   "organization": {
     "create": "Create Organization",
-    "namePlaceholder": "Organization name"
+    "namePlaceholder": "Organization name",
+    "label": "Organization"
   },
   "teams": {
     "title": "Teams",
@@ -324,6 +340,9 @@
       "phoneLockedForFastTrack": "Phone field is required when AI Fast Review is enabled",
       "noCustomFields": "No custom fields yet",
       "noCustomFieldsHelper": "Click \"Add Field\" to create your first custom question",
+      "deleteField": "Delete field",
+      "collapseFieldSettings": "Collapse field settings",
+      "expandFieldSettings": "Expand field settings",
       "fieldLabel": "Field Label",
       "fieldLabelPlaceholder": "e.g. Years of Experience",
       "placeholderText": "Placeholder Text",
@@ -423,7 +442,13 @@
       "submitted": "Application Submitted!",
       "thankYou": "Thank you for applying to {jobTitle}. We'll review your application and get back to you soon.",
       "submitting": "Submitting your application..."
-    }
+    },
+    "notFound": {
+      "title": "Journey Not Found",
+      "description": "The journey you're looking for doesn't exist.",
+      "backToList": "Back to Journeys"
+    },
+    "loading": "Loading journey..."
   },
   "emailTemplates": {
     "title": "Email Templates",
@@ -606,10 +631,12 @@
     "expires": "Expires",
     "sentBy": "Sent By",
     "expiringSoon": "Expiring soon",
+    "sentOn": "Sent {date}",
     "resend": "Resend",
     "revoke": "Revoke",
     "revokeInvitation": "Revoke Invitation",
     "revokeConfirm": "Revoke this invitation",
+    "revokeMessage": "Are you sure you want to revoke the invitation for {email}? They will no longer be able to join the organization with this invitation.",
     "validating": "Validating invitation...",
     "accepting": "Accepting invitation...",
     "invalidTitle": "Invalid Invitation",

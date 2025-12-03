@@ -25,7 +25,22 @@
     "logoAlt": "Logo da Crocova",
     "tryAgain": "Tentar Novamente",
     "actions": "Ações",
-    "viewMode": "Modo de visualização"
+    "viewMode": "Modo de visualização",
+    "close": "Fechar",
+    "unknown": "Desconhecido"
+  },
+  "modal": {
+    "close": "Fechar modal"
+  },
+  "browserFrame": {
+    "closeWindow": "Fechar janela",
+    "minimizeWindow": "Minimizar janela",
+    "maximizeWindow": "Maximizar janela",
+    "restoreWindow": "Restaurar janela",
+    "navigateBack": "Navegar para trás",
+    "navigateForward": "Navegar para frente",
+    "refreshPage": "Atualizar página",
+    "share": "Compartilhar"
   },
   "home": {
     "hero": {
@@ -243,7 +258,8 @@
   },
   "organization": {
     "create": "Criar Organização",
-    "namePlaceholder": "Nome da organização"
+    "namePlaceholder": "Nome da organização",
+    "label": "Organização"
   },
   "teams": {
     "title": "Equipes",
@@ -324,6 +340,9 @@
       "phoneLockedForFastTrack": "O campo de telefone é obrigatório quando AI Fast Review está ativado",
       "noCustomFields": "Nenhum campo personalizado ainda",
       "noCustomFieldsHelper": "Clique em \"Adicionar Campo\" para criar sua primeira pergunta personalizada",
+      "deleteField": "Excluir campo",
+      "collapseFieldSettings": "Recolher configurações do campo",
+      "expandFieldSettings": "Expandir configurações do campo",
       "fieldLabel": "Rótulo do Campo",
       "fieldLabelPlaceholder": "ex. Anos de Experiência",
       "placeholderText": "Texto de Exemplo",
@@ -423,7 +442,13 @@
       "submitted": "Candidatura Enviada!",
       "thankYou": "Obrigado por se candidatar a {jobTitle}. Revisaremos sua candidatura e entraremos em contato em breve.",
       "submitting": "Enviando sua candidatura..."
-    }
+    },
+    "notFound": {
+      "title": "Jornada Não Encontrada",
+      "description": "A jornada que você está procurando não existe.",
+      "backToList": "Voltar às Jornadas"
+    },
+    "loading": "Carregando jornada..."
   },
   "emailTemplates": {
     "title": "Modelos de Email",
@@ -606,10 +631,12 @@
     "expires": "Expira",
     "sentBy": "Enviado Por",
     "expiringSoon": "Expirando em breve",
+    "sentOn": "Enviado {date}",
     "resend": "Reenviar",
     "revoke": "Revogar",
     "revokeInvitation": "Revogar Convite",
     "revokeConfirm": "Revogar este convite",
+    "revokeMessage": "Tem certeza de que deseja revogar o convite para {email}? Eles não poderão mais ingressar na organização com este convite.",
     "validating": "Validando convite...",
     "accepting": "Aceitando convite...",
     "invalidTitle": "Convite Inválido",

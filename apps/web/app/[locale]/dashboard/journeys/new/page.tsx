@@ -165,8 +165,10 @@ export default function NewJourneyPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
-          <h2 className="mb-2 text-xl font-semibold text-gray-900">No Organization</h2>
-          <p className="text-gray-600">Create an organization to manage journeys</p>
+          <h2 className="mb-2 text-xl font-semibold text-gray-900">
+            {t("dashboard.noOrganization")}
+          </h2>
+          <p className="text-gray-600">{t("dashboard.createOrgToStart")}</p>
         </div>
       </div>
     )

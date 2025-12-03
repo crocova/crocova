@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { PreviewWindowState } from "@/components/ui-v3/molecules/browser-frame"
 
@@ -54,6 +54,15 @@ export function usePreviewWindow(): UsePreviewWindowReturn {
   const [previewWindowState, setPreviewWindowState] = useState<PreviewWindowState>("normal")
   const [animationState, setAnimationState] = useState<AnimationState>("idle")
   const windowRef = useRef<HTMLDivElement>(null)
+  const isMountedRef = useRef(true)
+
+  // Cleanup mounted ref on unmount
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
 
   // Motion One animations
   const motionAnimations = useMotionWindowAnimations()
@@ -68,9 +77,18 @@ export function usePreviewWindow(): UsePreviewWindowReturn {
     if (!windowRef.current) return
 
     setAnimationState("closing")
-    await motionAnimations.closeWindow(windowRef.current).finished
-    setPreviewWindowState("closed")
-    setAnimationState("idle")
+    try {
+      await motionAnimations.closeWindow(windowRef.current).finished
+      if (isMountedRef.current) {
+        setPreviewWindowState("closed")
+        setAnimationState("idle")
+      }
+    } catch {
+      // Animation was cancelled or component unmounted
+      if (isMountedRef.current) {
+        setAnimationState("idle")
+      }
+    }
   }, [motionAnimations])
 
   /**
@@ -81,9 +99,18 @@ export function usePreviewWindow(): UsePreviewWindowReturn {
     if (!windowRef.current) return
 
     setAnimationState("minimizing")
-    await motionAnimations.minimizeWindow(windowRef.current).finished
-    setPreviewWindowState("minimized")
-    setAnimationState("idle")
+    try {
+      await motionAnimations.minimizeWindow(windowRef.current).finished
+      if (isMountedRef.current) {
+        setPreviewWindowState("minimized")
+        setAnimationState("idle")
+      }
+    } catch {
+      // Animation was cancelled or component unmounted
+      if (isMountedRef.current) {
+        setAnimationState("idle")
+      }
+    }
   }, [motionAnimations])
 
   /**
@@ -97,15 +124,31 @@ export function usePreviewWindow(): UsePreviewWindowReturn {
     if (previewWindowState === "fullscreen") {
       // Restore from fullscreen
       setAnimationState("restoring")
-      await motionAnimations.maximizeWindow(windowRef.current).finished
-      setPreviewWindowState("normal")
-      setAnimationState("idle")
+      try {
+        await motionAnimations.maximizeWindow(windowRef.current).finished
+        if (isMountedRef.current) {
+          setPreviewWindowState("normal")
+          setAnimationState("idle")
+        }
+      } catch {
+        if (isMountedRef.current) {
+          setAnimationState("idle")
+        }
+      }
     } else {
       // Go to fullscreen
       setAnimationState("maximizing")
-      await motionAnimations.maximizeWindow(windowRef.current).finished
-      setPreviewWindowState("fullscreen")
-      setAnimationState("idle")
+      try {
+        await motionAnimations.maximizeWindow(windowRef.current).finished
+        if (isMountedRef.current) {
+          setPreviewWindowState("fullscreen")
+          setAnimationState("idle")
+        }
+      } catch {
+        if (isMountedRef.current) {
+          setAnimationState("idle")
+        }
+      }
     }
   }, [previewWindowState, motionAnimations])
 
@@ -120,15 +163,31 @@ export function usePreviewWindow(): UsePreviewWindowReturn {
 
     if (previewWindowState === "minimized") {
       setAnimationState("restoring")
-      await motionAnimations.restoreWindow(windowRef.current).finished
-      setPreviewWindowState("normal")
-      setAnimationState("idle")
+      try {
+        await motionAnimations.restoreWindow(windowRef.current).finished
+        if (isMountedRef.current) {
+          setPreviewWindowState("normal")
+          setAnimationState("idle")
+        }
+      } catch {
+        if (isMountedRef.current) {
+          setAnimationState("idle")
+        }
+      }
     } else if (previewWindowState === "closed") {
       // Animate opening from closed state
       setAnimationState("restoring")
-      await motionAnimations.openWindow(windowRef.current).finished
-      setPreviewWindowState("normal")
-      setAnimationState("idle")
+      try {
+        await motionAnimations.openWindow(windowRef.current).finished
+        if (isMountedRef.current) {
+          setPreviewWindowState("normal")
+          setAnimationState("idle")
+        }
+      } catch {
+        if (isMountedRef.current) {
+          setAnimationState("idle")
+        }
+      }
     }
   }, [previewWindowState, motionAnimations])
 

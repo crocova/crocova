@@ -10,6 +10,7 @@ import type {
   SortDirection,
 } from "@/components/ui-v3/templates/email-templates-list-template"
 import { useOrganization } from "@/contexts/organization"
+import { useTranslations } from "@/lib/i18n"
 import { filterMockEmailTemplates } from "@/lib/mock-data/email-templates"
 import type { EmailTemplateWithDetailsDto } from "@/types/email-template"
 import { TemplateCategory, TemplateStatus } from "@/types/email-template"
@@ -19,6 +20,7 @@ export default function EmailTemplatesPage() {
   const params = useParams()
   const locale = params.locale as string
   const { currentOrganization, isAdmin: canManageEmailTemplates } = useOrganization()
+  const t = useTranslations()
 
   // State
   const [isLoading, setIsLoading] = useState(true)
@@ -124,8 +126,10 @@ export default function EmailTemplatesPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
-          <h2 className="mb-2 text-xl font-semibold text-gray-900">No Organization</h2>
-          <p className="text-gray-600">Create an organization to manage email templates</p>
+          <h2 className="mb-2 text-xl font-semibold text-gray-900">
+            {t("dashboard.noOrganization")}
+          </h2>
+          <p className="text-gray-600">{t("dashboard.createOrgToStart")}</p>
         </div>
       </div>
     )

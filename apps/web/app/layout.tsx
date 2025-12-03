@@ -21,6 +21,7 @@ const inter = Inter({
   display: "swap",
 })
 
+/* eslint-disable crocova/no-hardcoded-text -- Next.js metadata is static and cannot use hooks */
 export const metadata: Metadata = {
   title: "Crocova - AI-Powered Recruitment Platform",
   description:
@@ -43,6 +44,7 @@ export const metadata: Metadata = {
     icon: "/favicon.svg",
   },
 }
+/* eslint-enable crocova/no-hardcoded-text */
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))

@@ -181,7 +181,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
             <p className="truncate text-sm font-semibold text-gray-900">
               {currentOrganization.name}
             </p>
-            <p className="text-xs text-gray-500">Organization</p>
+            <p className="text-xs text-gray-500">{t("organization.label")}</p>
           </div>
         )}
         {!collapsed && (

@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation"
 import { SettingsTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
 import { apiClient } from "@/lib/api/client"
+import { useTranslations } from "@/lib/i18n"
 
 export default function SettingsPage() {
   const router = useRouter()
@@ -13,6 +14,7 @@ export default function SettingsPage() {
   const locale = (params?.locale as string) || "en"
   const { currentOrganization, isOwner, isAdmin, refreshOrganization, refreshOrganizations } =
     useOrganization()
+  const t = useTranslations()
 
   const [orgName, setOrgName] = useState("")
   const [orgDescription, setOrgDescription] = useState("")
@@ -87,8 +89,10 @@ export default function SettingsPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
-          <h2 className="mb-2 text-xl font-semibold text-gray-900">No Organization</h2>
-          <p className="text-gray-600">Create an organization to manage settings</p>
+          <h2 className="mb-2 text-xl font-semibold text-gray-900">
+            {t("dashboard.noOrganization")}
+          </h2>
+          <p className="text-gray-600">{t("dashboard.createOrgToStart")}</p>
         </div>
       </div>
     )

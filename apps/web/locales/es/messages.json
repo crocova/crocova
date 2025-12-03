@@ -25,7 +25,22 @@
     "logoAlt": "Logo de Crocova",
     "tryAgain": "Intentar de Nuevo",
     "actions": "Acciones",
-    "viewMode": "Modo de vista"
+    "viewMode": "Modo de vista",
+    "close": "Cerrar",
+    "unknown": "Desconocido"
+  },
+  "modal": {
+    "close": "Cerrar modal"
+  },
+  "browserFrame": {
+    "closeWindow": "Cerrar ventana",
+    "minimizeWindow": "Minimizar ventana",
+    "maximizeWindow": "Maximizar ventana",
+    "restoreWindow": "Restaurar ventana",
+    "navigateBack": "Navegar atrás",
+    "navigateForward": "Navegar adelante",
+    "refreshPage": "Refrescar página",
+    "share": "Compartir"
   },
   "home": {
     "hero": {
@@ -243,7 +258,8 @@
   },
   "organization": {
     "create": "Crear Organización",
-    "namePlaceholder": "Nombre de la organización"
+    "namePlaceholder": "Nombre de la organización",
+    "label": "Organización"
   },
   "teams": {
     "title": "Equipos",
@@ -324,6 +340,9 @@
       "phoneLockedForFastTrack": "El campo de teléfono es obligatorio cuando AI Fast Review está activado",
       "noCustomFields": "Aún no hay campos personalizados",
       "noCustomFieldsHelper": "Haz clic en \"Agregar Campo\" para crear tu primera pregunta personalizada",
+      "deleteField": "Eliminar campo",
+      "collapseFieldSettings": "Colapsar configuración del campo",
+      "expandFieldSettings": "Expandir configuración del campo",
       "fieldLabel": "Etiqueta del Campo",
       "fieldLabelPlaceholder": "ej. Años de Experiencia",
       "placeholderText": "Texto de Marcador",
@@ -423,7 +442,13 @@
       "submitted": "¡Solicitud Enviada!",
       "thankYou": "Gracias por aplicar a {jobTitle}. Revisaremos tu solicitud y te contactaremos pronto.",
       "submitting": "Enviando tu solicitud..."
-    }
+    },
+    "notFound": {
+      "title": "Proceso No Encontrado",
+      "description": "El proceso que buscas no existe.",
+      "backToList": "Volver a Procesos"
+    },
+    "loading": "Cargando proceso..."
   },
   "emailTemplates": {
     "title": "Plantillas de Email",
@@ -606,10 +631,12 @@
     "expires": "Expira",
     "sentBy": "Enviado Por",
     "expiringSoon": "Expira pronto",
+    "sentOn": "Enviada {date}",
     "resend": "Reenviar",
     "revoke": "Revocar",
     "revokeInvitation": "Revocar Invitación",
     "revokeConfirm": "Revocar esta invitación",
+    "revokeMessage": "¿Estás seguro de que deseas revocar la invitación para {email}? Ya no podrá unirse a la organización con esta invitación.",
     "validating": "Validando invitación...",
     "accepting": "Aceptando invitación...",
     "invalidTitle": "Invitación Inválida",

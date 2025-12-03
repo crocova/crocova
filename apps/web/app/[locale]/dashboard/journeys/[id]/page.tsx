@@ -214,8 +214,10 @@ export default function EditJourneyPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
-          <h2 className="mb-2 text-xl font-semibold text-gray-900">No Organization</h2>
-          <p className="text-gray-600">Create an organization to manage journeys</p>
+          <h2 className="mb-2 text-xl font-semibold text-gray-900">
+            {t("dashboard.noOrganization")}
+          </h2>
+          <p className="text-gray-600">{t("dashboard.createOrgToStart")}</p>
         </div>
       </div>
     )
@@ -226,15 +228,15 @@ export default function EditJourneyPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
-          <h2 className="mb-2 text-xl font-semibold text-gray-900">Journey Not Found</h2>
-          <p className="mb-4 text-gray-600">
-            The journey you&apos;re looking for doesn&apos;t exist.
-          </p>
+          <h2 className="mb-2 text-xl font-semibold text-gray-900">
+            {t("journeys.notFound.title")}
+          </h2>
+          <p className="mb-4 text-gray-600">{t("journeys.notFound.description")}</p>
           <button
             onClick={() => router.push(`/${locale}/dashboard/journeys`)}
             className="font-medium text-purple-600 hover:text-purple-700"
           >
-            Back to Journeys
+            {t("journeys.notFound.backToList")}
           </button>
         </div>
       </div>
@@ -247,7 +249,7 @@ export default function EditJourneyPage() {
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="text-center">
           <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-purple-600" />
-          <p className="text-gray-600">Loading journey...</p>
+          <p className="text-gray-600">{t("journeys.loading")}</p>
         </div>
       </div>
     )

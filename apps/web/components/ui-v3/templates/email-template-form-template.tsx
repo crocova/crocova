@@ -144,6 +144,15 @@ export function EmailTemplateFormTemplate({
     }, 2000)
   }, [])
 
+  // Cleanup highlight timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (highlightTimeoutRef.current) {
+        clearTimeout(highlightTimeoutRef.current)
+      }
+    }
+  }, [])
+
   // Save state to localStorage
   const saveState = useCallback((width: number, collapsed: "none" | "preview" | "form") => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ width, collapsed }))
