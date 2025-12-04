@@ -18,9 +18,9 @@ import type {
   JobPostingSummaryDto,
 } from "@crocova/api/types"
 
-// ==============================================
+// =============================================
 // Enums (must match Prisma schema exactly)
-// ==============================================
+// =============================================
 
 export enum UserRole {
   SUPERADMIN = "SUPERADMIN",
