@@ -1,0 +1,55 @@
+# E2E Test Environment - Mirrors GitHub Actions CI workflow
+# Usage: make test-e2e
+
+.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate
+
+# Paths
+API_DIR := apps/api
+
+# Load environment from .env.test
+include $(API_DIR)/.env.test
+export
+
+CONTAINER_NAME := crocova-postgres-test
+
+# Start test database container
+test-db-up:
+	@echo "Starting test database..."
+	docker-compose -f $(API_DIR)/docker-compose.test.yml up -d
+
+# Stop test database container
+test-db-down:
+	@echo "Stopping test database..."
+	docker-compose -f $(API_DIR)/docker-compose.test.yml down
+
+# Wait for PostgreSQL to be ready
+test-db-wait:
+	@echo "Waiting for PostgreSQL to be ready..."
+	@until docker exec $(CONTAINER_NAME) pg_isready -U crocova_test > /dev/null 2>&1; do \
+		sleep 1; \
+	done
+	@echo "PostgreSQL is ready"
+
+# Generate Prisma client
+db-generate:
+	@echo "Generating Prisma client..."
+	cd $(API_DIR) && npx prisma generate
+
+# Reset database schema
+test-db-push:
+	@echo "Resetting test database schema..."
+	cd $(API_DIR) && npx prisma db push --force-reset --accept-data-loss
+
+# Full E2E test flow
+test-e2e: test-db-up test-db-wait db-generate test-db-push
+	@echo "Running E2E tests..."
+	cd $(API_DIR) && npx jest --config ./test/jest-e2e.json
+
+# Full E2E test flow with coverage
+test-e2e-cov: test-db-up test-db-wait db-generate test-db-push
+	@echo "Running E2E tests with coverage..."
+	cd $(API_DIR) && npx jest --config ./test/jest-e2e.json --coverage
+
+# Clean up after tests
+test-e2e-clean: test-db-down
+	@echo "Test environment cleaned up"
