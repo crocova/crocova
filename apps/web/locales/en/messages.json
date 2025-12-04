@@ -27,10 +27,35 @@
     "actions": "Actions",
     "viewMode": "View mode",
     "close": "Close",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "add": "Add",
+    "remote": "Remote",
+    "optional": "optional",
+    "noResults": "No results found"
+  },
+  "combobox": {
+    "clearSelection": "Clear selection",
+    "searching": "Searching..."
   },
   "modal": {
     "close": "Close modal"
+  },
+  "departments": {
+    "addNew": "Add new department",
+    "create": "Create Department",
+    "createSubtitle": "Add a new department to your organization",
+    "name": "Department Name",
+    "namePlaceholder": "e.g. Engineering",
+    "description": "Description",
+    "descriptionPlaceholder": "What does this department do?",
+    "creating": "Creating...",
+    "createError": "Failed to create department",
+    "validation": {
+      "nameRequired": "Department name is required",
+      "nameTooShort": "Name must be at least 2 characters",
+      "nameTooLong": "Name must be less than 100 characters",
+      "descriptionTooLong": "Description must be less than 500 characters"
+    }
   },
   "browserFrame": {
     "closeWindow": "Close window",
@@ -378,6 +403,9 @@
     "fieldTypes": {
       "text": "Short Text",
       "textarea": "Long Text",
+      "number": "Number",
+      "date": "Date",
+      "checkbox": "Checkbox",
       "radio": "Single Choice",
       "dropdown": "Dropdown"
     },
@@ -484,6 +512,21 @@
       "departmentPlaceholder": "e.g. Engineering",
       "location": "Location",
       "locationPlaceholder": "e.g. Remote, San Francisco, CA",
+      "locations": "Locations",
+      "locationsDescription": "Add one or more work locations for this position",
+      "addLocation": "Add Location",
+      "country": "Country",
+      "selectCountry": "Select a country",
+      "city": "City",
+      "selectCity": "Select a city",
+      "selectCountryFirst": "Select a country first",
+      "remotePosition": "Remote position",
+      "remote": "Remote",
+      "unknownLocation": "Unknown location",
+      "searchCity": "Search for a city...",
+      "noCitiesFound": "No cities found",
+      "typeToSearch": "Type to search cities...",
+      "entireCountry": "Leave empty for entire country",
       "status": "Status",
       "description": "Job Description",
       "descriptionSubtitle": "Describe the role, responsibilities, and requirements. This will be visible to all applicants.",
@@ -552,6 +595,9 @@
     "fieldTypes": {
       "text": "Short Text",
       "textarea": "Long Text",
+      "number": "Number",
+      "date": "Date",
+      "checkbox": "Checkbox",
       "radio": "Single Choice",
       "dropdown": "Dropdown"
     },

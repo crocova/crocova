@@ -93,6 +93,9 @@ model User {
   sessions              Session[]
   teamMembers           TeamMember[]
   createdTeams          Team[]
+  createdJobPostings    JobPosting[]              @relation("job_postings_created_by")
+  updatedJobPostings    JobPosting[]              @relation("job_postings_updated_by")
+  jobPostingEvents      JobPostingEvent[]
   currentOrganization   Organization?             @relation("users_current_organization_idToorganizations", fields: [currentOrganizationId], references: [id])
   invitation            Invitation?               @relation(fields: [invitationId], references: [id])
 
@@ -229,6 +232,8 @@ model Organization {
   members                 OrganizationMember[]
   owner                   User                     @relation("organizations_owner_idTousers", fields: [ownerId], references: [id])
   teams                   Team[]
+  departments             Department[]
+  jobPostings             JobPosting[]
   usersWithCurrentOrg     User[]                   @relation("users_current_organization_idToorganizations")
 
   @@index([deletedAt])
@@ -279,12 +284,13 @@ model Team {
 
 // Location models for countries, states, and cities
 model Country {
-  id     Int     @id
-  name   String
-  iso3   String  @unique @db.Char(3)
-  iso2   String  @unique @db.Char(2)
-  states State[]
-  cities City[]
+  id                  Int                  @id
+  name                String
+  iso3                String               @unique @db.Char(3)
+  iso2                String               @unique @db.Char(2)
+  states              State[]
+  cities              City[]
+  jobPostingLocations JobPostingLocation[]
 
   @@map("countries")
 }
@@ -301,12 +307,13 @@ model State {
 }
 
 model City {
-  id        Int     @id
-  name      String
-  stateId   Int     @map("state_id")
-  countryId Int     @map("country_id")
-  state     State   @relation(fields: [stateId], references: [id])
-  country   Country @relation(fields: [countryId], references: [id])
+  id                  Int                  @id
+  name                String
+  stateId             Int                  @map("state_id")
+  countryId           Int                  @map("country_id")
+  state               State                @relation(fields: [stateId], references: [id])
+  country             Country              @relation(fields: [countryId], references: [id])
+  jobPostingLocations JobPostingLocation[]
 
   @@index([stateId])
   @@index([countryId])
@@ -385,4 +392,129 @@ enum OrganizationStatus {
 enum TeamRole {
   LEAD
   MEMBER
+}
+
+enum JobPostingStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum PreviewLayout {
+  CLASSIC
+  MODERN
+}
+
+enum JobPostingEventAction {
+  CREATED
+  UPDATED
+  STATUS_CHANGED
+  PUBLISHED
+  CLOSED
+  DELETED
+  LOCATION_ADDED
+  LOCATION_REMOVED
+}
+
+// ============================================================================
+// DEPARTMENT MODEL (Organization-scoped)
+// ============================================================================
+
+model Department {
+  id             String       @id
+  organizationId String       @map("organization_id")
+  name           String
+  description    String?
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  deletedAt      DateTime?    @map("deleted_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  jobPostings  JobPosting[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@index([deletedAt])
+  @@map("departments")
+}
+
+// ============================================================================
+// JOB POSTING MODEL
+// ============================================================================
+
+model JobPosting {
+  id             String           @id
+  organizationId String           @map("organization_id")
+  departmentId   String?          @map("department_id")
+  title          String
+  description    String           @db.Text
+  internalNotes  String?          @map("internal_notes") @db.Text
+  status         JobPostingStatus @default(DRAFT)
+  fixedFields    Json             @default("{}") @map("fixed_fields")
+  fixedFieldsOrder Json           @default("[]") @map("fixed_fields_order")
+  customFields   Json             @default("[]") @map("custom_fields")
+  previewLayout  PreviewLayout    @default(CLASSIC) @map("preview_layout")
+  fastTrack      Boolean          @default(false) @map("fast_track")
+  createdById    String           @map("created_by_id")
+  updatedById    String?          @map("updated_by_id")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+  deletedAt      DateTime?        @map("deleted_at")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department   Department?           @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdBy    User                  @relation("job_postings_created_by", fields: [createdById], references: [id])
+  updatedBy    User?                 @relation("job_postings_updated_by", fields: [updatedById], references: [id])
+  locations    JobPostingLocation[]
+  events       JobPostingEvent[]
+
+  @@index([organizationId])
+  @@index([departmentId])
+  @@index([status])
+  @@index([deletedAt])
+  @@index([organizationId, status])
+  @@map("job_postings")
+}
+
+// ============================================================================
+// JOB POSTING LOCATION (Many-to-Many with City/Country)
+// ============================================================================
+
+model JobPostingLocation {
+  id           String     @id
+  jobPostingId String     @map("job_posting_id")
+  cityId       Int?       @map("city_id")
+  countryId    Int        @map("country_id")
+  isRemote     Boolean    @default(false) @map("is_remote")
+
+  jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  city       City?      @relation(fields: [cityId], references: [id])
+  country    Country    @relation(fields: [countryId], references: [id])
+
+  @@index([jobPostingId])
+  @@index([cityId])
+  @@index([countryId])
+  @@map("job_posting_locations")
+}
+
+// ============================================================================
+// JOB POSTING EVENT (Dedicated Activity Tracking)
+// ============================================================================
+
+model JobPostingEvent {
+  id           String                @id @default(cuid())
+  action       JobPostingEventAction
+  jobPostingId String                @map("job_posting_id")
+  userId       String?               @map("user_id")
+  metadata     Json?
+  createdAt    DateTime              @default(now()) @map("created_at")
+
+  jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  user       User?      @relation(fields: [userId], references: [id])
+
+  @@index([jobPostingId])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("job_posting_events")
 }

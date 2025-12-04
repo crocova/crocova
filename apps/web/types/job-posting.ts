@@ -1,8 +1,10 @@
 import type {
+  CreateJobPostingLocationDto,
   CustomFieldDto,
   CustomFieldType,
   FixedFieldConfig,
-  JourneyStatus,
+  JobPostingLocationDto,
+  JobPostingStatus,
 } from "@crocova/types"
 
 // Fixed field keys for ordering
@@ -19,8 +21,8 @@ export interface JobPageProps {
   // Job info
   title: string
   description: string
-  department?: string
-  location?: string
+  departmentName?: string
+  locations?: JobPostingLocationDto[]
 
   // Form fields
   fixedFields: {
@@ -47,9 +49,10 @@ export interface JobPostingFormState {
   title: string
   description: string
   internalNotes: string
-  status: JourneyStatus
-  department: string
-  location: string
+  status: JobPostingStatus
+  departmentId: string | null
+  departmentName?: string // For display only (from API)
+  locations: CreateJobPostingLocationDto[]
   fixedFields: {
     name: FixedFieldConfig
     email: FixedFieldConfig
@@ -92,7 +95,7 @@ export interface CustomFieldErrors {
 
 // Filter/sort state for job posting list
 export interface JobPostingListFilters {
-  status: JourneyStatus | "ALL"
+  status: JobPostingStatus | "ALL"
   search: string
 }
 
@@ -101,9 +104,10 @@ export const initialJobPostingFormState: JobPostingFormState = {
   title: "",
   description: "",
   internalNotes: "",
-  status: "DRAFT" as JourneyStatus,
-  department: "",
-  location: "",
+  status: "DRAFT" as JobPostingStatus,
+  departmentId: null,
+  departmentName: undefined,
+  locations: [],
   fixedFields: {
     name: { enabled: true, required: true },
     email: { enabled: true, required: true },
@@ -132,8 +136,8 @@ export function toCustomFieldFormState(field: CustomFieldDto): CustomFieldFormSt
   }
 }
 
-// Helper to convert CustomFieldFormState to CustomFieldDto
-export function toCustomFieldDto(field: CustomFieldFormState, order: number): CustomFieldDto {
+// Helper to convert CustomFieldFormState to CustomFieldInputDto (for API create/update)
+export function toCustomFieldDto(field: CustomFieldFormState, order: number) {
   return {
     id: field.id,
     type: field.type,

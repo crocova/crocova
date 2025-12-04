@@ -4,7 +4,7 @@ import { useState } from "react"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { CustomFieldFormState, FixedFieldKey, JobPageProps } from "@/types/journey"
+import type { CustomFieldFormState, FixedFieldKey, JobPageProps } from "@/types/job-posting"
 
 import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
@@ -20,8 +20,8 @@ import { Label } from "../atoms/label"
 export function ModernJobPage({
   title,
   description,
-  department,
-  location,
+  departmentName,
+  locations,
   fixedFields,
   fixedFieldsOrder,
   customFields,
@@ -32,6 +32,21 @@ export function ModernJobPage({
   const t = useTranslations()
   const [activeTab, setActiveTab] = useState<"overview" | "application">("overview")
   const isPreview = mode === "preview"
+
+  // Format locations for display
+  const formatLocations = () => {
+    if (!locations || locations.length === 0) return null
+    return locations
+      .map((loc) => {
+        if (loc.isRemote) return t("common.remote")
+        const parts = [loc.cityName, loc.countryName].filter(Boolean)
+        return parts.length > 0 ? parts.join(", ") : null
+      })
+      .filter(Boolean)
+      .join(" • ")
+  }
+
+  const locationDisplay = formatLocations()
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -56,7 +71,7 @@ export function ModernJobPage({
 
       {/* Job Title - Centered */}
       <div className="px-6 pb-6 text-center">
-        <Heading level={1} size="lg" className="text-gray-900">
+        <Heading level={1} size="2xl" className="text-gray-900">
           {title || <span className="text-gray-300">{t("journeys.preview.jobTitle")}</span>}
         </Heading>
       </div>
@@ -66,14 +81,22 @@ export function ModernJobPage({
         {/* Left Sidebar - Job Metadata */}
         <div className="w-48 flex-shrink-0 border-r border-gray-100 pr-6">
           <div className="divide-y divide-gray-100">
-            {location && (
+            {locationDisplay && (
               <div className="py-4 first:pt-0">
-                <MetadataItem label={t("journeys.preview.location")} value={location} />
+                <MetadataItem
+                  label={t("journeys.preview.location")}
+                  value={locationDisplay}
+                  icon={<LocationPinIcon />}
+                />
               </div>
             )}
-            {department && (
+            {departmentName && (
               <div className="py-4 first:pt-0">
-                <MetadataItem label={t("journeys.preview.department")} value={department} />
+                <MetadataItem
+                  label={t("journeys.preview.department")}
+                  value={departmentName}
+                  icon={<BuildingIcon />}
+                />
               </div>
             )}
           </div>
@@ -123,14 +146,51 @@ export function ModernJobPage({
 interface MetadataItemProps {
   label: string
   value: string
+  icon?: React.ReactNode
 }
 
-function MetadataItem({ label, value }: MetadataItemProps) {
+function MetadataItem({ label, value, icon }: MetadataItemProps) {
   return (
     <div>
       <p className="mb-1 text-xs tracking-wide text-gray-500 uppercase">{label}</p>
-      <p className="text-sm font-medium text-gray-900">{value}</p>
+      <div className="flex items-center gap-1.5">
+        {icon && <span className="text-gray-500">{icon}</span>}
+        <p className="text-sm font-medium text-gray-900">{value}</p>
+      </div>
     </div>
+  )
+}
+
+// Icons for metadata items
+function LocationPinIcon() {
+  return (
+    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+      />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+      />
+    </svg>
+  )
+}
+
+function BuildingIcon() {
+  return (
+    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+      />
+    </svg>
   )
 }
 

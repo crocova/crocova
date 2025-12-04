@@ -1,6 +1,8 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common"
 import { OrganizationRole } from "@prisma/client"
 
+import { DepartmentsRepository } from "../../departments/repositories/departments.repository"
+import { DEFAULT_DEPARTMENTS } from "../../departments/services/departments.service"
 import { CreateOrganizationDto } from "../dtos/create-organization.dto"
 import {
   OrganizationDto,
@@ -15,7 +17,8 @@ import { OrganizationEventsService } from "./organization-events.service"
 export class OrganizationsService {
   constructor(
     private organizationsRepository: OrganizationsRepository,
-    private organizationEventsService: OrganizationEventsService
+    private organizationEventsService: OrganizationEventsService,
+    private departmentsRepository: DepartmentsRepository
   ) {}
 
   async create(userId: string, data: CreateOrganizationDto): Promise<OrganizationDto> {
@@ -47,6 +50,9 @@ export class OrganizationsService {
     await this.organizationEventsService.logOrgCreated(organization.id, userId, {
       name: organization.name,
     })
+
+    // Seed default departments
+    await this.departmentsRepository.createMany(organization.id, DEFAULT_DEPARTMENTS)
 
     return organization
   }

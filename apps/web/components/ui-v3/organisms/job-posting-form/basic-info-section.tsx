@@ -1,29 +1,34 @@
 "use client"
 
+import type { CreateJobPostingLocationDto, JobPostingLocationDto } from "@crocova/types"
+
 import { Heading } from "@/components/ui-v3/atoms/heading"
 import { Input } from "@/components/ui-v3/atoms/input"
+import { DepartmentSelector } from "@/components/ui-v3/molecules/department-selector"
 import { FormField } from "@/components/ui-v3/molecules/form-field"
+import { LocationSelector } from "@/components/ui-v3/molecules/location-selector"
 import { useTranslations } from "@/lib/i18n"
 
 interface BasicInfoSectionProps {
   title: string
-  department: string
-  location: string
+  departmentId: string | null
+  locations: JobPostingLocationDto[] | CreateJobPostingLocationDto[]
   onTitleChange: (title: string) => void
-  onDepartmentChange: (department: string) => void
-  onLocationChange: (location: string) => void
+  onDepartmentChange: (departmentId: string | null) => void
+  onLocationsChange: (locations: CreateJobPostingLocationDto[]) => void
   errors?: {
     title?: string
+    locations?: string
   }
 }
 
 export function BasicInfoSection({
   title,
-  department,
-  location,
+  departmentId,
+  locations,
   onTitleChange,
   onDepartmentChange,
-  onLocationChange,
+  onLocationsChange,
   errors,
 }: BasicInfoSectionProps) {
   const t = useTranslations()
@@ -37,13 +42,8 @@ export function BasicInfoSection({
         <p className="mt-1 text-sm text-gray-500">{t("jobPostings.form.basicInfoSubtitle")}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <FormField
-          label={t("jobPostings.form.title")}
-          required
-          error={errors?.title}
-          className="lg:col-span-2"
-        >
+      <div className="grid grid-cols-1 gap-5">
+        <FormField label={t("jobPostings.form.title")} required error={errors?.title}>
           <Input
             value={title}
             onChange={(e) => onTitleChange(e.target.value)}
@@ -52,21 +52,15 @@ export function BasicInfoSection({
           />
         </FormField>
 
-        <FormField label={t("jobPostings.form.department")}>
-          <Input
-            value={department}
-            onChange={(e) => onDepartmentChange(e.target.value)}
-            placeholder={t("jobPostings.form.departmentPlaceholder")}
-          />
-        </FormField>
+        <DepartmentSelector value={departmentId} onChange={onDepartmentChange} showLabel />
 
-        <FormField label={t("jobPostings.form.location")}>
-          <Input
-            value={location}
-            onChange={(e) => onLocationChange(e.target.value)}
-            placeholder={t("jobPostings.form.locationPlaceholder")}
-          />
-        </FormField>
+        <LocationSelector
+          value={locations}
+          onChange={onLocationsChange}
+          minLocations={0}
+          error={!!errors?.locations}
+          showLabel
+        />
       </div>
     </div>
   )

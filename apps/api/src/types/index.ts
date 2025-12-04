@@ -9,6 +9,9 @@ export {
   InvitationStatus,
   MemberStatus,
   AuthEventAction,
+  JobPostingStatus,
+  PreviewLayout,
+  JobPostingEventAction,
 } from "@prisma/client"
 
 // Common DTOs
@@ -92,3 +95,33 @@ export type {
   CreatedOwnerSummaryDto,
   CreateOrganizationWithOwnerResponseDto,
 } from "../admin/dtos"
+
+// Department DTOs
+export type { DepartmentDto, DepartmentWithCountDto } from "../departments/dtos"
+export type { CreateDepartmentDto } from "../departments/dtos"
+export type { UpdateDepartmentDto } from "../departments/dtos"
+
+// Job Posting DTOs
+export type {
+  JobPostingDto,
+  JobPostingSummaryDto,
+  JobPostingWithDetailsDto,
+  PublicJobPostingDto,
+  JobPostingLocationDto,
+  FixedFieldConfigDto,
+  CustomFieldDto,
+  CustomFieldOptionDto,
+  CustomFieldType,
+} from "../job-postings/dtos"
+export type {
+  CreateJobPostingDto,
+  CreateJobPostingLocationDto,
+  FixedFieldConfigInputDto,
+  CustomFieldInputDto,
+} from "../job-postings/dtos"
+export type { UpdateJobPostingDto } from "../job-postings/dtos"
+export type { AddLocationDto } from "../job-postings/dtos"
+export type { JobPostingEventDto } from "../job-postings/dtos"
+
+// Location DTOs
+export type { CountryDto, CityDto } from "../locations/dtos"

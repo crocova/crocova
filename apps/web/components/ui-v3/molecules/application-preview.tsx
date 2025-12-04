@@ -4,12 +4,12 @@ import { type RefObject } from "react"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { CustomFieldFormState, JobPageProps, JourneyFormState } from "@/types/journey"
+import type { CustomFieldFormState, JobPageProps, JobPostingFormState } from "@/types/job-posting"
 
 import { ClassicJobPage, ModernJobPage } from "../pages"
 
 interface ApplicationPreviewProps {
-  formState: JourneyFormState
+  formState: JobPostingFormState
   customFields: CustomFieldFormState[]
   className?: string
   scrollRef?: RefObject<HTMLDivElement | null>
@@ -30,16 +30,30 @@ export function ApplicationPreview({
   scrollRef,
 }: ApplicationPreviewProps) {
   const hasContent =
-    formState.title || formState.description || formState.department || formState.location
+    formState.title ||
+    formState.description ||
+    formState.departmentName ||
+    formState.locations.length > 0
 
   const layout = formState.previewLayout || "classic"
+
+  // Convert locations to display format (compatible with JobPostingLocationDto)
+  // Use names from form state (same approach as title, description, departmentName)
+  const locationsWithNames = formState.locations.map((loc) => ({
+    id: "",
+    cityId: loc.cityId ?? null,
+    countryId: loc.countryId,
+    isRemote: loc.isRemote ?? false,
+    cityName: "cityName" in loc ? (loc.cityName as string | null) : null,
+    countryName: "countryName" in loc ? (loc.countryName as string | null) : null,
+  }))
 
   // Convert form state to page props
   const pageProps: JobPageProps = {
     title: formState.title,
     description: formState.description,
-    department: formState.department || undefined,
-    location: formState.location || undefined,
+    departmentName: formState.departmentName || undefined,
+    locations: locationsWithNames.length > 0 ? locationsWithNames : undefined,
     fixedFields: formState.fixedFields,
     fixedFieldsOrder: formState.fixedFieldsOrder,
     customFields,

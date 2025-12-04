@@ -1,20 +1,33 @@
 import type {
+  AddLocationDto,
   AdminOrganizationDto,
   AdminStatsDto,
   AuthLoginResponseDto,
   AuthTokensDto,
+  CityDto,
+  CountryDto,
+  CreateDepartmentDto,
   CreateInvitationDto,
+  CreateJobPostingDto,
   CreateOrganizationDto,
   CreateOrganizationInvitationDto,
   CreateOrganizationWithOwnerDto,
   CreateOrganizationWithOwnerResponseDto,
   CreateTeamDto,
+  DepartmentDto,
+  DepartmentWithCountDto,
+  GetJobPostingsQueryDto,
   InvitationDto,
+  JobPostingDto,
+  JobPostingLocationDto,
+  JobPostingsListResponseDto,
+  JobPostingWithDetailsDto,
   MessageResponseDto,
   OrganizationDto,
   OrganizationInvitationWithDetailsDto,
   OrganizationMemberWithUserDto,
   OrganizationRole,
+  PublicJobPostingDto,
   SessionUserResponseDto,
   SuccessResponseDto,
   SwitchOrganizationResponseDto,
@@ -22,6 +35,8 @@ import type {
   TeamRole,
   TeamWithDetailsDto,
   TeamWithMembersDto,
+  UpdateDepartmentDto,
+  UpdateJobPostingDto,
   UpdateOrganizationDto,
   UpdateTeamDto,
   UpdateUserDto,
@@ -38,7 +53,11 @@ class ApiClient {
   private refreshToken: string | null = null
 
   constructor() {
-    // Load tokens from localStorage if available
+    this.loadTokensFromStorage()
+  }
+
+  private loadTokensFromStorage() {
+    // Load tokens from localStorage if available (client-side only)
     if (typeof window !== "undefined") {
       this.accessToken = localStorage.getItem("accessToken")
       this.refreshToken = localStorage.getItem("refreshToken")
@@ -46,6 +65,11 @@ class ApiClient {
   }
 
   private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    // Ensure tokens are loaded (handles SSR/hydration edge cases)
+    if (!this.accessToken && typeof window !== "undefined") {
+      this.loadTokensFromStorage()
+    }
+
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       ...((options.headers as Record<string, string>) || {}),
@@ -497,6 +521,173 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify(data),
     })
+  }
+
+  // ========================================
+  // Department endpoints
+  // ========================================
+
+  async getDepartments(organizationId: string): Promise<DepartmentWithCountDto[]> {
+    return this.request<DepartmentWithCountDto[]>(`/organizations/${organizationId}/departments`)
+  }
+
+  async getDepartment(organizationId: string, departmentId: string): Promise<DepartmentDto> {
+    return this.request<DepartmentDto>(
+      `/organizations/${organizationId}/departments/${departmentId}`
+    )
+  }
+
+  async createDepartment(
+    organizationId: string,
+    data: CreateDepartmentDto
+  ): Promise<DepartmentDto> {
+    return this.request<DepartmentDto>(`/organizations/${organizationId}/departments`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateDepartment(
+    organizationId: string,
+    departmentId: string,
+    data: UpdateDepartmentDto
+  ): Promise<DepartmentDto> {
+    return this.request<DepartmentDto>(
+      `/organizations/${organizationId}/departments/${departmentId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async deleteDepartment(
+    organizationId: string,
+    departmentId: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/departments/${departmentId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  // ========================================
+  // Job Posting endpoints
+  // ========================================
+
+  async getJobPostings(
+    organizationId: string,
+    options?: GetJobPostingsQueryDto
+  ): Promise<JobPostingsListResponseDto> {
+    const params = new URLSearchParams()
+    if (options?.status) params.append("status", options.status)
+    if (options?.departmentId) params.append("departmentId", options.departmentId)
+    if (options?.limit) params.append("limit", options.limit.toString())
+    if (options?.offset) params.append("offset", options.offset.toString())
+
+    const query = params.toString()
+    const path = `/organizations/${organizationId}/job-postings${query ? `?${query}` : ""}`
+    return this.request<JobPostingsListResponseDto>(path)
+  }
+
+  async getJobPosting(
+    organizationId: string,
+    jobPostingId: string
+  ): Promise<JobPostingWithDetailsDto> {
+    return this.request<JobPostingWithDetailsDto>(
+      `/organizations/${organizationId}/job-postings/${jobPostingId}`
+    )
+  }
+
+  async createJobPosting(
+    organizationId: string,
+    data: CreateJobPostingDto
+  ): Promise<JobPostingDto> {
+    return this.request<JobPostingDto>(`/organizations/${organizationId}/job-postings`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateJobPosting(
+    organizationId: string,
+    jobPostingId: string,
+    data: UpdateJobPostingDto
+  ): Promise<JobPostingDto> {
+    return this.request<JobPostingDto>(
+      `/organizations/${organizationId}/job-postings/${jobPostingId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async deleteJobPosting(
+    organizationId: string,
+    jobPostingId: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/job-postings/${jobPostingId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  async addJobPostingLocation(
+    organizationId: string,
+    jobPostingId: string,
+    data: AddLocationDto
+  ): Promise<JobPostingLocationDto> {
+    return this.request<JobPostingLocationDto>(
+      `/organizations/${organizationId}/job-postings/${jobPostingId}/locations`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async removeJobPostingLocation(
+    organizationId: string,
+    jobPostingId: string,
+    locationId: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/job-postings/${jobPostingId}/locations/${locationId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  // ========================================
+  // Public Job Posting endpoints
+  // ========================================
+
+  async getPublicJobPosting(jobPostingId: string): Promise<PublicJobPostingDto> {
+    return this.request<PublicJobPostingDto>(`/public/job-postings/${jobPostingId}`)
+  }
+
+  // ========================================
+  // Location endpoints
+  // ========================================
+
+  async getCountries(): Promise<CountryDto[]> {
+    return this.request<CountryDto[]>("/locations/countries")
+  }
+
+  async getCitiesByCountry(countryId: number): Promise<CityDto[]> {
+    return this.request<CityDto[]>(`/locations/countries/${countryId}/cities`)
+  }
+
+  async searchCities(query: string, countryId?: number): Promise<CityDto[]> {
+    const params = new URLSearchParams({ q: query })
+    if (countryId) params.append("countryId", countryId.toString())
+    return this.request<CityDto[]>(`/locations/cities/search?${params.toString()}`)
   }
 }
 

@@ -1,0 +1,350 @@
+import { randomBytes } from "crypto"
+
+import { Injectable } from "@nestjs/common"
+import { JobPosting, JobPostingStatus, PreviewLayout, Prisma } from "@prisma/client"
+import { plainToInstance } from "class-transformer"
+
+import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
+import { DepartmentDto } from "../../departments/dtos/department.dto"
+import { PrismaService } from "../../prisma/prisma.service"
+import {
+  JobPostingDto,
+  JobPostingLocationDto,
+  JobPostingSummaryDto,
+  JobPostingWithDetailsDto,
+  PublicJobPostingDto,
+} from "../dtos/job-posting.dto"
+
+type JobPostingWithRelations = JobPosting & {
+  department?: { id: string; name: string; description: string | null } | null
+  locations?: {
+    id: string
+    cityId: number | null
+    countryId: number
+    isRemote: boolean
+    city?: { id: number; name: string } | null
+    country?: { id: number; name: string }
+  }[]
+  createdBy?: { id: string; name: string | null; email: string; image: string | null }
+  updatedBy?: { id: string; name: string | null; email: string; image: string | null } | null
+}
+
+const userSelect = {
+  id: true,
+  name: true,
+  email: true,
+  image: true,
+}
+
+const locationInclude = {
+  city: { select: { id: true, name: true } },
+  country: { select: { id: true, name: true } },
+}
+
+@Injectable()
+export class JobPostingsRepository {
+  constructor(private prisma: PrismaService) {}
+
+  private toDto(jobPosting: JobPosting): JobPostingDto {
+    return plainToInstance(
+      JobPostingDto,
+      {
+        ...jobPosting,
+        fixedFields: jobPosting.fixedFields as Record<string, unknown>,
+        fixedFieldsOrder: jobPosting.fixedFieldsOrder as string[],
+        customFields: jobPosting.customFields as unknown[],
+      },
+      { excludeExtraneousValues: true }
+    )
+  }
+
+  private toLocationDto(location: JobPostingWithRelations["locations"][0]): JobPostingLocationDto {
+    return plainToInstance(
+      JobPostingLocationDto,
+      {
+        id: location.id,
+        cityId: location.cityId,
+        countryId: location.countryId,
+        isRemote: location.isRemote,
+        cityName: location.city?.name,
+        countryName: location.country?.name,
+      },
+      { excludeExtraneousValues: true }
+    )
+  }
+
+  private toSummaryDto(jobPosting: JobPostingWithRelations): JobPostingSummaryDto {
+    return plainToInstance(
+      JobPostingSummaryDto,
+      {
+        id: jobPosting.id,
+        organizationId: jobPosting.organizationId,
+        title: jobPosting.title,
+        status: jobPosting.status,
+        department: jobPosting.department
+          ? plainToInstance(DepartmentDto, jobPosting.department, { excludeExtraneousValues: true })
+          : null,
+        locations: (jobPosting.locations || []).map((l) => this.toLocationDto(l)),
+        createdAt: jobPosting.createdAt,
+        updatedAt: jobPosting.updatedAt,
+      },
+      { excludeExtraneousValues: true }
+    )
+  }
+
+  private toWithDetailsDto(jobPosting: JobPostingWithRelations): JobPostingWithDetailsDto {
+    return plainToInstance(
+      JobPostingWithDetailsDto,
+      {
+        ...jobPosting,
+        fixedFields: jobPosting.fixedFields as Record<string, unknown>,
+        fixedFieldsOrder: jobPosting.fixedFieldsOrder as string[],
+        customFields: jobPosting.customFields as unknown[],
+        department: jobPosting.department
+          ? plainToInstance(DepartmentDto, jobPosting.department, { excludeExtraneousValues: true })
+          : null,
+        locations: (jobPosting.locations || []).map((l) => this.toLocationDto(l)),
+        createdBy: jobPosting.createdBy
+          ? plainToInstance(UserSummaryDto, jobPosting.createdBy, { excludeExtraneousValues: true })
+          : undefined,
+        updatedBy: jobPosting.updatedBy
+          ? plainToInstance(UserSummaryDto, jobPosting.updatedBy, { excludeExtraneousValues: true })
+          : null,
+      },
+      { excludeExtraneousValues: true }
+    )
+  }
+
+  private toPublicDto(jobPosting: JobPostingWithRelations): PublicJobPostingDto {
+    return plainToInstance(
+      PublicJobPostingDto,
+      {
+        id: jobPosting.id,
+        title: jobPosting.title,
+        description: jobPosting.description,
+        departmentName: jobPosting.department?.name,
+        locations: (jobPosting.locations || []).map((l) => this.toLocationDto(l)),
+        fixedFields: jobPosting.fixedFields as Record<string, unknown>,
+        fixedFieldsOrder: jobPosting.fixedFieldsOrder as string[],
+        customFields: jobPosting.customFields as unknown[],
+        previewLayout: jobPosting.previewLayout,
+      },
+      { excludeExtraneousValues: true }
+    )
+  }
+
+  async findById(jobPostingId: string): Promise<JobPostingWithDetailsDto | null> {
+    const jobPosting = await this.prisma.jobPosting.findUnique({
+      where: { id: jobPostingId, deletedAt: null },
+      include: {
+        department: { select: { id: true, name: true, description: true } },
+        locations: { include: locationInclude },
+        createdBy: { select: userSelect },
+        updatedBy: { select: userSelect },
+      },
+    })
+
+    return jobPosting ? this.toWithDetailsDto(jobPosting) : null
+  }
+
+  async findPublicById(jobPostingId: string): Promise<PublicJobPostingDto | null> {
+    const jobPosting = await this.prisma.jobPosting.findUnique({
+      where: { id: jobPostingId, deletedAt: null, status: JobPostingStatus.PUBLISHED },
+      include: {
+        department: { select: { id: true, name: true, description: true } },
+        locations: { include: locationInclude },
+      },
+    })
+
+    return jobPosting ? this.toPublicDto(jobPosting) : null
+  }
+
+  async findAll(
+    organizationId: string,
+    options?: {
+      status?: JobPostingStatus
+      departmentId?: string
+      limit?: number
+      offset?: number
+    }
+  ): Promise<{ data: JobPostingSummaryDto[]; total: number }> {
+    const where: Prisma.JobPostingWhereInput = {
+      organizationId,
+      deletedAt: null,
+      ...(options?.status && { status: options.status }),
+      ...(options?.departmentId && { departmentId: options.departmentId }),
+    }
+
+    const [jobPostings, total] = await Promise.all([
+      this.prisma.jobPosting.findMany({
+        where,
+        include: {
+          department: { select: { id: true, name: true, description: true } },
+          locations: { include: locationInclude },
+        },
+        orderBy: { createdAt: "desc" },
+        take: options?.limit,
+        skip: options?.offset,
+      }),
+      this.prisma.jobPosting.count({ where }),
+    ])
+
+    return {
+      data: jobPostings.map((jp) => this.toSummaryDto(jp)),
+      total,
+    }
+  }
+
+  async create(data: {
+    organizationId: string
+    title: string
+    description: string
+    departmentId?: string
+    internalNotes?: string
+    fixedFields?: object
+    fixedFieldsOrder?: string[]
+    customFields?: object[]
+    previewLayout?: string
+    fastTrack?: boolean
+    createdById: string
+    locations: { cityId?: number; countryId: number; isRemote?: boolean }[]
+  }): Promise<JobPostingDto> {
+    const jobPostingId = randomBytes(12).toString("hex")
+
+    const jobPosting = await this.prisma.jobPosting.create({
+      data: {
+        id: jobPostingId,
+        organizationId: data.organizationId,
+        title: data.title,
+        description: data.description,
+        departmentId: data.departmentId,
+        internalNotes: data.internalNotes,
+        fixedFields: data.fixedFields || {},
+        fixedFieldsOrder: data.fixedFieldsOrder || [],
+        customFields: data.customFields || [],
+        previewLayout:
+          data.previewLayout as unknown as Prisma.EnumPreviewLayoutFieldUpdateOperationsInput["set"],
+        fastTrack: data.fastTrack || false,
+        createdById: data.createdById,
+        locations: {
+          create: data.locations.map((loc) => ({
+            id: randomBytes(12).toString("hex"),
+            cityId: loc.cityId,
+            countryId: loc.countryId,
+            isRemote: loc.isRemote || false,
+          })),
+        },
+      },
+    })
+
+    return this.toDto(jobPosting)
+  }
+
+  async update(
+    jobPostingId: string,
+    data: {
+      title?: string
+      description?: string
+      departmentId?: string | null
+      internalNotes?: string | null
+      status?: JobPostingStatus
+      fixedFields?: Record<string, unknown>
+      fixedFieldsOrder?: string[]
+      customFields?: unknown[]
+      previewLayout?: PreviewLayout
+      fastTrack?: boolean
+      updatedById?: string
+    }
+  ): Promise<JobPostingDto> {
+    const updateInput: Prisma.JobPostingUncheckedUpdateInput = {
+      ...data,
+      fixedFields: data.fixedFields as Prisma.InputJsonValue,
+      fixedFieldsOrder: data.fixedFieldsOrder as Prisma.InputJsonValue,
+      customFields: data.customFields as Prisma.InputJsonValue,
+    }
+
+    const jobPosting = await this.prisma.jobPosting.update({
+      where: { id: jobPostingId },
+      data: updateInput,
+    })
+
+    return this.toDto(jobPosting)
+  }
+
+  async softDelete(jobPostingId: string): Promise<void> {
+    await this.prisma.jobPosting.update({
+      where: { id: jobPostingId },
+      data: { deletedAt: new Date() },
+    })
+  }
+
+  async addLocation(
+    jobPostingId: string,
+    data: { cityId?: number; countryId: number; isRemote?: boolean }
+  ): Promise<JobPostingLocationDto> {
+    const location = await this.prisma.jobPostingLocation.create({
+      data: {
+        id: randomBytes(12).toString("hex"),
+        jobPostingId,
+        cityId: data.cityId,
+        countryId: data.countryId,
+        isRemote: data.isRemote || false,
+      },
+      include: locationInclude,
+    })
+
+    return this.toLocationDto(location)
+  }
+
+  async removeLocation(locationId: string): Promise<void> {
+    await this.prisma.jobPostingLocation.delete({
+      where: { id: locationId },
+    })
+  }
+
+  async replaceLocations(
+    jobPostingId: string,
+    locations: { cityId?: number; countryId: number; isRemote?: boolean }[]
+  ): Promise<void> {
+    // Delete all existing locations
+    await this.prisma.jobPostingLocation.deleteMany({
+      where: { jobPostingId },
+    })
+
+    // Create new locations
+    if (locations.length > 0) {
+      await this.prisma.jobPostingLocation.createMany({
+        data: locations.map((loc) => ({
+          id: randomBytes(12).toString("hex"),
+          jobPostingId,
+          cityId: loc.cityId,
+          countryId: loc.countryId,
+          isRemote: loc.isRemote || false,
+        })),
+      })
+    }
+  }
+
+  async getLocationCount(jobPostingId: string): Promise<number> {
+    return this.prisma.jobPostingLocation.count({
+      where: { jobPostingId },
+    })
+  }
+
+  async getOrganizationId(jobPostingId: string): Promise<string | null> {
+    const jobPosting = await this.prisma.jobPosting.findUnique({
+      where: { id: jobPostingId },
+      select: { organizationId: true },
+    })
+
+    return jobPosting?.organizationId || null
+  }
+
+  async locationBelongsToJobPosting(locationId: string, jobPostingId: string): Promise<boolean> {
+    const location = await this.prisma.jobPostingLocation.findFirst({
+      where: { id: locationId, jobPostingId },
+    })
+
+    return !!location
+  }
+}

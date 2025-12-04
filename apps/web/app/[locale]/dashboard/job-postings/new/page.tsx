@@ -5,12 +5,16 @@ import { useParams, useRouter } from "next/navigation"
 
 import { arrayMove } from "@dnd-kit/sortable"
 
+import type { CreateJobPostingLocationDto } from "@crocova/types"
+
 import { JobPostingFormTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
 import { useCustomFieldsBuilder } from "@/hooks/use-custom-fields-builder"
+import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import {
   initialJobPostingFormState,
+  toCustomFieldDto,
   type FixedFieldKey,
   type JobPostingFormErrors,
   type JobPostingFormState,
@@ -92,6 +96,11 @@ export default function NewJobPostingPage() {
     }))
   }, [])
 
+  // Handler for locations change
+  const handleLocationsChange = useCallback((locations: CreateJobPostingLocationDto[]) => {
+    setFormState((prev) => ({ ...prev, locations }))
+  }, [])
+
   // Validation
   const validateForm = (): boolean => {
     const newErrors: JobPostingFormErrors = {}
@@ -135,24 +144,30 @@ export default function NewJobPostingPage() {
 
   // Submit handler
   const handleSubmit = async () => {
-    if (!validateForm()) return
+    if (!validateForm() || !currentOrganization) return
 
     setIsSubmitting(true)
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    try {
+      await apiClient.createJobPosting(currentOrganization.id, {
+        title: formState.title,
+        description: formState.description,
+        internalNotes: formState.internalNotes || undefined,
+        departmentId: formState.departmentId || undefined,
+        locations: formState.locations,
+        fixedFields: formState.fixedFields,
+        fixedFieldsOrder: formState.fixedFieldsOrder,
+        customFields: customFields.map((field, index) => toCustomFieldDto(field, index)),
+        previewLayout: formState.previewLayout === "classic" ? "CLASSIC" : "MODERN",
+        fastTrack: formState.fastTrack,
+      })
 
-    // Log the data that would be sent to the API
-    console.log("Creating job posting:", {
-      ...formState,
-      customFields: customFields.map((field, index) => ({
-        ...field,
-        order: index,
-      })),
-    })
-
-    // Navigate back to list
-    router.push(`/${locale}/dashboard/job-postings`)
+      // Navigate back to list
+      router.push(`/${locale}/dashboard/job-postings`)
+    } catch (error) {
+      console.error("Failed to create job posting:", error)
+      setIsSubmitting(false)
+    }
   }
 
   // Cancel handler
@@ -182,8 +197,8 @@ export default function NewJobPostingPage() {
       errors={errors}
       isSubmitting={isSubmitting}
       onTitleChange={(value) => updateFormField("title", value)}
-      onDepartmentChange={(value) => updateFormField("department", value)}
-      onLocationChange={(value) => updateFormField("location", value)}
+      onDepartmentChange={(value) => updateFormField("departmentId", value)}
+      onLocationsChange={handleLocationsChange}
       onDescriptionChange={(value) => updateFormField("description", value)}
       onInternalNotesChange={(value) => updateFormField("internalNotes", value)}
       onFixedFieldChange={handleFixedFieldChange}

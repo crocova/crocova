@@ -7,9 +7,12 @@ import { AppService } from "./app.service"
 import { AuthModule } from "./auth/auth.module"
 import configuration from "./config/configuration"
 import { validate } from "./config/env.validation"
+import { DepartmentsModule } from "./departments/departments.module"
 import { EmailModule } from "./email/email.module"
 import { HealthModule } from "./health/health.module"
 import { InvitationsModule } from "./invitations/invitations.module"
+import { JobPostingsModule } from "./job-postings/job-postings.module"
+import { LocationsModule } from "./locations/locations.module"
 import { OrganizationInvitationsModule } from "./organization-invitations/organization-invitations.module"
 import { OrganizationMembersModule } from "./organization-members/organization-members.module"
 import { OrganizationsModule } from "./organizations/organizations.module"
@@ -35,6 +38,9 @@ import { UsersModule } from "./users/users.module"
     OrganizationsModule,
     OrganizationMembersModule,
     OrganizationInvitationsModule,
+    DepartmentsModule,
+    JobPostingsModule,
+    LocationsModule,
     // Team management
     TeamsModule,
     TeamMembersModule,

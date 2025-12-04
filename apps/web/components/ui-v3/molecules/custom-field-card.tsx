@@ -26,7 +26,7 @@ import type {
   CustomFieldErrors,
   CustomFieldFormState,
   CustomFieldOptionFormState,
-} from "@/types/journey"
+} from "@/types/job-posting"
 
 import { FieldOptionsEditor } from "./field-options-editor"
 
@@ -44,6 +44,31 @@ const fieldTypeIcons: Record<CustomFieldType, React.ReactNode> = {
         strokeWidth={2}
         d="M4 6h16M4 10h16M4 14h16M4 18h10"
       />
+    </svg>
+  ),
+  NUMBER: (
+    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"
+      />
+    </svg>
+  ),
+  DATE: (
+    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+      />
+    </svg>
+  ),
+  CHECKBOX: (
+    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
     </svg>
   ),
   RADIO: (
@@ -93,6 +118,9 @@ export function CustomFieldCard({
   const fieldTypeLabels: Record<CustomFieldType, string> = {
     TEXT: t("journeys.fieldTypes.text"),
     TEXTAREA: t("journeys.fieldTypes.textarea"),
+    NUMBER: t("journeys.fieldTypes.number"),
+    DATE: t("journeys.fieldTypes.date"),
+    CHECKBOX: t("journeys.fieldTypes.checkbox"),
     RADIO: t("journeys.fieldTypes.radio"),
     DROPDOWN: t("journeys.fieldTypes.dropdown"),
   }

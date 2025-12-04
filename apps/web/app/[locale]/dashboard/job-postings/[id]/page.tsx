@@ -5,13 +5,16 @@ import { useParams, useRouter } from "next/navigation"
 
 import { arrayMove } from "@dnd-kit/sortable"
 
+import type { CreateJobPostingLocationDto } from "@crocova/types"
+
 import { JobPostingFormTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
 import { useCustomFieldsBuilder } from "@/hooks/use-custom-fields-builder"
+import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
-import { getMockJobPostingById } from "@/lib/mock-data/job-postings"
 import {
   initialJobPostingFormState,
+  toCustomFieldDto,
   toCustomFieldFormState,
   type FixedFieldKey,
   type JobPostingFormErrors,
@@ -52,43 +55,66 @@ export default function EditJobPostingPage() {
 
   // Load job posting data
   useEffect(() => {
-    if (!jobPostingId) return
+    if (!jobPostingId || !currentOrganization) return
 
-    setIsLoadingJobPosting(true)
+    async function fetchJobPosting() {
+      setIsLoadingJobPosting(true)
 
-    // Simulate API call
-    const timer = setTimeout(() => {
-      const jobPosting = getMockJobPostingById(jobPostingId)
+      try {
+        const jobPosting = await apiClient.getJobPosting(currentOrganization!.id, jobPostingId)
 
-      if (!jobPosting) {
+        // Set form state
+        const defaultFixedFields = {
+          name: { enabled: true, required: true },
+          email: { enabled: true, required: true },
+          cv: { enabled: true, required: true },
+          phone: { enabled: false, required: false },
+        }
+        const fixedFields = {
+          name: jobPosting.fixedFields?.name || defaultFixedFields.name,
+          email: jobPosting.fixedFields?.email || defaultFixedFields.email,
+          cv: jobPosting.fixedFields?.cv || defaultFixedFields.cv,
+          phone: jobPosting.fixedFields?.phone || defaultFixedFields.phone,
+        }
+
+        setFormState({
+          title: jobPosting.title,
+          description: jobPosting.description,
+          internalNotes: jobPosting.internalNotes || "",
+          status: jobPosting.status,
+          departmentId: jobPosting.department?.id || null,
+          departmentName: jobPosting.department?.name,
+          locations: jobPosting.locations.map((loc) => ({
+            countryId: loc.countryId,
+            cityId: loc.cityId ?? undefined,
+            isRemote: loc.isRemote ?? false,
+          })),
+          fixedFields,
+          fixedFieldsOrder: (jobPosting.fixedFieldsOrder || [
+            "name",
+            "email",
+            "cv",
+            "phone",
+          ]) as FixedFieldKey[],
+          customFields: [], // Managed separately
+          previewLayout: jobPosting.previewLayout === "MODERN" ? "modern" : "classic",
+          fastTrack: jobPosting.fastTrack || false,
+        })
+
+        // Set custom fields
+        if (jobPosting.customFields) {
+          setFields(jobPosting.customFields.map(toCustomFieldFormState))
+        }
+
+        setIsLoadingJobPosting(false)
+      } catch {
         setNotFound(true)
         setIsLoadingJobPosting(false)
-        return
       }
+    }
 
-      // Set form state
-      setFormState({
-        title: jobPosting.title,
-        description: jobPosting.description,
-        internalNotes: jobPosting.internalNotes || "",
-        status: jobPosting.status,
-        department: jobPosting.department || "",
-        location: jobPosting.location || "",
-        fixedFields: jobPosting.fixedFields,
-        fixedFieldsOrder: jobPosting.fixedFieldsOrder || ["name", "email", "cv", "phone"],
-        customFields: [], // Managed separately
-        previewLayout: jobPosting.previewLayout || "classic",
-        fastTrack: jobPosting.fastTrack || false,
-      })
-
-      // Set custom fields
-      setFields(jobPosting.customFields.map(toCustomFieldFormState))
-
-      setIsLoadingJobPosting(false)
-    }, 500)
-
-    return () => clearTimeout(timer)
-  }, [jobPostingId, setFields])
+    fetchJobPosting()
+  }, [jobPostingId, currentOrganization, setFields])
 
   // Field update helpers
   const updateFormField = useCallback(
@@ -140,6 +166,11 @@ export default function EditJobPostingPage() {
     }))
   }, [])
 
+  // Handler for locations change
+  const handleLocationsChange = useCallback((locations: CreateJobPostingLocationDto[]) => {
+    setFormState((prev) => ({ ...prev, locations }))
+  }, [])
+
   // Validation
   const validateForm = (): boolean => {
     const newErrors: JobPostingFormErrors = {}
@@ -183,25 +214,30 @@ export default function EditJobPostingPage() {
 
   // Submit handler
   const handleSubmit = async () => {
-    if (!validateForm()) return
+    if (!validateForm() || !currentOrganization) return
 
     setIsSubmitting(true)
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    try {
+      await apiClient.updateJobPosting(currentOrganization.id, jobPostingId, {
+        title: formState.title,
+        description: formState.description,
+        internalNotes: formState.internalNotes || undefined,
+        departmentId: formState.departmentId || undefined,
+        locations: formState.locations,
+        fixedFields: formState.fixedFields,
+        fixedFieldsOrder: formState.fixedFieldsOrder,
+        customFields: customFields.map((field, index) => toCustomFieldDto(field, index)),
+        previewLayout: formState.previewLayout === "classic" ? "CLASSIC" : "MODERN",
+        fastTrack: formState.fastTrack,
+      })
 
-    // Log the data that would be sent to the API
-    console.log("Updating job posting:", {
-      id: jobPostingId,
-      ...formState,
-      customFields: customFields.map((field, index) => ({
-        ...field,
-        order: index,
-      })),
-    })
-
-    // Navigate back to list
-    router.push(`/${locale}/dashboard/job-postings`)
+      // Navigate back to list
+      router.push(`/${locale}/dashboard/job-postings`)
+    } catch (error) {
+      console.error("Failed to update job posting:", error)
+      setIsSubmitting(false)
+    }
   }
 
   // Cancel handler
@@ -264,8 +300,8 @@ export default function EditJobPostingPage() {
       errors={errors}
       isSubmitting={isSubmitting}
       onTitleChange={(value) => updateFormField("title", value)}
-      onDepartmentChange={(value) => updateFormField("department", value)}
-      onLocationChange={(value) => updateFormField("location", value)}
+      onDepartmentChange={(value) => updateFormField("departmentId", value)}
+      onLocationsChange={handleLocationsChange}
       onDescriptionChange={(value) => updateFormField("description", value)}
       onInternalNotesChange={(value) => updateFormField("internalNotes", value)}
       onFixedFieldChange={handleFixedFieldChange}

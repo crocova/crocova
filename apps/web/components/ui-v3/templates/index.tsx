@@ -4,11 +4,9 @@ export { InvitationsTemplate } from "./invitations-template"
 export { MembersTemplate } from "./members-template"
 export { TeamsTemplate } from "./teams-template"
 export { SettingsTemplate } from "./settings-template"
-export { JourneysListTemplate } from "./journeys-list-template"
-export type { SortColumn, SortDirection } from "./journeys-list-template"
-export type { ViewMode } from "../molecules/view-toggle"
-export { JourneyFormTemplate } from "./journey-form-template"
 export { JobPostingsListTemplate } from "./job-postings-list-template"
+export type { SortColumn, SortDirection } from "./job-postings-list-template"
+export type { ViewMode } from "../molecules/view-toggle"
 export { JobPostingFormTemplate } from "./job-posting-form-template"
 
 // Public pages

@@ -27,10 +27,35 @@
     "actions": "Acciones",
     "viewMode": "Modo de vista",
     "close": "Cerrar",
-    "unknown": "Desconocido"
+    "unknown": "Desconocido",
+    "add": "Agregar",
+    "remote": "Remoto",
+    "optional": "opcional",
+    "noResults": "No se encontraron resultados"
+  },
+  "combobox": {
+    "clearSelection": "Borrar selección",
+    "searching": "Buscando..."
   },
   "modal": {
     "close": "Cerrar modal"
+  },
+  "departments": {
+    "addNew": "Agregar nuevo departamento",
+    "create": "Crear Departamento",
+    "createSubtitle": "Agregar un nuevo departamento a tu organizacion",
+    "name": "Nombre del Departamento",
+    "namePlaceholder": "ej. Ingenieria",
+    "description": "Descripcion",
+    "descriptionPlaceholder": "Que hace este departamento?",
+    "creating": "Creando...",
+    "createError": "Error al crear departamento",
+    "validation": {
+      "nameRequired": "El nombre del departamento es requerido",
+      "nameTooShort": "El nombre debe tener al menos 2 caracteres",
+      "nameTooLong": "El nombre debe tener menos de 100 caracteres",
+      "descriptionTooLong": "La descripcion debe tener menos de 500 caracteres"
+    }
   },
   "browserFrame": {
     "closeWindow": "Cerrar ventana",
@@ -310,6 +335,17 @@
       "departmentPlaceholder": "ej. Ingeniería",
       "location": "Ubicación",
       "locationPlaceholder": "ej. Remoto, Ciudad de México",
+      "locations": "Ubicaciones",
+      "locationsDescription": "Agrega una o más ubicaciones de trabajo para este puesto",
+      "addLocation": "Agregar Ubicación",
+      "country": "País",
+      "selectCountry": "Selecciona un país",
+      "city": "Ciudad",
+      "selectCity": "Selecciona una ciudad",
+      "selectCountryFirst": "Selecciona un país primero",
+      "remotePosition": "Posición remota",
+      "remote": "Remoto",
+      "unknownLocation": "Ubicación desconocida",
       "status": "Estado",
       "description": "Descripción del Puesto",
       "descriptionSubtitle": "Describe el rol, responsabilidades y requisitos. Esto será visible para todos los solicitantes.",
@@ -379,7 +415,10 @@
       "text": "Texto Corto",
       "textarea": "Texto Largo",
       "radio": "Opción Única",
-      "dropdown": "Desplegable"
+      "dropdown": "Desplegable",
+      "number": "Número",
+      "date": "Fecha",
+      "checkbox": "Casilla de Verificación"
     },
     "status": {
       "draft": "Borrador",
@@ -484,6 +523,21 @@
       "departmentPlaceholder": "ej. Ingeniería",
       "location": "Ubicación",
       "locationPlaceholder": "ej. Remoto, Ciudad de México",
+      "locations": "Ubicaciones",
+      "locationsDescription": "Agrega una o más ubicaciones de trabajo para este puesto",
+      "addLocation": "Agregar Ubicación",
+      "country": "País",
+      "selectCountry": "Selecciona un país",
+      "city": "Ciudad",
+      "selectCity": "Selecciona una ciudad",
+      "selectCountryFirst": "Selecciona un país primero",
+      "remotePosition": "Posición remota",
+      "remote": "Remoto",
+      "unknownLocation": "Ubicación desconocida",
+      "searchCity": "Buscar una ciudad...",
+      "noCitiesFound": "No se encontraron ciudades",
+      "typeToSearch": "Escribe para buscar ciudades...",
+      "entireCountry": "Dejar vacío para todo el país",
       "status": "Estado",
       "description": "Descripción del Puesto",
       "descriptionSubtitle": "Describe el rol, responsabilidades y requisitos. Esto será visible para todos los solicitantes.",
@@ -553,7 +607,10 @@
       "text": "Texto Corto",
       "textarea": "Texto Largo",
       "radio": "Opción Única",
-      "dropdown": "Desplegable"
+      "dropdown": "Desplegable",
+      "number": "Número",
+      "date": "Fecha",
+      "checkbox": "Casilla de Verificación"
     },
     "status": {
       "draft": "Borrador",

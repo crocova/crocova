@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react"
 import { notFound, useParams } from "next/navigation"
 
-import type { JourneyWithDetailsDto } from "@crocova/types"
+import type { PublicJobPostingDto } from "@crocova/types"
 
 import { ClassicJobPage, ModernJobPage } from "@/components/ui-v3/pages"
+import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
-import { getMockJourneyById } from "@/lib/mock-data/journeys"
-import { toCustomFieldFormState, type JobPageProps } from "@/types/journey"
+import { toCustomFieldFormState, type FixedFieldKey, type JobPageProps } from "@/types/job-posting"
 
 /**
  * Public Job Posting Page
@@ -22,36 +22,26 @@ export default function JobPage() {
   const id = params.id as string
   const t = useTranslations()
 
-  const [journey, setJourney] = useState<JourneyWithDetailsDto | null>(null)
+  const [jobPosting, setJobPosting] = useState<PublicJobPostingDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
 
-  // Fetch journey data
+  // Fetch job posting data
   useEffect(() => {
-    /**
-     * TODO: MOCK DATA - Replace with real API call before production
-     *
-     * This currently uses mock data from @/lib/mock-data/journeys.
-     * Replace with: GET /api/journeys/{id}
-     *
-     * The API should return a JourneyWithDetailsDto or 404 if not found.
-     */
-    const journeyData = getMockJourneyById(id)
-
-    if (!journeyData) {
-      setIsLoading(false)
-      return
+    const fetchJobPosting = async () => {
+      try {
+        const data = await apiClient.getPublicJobPosting(id)
+        setJobPosting(data)
+      } catch {
+        // Job posting not found or not published
+        setJobPosting(null)
+      } finally {
+        setIsLoading(false)
+      }
     }
 
-    // Only show published journeys
-    if (journeyData.status !== "PUBLISHED") {
-      setIsLoading(false)
-      return
-    }
-
-    setJourney(journeyData)
-    setIsLoading(false)
+    fetchJobPosting()
   }, [id])
 
   // Form submission handler
@@ -87,7 +77,7 @@ export default function JobPage() {
   }
 
   // Not found state
-  if (!journey) {
+  if (!jobPosting) {
     notFound()
   }
 
@@ -116,7 +106,7 @@ export default function JobPage() {
             {t("journeys.application.submitted")}
           </h1>
           <p className="mb-6 text-gray-600">
-            {t("journeys.application.thankYou", { jobTitle: journey.title })}
+            {t("journeys.application.thankYou", { jobTitle: jobPosting.title })}
           </p>
           <a
             href="/"
@@ -157,32 +147,48 @@ export default function JobPage() {
     </div>
   ) : null
 
-  // Convert journey to page props
+  // Default fixed fields configuration
+  const defaultFixedFields = {
+    name: { enabled: true, required: true },
+    email: { enabled: true, required: true },
+    cv: { enabled: true, required: true },
+    phone: { enabled: false, required: false },
+  }
+
+  // Convert job posting to page props
   const pageProps: JobPageProps = {
-    title: journey.title,
-    description: journey.description,
-    department: journey.department,
-    location: journey.location,
-    fixedFields: journey.fixedFields,
-    fixedFieldsOrder: journey.fixedFieldsOrder || ["name", "email", "cv", "phone"],
-    customFields: journey.customFields.map(toCustomFieldFormState),
-    fastTrack: journey.fastTrack || false,
+    title: jobPosting.title,
+    description: jobPosting.description,
+    departmentName: jobPosting.departmentName ?? undefined,
+    locations: jobPosting.locations,
+    fixedFields: {
+      name: jobPosting.fixedFields?.name || defaultFixedFields.name,
+      email: jobPosting.fixedFields?.email || defaultFixedFields.email,
+      cv: jobPosting.fixedFields?.cv || defaultFixedFields.cv,
+      phone: jobPosting.fixedFields?.phone || defaultFixedFields.phone,
+    },
+    fixedFieldsOrder: (jobPosting.fixedFieldsOrder || [
+      "name",
+      "email",
+      "cv",
+      "phone",
+    ]) as FixedFieldKey[],
+    customFields: jobPosting.customFields.map(toCustomFieldFormState),
+    fastTrack: false, // Not exposed in public API for security
     mode: "live",
     onSubmit: handleSubmit,
   }
 
-  const layout = journey.previewLayout || "classic"
+  // PreviewLayout from API is uppercase enum (CLASSIC, MODERN)
+  // Cast to string for comparison since enum type doesn't match string literal
+  const isModernLayout = (jobPosting.previewLayout as string) === "MODERN"
 
   return (
     <div className="min-h-screen bg-gray-50">
       {SubmittingOverlay}
       <div className="mx-auto max-w-4xl px-4 py-8">
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-          {layout === "modern" ? (
-            <ModernJobPage {...pageProps} />
-          ) : (
-            <ClassicJobPage {...pageProps} />
-          )}
+          {isModernLayout ? <ModernJobPage {...pageProps} /> : <ClassicJobPage {...pageProps} />}
         </div>
       </div>
     </div>

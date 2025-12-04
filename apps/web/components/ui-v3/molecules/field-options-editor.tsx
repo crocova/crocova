@@ -22,7 +22,7 @@ import { DragHandleIcon, PlusIcon, TrashIcon } from "@/components/ui-v3/atoms/ic
 import { Input } from "@/components/ui-v3/atoms/input"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { CustomFieldOptionFormState } from "@/types/journey"
+import type { CustomFieldOptionFormState } from "@/types/job-posting"
 
 interface SortableOptionProps {
   option: CustomFieldOptionFormState

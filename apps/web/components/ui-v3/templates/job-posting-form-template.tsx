@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import type { CustomFieldType } from "@crocova/types"
+import type { CreateJobPostingLocationDto, CustomFieldType } from "@crocova/types"
 
 import { usePreviewWindow } from "@/hooks/usePreviewWindow"
 import { useResizablePanel } from "@/hooks/useResizablePanel"
@@ -49,8 +49,8 @@ interface JobPostingFormTemplateProps {
 
   // Form handlers - Basic Info
   onTitleChange: (title: string) => void
-  onDepartmentChange: (department: string) => void
-  onLocationChange: (location: string) => void
+  onDepartmentChange: (departmentId: string | null) => void
+  onLocationsChange: (locations: CreateJobPostingLocationDto[]) => void
 
   // Form handlers - Description
   onDescriptionChange: (description: string) => void
@@ -104,7 +104,7 @@ export function JobPostingFormTemplate({
   isSubmitting,
   onTitleChange,
   onDepartmentChange,
-  onLocationChange,
+  onLocationsChange,
   onDescriptionChange,
   onInternalNotesChange,
   onFixedFieldChange,
@@ -341,11 +341,11 @@ export function JobPostingFormTemplate({
                   <div data-section="basic-info">
                     <BasicInfoSection
                       title={formState.title}
-                      department={formState.department}
-                      location={formState.location}
+                      departmentId={formState.departmentId}
+                      locations={formState.locations}
                       onTitleChange={onTitleChange}
                       onDepartmentChange={onDepartmentChange}
-                      onLocationChange={onLocationChange}
+                      onLocationsChange={onLocationsChange}
                       errors={{ title: errors.title }}
                     />
                   </div>

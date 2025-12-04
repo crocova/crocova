@@ -26,6 +26,9 @@ const ALLOWED_IMPORTS = [
   "MemberStatus",
   "AuthEventAction",
   "OrganizationEventAction",
+  "JobPostingStatus",
+  "JobPostingEventAction",
+  "PreviewLayout",
 ]
 
 const BLOCKED_METHODS = ["$transaction", "$queryRaw", "$executeRaw", "$connect", "$disconnect"]

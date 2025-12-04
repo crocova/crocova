@@ -1,11 +1,10 @@
 "use client"
 
-import type { JourneyStatus, JourneyWithDetailsDto } from "@crocova/types"
+import type { JobPostingStatus, JobPostingSummaryDto } from "@crocova/types"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-import { Avatar } from "../atoms/avatar"
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
@@ -13,7 +12,7 @@ import { BriefcaseIcon, EditIcon, TrashIcon } from "../atoms/icons"
 import { CardContainer } from "./card-container"
 
 interface JobPostingCardProps {
-  jobPosting: JourneyWithDetailsDto
+  jobPosting: JobPostingSummaryDto
   onEdit: () => void
   onDelete: () => void
   canManage: boolean
@@ -23,7 +22,7 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
   const t = useTranslations()
 
   const statusConfig: Record<
-    JourneyStatus,
+    JobPostingStatus,
     { label: string; variant: "success" | "warning" | "error" | "info" | "neutral" }
   > = {
     DRAFT: { label: t("jobPostings.status.draft"), variant: "warning" },
@@ -31,7 +30,7 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
     CLOSED: { label: t("jobPostings.status.closed"), variant: "neutral" },
   }
 
-  const formatDate = (date: string) => {
+  const formatDate = (date: string | Date) => {
     return new Date(date).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
@@ -39,7 +38,22 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
     })
   }
 
+  // Format locations as a string
+  const getLocationsDisplay = () => {
+    if (!jobPosting.locations || jobPosting.locations.length === 0) return null
+    return jobPosting.locations
+      .map((loc) => {
+        const parts: string[] = []
+        if (loc.cityName) parts.push(loc.cityName)
+        if (loc.countryName) parts.push(loc.countryName)
+        if (loc.isRemote) parts.push(t("jobPostings.form.remote"))
+        return parts.join(", ")
+      })
+      .join(" | ")
+  }
+
   const status = statusConfig[jobPosting.status]
+  const locationsDisplay = getLocationsDisplay()
 
   return (
     <CardContainer
@@ -88,39 +102,21 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
           <Heading level={3} size="md" className="transition-colors group-hover:text-purple-700">
             {jobPosting.title}
           </Heading>
-          <div className="mt-1 flex items-center gap-2 text-sm text-gray-500">
-            {jobPosting.department && <span>{jobPosting.department}</span>}
-            {jobPosting.department && jobPosting.location && <span>•</span>}
-            {jobPosting.location && <span>{jobPosting.location}</span>}
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+            {jobPosting.department && <span>{jobPosting.department.name}</span>}
+            {jobPosting.department && locationsDisplay && <span>•</span>}
+            {locationsDisplay && <span className="truncate">{locationsDisplay}</span>}
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="flex items-center justify-between border-t border-gray-100 pt-4">
-          <div className="flex items-center gap-2">
-            {jobPosting.createdBy && (
-              <>
-                <Avatar
-                  src={undefined}
-                  fallback={jobPosting.createdBy.name?.[0] || jobPosting.createdBy.email[0]}
-                  size="sm"
-                />
-                <span className="text-sm text-gray-600">
-                  {jobPosting.createdBy.name || jobPosting.createdBy.email}
-                </span>
-              </>
-            )}
-          </div>
-          <div className="text-right">
-            <p className="text-xs text-gray-500">{t("jobPostings.applicants")}</p>
-            <p className="text-sm font-semibold text-gray-900">{jobPosting.applicantCount}</p>
-          </div>
-        </div>
+        {/* Divider */}
+        <div className="border-t border-gray-100 pt-4" />
 
         {/* Footer */}
         <div className="text-xs text-gray-400">
           {t("jobPostings.created")} {formatDate(jobPosting.createdAt)}
-          {jobPosting.updatedAt !== jobPosting.createdAt && (
+          {new Date(jobPosting.updatedAt).getTime() !==
+            new Date(jobPosting.createdAt).getTime() && (
             <span>
               {" "}
               • {t("jobPostings.form.updated")} {formatDate(jobPosting.updatedAt)}

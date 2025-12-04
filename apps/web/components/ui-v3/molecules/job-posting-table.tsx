@@ -1,6 +1,6 @@
 "use client"
 
-import type { JourneyStatus, JourneyWithDetailsDto } from "@crocova/types"
+import type { JobPostingStatus, JobPostingSummaryDto } from "@crocova/types"
 
 import { useTranslations } from "@/lib/i18n"
 
@@ -10,19 +10,13 @@ import { ChevronIcon, EditIcon, TrashIcon } from "../atoms/icons"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../atoms/table"
 import { CardContainer } from "./card-container"
 
-export type SortColumn =
-  | "title"
-  | "status"
-  | "department"
-  | "location"
-  | "applicantCount"
-  | "createdAt"
+export type SortColumn = "title" | "status" | "department" | "locations" | "createdAt"
 export type SortDirection = "asc" | "desc"
 
 interface JobPostingTableProps {
-  jobPostings: JourneyWithDetailsDto[]
+  jobPostings: JobPostingSummaryDto[]
   onEdit: (jobPostingId: string) => void
-  onDelete: (jobPosting: JourneyWithDetailsDto) => void
+  onDelete: (jobPosting: JobPostingSummaryDto) => void
   canManage: boolean
   sortColumn: SortColumn | null
   sortDirection: SortDirection
@@ -41,7 +35,7 @@ export function JobPostingTable({
   const t = useTranslations()
 
   const statusConfig: Record<
-    JourneyStatus,
+    JobPostingStatus,
     { label: string; variant: "success" | "warning" | "error" | "info" | "neutral" }
   > = {
     DRAFT: { label: t("jobPostings.status.draft"), variant: "warning" },
@@ -49,12 +43,25 @@ export function JobPostingTable({
     CLOSED: { label: t("jobPostings.status.closed"), variant: "neutral" },
   }
 
-  const formatDate = (date: string) => {
+  const formatDate = (date: string | Date) => {
     return new Date(date).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
     })
+  }
+
+  const getLocationsDisplay = (jobPosting: JobPostingSummaryDto) => {
+    if (!jobPosting.locations || jobPosting.locations.length === 0) return "-"
+    return jobPosting.locations
+      .map((loc) => {
+        const parts: string[] = []
+        if (loc.cityName) parts.push(loc.cityName)
+        if (loc.countryName) parts.push(loc.countryName)
+        if (loc.isRemote) parts.push(t("jobPostings.form.remote"))
+        return parts.join(", ")
+      })
+      .join(" | ")
   }
 
   return (
@@ -98,23 +105,11 @@ export function JobPostingTable({
               </TableHead>
               <TableHead
                 className="cursor-pointer select-none hover:bg-gray-50"
-                onClick={() => onSort("location")}
+                onClick={() => onSort("locations")}
               >
                 <div className="flex items-center gap-1">
                   {t("jobPostings.table.location")}
-                  {sortColumn === "location" && (
-                    <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
-                  )}
-                </div>
-              </TableHead>
-              <TableHead
-                align="center"
-                className="cursor-pointer select-none hover:bg-gray-50"
-                onClick={() => onSort("applicantCount")}
-              >
-                <div className="flex items-center justify-center gap-1">
-                  {t("jobPostings.applicants")}
-                  {sortColumn === "applicantCount" && (
+                  {sortColumn === "locations" && (
                     <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
                   )}
                 </div>
@@ -151,13 +146,10 @@ export function JobPostingTable({
                     <Badge variant={status.variant}>{status.label}</Badge>
                   </TableCell>
                   <TableCell className="text-sm text-gray-500">
-                    {jobPosting.department || "-"}
+                    {jobPosting.department?.name || "-"}
                   </TableCell>
-                  <TableCell className="text-sm text-gray-500">
-                    {jobPosting.location || "-"}
-                  </TableCell>
-                  <TableCell align="center">
-                    <span className="font-semibold text-gray-900">{jobPosting.applicantCount}</span>
+                  <TableCell className="max-w-[200px] truncate text-sm text-gray-500">
+                    {getLocationsDisplay(jobPosting)}
                   </TableCell>
                   <TableCell className="text-sm text-gray-500">
                     {formatDate(jobPosting.createdAt)}

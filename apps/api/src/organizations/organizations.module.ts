@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common"
 
+import { DepartmentsRepository } from "../departments/repositories/departments.repository"
 import { OrganizationsController } from "./controllers/organizations.controller"
 import { OrganizationEventsRepository } from "./repositories/organization-events.repository"
 import { OrganizationsRepository } from "./repositories/organizations.repository"
@@ -13,6 +14,7 @@ import { OrganizationsService } from "./services/organizations.service"
     OrganizationEventsService,
     OrganizationsRepository,
     OrganizationEventsRepository,
+    DepartmentsRepository,
   ],
   exports: [OrganizationsService, OrganizationEventsService],
 })

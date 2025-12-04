@@ -2,7 +2,7 @@
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { CustomFieldFormState, FixedFieldKey, JobPageProps } from "@/types/journey"
+import type { CustomFieldFormState, FixedFieldKey, JobPageProps } from "@/types/job-posting"
 
 import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
@@ -18,8 +18,8 @@ import { Label } from "../atoms/label"
 export function ClassicJobPage({
   title,
   description,
-  department,
-  location,
+  departmentName,
+  locations,
   fixedFields,
   fixedFieldsOrder,
   customFields,
@@ -46,7 +46,7 @@ export function ClassicJobPage({
       <div className="mx-auto max-w-2xl">
         {/* Job Header - syncs with basic-info form section */}
         <div data-section="basic-info">
-          <JobHeader title={title} department={department} location={location} />
+          <JobHeader title={title} departmentName={departmentName} locations={locations} />
         </div>
 
         {/* Job Description - syncs with description form section */}
@@ -85,12 +85,27 @@ export function ClassicJobPage({
 
 interface JobHeaderProps {
   title: string
-  department?: string
-  location?: string
+  departmentName?: string | null
+  locations?: { cityName?: string | null; countryName?: string | null; isRemote?: boolean }[]
 }
 
-function JobHeader({ title, department, location }: JobHeaderProps) {
+function JobHeader({ title, departmentName, locations }: JobHeaderProps) {
   const t = useTranslations()
+
+  // Format locations for display
+  const formatLocations = () => {
+    if (!locations || locations.length === 0) return null
+    return locations
+      .map((loc) => {
+        if (loc.isRemote) return t("common.remote")
+        const parts = [loc.cityName, loc.countryName].filter(Boolean)
+        return parts.length > 0 ? parts.join(", ") : null
+      })
+      .filter(Boolean)
+      .join(" • ")
+  }
+
+  const locationDisplay = formatLocations()
 
   return (
     <div className="px-6 pt-8 pb-6">
@@ -102,14 +117,14 @@ function JobHeader({ title, department, location }: JobHeaderProps) {
       </div>
 
       {/* Job Title */}
-      <Heading level={1} size="lg" className="mb-2 text-gray-900">
+      <Heading level={1} size="2xl" className="mb-2 text-gray-900">
         {title || <span className="text-gray-300">{t("journeys.preview.jobTitle")}</span>}
       </Heading>
 
       {/* Meta Info */}
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        {department && (
-          <span className="inline-flex items-center gap-1.5 text-gray-600">
+        {departmentName && (
+          <span className="inline-flex items-center gap-1.5 font-medium text-gray-700">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
@@ -118,11 +133,11 @@ function JobHeader({ title, department, location }: JobHeaderProps) {
                 d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
               />
             </svg>
-            {department}
+            {departmentName}
           </span>
         )}
-        {location && (
-          <span className="inline-flex items-center gap-1.5 text-gray-600">
+        {locationDisplay && (
+          <span className="inline-flex items-center gap-1.5 font-medium text-gray-700">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
@@ -137,7 +152,7 @@ function JobHeader({ title, department, location }: JobHeaderProps) {
                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
               />
             </svg>
-            {location}
+            {locationDisplay}
           </span>
         )}
       </div>

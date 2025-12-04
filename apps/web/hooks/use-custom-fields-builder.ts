@@ -2,7 +2,7 @@ import { useCallback, useReducer } from "react"
 
 import type { CustomFieldType } from "@crocova/types"
 
-import type { CustomFieldFormState, CustomFieldOptionFormState } from "@/types/journey"
+import type { CustomFieldFormState, CustomFieldOptionFormState } from "@/types/job-posting"
 
 // Action types
 type CustomFieldAction =

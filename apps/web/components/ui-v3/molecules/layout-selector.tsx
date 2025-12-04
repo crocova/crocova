@@ -2,7 +2,7 @@
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { PreviewLayout } from "@/types/journey"
+import type { PreviewLayout } from "@/types/job-posting"
 
 import { Button } from "../atoms/button"
 import { CheckIcon } from "../atoms/icons"

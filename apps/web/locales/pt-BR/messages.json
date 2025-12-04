@@ -27,10 +27,35 @@
     "actions": "Ações",
     "viewMode": "Modo de visualização",
     "close": "Fechar",
-    "unknown": "Desconhecido"
+    "unknown": "Desconhecido",
+    "add": "Adicionar",
+    "remote": "Remoto",
+    "optional": "opcional",
+    "noResults": "Nenhum resultado encontrado"
+  },
+  "combobox": {
+    "clearSelection": "Limpar seleção",
+    "searching": "Buscando..."
   },
   "modal": {
     "close": "Fechar modal"
+  },
+  "departments": {
+    "addNew": "Adicionar novo departamento",
+    "create": "Criar Departamento",
+    "createSubtitle": "Adicionar um novo departamento a sua organizacao",
+    "name": "Nome do Departamento",
+    "namePlaceholder": "ex. Engenharia",
+    "description": "Descricao",
+    "descriptionPlaceholder": "O que este departamento faz?",
+    "creating": "Criando...",
+    "createError": "Falha ao criar departamento",
+    "validation": {
+      "nameRequired": "O nome do departamento e obrigatorio",
+      "nameTooShort": "O nome deve ter pelo menos 2 caracteres",
+      "nameTooLong": "O nome deve ter menos de 100 caracteres",
+      "descriptionTooLong": "A descricao deve ter menos de 500 caracteres"
+    }
   },
   "browserFrame": {
     "closeWindow": "Fechar janela",
@@ -379,7 +404,10 @@
       "text": "Texto Curto",
       "textarea": "Texto Longo",
       "radio": "Escolha Única",
-      "dropdown": "Lista Suspensa"
+      "dropdown": "Lista Suspensa",
+      "number": "Número",
+      "date": "Data",
+      "checkbox": "Caixa de Seleção"
     },
     "status": {
       "draft": "Rascunho",
@@ -542,6 +570,21 @@
       "layoutClassicDescription": "Layout centralizado de coluna única com cabeçalho",
       "layoutModern": "Moderno",
       "layoutModernDescription": "Layout de duas colunas com navegação lateral",
+      "locations": "Localizações",
+      "locationsDescription": "Adicione um ou mais locais de trabalho para esta vaga",
+      "addLocation": "Adicionar Localização",
+      "country": "País",
+      "selectCountry": "Selecione um país",
+      "city": "Cidade",
+      "selectCity": "Selecione uma cidade",
+      "selectCountryFirst": "Selecione um país primeiro",
+      "remotePosition": "Posição remota",
+      "remote": "Remoto",
+      "unknownLocation": "Localização desconhecida",
+      "searchCity": "Buscar uma cidade...",
+      "noCitiesFound": "Nenhuma cidade encontrada",
+      "typeToSearch": "Digite para buscar cidades...",
+      "entireCountry": "Deixar vazio para todo o país",
       "validation": {
         "titleRequired": "O título da vaga é obrigatório",
         "descriptionRequired": "A descrição da vaga é obrigatória",
@@ -553,7 +596,10 @@
       "text": "Texto Curto",
       "textarea": "Texto Longo",
       "radio": "Escolha Única",
-      "dropdown": "Lista Suspensa"
+      "dropdown": "Lista Suspensa",
+      "number": "Número",
+      "date": "Data",
+      "checkbox": "Caixa de Seleção"
     },
     "status": {
       "draft": "Rascunho",

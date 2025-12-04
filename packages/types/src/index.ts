@@ -1,4 +1,24 @@
 // ==============================================
+// Job Posting Enums (re-exported from Prisma via API)
+// ==============================================
+
+// Import for local use, then re-export
+import { JobPostingEventAction, JobPostingStatus, PreviewLayout } from "@crocova/api/types"
+// Job Posting DTOs - Import JobPostingSummaryDto for local use
+
+// ==============================================
+// Shared Form Types (used by frontend components)
+// ==============================================
+
+// Import and re-export CustomField types from API
+import type {
+  CustomFieldType as ApiCustomFieldType,
+  CustomFieldDto,
+  CustomFieldOptionDto,
+  JobPostingSummaryDto,
+} from "@crocova/api/types"
+
+// ==============================================
 // Enums (must match Prisma schema exactly)
 // ==============================================
 
@@ -57,22 +77,9 @@ export enum TeamRole {
   MEMBER = "MEMBER",
 }
 
-// ==============================================
-// Journey Enums
-// ==============================================
+export { JobPostingStatus, PreviewLayout, JobPostingEventAction }
 
-export enum JourneyStatus {
-  DRAFT = "DRAFT",
-  PUBLISHED = "PUBLISHED",
-  CLOSED = "CLOSED",
-}
-
-export enum CustomFieldType {
-  TEXT = "TEXT",
-  TEXTAREA = "TEXTAREA",
-  RADIO = "RADIO",
-  DROPDOWN = "DROPDOWN",
-}
+// CustomFieldType, CustomFieldOptionDto, and CustomFieldDto are re-exported below
 
 // ==============================================
 // Re-export DTO types from API (type-only, no runtime)
@@ -164,9 +171,52 @@ export type {
   CreateOrganizationWithOwnerResponseDto,
 } from "@crocova/api/types"
 
+// Department DTOs
+export type {
+  DepartmentDto,
+  DepartmentWithCountDto,
+  CreateDepartmentDto,
+  UpdateDepartmentDto,
+} from "@crocova/api/types"
+
+export type { JobPostingSummaryDto }
+
+export type {
+  JobPostingDto,
+  JobPostingWithDetailsDto,
+  PublicJobPostingDto,
+  JobPostingLocationDto,
+  FixedFieldConfigDto,
+  CustomFieldDto as JobPostingCustomFieldDto,
+  CreateJobPostingDto,
+  CreateJobPostingLocationDto,
+  FixedFieldConfigInputDto,
+  CustomFieldInputDto,
+  UpdateJobPostingDto,
+  AddLocationDto,
+  JobPostingEventDto,
+} from "@crocova/api/types"
+
+// Location DTOs
+export type { CountryDto, CityDto } from "@crocova/api/types"
+
 // ==============================================
 // Frontend-specific types
 // ==============================================
+
+/** Query parameters for listing job postings */
+export interface GetJobPostingsQueryDto {
+  status?: JobPostingStatus
+  departmentId?: string
+  limit?: number
+  offset?: number
+}
+
+/** Response DTO for paginated job postings list */
+export interface JobPostingsListResponseDto {
+  data: JobPostingSummaryDto[]
+  total: number
+}
 
 export interface ApiError {
   statusCode: number
@@ -182,88 +232,13 @@ export interface OAuthProfile {
   picture?: string
 }
 
-// ==============================================
-// Journey DTOs (Frontend-first, backend will match later)
-// ==============================================
+export type { CustomFieldDto, CustomFieldOptionDto }
+export type CustomFieldType = ApiCustomFieldType
 
-export interface CustomFieldOptionDto {
-  id: string
-  label: string
-  value: string
-  order: number
-}
-
-export interface CustomFieldDto {
-  id: string
-  type: CustomFieldType
-  label: string
-  placeholder?: string
-  required: boolean
-  order: number
-  options?: CustomFieldOptionDto[]
-}
-
+// Fixed field configuration for application forms
 export interface FixedFieldConfig {
   enabled: boolean
   required: boolean
 }
 
 export type FixedFieldKey = "name" | "email" | "cv" | "phone"
-
-export type PreviewLayout = "classic" | "modern"
-
-export interface JourneyDto {
-  id: string
-  title: string
-  description: string
-  internalNotes?: string
-  status: JourneyStatus
-  department?: string
-  location?: string
-  fixedFields: {
-    name: FixedFieldConfig
-    email: FixedFieldConfig
-    cv: FixedFieldConfig
-    phone: FixedFieldConfig
-  }
-  fixedFieldsOrder?: FixedFieldKey[]
-  previewLayout?: PreviewLayout
-  fastTrack?: boolean
-  customFields: CustomFieldDto[]
-  organizationId: string
-  createdById: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface JourneyWithDetailsDto extends JourneyDto {
-  createdBy: {
-    id: string
-    name: string | null
-    email: string
-  }
-  applicantCount: number
-}
-
-export interface CreateJourneyDto {
-  title: string
-  description: string
-  internalNotes?: string
-  status?: JourneyStatus
-  department?: string
-  location?: string
-  customFields?: Omit<CustomFieldDto, "id">[]
-}
-
-export interface UpdateJourneyDto extends Partial<CreateJourneyDto> {
-  fixedFields?: {
-    name?: FixedFieldConfig
-    email?: FixedFieldConfig
-    cv?: FixedFieldConfig
-    phone?: FixedFieldConfig
-  }
-  fixedFieldsOrder?: FixedFieldKey[]
-  previewLayout?: PreviewLayout
-  fastTrack?: boolean
-  customFields?: CustomFieldDto[]
-}

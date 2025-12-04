@@ -1,6 +1,6 @@
 "use client"
 
-import type { JourneyStatus, JourneyWithDetailsDto } from "@crocova/types"
+import type { JobPostingStatus, JobPostingSummaryDto } from "@crocova/types"
 
 import { useTranslations } from "@/lib/i18n"
 
@@ -20,11 +20,11 @@ import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
 import { ViewToggle, type ViewMode } from "../molecules/view-toggle"
 
-export type { SortColumn, SortDirection }
+export type { SortColumn, SortDirection, ViewMode }
 
 interface JobPostingsListTemplateProps {
   // Data
-  jobPostings: JourneyWithDetailsDto[]
+  jobPostings: JobPostingSummaryDto[]
 
   // State
   isLoading: boolean
@@ -32,7 +32,7 @@ interface JobPostingsListTemplateProps {
 
   // Filters
   searchQuery: string
-  statusFilter: JourneyStatus | "ALL"
+  statusFilter: JobPostingStatus | "ALL"
   viewMode: ViewMode
 
   // Sort
@@ -41,16 +41,16 @@ interface JobPostingsListTemplateProps {
   onSort: (column: SortColumn) => void
 
   // Delete modal state
-  jobPostingToDelete: JourneyWithDetailsDto | null
+  jobPostingToDelete: JobPostingSummaryDto | null
   isDeleting: boolean
 
   // Handlers
   onSearchChange: (query: string) => void
-  onStatusFilterChange: (status: JourneyStatus | "ALL") => void
+  onStatusFilterChange: (status: JobPostingStatus | "ALL") => void
   onViewModeChange: (mode: ViewMode) => void
   onCreateJobPosting: () => void
   onEditJobPosting: (jobPostingId: string) => void
-  onDeleteJobPosting: (jobPosting: JourneyWithDetailsDto) => void
+  onDeleteJobPosting: (jobPosting: JobPostingSummaryDto) => void
   onConfirmDelete: () => void
   onCancelDelete: () => void
 }
@@ -130,7 +130,7 @@ export function JobPostingsListTemplate({
             <Dropdown
               options={statusFilterOptions}
               value={statusFilter}
-              onChange={(value) => onStatusFilterChange(value as JourneyStatus | "ALL")}
+              onChange={(value) => onStatusFilterChange(value as JobPostingStatus | "ALL")}
               size="md"
               fullWidth
               className="sm:w-40"
@@ -209,13 +209,6 @@ export function JobPostingsListTemplate({
           <span className="font-semibold">{jobPostingToDelete?.title}</span>
           {t("jobPostings.deleteConfirmEnd")}
         </p>
-        {jobPostingToDelete && jobPostingToDelete.applicantCount > 0 && (
-          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-            {t("jobPostings.deleteWarningApplicants", {
-              count: jobPostingToDelete.applicantCount,
-            })}
-          </div>
-        )}
         <ModalFooter>
           <Button variant="outline" onClick={onCancelDelete} disabled={isDeleting}>
             {t("common.cancel")}
