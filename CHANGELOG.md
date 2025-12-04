@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.1.0 (2025-12-04)
+
+* Merge pull request #2 from Franciscuo/feature/add-testing-2 ([c51f69a](https://github.com/Franciscuo/crocova/commit/c51f69a)), closes [#2](https://github.com/Franciscuo/crocova/issues/2)
+* feat(tests): Add end-to-end tests for locations and organization invitations modules ([a4493d9](https://github.com/Franciscuo/crocova/commit/a4493d9))
+
 ## 2.0.0 (2025-12-04)
 
 * feat!: release v2.0.0 ([d9475a9](https://github.com/Franciscuo/crocova/commit/d9475a9))
