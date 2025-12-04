@@ -67,3 +67,7 @@ documentation
 
 # Misc
 .turbo
+
+# testing
+.coverage-e2e/
+coverage-e2e

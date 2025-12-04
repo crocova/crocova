@@ -1,0 +1,90 @@
+import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common"
+import { UserRole, UserStatus } from "@prisma/client"
+
+import { UserDto } from "../../src/users/dtos/user.dto"
+
+/**
+ * Default test user that will be injected when auth is mocked
+ */
+export const DEFAULT_TEST_USER: UserDto = {
+  id: "test-user-id",
+  email: "test@example.com",
+  name: "Test User",
+  image: null,
+  role: UserRole.USER,
+  status: UserStatus.ACTIVE,
+  currentOrganizationId: null,
+  emailVerified: new Date(),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  lastLoginAt: new Date(),
+}
+
+/**
+ * Test admin user
+ */
+export const ADMIN_TEST_USER: UserDto = {
+  ...DEFAULT_TEST_USER,
+  id: "test-admin-id",
+  email: "admin@test.com",
+  name: "Test Admin",
+  role: UserRole.ADMIN,
+}
+
+/**
+ * Test superadmin user
+ */
+export const SUPERADMIN_TEST_USER: UserDto = {
+  ...DEFAULT_TEST_USER,
+  id: "test-superadmin-id",
+  email: "superadmin@test.com",
+  name: "Test Superadmin",
+  role: UserRole.SUPERADMIN,
+}
+
+/**
+ * Mocked JWT Auth Guard that injects a configurable test user
+ */
+@Injectable()
+export class MockJwtAuthGuard implements CanActivate {
+  private static currentUser: UserDto = DEFAULT_TEST_USER
+
+  static setUser(user: UserDto): void {
+    MockJwtAuthGuard.currentUser = user
+  }
+
+  static resetUser(): void {
+    MockJwtAuthGuard.currentUser = DEFAULT_TEST_USER
+  }
+
+  static getUser(): UserDto {
+    return MockJwtAuthGuard.currentUser
+  }
+
+  canActivate(context: ExecutionContext): boolean {
+    const request = context.switchToHttp().getRequest()
+    request.user = MockJwtAuthGuard.currentUser
+    return true
+  }
+}
+
+/**
+ * Guard that always denies access - for testing unauthorized scenarios
+ */
+@Injectable()
+export class MockDenyAuthGuard implements CanActivate {
+  canActivate(): boolean {
+    return false
+  }
+}
+
+/**
+ * Helper to create a user DTO with specific overrides
+ */
+export function createTestUserDto(overrides: Partial<UserDto> = {}): UserDto {
+  return {
+    ...DEFAULT_TEST_USER,
+    id: `test-user-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
+    ...overrides,
+  }
+}

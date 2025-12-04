@@ -1,0 +1,18 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "..",
+  "testEnvironment": "node",
+  "testRegex": "test/.*\\.e2e-spec\\.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/src/$1"
+  },
+  "setupFilesAfterEnv": ["<rootDir>/test/setup.ts"],
+  "testTimeout": 30000,
+  "maxWorkers": 1,
+  "verbose": true,
+  "collectCoverageFrom": ["src/**/*.ts", "!src/**/*.module.ts", "!src/**/*.dto.ts", "!src/main.ts"],
+  "coverageDirectory": "coverage-e2e"
+}
