@@ -1,0 +1,125 @@
+import { INestApplication, ValidationPipe } from "@nestjs/common"
+import { Test, TestingModule } from "@nestjs/testing"
+
+import { AppModule } from "../../src/app.module"
+import { JwtAuthGuard } from "../../src/auth/guards/jwt-auth.guard"
+import { PrismaService } from "../../src/prisma/prisma.service"
+import { MockJwtAuthGuard } from "./test-auth"
+import { getTestPrismaClient } from "./test-prisma"
+
+export interface TestAppOptions {
+  /** Override the JWT auth guard (default: true) */
+  mockAuth?: boolean
+}
+
+/**
+ * Creates a configured NestJS test application
+ */
+export async function createTestApp(options: TestAppOptions = {}): Promise<INestApplication> {
+  const { mockAuth = true } = options
+
+  const prisma = getTestPrismaClient()
+
+  const moduleBuilder = Test.createTestingModule({
+    imports: [AppModule],
+  })
+
+  // Override PrismaService to use test database
+  moduleBuilder.overrideProvider(PrismaService).useValue({
+    // Model delegates
+    get account() {
+      return prisma.account
+    },
+    get user() {
+      return prisma.user
+    },
+    get session() {
+      return prisma.session
+    },
+    get verificationToken() {
+      return prisma.verificationToken
+    },
+    get invitation() {
+      return prisma.invitation
+    },
+    get authEvent() {
+      return prisma.authEvent
+    },
+    get organizationEvent() {
+      return prisma.organizationEvent
+    },
+    get organization() {
+      return prisma.organization
+    },
+    get organizationMember() {
+      return prisma.organizationMember
+    },
+    get organizationInvitation() {
+      return prisma.organizationInvitation
+    },
+    get team() {
+      return prisma.team
+    },
+    get teamMember() {
+      return prisma.teamMember
+    },
+    get country() {
+      return prisma.country
+    },
+    get state() {
+      return prisma.state
+    },
+    get city() {
+      return prisma.city
+    },
+    get department() {
+      return prisma.department
+    },
+    get jobPosting() {
+      return prisma.jobPosting
+    },
+    get jobPostingLocation() {
+      return prisma.jobPostingLocation
+    },
+    get jobPostingEvent() {
+      return prisma.jobPostingEvent
+    },
+    // Prisma client methods
+    $connect: () => prisma.$connect(),
+    $disconnect: () => prisma.$disconnect(),
+    $transaction: prisma.$transaction.bind(prisma),
+    $queryRaw: prisma.$queryRaw.bind(prisma),
+    $executeRaw: prisma.$executeRaw.bind(prisma),
+    // Lifecycle hooks (no-op for tests)
+    onModuleInit: () => Promise.resolve(),
+    onModuleDestroy: () => Promise.resolve(),
+  })
+
+  // Mock auth guard if requested
+  if (mockAuth) {
+    moduleBuilder.overrideGuard(JwtAuthGuard).useClass(MockJwtAuthGuard)
+  }
+
+  const moduleFixture: TestingModule = await moduleBuilder.compile()
+
+  const app = moduleFixture.createNestApplication()
+
+  // Apply same configuration as main.ts
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+    })
+  )
+
+  await app.init()
+
+  return app
+}
+
+/**
+ * Close and cleanup test application
+ */
+export async function closeTestApp(app: INestApplication): Promise<void> {
+  await app.close()
+}
