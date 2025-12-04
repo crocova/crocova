@@ -4,7 +4,7 @@ import { Injectable } from "@nestjs/common"
 import {
   InvitationStatus,
   MemberStatus,
-  organization_invitations,
+  OrganizationInvitation,
   OrganizationRole,
 } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
@@ -17,29 +17,17 @@ import {
   OrganizationSummaryDto,
 } from "../dtos/organization-invitation.dto"
 
-type InvitationWithRelations = organization_invitations & {
-  organizations?: { id: string; name: string; slug: string; description?: string | null }
-  users?: { id: string; name: string | null; email: string; image?: string | null }
+type InvitationWithRelations = OrganizationInvitation & {
+  organization?: { id: string; name: string; slug: string; description?: string | null }
+  inviter?: { id: string; name: string | null; email: string; image?: string | null }
 }
 
 @Injectable()
 export class OrganizationInvitationsRepository {
   constructor(private prisma: PrismaService) {}
 
-  private toDto(invitation: organization_invitations): OrganizationInvitationDto {
-    return plainToInstance(
-      OrganizationInvitationDto,
-      {
-        ...invitation,
-        organizationId: invitation.organization_id,
-        invitedBy: invitation.invited_by,
-        expiresAt: invitation.expires_at,
-        acceptedAt: invitation.accepted_at,
-        createdAt: invitation.created_at,
-        updatedAt: invitation.updated_at,
-      },
-      { excludeExtraneousValues: true }
-    )
+  private toDto(invitation: OrganizationInvitation): OrganizationInvitationDto {
+    return plainToInstance(OrganizationInvitationDto, invitation, { excludeExtraneousValues: true })
   }
 
   private toWithDetailsDto(
@@ -49,21 +37,15 @@ export class OrganizationInvitationsRepository {
       OrganizationInvitationWithDetailsDto,
       {
         ...invitation,
-        organizationId: invitation.organization_id,
-        invitedBy: invitation.invited_by,
-        expiresAt: invitation.expires_at,
-        acceptedAt: invitation.accepted_at,
-        createdAt: invitation.created_at,
-        updatedAt: invitation.updated_at,
-        organization: invitation.organizations
-          ? plainToInstance(OrganizationSummaryDto, invitation.organizations, {
+        organization: invitation.organization
+          ? plainToInstance(OrganizationSummaryDto, invitation.organization, {
               excludeExtraneousValues: true,
             })
           : undefined,
-        inviter: invitation.users
+        inviter: invitation.inviter
           ? plainToInstance(
               UserSummaryDto,
-              { ...invitation.users, image: invitation.users.image || null },
+              { ...invitation.inviter, image: invitation.inviter.image || null },
               { excludeExtraneousValues: true }
             )
           : undefined,
@@ -73,7 +55,7 @@ export class OrganizationInvitationsRepository {
   }
 
   async findById(id: string): Promise<OrganizationInvitationDto | null> {
-    const invitation = await this.prisma.organization_invitations.findUnique({
+    const invitation = await this.prisma.organizationInvitation.findUnique({
       where: { id },
     })
 
@@ -81,10 +63,10 @@ export class OrganizationInvitationsRepository {
   }
 
   async findByToken(token: string): Promise<OrganizationInvitationWithDetailsDto | null> {
-    const invitation = await this.prisma.organization_invitations.findUnique({
+    const invitation = await this.prisma.organizationInvitation.findUnique({
       where: { token },
       include: {
-        organizations: {
+        organization: {
           select: {
             id: true,
             name: true,
@@ -102,9 +84,9 @@ export class OrganizationInvitationsRepository {
     organizationId: string,
     email: string
   ): Promise<OrganizationInvitationDto | null> {
-    const invitation = await this.prisma.organization_invitations.findFirst({
+    const invitation = await this.prisma.organizationInvitation.findFirst({
       where: {
-        organization_id: organizationId,
+        organizationId,
         email,
         status: InvitationStatus.PENDING,
       },
@@ -114,14 +96,14 @@ export class OrganizationInvitationsRepository {
   }
 
   async findPendingByEmail(email: string): Promise<OrganizationInvitationWithDetailsDto | null> {
-    const invitation = await this.prisma.organization_invitations.findFirst({
+    const invitation = await this.prisma.organizationInvitation.findFirst({
       where: {
         email,
         status: InvitationStatus.PENDING,
-        expires_at: { gt: new Date() },
+        expiresAt: { gt: new Date() },
       },
       include: {
-        organizations: {
+        organization: {
           select: {
             id: true,
             name: true,
@@ -135,13 +117,13 @@ export class OrganizationInvitationsRepository {
   }
 
   async findAll(organizationId: string): Promise<OrganizationInvitationWithDetailsDto[]> {
-    const invitations = await this.prisma.organization_invitations.findMany({
+    const invitations = await this.prisma.organizationInvitation.findMany({
       where: {
-        organization_id: organizationId,
-        deleted_at: null,
+        organizationId,
+        deletedAt: null,
       },
       include: {
-        users: {
+        inviter: {
           select: {
             id: true,
             name: true,
@@ -149,7 +131,7 @@ export class OrganizationInvitationsRepository {
           },
         },
       },
-      orderBy: { created_at: "desc" },
+      orderBy: { createdAt: "desc" },
     })
 
     return invitations.map((inv) => this.toWithDetailsDto(inv))
@@ -164,27 +146,27 @@ export class OrganizationInvitationsRepository {
     expiresAt: Date
     message?: string
   }): Promise<OrganizationInvitationWithDetailsDto> {
-    const invitation = await this.prisma.organization_invitations.create({
+    const invitation = await this.prisma.organizationInvitation.create({
       data: {
         id: randomBytes(12).toString("hex"),
-        organization_id: data.organizationId,
+        organizationId: data.organizationId,
         email: data.email,
         token: data.token,
         role: data.role,
         status: InvitationStatus.PENDING,
         message: data.message,
-        invited_by: data.invitedBy,
-        expires_at: data.expiresAt,
+        invitedBy: data.invitedBy,
+        expiresAt: data.expiresAt,
       },
       include: {
-        organizations: {
+        organization: {
           select: {
             id: true,
             name: true,
             slug: true,
           },
         },
-        users: {
+        inviter: {
           select: {
             id: true,
             name: true,
@@ -198,11 +180,11 @@ export class OrganizationInvitationsRepository {
   }
 
   async updateStatus(id: string, status: InvitationStatus, acceptedAt?: Date): Promise<void> {
-    await this.prisma.organization_invitations.update({
+    await this.prisma.organizationInvitation.update({
       where: { id },
       data: {
         status,
-        ...(acceptedAt && { accepted_at: acceptedAt }),
+        ...(acceptedAt && { acceptedAt }),
       },
     })
   }
@@ -212,11 +194,11 @@ export class OrganizationInvitationsRepository {
     token: string,
     expiresAt: Date
   ): Promise<OrganizationInvitationDto> {
-    const invitation = await this.prisma.organization_invitations.update({
+    const invitation = await this.prisma.organizationInvitation.update({
       where: { id },
       data: {
         token,
-        expires_at: expiresAt,
+        expiresAt,
         status: InvitationStatus.PENDING,
       },
     })
@@ -237,11 +219,11 @@ export class OrganizationInvitationsRepository {
   }
 
   async findExistingMember(organizationId: string, userId: string) {
-    return this.prisma.organization_members.findUnique({
+    return this.prisma.organizationMember.findUnique({
       where: {
-        organization_id_user_id: {
-          organization_id: organizationId,
-          user_id: userId,
+        organizationId_userId: {
+          organizationId,
+          userId,
         },
       },
     })
@@ -253,15 +235,15 @@ export class OrganizationInvitationsRepository {
     role: OrganizationRole
     invitedBy: string
   }) {
-    return this.prisma.organization_members.create({
+    return this.prisma.organizationMember.create({
       data: {
         id: randomBytes(12).toString("hex"),
-        organization_id: data.organizationId,
-        user_id: data.userId,
+        organizationId: data.organizationId,
+        userId: data.userId,
         role: data.role,
         status: MemberStatus.ACTIVE,
         permissions: {},
-        invited_by: data.invitedBy,
+        invitedBy: data.invitedBy,
       },
     })
   }
@@ -271,7 +253,7 @@ export class OrganizationInvitationsRepository {
       where: { id: userId },
       data: {
         status: "ACTIVE",
-        ...(hasCurrentOrg ? {} : { current_organization_id: organizationId }),
+        ...(hasCurrentOrg ? {} : { currentOrganizationId: organizationId }),
       },
     })
   }
@@ -279,13 +261,13 @@ export class OrganizationInvitationsRepository {
   async getInvitationWithOrganization(
     invitationId: string
   ): Promise<OrganizationInvitationWithDetailsDto | null> {
-    const invitation = await this.prisma.organization_invitations.findUnique({
+    const invitation = await this.prisma.organizationInvitation.findUnique({
       where: { id: invitationId },
       include: {
-        organizations: {
+        organization: {
           select: { id: true, name: true, slug: true },
         },
-        users: {
+        inviter: {
           select: { id: true, name: true, email: true },
         },
       },

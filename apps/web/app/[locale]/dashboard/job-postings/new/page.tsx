@@ -1,39 +1,32 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
 import { arrayMove } from "@dnd-kit/sortable"
 
-import { JourneyFormTemplate } from "@/components/ui-v3/templates"
+import { JobPostingFormTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
 import { useCustomFieldsBuilder } from "@/hooks/use-custom-fields-builder"
 import { useTranslations } from "@/lib/i18n"
-import { getMockJourneyById } from "@/lib/mock-data/journeys"
 import {
-  initialJourneyFormState,
-  toCustomFieldFormState,
+  initialJobPostingFormState,
   type FixedFieldKey,
-  type JourneyFormErrors,
-  type JourneyFormState,
+  type JobPostingFormErrors,
+  type JobPostingFormState,
   type PreviewLayout,
-} from "@/types/journey"
+} from "@/types/job-posting"
 
-export default function EditJourneyPage() {
+export default function NewJobPostingPage() {
   const router = useRouter()
   const params = useParams()
   const locale = params.locale as string
-  const journeyId = params.id as string
   const { currentOrganization } = useOrganization()
   const t = useTranslations()
 
-  // Loading state
-  const [isLoadingJourney, setIsLoadingJourney] = useState(true)
-  const [notFound, setNotFound] = useState(false)
-
   // Form state
-  const [formState, setFormState] = useState<JourneyFormState>(initialJourneyFormState)
-  const [errors, setErrors] = useState<JourneyFormErrors>({})
+  const [formState, setFormState] = useState<JobPostingFormState>(initialJobPostingFormState)
+  const [errors, setErrors] = useState<JobPostingFormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Custom fields builder
@@ -47,55 +40,14 @@ export default function EditJourneyPage() {
     updateOption,
     deleteOption,
     reorderOptions,
-    setFields,
   } = useCustomFieldsBuilder()
-
-  // Load journey data
-  useEffect(() => {
-    if (!journeyId) return
-
-    setIsLoadingJourney(true)
-
-    // Simulate API call
-    const timer = setTimeout(() => {
-      const journey = getMockJourneyById(journeyId)
-
-      if (!journey) {
-        setNotFound(true)
-        setIsLoadingJourney(false)
-        return
-      }
-
-      // Set form state
-      setFormState({
-        title: journey.title,
-        description: journey.description,
-        internalNotes: journey.internalNotes || "",
-        status: journey.status,
-        department: journey.department || "",
-        location: journey.location || "",
-        fixedFields: journey.fixedFields,
-        fixedFieldsOrder: journey.fixedFieldsOrder || ["name", "email", "cv", "phone"],
-        customFields: [], // Managed separately
-        previewLayout: journey.previewLayout || "classic",
-        fastTrack: journey.fastTrack || false,
-      })
-
-      // Set custom fields
-      setFields(journey.customFields.map(toCustomFieldFormState))
-
-      setIsLoadingJourney(false)
-    }, 500)
-
-    return () => clearTimeout(timer)
-  }, [journeyId, setFields])
 
   // Field update helpers
   const updateFormField = useCallback(
-    <K extends keyof JourneyFormState>(field: K, value: JourneyFormState[K]) => {
+    <K extends keyof JobPostingFormState>(field: K, value: JobPostingFormState[K]) => {
       setFormState((prev) => ({ ...prev, [field]: value }))
       // Clear error when field is updated
-      if (errors[field as keyof JourneyFormErrors]) {
+      if (errors[field as keyof JobPostingFormErrors]) {
         setErrors((prev) => ({ ...prev, [field]: undefined }))
       }
     },
@@ -142,14 +94,14 @@ export default function EditJourneyPage() {
 
   // Validation
   const validateForm = (): boolean => {
-    const newErrors: JourneyFormErrors = {}
+    const newErrors: JobPostingFormErrors = {}
 
     if (!formState.title.trim()) {
-      newErrors.title = t("journeys.form.validation.titleRequired")
+      newErrors.title = t("jobPostings.form.validation.titleRequired")
     }
 
     if (!formState.description.trim() || formState.description === "<p></p>") {
-      newErrors.description = t("journeys.form.validation.descriptionRequired")
+      newErrors.description = t("jobPostings.form.validation.descriptionRequired")
     }
 
     // Validate custom fields
@@ -158,14 +110,14 @@ export default function EditJourneyPage() {
       const fieldErrors: { label?: string; options?: string } = {}
 
       if (!field.label.trim()) {
-        fieldErrors.label = t("journeys.form.validation.fieldLabelRequired")
+        fieldErrors.label = t("jobPostings.form.validation.fieldLabelRequired")
       }
 
       if (
         (field.type === "RADIO" || field.type === "DROPDOWN") &&
         field.options.every((opt) => !opt.label.trim())
       ) {
-        fieldErrors.options = t("journeys.form.validation.optionsRequired")
+        fieldErrors.options = t("jobPostings.form.validation.optionsRequired")
       }
 
       if (Object.keys(fieldErrors).length > 0) {
@@ -191,8 +143,7 @@ export default function EditJourneyPage() {
     await new Promise((resolve) => setTimeout(resolve, 1000))
 
     // Log the data that would be sent to the API
-    console.log("Updating journey:", {
-      id: journeyId,
+    console.log("Creating job posting:", {
       ...formState,
       customFields: customFields.map((field, index) => ({
         ...field,
@@ -201,12 +152,12 @@ export default function EditJourneyPage() {
     })
 
     // Navigate back to list
-    router.push(`/${locale}/dashboard/journeys`)
+    router.push(`/${locale}/dashboard/job-postings`)
   }
 
   // Cancel handler
   const handleCancel = () => {
-    router.push(`/${locale}/dashboard/journeys`)
+    router.push(`/${locale}/dashboard/job-postings`)
   }
 
   // No organization state
@@ -223,42 +174,9 @@ export default function EditJourneyPage() {
     )
   }
 
-  // Not found state
-  if (notFound) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center p-8">
-        <div className="text-center">
-          <h2 className="mb-2 text-xl font-semibold text-gray-900">
-            {t("journeys.notFound.title")}
-          </h2>
-          <p className="mb-4 text-gray-600">{t("journeys.notFound.description")}</p>
-          <button
-            onClick={() => router.push(`/${locale}/dashboard/journeys`)}
-            className="font-medium text-purple-600 hover:text-purple-700"
-          >
-            {t("journeys.notFound.backToList")}
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  // Loading state
-  if (isLoadingJourney) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center p-8">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-purple-600" />
-          <p className="text-gray-600">{t("journeys.loading")}</p>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <JourneyFormTemplate
-      mode="edit"
-      journeyId={journeyId}
+    <JobPostingFormTemplate
+      mode="create"
       formState={formState}
       customFields={customFields}
       errors={errors}

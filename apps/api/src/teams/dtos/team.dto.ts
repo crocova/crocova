@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { TeamRole } from "@prisma/client"
-import { Exclude, Expose, Type } from "class-transformer"
+import { Expose, Type } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 
@@ -27,7 +27,7 @@ export class TeamDto {
 
   @ApiProperty({ description: "ID of user who created the team" })
   @Expose()
-  createdById: string
+  createdBy: string
 
   @ApiProperty({ description: "Team creation date" })
   @Expose()
@@ -36,9 +36,6 @@ export class TeamDto {
   @ApiProperty({ description: "Last update date" })
   @Expose()
   updatedAt: Date
-
-  @Exclude()
-  deleted_at?: Date | null
 }
 
 export class TeamMemberSummaryDto {
@@ -64,7 +61,7 @@ export class TeamWithDetailsDto extends TeamDto {
   @ApiPropertyOptional({ type: UserSummaryDto, description: "User who created the team" })
   @Expose()
   @Type(() => UserSummaryDto)
-  createdBy?: UserSummaryDto
+  creator?: UserSummaryDto
 
   @ApiPropertyOptional({ description: "Number of members in the team" })
   @Expose()

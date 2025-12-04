@@ -9,7 +9,6 @@ import { JourneysListTemplate } from "@/components/ui-v3/templates"
 import type { SortColumn, SortDirection, ViewMode } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
 import { useTranslations } from "@/lib/i18n"
-import { filterMockJourneys } from "@/lib/mock-data/journeys"
 
 export default function JourneysPage() {
   const router = useRouter()
@@ -42,8 +41,14 @@ export default function JourneysPage() {
   }, [currentOrganization])
 
   // Filter journeys based on search and status
+  // Empty journeys for now (placeholder) - will be replaced with API data
   const filteredJourneys = useMemo(() => {
-    return filterMockJourneys(statusFilter, searchQuery)
+    const journeys: JourneyWithDetailsDto[] = []
+    return journeys.filter((journey) => {
+      const matchesSearch = journey.title.toLowerCase().includes(searchQuery.toLowerCase())
+      const matchesStatus = statusFilter === "ALL" || journey.status === statusFilter
+      return matchesSearch && matchesStatus
+    })
   }, [searchQuery, statusFilter])
 
   // Sort filtered journeys
@@ -101,7 +106,7 @@ export default function JourneysPage() {
     await new Promise((resolve) => setTimeout(resolve, 500))
 
     // In a real implementation, this would call the API to delete the journey
-    // and then refresh the data. For mock data, we just log and close.
+    // and then refresh the data. For now, we just log and close.
     console.log("Deleting journey:", journeyToDelete.id)
     setJourneyToDelete(null)
     setIsDeleting(false)

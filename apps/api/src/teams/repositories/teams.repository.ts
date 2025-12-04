@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto"
 
 import { Injectable } from "@nestjs/common"
-import { Prisma, team_members, TeamRole, teams } from "@prisma/client"
+import { Prisma, Team, TeamMember, TeamRole } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
@@ -13,11 +13,11 @@ import {
   TeamWithMembersDto,
 } from "../dtos/team.dto"
 
-type TeamWithRelations = teams & {
-  users?: { id: string; name: string | null; email: string; image: string | null }
-  _count?: { team_members: number }
-  team_members?: (team_members & {
-    users: { id: string; name: string | null; email: string; image: string | null }
+type TeamWithRelations = Team & {
+  creator?: { id: string; name: string | null; email: string; image: string | null }
+  _count?: { members: number }
+  members?: (TeamMember & {
+    user: { id: string; name: string | null; email: string; image: string | null }
   })[]
 }
 
@@ -25,18 +25,8 @@ type TeamWithRelations = teams & {
 export class TeamsRepository {
   constructor(private prisma: PrismaService) {}
 
-  private toDto(team: teams): TeamDto {
-    return plainToInstance(
-      TeamDto,
-      {
-        ...team,
-        organizationId: team.organization_id,
-        createdById: team.created_by,
-        createdAt: team.created_at,
-        updatedAt: team.updated_at,
-      },
-      { excludeExtraneousValues: true }
-    )
+  private toDto(team: Team): TeamDto {
+    return plainToInstance(TeamDto, team, { excludeExtraneousValues: true })
   }
 
   private toWithDetailsDto(team: TeamWithRelations): TeamWithDetailsDto {
@@ -44,13 +34,9 @@ export class TeamsRepository {
       TeamWithDetailsDto,
       {
         ...team,
-        organizationId: team.organization_id,
-        createdById: team.created_by,
-        createdAt: team.created_at,
-        updatedAt: team.updated_at,
-        memberCount: team._count?.team_members,
-        createdBy: team.users
-          ? plainToInstance(UserSummaryDto, team.users, { excludeExtraneousValues: true })
+        memberCount: team._count?.members,
+        createdBy: team.creator
+          ? plainToInstance(UserSummaryDto, team.creator, { excludeExtraneousValues: true })
           : undefined,
       },
       { excludeExtraneousValues: true }
@@ -62,22 +48,18 @@ export class TeamsRepository {
       TeamWithMembersDto,
       {
         ...team,
-        organizationId: team.organization_id,
-        createdById: team.created_by,
-        createdAt: team.created_at,
-        updatedAt: team.updated_at,
-        memberCount: team._count?.team_members,
-        createdBy: team.users
-          ? plainToInstance(UserSummaryDto, team.users, { excludeExtraneousValues: true })
+        memberCount: team._count?.members,
+        createdBy: team.creator
+          ? plainToInstance(UserSummaryDto, team.creator, { excludeExtraneousValues: true })
           : undefined,
-        members: (team.team_members || []).map((m) =>
+        members: (team.members || []).map((m) =>
           plainToInstance(
             TeamMemberSummaryDto,
             {
-              userId: m.user_id,
+              userId: m.userId,
               role: m.role,
-              joinedAt: m.joined_at,
-              user: plainToInstance(UserSummaryDto, m.users, { excludeExtraneousValues: true }),
+              joinedAt: m.joinedAt,
+              user: plainToInstance(UserSummaryDto, m.user, { excludeExtraneousValues: true }),
             },
             { excludeExtraneousValues: true }
           )
@@ -88,10 +70,10 @@ export class TeamsRepository {
   }
 
   async findById(teamId: string): Promise<TeamWithMembersDto | null> {
-    const team = await this.prisma.teams.findUnique({
-      where: { id: teamId, deleted_at: null },
+    const team = await this.prisma.team.findUnique({
+      where: { id: teamId, deletedAt: null },
       include: {
-        users: {
+        creator: {
           select: {
             id: true,
             name: true,
@@ -100,12 +82,12 @@ export class TeamsRepository {
           },
         },
         _count: {
-          select: { team_members: true },
+          select: { members: true },
         },
-        team_members: {
-          where: { deleted_at: null },
+        members: {
+          where: { deletedAt: null },
           include: {
-            users: {
+            user: {
               select: {
                 id: true,
                 name: true,
@@ -122,10 +104,10 @@ export class TeamsRepository {
   }
 
   async findByName(organizationId: string, name: string): Promise<TeamDto | null> {
-    const team = await this.prisma.teams.findUnique({
+    const team = await this.prisma.team.findUnique({
       where: {
-        organization_id_name: {
-          organization_id: organizationId,
+        organizationId_name: {
+          organizationId,
           name,
         },
       },
@@ -135,13 +117,13 @@ export class TeamsRepository {
   }
 
   async findAll(organizationId: string): Promise<TeamWithDetailsDto[]> {
-    const teams = await this.prisma.teams.findMany({
+    const teams = await this.prisma.team.findMany({
       where: {
-        organization_id: organizationId,
-        deleted_at: null,
+        organizationId,
+        deletedAt: null,
       },
       include: {
-        users: {
+        creator: {
           select: {
             id: true,
             name: true,
@@ -150,10 +132,10 @@ export class TeamsRepository {
           },
         },
         _count: {
-          select: { team_members: true },
+          select: { members: true },
         },
       },
-      orderBy: { created_at: "desc" },
+      orderBy: { createdAt: "desc" },
     })
 
     return teams.map((t) => this.toWithDetailsDto(t))
@@ -165,13 +147,13 @@ export class TeamsRepository {
     description?: string
     createdBy: string
   }): Promise<TeamDto> {
-    const team = await this.prisma.teams.create({
+    const team = await this.prisma.team.create({
       data: {
         id: randomBytes(12).toString("hex"),
-        organization_id: data.organizationId,
+        organizationId: data.organizationId,
         name: data.name,
         description: data.description,
-        created_by: data.createdBy,
+        createdBy: data.createdBy,
         settings: {},
       },
     })
@@ -180,18 +162,18 @@ export class TeamsRepository {
   }
 
   async createTeamLead(teamId: string, userId: string): Promise<void> {
-    await this.prisma.team_members.create({
+    await this.prisma.teamMember.create({
       data: {
         id: randomBytes(12).toString("hex"),
-        team_id: teamId,
-        user_id: userId,
+        teamId,
+        userId,
         role: TeamRole.LEAD,
       },
     })
   }
 
-  async update(teamId: string, data: Prisma.teamsUpdateInput): Promise<TeamDto> {
-    const team = await this.prisma.teams.update({
+  async update(teamId: string, data: Prisma.TeamUpdateInput): Promise<TeamDto> {
+    const team = await this.prisma.team.update({
       where: { id: teamId },
       data,
     })
@@ -200,36 +182,36 @@ export class TeamsRepository {
   }
 
   async softDelete(teamId: string): Promise<void> {
-    await this.prisma.teams.update({
+    await this.prisma.team.update({
       where: { id: teamId },
-      data: { deleted_at: new Date() },
+      data: { deletedAt: new Date() },
     })
   }
 
   async softDeleteMembers(teamId: string): Promise<void> {
-    await this.prisma.team_members.updateMany({
-      where: { team_id: teamId },
-      data: { deleted_at: new Date() },
+    await this.prisma.teamMember.updateMany({
+      where: { teamId },
+      data: { deletedAt: new Date() },
     })
   }
 
   async findTeamMembership(teamId: string, userId: string) {
-    return this.prisma.team_members.findUnique({
+    return this.prisma.teamMember.findUnique({
       where: {
-        team_id_user_id: {
-          team_id: teamId,
-          user_id: userId,
+        teamId_userId: {
+          teamId,
+          userId,
         },
       },
     })
   }
 
   async getOrganizationId(teamId: string): Promise<string | null> {
-    const team = await this.prisma.teams.findUnique({
+    const team = await this.prisma.team.findUnique({
       where: { id: teamId },
-      select: { organization_id: true },
+      select: { organizationId: true },
     })
 
-    return team?.organization_id || null
+    return team?.organizationId || null
   }
 }

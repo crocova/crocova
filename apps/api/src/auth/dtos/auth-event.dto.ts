@@ -1,11 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { AuthEventAction } from "@prisma/client"
-import { Exclude, Expose } from "class-transformer"
+import { Expose } from "class-transformer"
 
 export class AuthEventDto {
   @ApiProperty({ description: "Event ID" })
   @Expose()
-  id: number
+  id: string
 
   @ApiProperty({ enum: AuthEventAction, description: "Event action type" })
   @Expose()
@@ -34,16 +34,4 @@ export class AuthEventDto {
   @ApiProperty({ description: "Event creation timestamp" })
   @Expose()
   createdAt: Date
-
-  @Exclude()
-  user_id?: string | null
-
-  @Exclude()
-  ip_address?: string | null
-
-  @Exclude()
-  user_agent?: string | null
-
-  @Exclude()
-  created_at?: Date
 }

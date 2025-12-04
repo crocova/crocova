@@ -1,21 +1,21 @@
 import { randomBytes } from "crypto"
 
 import { Injectable } from "@nestjs/common"
-import { OrganizationRole, organizations, OrganizationStatus, UserStatus } from "@prisma/client"
+import { Organization, OrganizationRole, OrganizationStatus, UserStatus } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos"
 import { PrismaService } from "../../prisma/prisma.service"
 import { AdminOrganizationDto } from "../dtos"
 
-type OrgWithOwnerAndCount = organizations & {
-  users_organizations_owner_idTousers: {
+type OrgWithOwnerAndCount = Organization & {
+  owner: {
     id: string
     name: string | null
     email: string
     image: string | null
   } | null
-  _count: { organization_members: number }
+  _count: { members: number }
 }
 
 @Injectable()
@@ -32,41 +32,41 @@ export class AdminRepository {
         description: org.description,
         status: org.status,
         plan: org.plan,
-        memberCount: org._count.organization_members,
-        owner: org.users_organizations_owner_idTousers
-          ? plainToInstance(UserSummaryDto, org.users_organizations_owner_idTousers, {
+        memberCount: org._count.members,
+        owner: org.owner
+          ? plainToInstance(UserSummaryDto, org.owner, {
               excludeExtraneousValues: true,
             })
           : null,
-        createdAt: org.created_at,
+        createdAt: org.createdAt,
       },
       { excludeExtraneousValues: true }
     )
   }
 
   async countOrganizations(): Promise<number> {
-    return this.prisma.organizations.count({
-      where: { deleted_at: null },
+    return this.prisma.organization.count({
+      where: { deletedAt: null },
     })
   }
 
   async countUsers(): Promise<number> {
     return this.prisma.user.count({
-      where: { deleted_at: null },
+      where: { deletedAt: null },
     })
   }
 
   async countActiveUsers(): Promise<number> {
     return this.prisma.user.count({
-      where: { deleted_at: null, status: UserStatus.ACTIVE },
+      where: { deletedAt: null, status: UserStatus.ACTIVE },
     })
   }
 
   async findAllOrganizations(): Promise<AdminOrganizationDto[]> {
-    const organizations = await this.prisma.organizations.findMany({
-      where: { deleted_at: null },
+    const organizations = await this.prisma.organization.findMany({
+      where: { deletedAt: null },
       include: {
-        users_organizations_owner_idTousers: {
+        owner: {
           select: {
             id: true,
             name: true,
@@ -75,10 +75,10 @@ export class AdminRepository {
           },
         },
         _count: {
-          select: { organization_members: true },
+          select: { members: true },
         },
       },
-      orderBy: { created_at: "desc" },
+      orderBy: { createdAt: "desc" },
     })
 
     return organizations.map((org) => this.toAdminOrgDto(org))
@@ -110,18 +110,18 @@ export class AdminRepository {
   }
 
   async findOrgBySlug(slug: string) {
-    return this.prisma.organizations.findUnique({
+    return this.prisma.organization.findUnique({
       where: { slug },
     })
   }
 
   async createOrganization(data: { name: string; slug: string; ownerId: string }) {
-    return this.prisma.organizations.create({
+    return this.prisma.organization.create({
       data: {
         id: randomBytes(12).toString("hex"),
         name: data.name,
         slug: data.slug,
-        owner_id: data.ownerId,
+        ownerId: data.ownerId,
         status: OrganizationStatus.ACTIVE,
         settings: {},
       },
@@ -129,11 +129,11 @@ export class AdminRepository {
   }
 
   async createOwnerMembership(organizationId: string, userId: string) {
-    return this.prisma.organization_members.create({
+    return this.prisma.organizationMember.create({
       data: {
         id: randomBytes(12).toString("hex"),
-        organization_id: organizationId,
-        user_id: userId,
+        organizationId,
+        userId,
         role: OrganizationRole.OWNER,
         status: "ACTIVE",
         permissions: {},
@@ -144,7 +144,7 @@ export class AdminRepository {
   async setUserCurrentOrg(userId: string, organizationId: string) {
     return this.prisma.user.update({
       where: { id: userId },
-      data: { current_organization_id: organizationId },
+      data: { currentOrganizationId: organizationId },
     })
   }
 }

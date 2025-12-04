@@ -121,6 +121,22 @@ module.exports = [
     },
   },
 
+  // Prisma schema files configuration
+  {
+    files: ["**/*.prisma"],
+    languageOptions: {
+      parser: crocovaPlugin.parsers.prisma,
+    },
+    plugins: {
+      crocova: crocovaPlugin,
+    },
+    rules: {
+      "crocova/prisma/model-pascal-case-with-map": "error",
+      "crocova/prisma/field-camel-case-with-map": "error",
+      "crocova/prisma/consistent-timestamps": "warn",
+    },
+  },
+
   // NestJS API specific configuration
   {
     files: ["apps/api/**/*.ts"],

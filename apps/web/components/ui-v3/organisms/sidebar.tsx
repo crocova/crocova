@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "../atoms/button"
 import {
   AdminIcon,
+  BriefcaseIcon,
   CollapseIcon,
   DashboardIcon,
   InvitationsIcon,
@@ -189,6 +190,15 @@ export function Sidebar({ className }: SidebarProps) {
           icon={<JourneyIcon size="sm" />}
           label={t("navigation.journeys")}
           href={`/${locale}/dashboard/journeys`}
+          sidebarCollapsed={collapsed}
+        />
+
+        {/* Job Postings - Single item, direct link */}
+        <SidebarNavSection
+          id="job-postings"
+          icon={<BriefcaseIcon size="sm" />}
+          label={t("navigation.jobPostings")}
+          href={`/${locale}/dashboard/job-postings`}
           sidebarCollapsed={collapsed}
         />
 

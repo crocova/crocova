@@ -9,49 +9,74 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
 
   constructor() {
     this.prismaClient = getPrismaClient()
-
-    // Bind all properties
-    this.account = this.prismaClient.account
-    this.user = this.prismaClient.user
-    this.session = this.prismaClient.session
-    this.verificationToken = this.prismaClient.verificationToken
-    this.invitation = this.prismaClient.invitation
-    this.auth_events = this.prismaClient.auth_events
-    this.organization_events = this.prismaClient.organization_events
-    this.organizations = this.prismaClient.organizations
-    this.organization_members = this.prismaClient.organization_members
-    this.organization_invitations = this.prismaClient.organization_invitations
-    this.teams = this.prismaClient.teams
-    this.team_members = this.prismaClient.team_members
-
-    this.$connect = this.prismaClient.$connect.bind(this.prismaClient)
-    this.$disconnect = this.prismaClient.$disconnect.bind(this.prismaClient)
-    this.$transaction = this.prismaClient.$transaction.bind(this.prismaClient)
-    this.$queryRaw = this.prismaClient.$queryRaw.bind(this.prismaClient)
-    this.$executeRaw = this.prismaClient.$executeRaw.bind(this.prismaClient)
   }
 
-  account: PrismaClient["account"]
-  user: PrismaClient["user"]
-  session: PrismaClient["session"]
-  verificationToken: PrismaClient["verificationToken"]
-  invitation: PrismaClient["invitation"]
-  auth_events: PrismaClient["auth_events"]
-  organization_events: PrismaClient["organization_events"]
-  organizations: PrismaClient["organizations"]
-  organization_members: PrismaClient["organization_members"]
-  organization_invitations: PrismaClient["organization_invitations"]
-  teams: PrismaClient["teams"]
-  team_members: PrismaClient["team_members"]
+  // Model delegates - use getters to properly delegate to the underlying client
+  get account() {
+    return this.prismaClient.account
+  }
+  get user() {
+    return this.prismaClient.user
+  }
+  get session() {
+    return this.prismaClient.session
+  }
+  get verificationToken() {
+    return this.prismaClient.verificationToken
+  }
+  get invitation() {
+    return this.prismaClient.invitation
+  }
+  get authEvent() {
+    return this.prismaClient.authEvent
+  }
+  get organizationEvent() {
+    return this.prismaClient.organizationEvent
+  }
+  get organization() {
+    return this.prismaClient.organization
+  }
+  get organizationMember() {
+    return this.prismaClient.organizationMember
+  }
+  get organizationInvitation() {
+    return this.prismaClient.organizationInvitation
+  }
+  get team() {
+    return this.prismaClient.team
+  }
+  get teamMember() {
+    return this.prismaClient.teamMember
+  }
+  get country() {
+    return this.prismaClient.country
+  }
+  get state() {
+    return this.prismaClient.state
+  }
+  get city() {
+    return this.prismaClient.city
+  }
 
-  $connect: PrismaClient["$connect"]
-  $disconnect: PrismaClient["$disconnect"]
-  $transaction: PrismaClient["$transaction"]
-  $queryRaw: PrismaClient["$queryRaw"]
-  $executeRaw: PrismaClient["$executeRaw"]
+  // Prisma client methods
+  get $connect() {
+    return this.prismaClient.$connect.bind(this.prismaClient)
+  }
+  get $disconnect() {
+    return this.prismaClient.$disconnect.bind(this.prismaClient)
+  }
+  get $transaction() {
+    return this.prismaClient.$transaction.bind(this.prismaClient)
+  }
+  get $queryRaw() {
+    return this.prismaClient.$queryRaw.bind(this.prismaClient)
+  }
+  get $executeRaw() {
+    return this.prismaClient.$executeRaw.bind(this.prismaClient)
+  }
 
   async onModuleInit() {
-    await this.$connect()
+    await this.prismaClient.$connect()
   }
 
   async onModuleDestroy() {

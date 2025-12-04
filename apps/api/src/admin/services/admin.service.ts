@@ -87,7 +87,7 @@ export class AdminService {
     await this.adminRepository.createOwnerMembership(organization.id, owner.id)
 
     // Set as user's current organization if they don't have one
-    if (!owner.current_organization_id) {
+    if (!owner.currentOrganizationId) {
       await this.adminRepository.setUserCurrentOrg(owner.id, organization.id)
     }
 
@@ -104,7 +104,7 @@ export class AdminService {
         name: organization.name,
         slug: organization.slug,
         status: organization.status,
-        createdAt: organization.created_at,
+        createdAt: organization.createdAt,
       },
       owner: {
         id: owner.id,

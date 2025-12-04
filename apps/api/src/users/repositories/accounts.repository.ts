@@ -10,16 +10,7 @@ export class AccountsRepository {
   constructor(private prisma: PrismaService) {}
 
   private toDto(account: Account): AccountDto {
-    return plainToInstance(
-      AccountDto,
-      {
-        ...account,
-        tokenType: account.token_type,
-        createdAt: account.created_at,
-        updatedAt: account.updated_at,
-      },
-      { excludeExtraneousValues: true }
-    )
+    return plainToInstance(AccountDto, account, { excludeExtraneousValues: true })
   }
 
   async findByProviderAndId(

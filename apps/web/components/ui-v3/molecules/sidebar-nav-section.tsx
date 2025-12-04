@@ -45,8 +45,8 @@ export function SidebarNavSection({
   const hasChildren = items.length > 0
 
   // Check if section or any of its children is active
-  // For direct links without children, use exact match only
-  const isDirectActive = href ? pathname === href : false
+  // Use prefix matching to handle nested routes (e.g., /job-postings/[id])
+  const isDirectActive = href ? pathname === href || pathname.startsWith(`${href}/`) : false
   const isChildActive = items.some(
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
   )
@@ -74,12 +74,12 @@ export function SidebarNavSection({
           >
             {icon}
           </span>
-          <span className="text-[10px] leading-tight font-medium">{label}</span>
+          <span className="text-center text-[10px] leading-tight font-medium">{label}</span>
         </Link>
       )
     }
 
-    return <NavLink href={href} icon={icon} label={label} exactMatch className={className} />
+    return <NavLink href={href} icon={icon} label={label} className={className} />
   }
 
   // Section with children
@@ -104,7 +104,7 @@ export function SidebarNavSection({
             >
               {icon}
             </span>
-            <span className="text-[10px] leading-tight font-medium">{label}</span>
+            <span className="text-center text-[10px] leading-tight font-medium">{label}</span>
           </Button>
         }
         title={label}

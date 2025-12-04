@@ -51,7 +51,7 @@ export class OrganizationInvitationsService {
         existingUser.id
       )
 
-      if (existingMember && !existingMember.deleted_at) {
+      if (existingMember && !existingMember.deletedAt) {
         throw new BadRequestException("User is already a member of this organization")
       }
     }
@@ -165,7 +165,7 @@ export class OrganizationInvitationsService {
       userId
     )
 
-    if (existingMember && !existingMember.deleted_at) {
+    if (existingMember && !existingMember.deletedAt) {
       // Just accept the invitation without creating new membership
       await this.organizationInvitationsRepository.updateStatus(
         invitation.id,
@@ -195,7 +195,7 @@ export class OrganizationInvitationsService {
     await this.organizationInvitationsRepository.activateUserAndSetOrg(
       userId,
       invitation.organizationId,
-      !!user.current_organization_id
+      !!user.currentOrganizationId
     )
 
     await this.organizationEventsService.logInvitationAccepted(

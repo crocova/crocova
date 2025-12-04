@@ -15,39 +15,39 @@ export class OrganizationEventsRepository {
     targetTeamId?: string
     metadata?: Record<string, unknown>
   }) {
-    return this.prisma.organization_events.create({
+    return this.prisma.organizationEvent.create({
       data: {
         action: data.action,
-        organization_id: data.organizationId,
-        user_id: data.userId,
-        target_user_id: data.targetUserId,
-        target_team_id: data.targetTeamId,
+        organizationId: data.organizationId,
+        userId: data.userId,
+        targetUserId: data.targetUserId,
+        targetTeamId: data.targetTeamId,
         metadata: data.metadata as Prisma.InputJsonValue,
       },
     })
   }
 
   async findByOrganization(organizationId: string, limit: number = 100) {
-    return this.prisma.organization_events.findMany({
-      where: { organization_id: organizationId },
+    return this.prisma.organizationEvent.findMany({
+      where: { organizationId },
       take: limit,
-      orderBy: { created_at: "desc" },
+      orderBy: { createdAt: "desc" },
     })
   }
 
   async findByUser(userId: string, limit: number = 100) {
-    return this.prisma.organization_events.findMany({
-      where: { user_id: userId },
+    return this.prisma.organizationEvent.findMany({
+      where: { userId },
       take: limit,
-      orderBy: { created_at: "desc" },
+      orderBy: { createdAt: "desc" },
     })
   }
 
   async findByTeam(teamId: string, limit: number = 100) {
-    return this.prisma.organization_events.findMany({
-      where: { target_team_id: teamId },
+    return this.prisma.organizationEvent.findMany({
+      where: { targetTeamId: teamId },
       take: limit,
-      orderBy: { created_at: "desc" },
+      orderBy: { createdAt: "desc" },
     })
   }
 }

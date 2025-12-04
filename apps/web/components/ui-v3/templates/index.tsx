@@ -8,6 +8,8 @@ export { JourneysListTemplate } from "./journeys-list-template"
 export type { SortColumn, SortDirection } from "./journeys-list-template"
 export type { ViewMode } from "../molecules/view-toggle"
 export { JourneyFormTemplate } from "./journey-form-template"
+export { JobPostingsListTemplate } from "./job-postings-list-template"
+export { JobPostingFormTemplate } from "./job-posting-form-template"
 
 // Public pages
 export { AcceptInvitationPage } from "./accept-invitation-page"

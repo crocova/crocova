@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { auth_events, AuthEventAction, Prisma } from "@prisma/client"
+import { AuthEvent, AuthEventAction, Prisma } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { PrismaService } from "../../prisma/prisma.service"
@@ -9,18 +9,8 @@ import { AuthEventDto } from "../dtos"
 export class AuthEventsRepository {
   constructor(private prisma: PrismaService) {}
 
-  private toDto(event: auth_events): AuthEventDto {
-    return plainToInstance(
-      AuthEventDto,
-      {
-        ...event,
-        userId: event.user_id,
-        ipAddress: event.ip_address,
-        userAgent: event.user_agent,
-        createdAt: event.created_at,
-      },
-      { excludeExtraneousValues: true }
-    )
+  private toDto(event: AuthEvent): AuthEventDto {
+    return plainToInstance(AuthEventDto, event, { excludeExtraneousValues: true })
   }
 
   async create(data: {
@@ -31,13 +21,13 @@ export class AuthEventsRepository {
     userAgent?: string
     metadata?: Record<string, unknown>
   }): Promise<AuthEventDto> {
-    const event = await this.prisma.auth_events.create({
+    const event = await this.prisma.authEvent.create({
       data: {
         action: data.action,
-        user_id: data.userId,
+        userId: data.userId,
         email: data.email,
-        ip_address: data.ipAddress,
-        user_agent: data.userAgent,
+        ipAddress: data.ipAddress,
+        userAgent: data.userAgent,
         metadata: data.metadata as Prisma.InputJsonValue,
       },
     })
@@ -46,20 +36,20 @@ export class AuthEventsRepository {
   }
 
   async findByUser(userId: string, limit: number = 100): Promise<AuthEventDto[]> {
-    const events = await this.prisma.auth_events.findMany({
-      where: { user_id: userId },
+    const events = await this.prisma.authEvent.findMany({
+      where: { userId },
       take: limit,
-      orderBy: { created_at: "desc" },
+      orderBy: { createdAt: "desc" },
     })
 
     return events.map((e) => this.toDto(e))
   }
 
   async findByEmail(email: string, limit: number = 100): Promise<AuthEventDto[]> {
-    const events = await this.prisma.auth_events.findMany({
+    const events = await this.prisma.authEvent.findMany({
       where: { email },
       take: limit,
-      orderBy: { created_at: "desc" },
+      orderBy: { createdAt: "desc" },
     })
 
     return events.map((e) => this.toDto(e))

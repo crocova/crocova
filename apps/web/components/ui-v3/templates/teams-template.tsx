@@ -153,17 +153,17 @@ export function TeamsTemplate({
               </p>
 
               <div className="mt-4 flex items-center justify-between">
-                {team.createdBy && (
+                {team.creator && (
                   <div className="flex items-center gap-2">
                     <Avatar
-                      src={team.createdBy.image}
-                      fallback={team.createdBy.name?.[0] || team.createdBy.email[0]}
+                      src={team.creator.image}
+                      fallback={team.creator.name?.[0] || team.creator.email[0]}
                       size="sm"
                     />
                     <div>
                       <p className="text-xs text-gray-500">{t("teams.createdBy")}</p>
                       <p className="text-sm font-medium text-gray-900">
-                        {team.createdBy.name || team.createdBy.email}
+                        {team.creator.name || team.creator.email}
                       </p>
                     </div>
                   </div>

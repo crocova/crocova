@@ -34,30 +34,30 @@ export class TeamMembersService {
 
     // Verify user is an org member
     const orgMembership = await this.teamMembersRepository.findOrgMembership(
-      team.organization_id,
+      team.organizationId,
       data.userId
     )
 
-    if (!orgMembership || orgMembership.deleted_at) {
+    if (!orgMembership || orgMembership.deletedAt) {
       throw new BadRequestException("User must be an organization member to join a team")
     }
 
     // Check if already a team member
     const existing = await this.teamMembersRepository.findOne(teamId, data.userId)
 
-    if (existing && !existing.deleted_at) {
+    if (existing && !existing.deletedAt) {
       throw new BadRequestException("User is already a member of this team")
     }
 
     // If previously deleted, restore membership
-    if (existing && existing.deleted_at) {
+    if (existing && existing.deletedAt) {
       const restored = await this.teamMembersRepository.restore(
         existing.id,
         data.role || TeamRole.MEMBER
       )
 
       await this.organizationEventsService.logTeamMemberAdded(
-        team.organization_id,
+        team.organizationId,
         addedByUserId,
         teamId,
         data.userId,
@@ -74,7 +74,7 @@ export class TeamMembersService {
     })
 
     await this.organizationEventsService.logTeamMemberAdded(
-      team.organization_id,
+      team.organizationId,
       addedByUserId,
       teamId,
       data.userId,
@@ -98,7 +98,7 @@ export class TeamMembersService {
 
     const member = await this.teamMembersRepository.findOne(teamId, targetUserId)
 
-    if (!member || member.deleted_at) {
+    if (!member || member.deletedAt) {
       throw new NotFoundException("Team member not found")
     }
 
@@ -112,7 +112,7 @@ export class TeamMembersService {
     const updated = await this.teamMembersRepository.updateRole(member.id, newRole)
 
     await this.organizationEventsService.logTeamMemberRoleChanged(
-      team.organization_id,
+      team.organizationId,
       updatedByUserId,
       teamId,
       targetUserId,
@@ -136,7 +136,7 @@ export class TeamMembersService {
 
     const member = await this.teamMembersRepository.findOne(teamId, targetUserId)
 
-    if (!member || member.deleted_at) {
+    if (!member || member.deletedAt) {
       throw new NotFoundException("Team member not found")
     }
 
@@ -161,7 +161,7 @@ export class TeamMembersService {
     await this.teamMembersRepository.softDelete(member.id)
 
     await this.organizationEventsService.logTeamMemberRemoved(
-      team.organization_id,
+      team.organizationId,
       removedByUserId,
       teamId,
       targetUserId,
@@ -173,11 +173,11 @@ export class TeamMembersService {
 
   async isTeamMember(teamId: string, userId: string): Promise<boolean> {
     const member = await this.teamMembersRepository.findOne(teamId, userId)
-    return !!member && !member.deleted_at
+    return !!member && !member.deletedAt
   }
 
   async isTeamLead(teamId: string, userId: string): Promise<boolean> {
     const member = await this.teamMembersRepository.findOne(teamId, userId)
-    return member?.role === TeamRole.LEAD && !member.deleted_at
+    return member?.role === TeamRole.LEAD && !member.deletedAt
   }
 }

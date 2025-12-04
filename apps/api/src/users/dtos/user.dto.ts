@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { UserRole, UserStatus } from "@prisma/client"
-import { Exclude, Expose } from "class-transformer"
+import { Expose } from "class-transformer"
 
 export class UserDto {
   @ApiProperty({ description: "User unique identifier" })
@@ -46,10 +46,4 @@ export class UserDto {
   @ApiPropertyOptional({ description: "Last login date", nullable: true })
   @Expose()
   lastLoginAt: Date | null
-
-  @Exclude()
-  deleted_at?: Date | null
-
-  @Exclude()
-  invitationId?: string | null
 }

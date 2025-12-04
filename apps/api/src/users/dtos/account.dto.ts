@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { Exclude, Expose } from "class-transformer"
+import { Expose } from "class-transformer"
 
 export class AccountDto {
   @ApiProperty({ description: "Account unique identifier" })
@@ -37,22 +37,4 @@ export class AccountDto {
   @ApiProperty({ description: "Last update date" })
   @Expose()
   updatedAt: Date
-
-  @Exclude()
-  refresh_token?: string | null
-
-  @Exclude()
-  access_token?: string | null
-
-  @Exclude()
-  id_token?: string | null
-
-  @Exclude()
-  expires_at?: number | null
-
-  @Exclude()
-  session_state?: string | null
-
-  @Exclude()
-  deleted_at?: Date | null
 }

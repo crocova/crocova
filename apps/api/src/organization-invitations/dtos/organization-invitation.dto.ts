@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { InvitationStatus, OrganizationRole } from "@prisma/client"
-import { Exclude, Expose, Type } from "class-transformer"
+import { Expose, Type } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 
@@ -70,9 +70,6 @@ export class OrganizationInvitationDto {
   @ApiProperty({ description: "Last update date" })
   @Expose()
   updatedAt: Date
-
-  @Exclude()
-  deleted_at?: Date | null
 }
 
 export class OrganizationInvitationWithDetailsDto extends OrganizationInvitationDto {

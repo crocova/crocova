@@ -27,14 +27,7 @@ export class UsersRepository {
   constructor(private prisma: PrismaService) {}
 
   private toDto(user: User): UserDto {
-    return plainToInstance(
-      UserDto,
-      {
-        ...user,
-        currentOrganizationId: user.current_organization_id,
-      },
-      { excludeExtraneousValues: true }
-    )
+    return plainToInstance(UserDto, user, { excludeExtraneousValues: true })
   }
 
   private toDtoArray(users: User[]): UserDto[] {

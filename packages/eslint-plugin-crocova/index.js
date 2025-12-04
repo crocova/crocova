@@ -1,5 +1,6 @@
 "use strict"
 
+// Existing rules
 const noPrismaInServices = require("./rules/no-prisma-in-services")
 const noPrismaInControllers = require("./rules/no-prisma-in-controllers")
 const noRepositoriesInControllers = require("./rules/no-repositories-in-controllers")
@@ -9,12 +10,24 @@ const noHardcodedText = require("./rules/no-hardcoded-text")
 const noDirectCompositionImports = require("./rules/no-direct-composition-imports")
 const requireTranslationKeysExist = require("./rules/require-translation-keys-exist")
 
+// Prisma rules
+const prismaModelPascalCaseWithMap = require("./rules/prisma/model-pascal-case-with-map")
+const prismaFieldCamelCaseWithMap = require("./rules/prisma/field-camel-case-with-map")
+const prismaConsistentTimestamps = require("./rules/prisma/consistent-timestamps")
+
+// Prisma parser
+const prismaParser = require("./parsers/prisma-parser")
+
 module.exports = {
   meta: {
     name: "eslint-plugin-crocova",
-    version: "1.6.0",
+    version: "1.7.0",
+  },
+  parsers: {
+    prisma: prismaParser,
   },
   rules: {
+    // Existing rules
     "no-prisma-in-services": noPrismaInServices,
     "no-prisma-in-controllers": noPrismaInControllers,
     "no-repositories-in-controllers": noRepositoriesInControllers,
@@ -23,5 +36,9 @@ module.exports = {
     "no-hardcoded-text": noHardcodedText,
     "no-direct-composition-imports": noDirectCompositionImports,
     "require-translation-keys-exist": requireTranslationKeysExist,
+    // Prisma rules
+    "prisma/model-pascal-case-with-map": prismaModelPascalCaseWithMap,
+    "prisma/field-camel-case-with-map": prismaFieldCamelCaseWithMap,
+    "prisma/consistent-timestamps": prismaConsistentTimestamps,
   },
 }

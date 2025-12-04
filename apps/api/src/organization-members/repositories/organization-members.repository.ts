@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto"
 
 import { Injectable } from "@nestjs/common"
-import { MemberStatus, organization_members, OrganizationRole } from "@prisma/client"
+import { MemberStatus, OrganizationMember, OrganizationRole } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
@@ -11,28 +11,16 @@ import {
   OrganizationMemberWithUserDto,
 } from "../dtos/organization-member.dto"
 
-type MemberWithUser = organization_members & {
-  users: { id: string; name: string | null; email: string; image: string | null; status?: string }
+type MemberWithUser = OrganizationMember & {
+  user: { id: string; name: string | null; email: string; image: string | null; status?: string }
 }
 
 @Injectable()
 export class OrganizationMembersRepository {
   constructor(private prisma: PrismaService) {}
 
-  private toDto(member: organization_members): OrganizationMemberDto {
-    return plainToInstance(
-      OrganizationMemberDto,
-      {
-        ...member,
-        organizationId: member.organization_id,
-        userId: member.user_id,
-        invitedBy: member.invited_by,
-        joinedAt: member.joined_at,
-        createdAt: member.created_at,
-        updatedAt: member.updated_at,
-      },
-      { excludeExtraneousValues: true }
-    )
+  private toDto(member: OrganizationMember): OrganizationMemberDto {
+    return plainToInstance(OrganizationMemberDto, member, { excludeExtraneousValues: true })
   }
 
   private toWithUserDto(member: MemberWithUser): OrganizationMemberWithUserDto {
@@ -40,26 +28,20 @@ export class OrganizationMembersRepository {
       OrganizationMemberWithUserDto,
       {
         ...member,
-        organizationId: member.organization_id,
-        userId: member.user_id,
-        invitedBy: member.invited_by,
-        joinedAt: member.joined_at,
-        createdAt: member.created_at,
-        updatedAt: member.updated_at,
-        user: plainToInstance(UserSummaryDto, member.users, { excludeExtraneousValues: true }),
+        user: plainToInstance(UserSummaryDto, member.user, { excludeExtraneousValues: true }),
       },
       { excludeExtraneousValues: true }
     )
   }
 
   async findAll(organizationId: string): Promise<OrganizationMemberWithUserDto[]> {
-    const members = await this.prisma.organization_members.findMany({
+    const members = await this.prisma.organizationMember.findMany({
       where: {
-        organization_id: organizationId,
-        deleted_at: null,
+        organizationId,
+        deletedAt: null,
       },
       include: {
-        users: {
+        user: {
           select: {
             id: true,
             name: true,
@@ -69,7 +51,7 @@ export class OrganizationMembersRepository {
           },
         },
       },
-      orderBy: [{ role: "asc" }, { joined_at: "asc" }],
+      orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
     })
 
     return members.map((m) => this.toWithUserDto(m))
@@ -79,15 +61,15 @@ export class OrganizationMembersRepository {
     organizationId: string,
     userId: string
   ): Promise<OrganizationMemberWithUserDto | null> {
-    const member = await this.prisma.organization_members.findUnique({
+    const member = await this.prisma.organizationMember.findUnique({
       where: {
-        organization_id_user_id: {
-          organization_id: organizationId,
-          user_id: userId,
+        organizationId_userId: {
+          organizationId,
+          userId,
         },
       },
       include: {
-        users: {
+        user: {
           select: {
             id: true,
             name: true,
@@ -108,18 +90,18 @@ export class OrganizationMembersRepository {
     role: OrganizationRole
     invitedBy?: string
   }): Promise<OrganizationMemberWithUserDto> {
-    const member = await this.prisma.organization_members.create({
+    const member = await this.prisma.organizationMember.create({
       data: {
         id: randomBytes(12).toString("hex"),
-        organization_id: data.organizationId,
-        user_id: data.userId,
+        organizationId: data.organizationId,
+        userId: data.userId,
         role: data.role,
         status: MemberStatus.ACTIVE,
         permissions: {},
-        invited_by: data.invitedBy,
+        invitedBy: data.invitedBy,
       },
       include: {
-        users: {
+        user: {
           select: {
             id: true,
             name: true,
@@ -137,11 +119,11 @@ export class OrganizationMembersRepository {
     memberId: string,
     role: OrganizationRole
   ): Promise<OrganizationMemberWithUserDto> {
-    const member = await this.prisma.organization_members.update({
+    const member = await this.prisma.organizationMember.update({
       where: { id: memberId },
       data: { role },
       include: {
-        users: {
+        user: {
           select: {
             id: true,
             name: true,
@@ -156,9 +138,9 @@ export class OrganizationMembersRepository {
   }
 
   async demoteAllOwners(organizationId: string): Promise<void> {
-    await this.prisma.organization_members.updateMany({
+    await this.prisma.organizationMember.updateMany({
       where: {
-        organization_id: organizationId,
+        organizationId,
         role: OrganizationRole.OWNER,
       },
       data: { role: OrganizationRole.ADMIN },
@@ -166,9 +148,9 @@ export class OrganizationMembersRepository {
   }
 
   async softDelete(memberId: string): Promise<void> {
-    await this.prisma.organization_members.update({
+    await this.prisma.organizationMember.update({
       where: { id: memberId },
-      data: { deleted_at: new Date() },
+      data: { deletedAt: new Date() },
     })
   }
 
@@ -179,9 +161,9 @@ export class OrganizationMembersRepository {
   }
 
   async updateOrganizationOwner(organizationId: string, newOwnerId: string): Promise<void> {
-    await this.prisma.organizations.update({
+    await this.prisma.organization.update({
       where: { id: organizationId },
-      data: { owner_id: newOwnerId },
+      data: { ownerId: newOwnerId },
     })
   }
 
@@ -189,16 +171,16 @@ export class OrganizationMembersRepository {
     await this.prisma.user.updateMany({
       where: {
         id: userId,
-        current_organization_id: organizationId,
+        currentOrganizationId: organizationId,
       },
-      data: { current_organization_id: null },
+      data: { currentOrganizationId: null },
     })
   }
 
   async clearUserCurrentOrg(userId: string): Promise<void> {
     await this.prisma.user.update({
       where: { id: userId },
-      data: { current_organization_id: null },
+      data: { currentOrganizationId: null },
     })
   }
 }

@@ -35,7 +35,7 @@ pre-commit:
 
     # Lint with ESLint
     lint:
-      glob: "*.{js,jsx,ts,tsx}"
+      glob: "*.{js,jsx,ts,tsx,prisma}"
       run: npm run lint
       fail_text: |
         ESLint errors found!
@@ -45,6 +45,11 @@ pre-commit:
         - Services must NOT use this.prisma.*
         - Services can ONLY import enums from @prisma/client
         - Move database operations to repository files
+
+        If you see 'crocova/prisma/*' errors:
+        - Model names must be PascalCase with @@map("snake_case")
+        - Field names must be camelCase with @map("snake_case")
+        - Timestamp fields must follow naming conventions
 
         Run: npm run lint
         Fix the issues and try again.
