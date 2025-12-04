@@ -57,6 +57,29 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Clean orphaned tags
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Get the latest tag that points to HEAD or recent commits
+          LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+
+          if [ -n "$LATEST_TAG" ]; then
+            # Check if this tag has a corresponding GitHub release
+            RELEASE_EXISTS=$(gh release view "$LATEST_TAG" --json tagName 2>/dev/null || echo "")
+
+            if [ -z "$RELEASE_EXISTS" ]; then
+              echo "Found orphaned tag: $LATEST_TAG (no GitHub release)"
+              echo "Deleting orphaned tag..."
+              git push origin --delete "$LATEST_TAG" 2>/dev/null || true
+              git tag -d "$LATEST_TAG" 2>/dev/null || true
+            else
+              echo "Tag $LATEST_TAG has a valid release, keeping it"
+            fi
+          else
+            echo "No tags found, nothing to clean"
+          fi
+
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
