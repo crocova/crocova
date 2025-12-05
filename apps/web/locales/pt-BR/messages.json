@@ -31,7 +31,8 @@
     "add": "Adicionar",
     "remote": "Remoto",
     "optional": "opcional",
-    "noResults": "Nenhum resultado encontrado"
+    "noResults": "Nenhum resultado encontrado",
+    "organization": "Organização"
   },
   "combobox": {
     "clearSelection": "Limpar seleção",
@@ -961,9 +962,21 @@
     "billingEmail": "Email de Faturamento",
     "billingEmailPlaceholder": "faturamento@exemplo.com.br",
     "logo": "Logo da Organização",
-    "logoDescription": "Faça upload do logo da sua organização",
+    "logoDescription": "Faça upload do logo da sua organização. Ele será exibido no seletor de organização e em vários lugares da plataforma.",
+    "logoAlt": "Logo da organização",
     "uploadLogo": "Enviar Logo",
-    "comingSoon": "Em breve"
+    "changeLogo": "Alterar Logo",
+    "uploading": "Enviando...",
+    "removing": "Removendo...",
+    "logoRequirements": "JPEG, PNG, GIF, WebP ou SVG. Máximo {size}MB.",
+    "logoUpdated": "Logo atualizado com sucesso",
+    "logoRemoved": "Logo removido com sucesso",
+    "logoUploadFailed": "Falha ao enviar logo",
+    "logoDeleteFailed": "Falha ao remover logo",
+    "invalidFileType": "Tipo de arquivo inválido. Por favor, envie um arquivo de imagem.",
+    "fileTooLarge": "Arquivo muito grande. O tamanho máximo é {size}MB.",
+    "uploadFailed": "Falha no envio",
+    "deleteFailed": "Falha ao excluir"
   },
   "billing": {
     "title": "Faturamento",

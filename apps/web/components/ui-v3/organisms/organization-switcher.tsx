@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "../atoms/button"
 import { Form } from "../atoms/form"
 import { ChevronIcon } from "../atoms/icons"
+import { Image } from "../atoms/image"
 import { Input } from "../atoms/input"
 
 interface OrganizationSwitcherProps {
@@ -167,14 +168,24 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
       >
         <div
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-sm text-sm font-bold",
-            "bg-gradient-to-br from-purple-500 to-[#a800b7]",
+            "relative flex shrink-0 items-center justify-center overflow-hidden rounded-sm text-sm font-bold",
+            !currentOrganization.logo && "bg-gradient-to-br from-purple-500 to-[#a800b7]",
             "text-white shadow-md",
             "transition-transform duration-200 group-hover:scale-105",
             collapsed ? "h-10 w-10" : "h-10 w-10"
           )}
         >
-          {currentOrganization.name.charAt(0).toUpperCase()}
+          {currentOrganization.logo ? (
+            <Image
+              src={currentOrganization.logo}
+              alt={currentOrganization.name}
+              fill
+              className="object-contain"
+              sizes="40px"
+            />
+          ) : (
+            currentOrganization.name.charAt(0).toUpperCase()
+          )}
         </div>
         {!collapsed && (
           <div className="flex-1 overflow-hidden text-left">
@@ -226,14 +237,26 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
               >
                 <div
                   className={cn(
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-xs font-bold",
+                    "relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-sm text-xs font-bold",
                     "transition-all duration-200",
                     org.id === currentOrganization.id
-                      ? "bg-gradient-to-br from-purple-500 to-[#a800b7] text-white shadow-sm"
-                      : "bg-gray-100 text-gray-600 group-hover:scale-105 group-hover:bg-gray-200"
+                      ? !org.logo &&
+                          "bg-gradient-to-br from-purple-500 to-[#a800b7] text-white shadow-sm"
+                      : !org.logo &&
+                          "bg-gray-100 text-gray-600 group-hover:scale-105 group-hover:bg-gray-200"
                   )}
                 >
-                  {org.name.charAt(0).toUpperCase()}
+                  {org.logo ? (
+                    <Image
+                      src={org.logo}
+                      alt={org.name}
+                      fill
+                      className="object-contain"
+                      sizes="32px"
+                    />
+                  ) : (
+                    org.name.charAt(0).toUpperCase()
+                  )}
                 </div>
                 <div className="flex-1 overflow-hidden">
                   <p className="truncate text-sm font-medium text-gray-900">{org.name}</p>

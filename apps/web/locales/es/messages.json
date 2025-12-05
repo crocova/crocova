@@ -31,7 +31,8 @@
     "add": "Agregar",
     "remote": "Remoto",
     "optional": "opcional",
-    "noResults": "No se encontraron resultados"
+    "noResults": "No se encontraron resultados",
+    "organization": "Organización"
   },
   "combobox": {
     "clearSelection": "Borrar selección",
@@ -613,6 +614,12 @@
       "resizePanel": "Arrastra para redimensionar",
       "enableSyncScroll": "Activar desplazamiento sincronizado",
       "disableSyncScroll": "Desactivar desplazamiento sincronizado",
+      "publishChanges": "Publicar Cambios",
+      "publishingChanges": "Publicando...",
+      "closePosition": "Cerrar Posición",
+      "closingPosition": "Cerrando...",
+      "closePositionConfirmTitle": "Cerrar Posición",
+      "closePositionConfirmMessage": "¿Estás seguro de que deseas cerrar esta posición? Ya no será visible para los candidatos.",
       "layoutStyle": "Estilo de Diseño",
       "layoutStyleDescription": "Elige cómo se mostrará tu oferta de empleo a los solicitantes",
       "layoutClassic": "Clásico",
@@ -966,9 +973,21 @@
     "billingEmail": "Email de Facturación",
     "billingEmailPlaceholder": "facturacion@ejemplo.com",
     "logo": "Logo de la Organización",
-    "logoDescription": "Sube el logo de tu organización",
+    "logoDescription": "Sube el logo de tu organización. Se mostrará en el selector de organización y en varios lugares de la plataforma.",
+    "logoAlt": "Logo de la organización",
     "uploadLogo": "Subir Logo",
-    "comingSoon": "Próximamente"
+    "changeLogo": "Cambiar Logo",
+    "uploading": "Subiendo...",
+    "removing": "Eliminando...",
+    "logoRequirements": "JPEG, PNG, GIF, WebP o SVG. Máximo {size}MB.",
+    "logoUpdated": "Logo actualizado correctamente",
+    "logoRemoved": "Logo eliminado correctamente",
+    "logoUploadFailed": "Error al subir el logo",
+    "logoDeleteFailed": "Error al eliminar el logo",
+    "invalidFileType": "Tipo de archivo inválido. Por favor sube un archivo de imagen.",
+    "fileTooLarge": "El archivo es muy grande. El tamaño máximo es {size}MB.",
+    "uploadFailed": "Error al subir",
+    "deleteFailed": "Error al eliminar"
   },
   "billing": {
     "title": "Facturación",

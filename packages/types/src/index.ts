@@ -108,6 +108,7 @@ export type {
   SwitchOrganizationResponseDto,
   CreateOrganizationDto,
   UpdateOrganizationDto,
+  UploadLogoResponseDto,
 } from "@crocova/api/types"
 
 // Organization Member DTOs

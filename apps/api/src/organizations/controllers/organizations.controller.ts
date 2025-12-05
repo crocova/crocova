@@ -8,12 +8,24 @@ import {
   Patch,
   Post,
   Request,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from "@nestjs/common"
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
+import { FileInterceptor } from "@nestjs/platform-express"
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
+import { FileValidationPipe } from "../../common/pipes/file-validation.pipe"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateOrganizationDto } from "../dtos/create-organization.dto"
 import {
@@ -22,6 +34,7 @@ import {
   OrganizationWithUserRoleDto,
 } from "../dtos/organization.dto"
 import { UpdateOrganizationDto } from "../dtos/update-organization.dto"
+import { UploadLogoResponseDto } from "../dtos/upload-logo.dto"
 import { OrganizationsService } from "../services/organizations.service"
 
 @ApiTags("organizations")
@@ -142,5 +155,60 @@ export class OrganizationsController {
     @Request() req: { user: UserDto }
   ): Promise<{ success: boolean; organizationId: string }> {
     return this.organizationsService.switchOrganization(req.user.id, id)
+  }
+
+  @Post(":id/logo")
+  @ApiOperation({ summary: "Upload organization logo" })
+  @ApiParam({ name: "id", description: "Organization ID" })
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({
+    schema: {
+      type: "object",
+      properties: {
+        file: {
+          type: "string",
+          format: "binary",
+          description: "Image file (JPEG, PNG, GIF, WebP, SVG)",
+        },
+      },
+      required: ["file"],
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Logo uploaded successfully",
+    type: UploadLogoResponseDto,
+  })
+  @ApiResponse({ status: 400, description: "Invalid file or file too large" })
+  @ApiResponse({ status: 403, description: "Insufficient permissions" })
+  @UseInterceptors(FileInterceptor("file"))
+  async uploadLogo(
+    @Param("id") id: string,
+    @Request() req: { user: UserDto },
+    @UploadedFile(
+      new FileValidationPipe({
+        maxSize: 5 * 1024 * 1024,
+        allowedMimeTypes: ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml"],
+      })
+    )
+    file: Express.Multer.File
+  ): Promise<UploadLogoResponseDto> {
+    return this.organizationsService.uploadLogo(id, req.user.id, file)
+  }
+
+  @Delete(":id/logo")
+  @ApiOperation({ summary: "Delete organization logo" })
+  @ApiParam({ name: "id", description: "Organization ID" })
+  @ApiResponse({
+    status: 200,
+    description: "Logo deleted successfully",
+    type: SuccessResponseDto,
+  })
+  @ApiResponse({ status: 403, description: "Insufficient permissions" })
+  async deleteLogo(
+    @Param("id") id: string,
+    @Request() req: { user: UserDto }
+  ): Promise<SuccessResponseDto> {
+    return this.organizationsService.deleteLogo(id, req.user.id)
   }
 }

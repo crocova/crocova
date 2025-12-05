@@ -84,6 +84,40 @@ export default function SettingsPage() {
     setDeleteConfirmText("")
   }
 
+  const handleLogoUpload = async (file: File) => {
+    if (!currentOrganization) return
+
+    setError(null)
+    setSuccess(null)
+
+    try {
+      await apiClient.uploadOrganizationLogo(currentOrganization.id, file)
+      await refreshOrganization()
+      setSuccess(t("settings.logoUpdated"))
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : t("settings.logoUploadFailed")
+      setError(errorMessage)
+      throw err
+    }
+  }
+
+  const handleLogoDelete = async () => {
+    if (!currentOrganization) return
+
+    setError(null)
+    setSuccess(null)
+
+    try {
+      await apiClient.deleteOrganizationLogo(currentOrganization.id)
+      await refreshOrganization()
+      setSuccess(t("settings.logoRemoved"))
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : t("settings.logoDeleteFailed")
+      setError(errorMessage)
+      throw err
+    }
+  }
+
   // No organization state
   if (!currentOrganization) {
     return (
@@ -124,6 +158,8 @@ export default function SettingsPage() {
       onCloseDeleteModal={handleCloseDeleteModal}
       onDeleteConfirmTextChange={setDeleteConfirmText}
       onDelete={handleDelete}
+      onLogoUpload={handleLogoUpload}
+      onLogoDelete={handleLogoDelete}
     />
   )
 }

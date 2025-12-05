@@ -36,6 +36,14 @@ export interface AppConfig {
   frontendUrl: string
 }
 
+export interface S3Config {
+  bucket: string
+  region: string
+  accessKeyId: string
+  secretAccessKey: string
+  publicUrl: string
+}
+
 export interface Configuration {
   server: ServerConfig
   database: DatabaseConfig
@@ -43,6 +51,7 @@ export interface Configuration {
   email: EmailConfig
   google: GoogleAuthConfig | null
   app: AppConfig
+  s3: S3Config | null
 }
 
 export function getConfiguration(): Configuration {
@@ -96,6 +105,17 @@ export function getConfiguration(): Configuration {
       superadminWhitelist,
       frontendUrl: process.env.FRONTEND_URL || "http://localhost:3003",
     },
+    s3: process.env.AWS_S3_BUCKET
+      ? {
+          bucket: process.env.AWS_S3_BUCKET,
+          region: process.env.AWS_S3_REGION || "us-east-1",
+          accessKeyId: process.env.AWS_ACCESS_KEY_ID || "",
+          secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "",
+          publicUrl:
+            process.env.AWS_S3_PUBLIC_URL ||
+            `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_S3_REGION || "us-east-1"}.amazonaws.com`,
+        }
+      : null,
   }
 
   return config

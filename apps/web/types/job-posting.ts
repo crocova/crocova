@@ -24,6 +24,10 @@ export interface JobPageProps {
   departmentName?: string
   locations?: JobPostingLocationDto[]
 
+  // Organization info
+  organizationName?: string
+  organizationLogo?: string | null
+
   // Form fields
   fixedFields: {
     name: FixedFieldConfig

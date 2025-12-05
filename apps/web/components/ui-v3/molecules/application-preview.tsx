@@ -2,6 +2,7 @@
 
 import { type RefObject } from "react"
 
+import { useOrganization } from "@/contexts/organization"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { CustomFieldFormState, JobPageProps, JobPostingFormState } from "@/types/job-posting"
@@ -29,6 +30,8 @@ export function ApplicationPreview({
   className,
   scrollRef,
 }: ApplicationPreviewProps) {
+  const { currentOrganization } = useOrganization()
+
   const hasContent =
     formState.title ||
     formState.description ||
@@ -54,6 +57,8 @@ export function ApplicationPreview({
     description: formState.description,
     departmentName: formState.departmentName || undefined,
     locations: locationsWithNames.length > 0 ? locationsWithNames : undefined,
+    organizationName: currentOrganization?.name,
+    organizationLogo: currentOrganization?.logo,
     fixedFields: formState.fixedFields,
     fixedFieldsOrder: formState.fixedFieldsOrder,
     customFields,

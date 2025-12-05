@@ -254,6 +254,14 @@ export class PublicJobPostingDto {
   @Expose()
   departmentName?: string | null
 
+  @ApiPropertyOptional({ description: "Organization name" })
+  @Expose()
+  organizationName?: string
+
+  @ApiPropertyOptional({ description: "Organization logo URL", nullable: true })
+  @Expose()
+  organizationLogo?: string | null
+
   @ApiProperty({ description: "Locations", type: [JobPostingLocationDto] })
   @Expose()
   @Type(() => JobPostingLocationDto)
