@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.3.0 (2025-12-05)
+
+* feat: Enhance job posting management with status handling and validation improvements ([598228f](https://github.com/Franciscuo/crocova/commit/598228f))
+
 ## 2.2.0 (2025-12-05)
 
 * Merge pull request #3 from Franciscuo/feature/sidebar-fix-job-posting ([a89826e](https://github.com/Franciscuo/crocova/commit/a89826e)), closes [#3](https://github.com/Franciscuo/crocova/issues/3)
