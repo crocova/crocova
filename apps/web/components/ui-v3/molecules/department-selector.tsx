@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import type { DepartmentDto, DepartmentWithCountDto } from "@crocova/types"
 
 import { useOrganization } from "@/contexts/organization"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -18,7 +19,7 @@ const ADD_NEW_DEPARTMENT_VALUE = "__add_new_department__"
 
 interface DepartmentSelectorProps {
   value?: string | null
-  onChange: (departmentId: string | null) => void
+  onChange: (departmentId: string | null, departmentName?: string) => void
   disabled?: boolean
   error?: boolean
   label?: string
@@ -42,6 +43,7 @@ export function DepartmentSelector({
 }: DepartmentSelectorProps) {
   const { currentOrganization, isAdmin } = useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
   const [departments, setDepartments] = useState<DepartmentWithCountDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -59,12 +61,14 @@ export function DepartmentSelector({
         setDepartments(data)
       } catch (err) {
         console.error("Failed to fetch departments:", err)
+        notify.error(t("notifications.fetchFailed"))
       } finally {
         setIsLoading(false)
       }
     }
 
     fetchDepartments()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
   }, [currentOrganization])
 
   const handleChange = useCallback(
@@ -74,17 +78,18 @@ export function DepartmentSelector({
         setIsModalOpen(true)
         return
       }
-      onChange(newValue as string | null)
+      const dept = departments.find((d) => d.id === newValue)
+      onChange(newValue as string | null, dept?.name)
     },
-    [onChange]
+    [onChange, departments]
   )
 
   const handleDepartmentCreated = useCallback(
     (newDepartment: DepartmentDto) => {
       // Add the new department to the list
       setDepartments((prev) => [...prev, { ...newDepartment, jobPostingCount: 0 }])
-      // Select it
-      onChange(newDepartment.id)
+      // Select it (pass both id and name)
+      onChange(newDepartment.id, newDepartment.name)
       // Close modal
       setIsModalOpen(false)
       // Notify parent if callback provided

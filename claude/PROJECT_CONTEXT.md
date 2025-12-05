@@ -151,6 +151,7 @@ We follow the Atomic Design methodology:
 ```tsx
 // Use cn() utility for conditional classes
 import { cn } from "@/lib/utils"
+
 ;<div className={cn("base-classes", condition && "conditional-classes")} />
 
 // Desktop-first responsive pattern
@@ -171,6 +172,49 @@ className = "px-8 lg:px-12 xl:px-16"
 - Skeleton loading states
 - Memoization for expensive calculations
 - Debounced async operations
+
+### Animation Sequencing (No Delays)
+
+**Rule: Never use `setTimeout` for animation sequencing.** ESLint enforces this with `crocova/no-settimeout`.
+
+`setTimeout` is unreliable because:
+
+- It doesn't guarantee the animation actually finished
+- Breaks if animation duration changes
+- Unreliable across devices with different performance
+
+**Instead, use event-driven approaches:**
+
+```tsx
+// ✅ CORRECT: Use onTransitionEnd for CSS transitions
+const [animationComplete, setAnimationComplete] = useState(false)
+
+const handleTransitionEnd = (e: React.TransitionEvent) => {
+  if (e.propertyName === "opacity") {
+    setAnimationComplete(true)
+  }
+}
+
+return (
+  <div
+    onTransitionEnd={handleTransitionEnd}
+    className="transition-all duration-300"
+  >
+    ...
+  </div>
+)
+
+// ✅ CORRECT: Use onAnimationEnd for CSS animations
+<div onAnimationEnd={() => setComplete(true)} />
+
+// ✅ CORRECT: Framer Motion callback
+<motion.div onAnimationComplete={() => doNext()} />
+
+// ❌ WRONG: Never use setTimeout for sequencing
+setTimeout(() => {
+  collapseSidebar()
+}, 300)
+```
 
 ## Breakpoints (Desktop-First)
 

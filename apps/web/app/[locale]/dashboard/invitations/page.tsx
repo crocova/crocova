@@ -6,12 +6,14 @@ import { OrganizationRole, type OrganizationInvitationWithDetailsDto } from "@cr
 
 import { InvitationsTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 
 export default function InvitationsPage() {
   const { currentOrganization, canManageMembers } = useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
 
   const [invitations, setInvitations] = useState<OrganizationInvitationWithDetailsDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -40,6 +42,7 @@ export default function InvitationsPage() {
       setInvitations(data)
     } catch (err) {
       console.error("Failed to fetch invitations:", err)
+      notify.error(t("notifications.fetchFailed"))
     } finally {
       setIsLoading(false)
     }
@@ -84,6 +87,7 @@ export default function InvitationsPage() {
       await fetchInvitations()
     } catch (err) {
       console.error("Failed to resend invitation:", err)
+      notify.error(t("notifications.apiError"))
     }
   }
 
@@ -103,6 +107,7 @@ export default function InvitationsPage() {
       setRevokingInvitation(null)
     } catch (err) {
       console.error("Failed to revoke invitation:", err)
+      notify.error(t("notifications.apiError"))
     } finally {
       setIsRevoking(false)
     }

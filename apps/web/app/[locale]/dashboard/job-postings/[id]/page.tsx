@@ -9,7 +9,9 @@ import type { CreateJobPostingLocationDto } from "@crocova/types"
 
 import { JobPostingFormTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
+import { useAutoCollapseSidebar } from "@/hooks/use-auto-collapse-sidebar"
 import { useCustomFieldsBuilder } from "@/hooks/use-custom-fields-builder"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import {
@@ -29,6 +31,10 @@ export default function EditJobPostingPage() {
   const jobPostingId = params.id as string
   const { currentOrganization } = useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
+
+  // Auto-collapse sidebar when editor is open
+  useAutoCollapseSidebar()
 
   // Loading state
   const [isLoadingJobPosting, setIsLoadingJobPosting] = useState(true)
@@ -236,6 +242,7 @@ export default function EditJobPostingPage() {
       router.push(`/${locale}/dashboard/job-postings`)
     } catch (error) {
       console.error("Failed to update job posting:", error)
+      notify.error(t("notifications.saveFailed"))
       setIsSubmitting(false)
     }
   }
@@ -300,7 +307,10 @@ export default function EditJobPostingPage() {
       errors={errors}
       isSubmitting={isSubmitting}
       onTitleChange={(value) => updateFormField("title", value)}
-      onDepartmentChange={(value) => updateFormField("departmentId", value)}
+      onDepartmentChange={(id, name) => {
+        updateFormField("departmentId", id)
+        updateFormField("departmentName", name)
+      }}
       onLocationsChange={handleLocationsChange}
       onDescriptionChange={(value) => updateFormField("description", value)}
       onInternalNotesChange={(value) => updateFormField("internalNotes", value)}

@@ -5,6 +5,8 @@ import { useParams } from "next/navigation"
 
 import { useAuth } from "@/contexts/auth"
 import { useOrganization } from "@/contexts/organization"
+import { useSidebar } from "@/contexts/sidebar"
+import { useNotification } from "@/hooks/use-notification"
 import { useSidebarSections } from "@/hooks/use-sidebar-sections"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
@@ -41,18 +43,13 @@ export function Sidebar({ className }: SidebarProps) {
   const locale = (params?.locale as string) || "en"
   const { currentOrganization, canManageMembers } = useOrganization()
   const { user } = useAuth()
+  const { collapsed, toggleSidebar } = useSidebar()
+  const notify = useNotification()
 
-  const [collapsed, setCollapsed] = useState(false)
   const [pendingInvitations, setPendingInvitations] = useState(0)
 
   // Section expansion state
   const { isExpanded, toggleSection } = useSidebarSections(["people", "settings", "platform"])
-
-  // Persist collapsed state
-  useEffect(() => {
-    const saved = localStorage.getItem("sidebar-collapsed")
-    if (saved) setCollapsed(JSON.parse(saved))
-  }, [])
 
   // Fetch pending invitations count
   useEffect(() => {
@@ -65,19 +62,13 @@ export function Sidebar({ className }: SidebarProps) {
         setPendingInvitations(pending)
       } catch (error) {
         console.error("Failed to fetch invitations:", error)
+        notify.error(t("notifications.fetchFailed"))
       }
     }
 
     fetchPendingInvitations()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
   }, [currentOrganization])
-
-  const toggleCollapsed = () => {
-    const newState = !collapsed
-    setCollapsed(newState)
-    localStorage.setItem("sidebar-collapsed", JSON.stringify(newState))
-    // Dispatch storage event for other components to sync
-    window.dispatchEvent(new Event("storage"))
-  }
 
   // Build people section items
   const peopleItems = [
@@ -155,7 +146,7 @@ export function Sidebar({ className }: SidebarProps) {
           <Button
             variant="ghost"
             size="sm"
-            onClick={toggleCollapsed}
+            onClick={toggleSidebar}
             className={cn(
               "h-8 w-8 rounded-sm p-0",
               "text-gray-400 hover:bg-gray-100 hover:text-gray-600",
@@ -256,7 +247,7 @@ export function Sidebar({ className }: SidebarProps) {
       <Button
         variant="ghost"
         size="sm"
-        onClick={toggleCollapsed}
+        onClick={toggleSidebar}
         className={cn(
           "absolute top-20 -right-3",
           "flex h-6 w-6 items-center justify-center rounded-full p-0",

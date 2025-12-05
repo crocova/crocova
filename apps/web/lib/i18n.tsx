@@ -32,8 +32,12 @@ export function I18nProvider({ children, locale }: { children: React.ReactNode; 
 
 export function useTranslations() {
   const context = useContext(I18nContext)
+
+  // Return a fallback function that returns the key when used outside I18nProvider
+  // This is necessary for components rendered in the root layout (like Toast)
+  // that may be rendered during static page generation for routes outside [locale]
   if (!context) {
-    throw new Error("useTranslations must be used within I18nProvider")
+    return (key: string, _params?: Record<string, string | number>): string => key
   }
 
   return (key: string, params?: Record<string, string | number>): string => {

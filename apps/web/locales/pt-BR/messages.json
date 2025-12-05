@@ -40,6 +40,17 @@
   "modal": {
     "close": "Fechar modal"
   },
+  "notifications": {
+    "dismiss": "Descartar notificação",
+    "apiError": "Ocorreu um erro. Por favor tente novamente.",
+    "networkError": "Erro de rede. Verifique sua conexão.",
+    "unknownError": "Algo deu errado.",
+    "fetchFailed": "Falha ao carregar dados. Por favor atualize a página.",
+    "saveFailed": "Falha ao salvar alterações. Por favor tente novamente.",
+    "deleteFailed": "Falha ao excluir. Por favor tente novamente.",
+    "updateFailed": "Falha ao atualizar. Por favor tente novamente.",
+    "signOutFailed": "Falha ao sair. Por favor tente novamente."
+  },
   "departments": {
     "addNew": "Adicionar novo departamento",
     "create": "Criar Departamento",
@@ -463,6 +474,7 @@
       "application": "Candidatura",
       "department": "Departamento",
       "location": "Localização",
+      "locationType": "Tipo de Localização",
       "postedDate": "Data de Publicação",
       "applyForJob": "Candidatar-se a esta Vaga",
       "typeHere": "Digite aqui..."
@@ -589,7 +601,8 @@
         "titleRequired": "O título da vaga é obrigatório",
         "descriptionRequired": "A descrição da vaga é obrigatória",
         "fieldLabelRequired": "O rótulo do campo é obrigatório",
-        "optionsRequired": "Pelo menos uma opção é obrigatória"
+        "optionsRequired": "Pelo menos uma opção é obrigatória",
+        "submitFailed": "Falha ao criar a vaga. Por favor tente novamente."
       }
     },
     "fieldTypes": {
@@ -655,6 +668,7 @@
       "application": "Candidatura",
       "department": "Departamento",
       "location": "Localização",
+      "locationType": "Tipo de Localização",
       "postedDate": "Data de Publicação",
       "applyForJob": "Candidatar-se a esta Vaga",
       "typeHere": "Digite aqui..."
@@ -669,7 +683,36 @@
       "description": "A vaga que você está procurando não existe.",
       "backToList": "Voltar às Vagas"
     },
-    "loading": "Carregando vaga..."
+    "loading": "Carregando vaga...",
+    "templates": {
+      "chooseTemplate": "Escolha um modelo",
+      "subtitle": "Escolha uma estrutura para sua vaga, ou comece do zero",
+      "startFromScratch": "Começar do zero",
+      "blankCanvas": "Começar com uma descrição vazia",
+      "dontShowAgain": "Não mostrar isso novamente",
+      "categories": {
+        "all": {
+          "name": "Todos",
+          "description": "Ver todos os modelos"
+        },
+        "tech": {
+          "name": "Tecnologia",
+          "description": "Posições de software, engenharia e técnicas"
+        },
+        "business": {
+          "name": "Negócios",
+          "description": "Posições de vendas, marketing e operações"
+        },
+        "support": {
+          "name": "Suporte",
+          "description": "Posições de sucesso do cliente e suporte"
+        },
+        "general": {
+          "name": "Geral",
+          "description": "Modelos flexíveis para qualquer função"
+        }
+      }
+    }
   },
   "emailTemplates": {
     "title": "Modelos de Email",

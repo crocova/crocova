@@ -3,9 +3,6 @@ import { Inter, Space_Grotesk } from "next/font/google"
 
 import { ClientBanner } from "@/components/client-banner"
 import { ThemeProvider } from "@/components/theme-provider"
-import { AuthProvider } from "@/contexts/auth"
-import { OrganizationProvider } from "@/contexts/organization"
-import { locales } from "@/i18n/config"
 
 import "./globals.css"
 
@@ -46,10 +43,6 @@ export const metadata: Metadata = {
 }
 /* eslint-enable crocova/no-hardcoded-text */
 
-export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }))
-}
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -59,11 +52,7 @@ export default function RootLayout({
     <html className={`${spaceGrotesk.variable} ${inter.variable}`}>
       <body className="font-secondary antialiased">
         <ClientBanner />
-        <AuthProvider>
-          <OrganizationProvider>
-            <ThemeProvider>{children}</ThemeProvider>
-          </OrganizationProvider>
-        </AuthProvider>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   )

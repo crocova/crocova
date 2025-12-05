@@ -97,7 +97,10 @@ function JobHeader({ title, departmentName, locations }: JobHeaderProps) {
     if (!locations || locations.length === 0) return null
     return locations
       .map((loc) => {
-        if (loc.isRemote) return t("common.remote")
+        if (loc.isRemote) {
+          const parts = [loc.cityName, loc.countryName, t("common.remote")].filter(Boolean)
+          return parts.join(", ")
+        }
         const parts = [loc.cityName, loc.countryName].filter(Boolean)
         return parts.length > 0 ? parts.join(", ") : null
       })

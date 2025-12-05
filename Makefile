@@ -1,7 +1,7 @@
 # E2E Test Environment - Mirrors GitHub Actions CI workflow
 # Usage: make test-e2e
 
-.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate
+.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate db-migrate db-seed db-migrate-seed
 
 # Paths
 API_DIR := apps/api
@@ -53,3 +53,15 @@ test-e2e-cov: test-db-up test-db-wait db-generate test-db-push
 # Clean up after tests
 test-e2e-clean: test-db-down
 	@echo "Test environment cleaned up"
+
+# Database migration commands
+db-migrate:
+	@echo "Running database migrations..."
+	cd $(API_DIR) && npx prisma migrate dev
+
+db-seed:
+	@echo "Running database seeders..."
+	cd $(API_DIR) && npx prisma db seed
+
+db-migrate-seed: db-migrate db-seed
+	@echo "Migrations and seeders completed"

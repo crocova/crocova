@@ -6,12 +6,14 @@ import type { TeamWithDetailsDto } from "@crocova/types"
 
 import { TeamsTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 
 export default function TeamsPage() {
   const { currentOrganization, canManageTeams } = useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
   const [teams, setTeams] = useState<TeamWithDetailsDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -29,6 +31,7 @@ export default function TeamsPage() {
       setTeams(data)
     } catch (err) {
       console.error("Failed to fetch teams:", err)
+      notify.error(t("notifications.fetchFailed"))
     } finally {
       setIsLoading(false)
     }
@@ -72,6 +75,7 @@ export default function TeamsPage() {
       await fetchTeams()
     } catch (err) {
       console.error("Failed to delete team:", err)
+      notify.error(t("notifications.deleteFailed"))
     }
   }
 

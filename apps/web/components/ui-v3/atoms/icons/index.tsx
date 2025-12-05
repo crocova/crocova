@@ -2,6 +2,7 @@
 // All icons follow atomic design - pure presentational with size prop
 
 export { CheckIcon } from "./check-icon"
+export { CodeIcon } from "./code-icon"
 export { ClockIcon } from "./clock-icon"
 export {
   ChevronIcon,
@@ -32,3 +33,4 @@ export { BuildingIcon, OrganizationIcon } from "./building-icon"
 export { ListIcon } from "./list-icon"
 export { GridIcon } from "./grid-icon"
 export { BriefcaseIcon, JobPostingsIcon } from "./briefcase-icon"
+export { InfoIcon } from "./info-icon"

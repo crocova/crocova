@@ -8,6 +8,7 @@ import { OrganizationRole, type OrganizationMemberWithUserDto } from "@crocova/t
 import { MembersTemplate } from "@/components/ui-v3/templates"
 import { useAuth } from "@/contexts/auth"
 import { useOrganization } from "@/contexts/organization"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 
@@ -15,6 +16,7 @@ export default function MembersPage() {
   const { user } = useAuth()
   const { currentOrganization, canManageMembers, isOwner } = useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
   const params = useParams()
   const router = useRouter()
   const locale = (params?.locale as string) || "en"
@@ -38,6 +40,7 @@ export default function MembersPage() {
       setMembers(data)
     } catch (err) {
       console.error("Failed to fetch members:", err)
+      notify.error(t("notifications.fetchFailed"))
     } finally {
       setIsLoading(false)
     }
@@ -60,6 +63,7 @@ export default function MembersPage() {
       await fetchMembers()
     } catch (err) {
       console.error("Failed to update member:", err)
+      notify.error(t("notifications.updateFailed"))
     } finally {
       setIsUpdating(false)
     }
@@ -74,6 +78,7 @@ export default function MembersPage() {
       await fetchMembers()
     } catch (err) {
       console.error("Failed to remove member:", err)
+      notify.error(t("notifications.deleteFailed"))
     }
   }
 

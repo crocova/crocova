@@ -40,6 +40,17 @@
   "modal": {
     "close": "Close modal"
   },
+  "notifications": {
+    "dismiss": "Dismiss notification",
+    "apiError": "An error occurred. Please try again.",
+    "networkError": "Network error. Check your connection.",
+    "unknownError": "Something went wrong.",
+    "fetchFailed": "Failed to load data. Please refresh the page.",
+    "saveFailed": "Failed to save changes. Please try again.",
+    "deleteFailed": "Failed to delete. Please try again.",
+    "updateFailed": "Failed to update. Please try again.",
+    "signOutFailed": "Failed to sign out. Please try again."
+  },
   "departments": {
     "addNew": "Add new department",
     "create": "Create Department",
@@ -463,6 +474,7 @@
       "application": "Application",
       "department": "Department",
       "location": "Location",
+      "locationType": "Location Type",
       "postedDate": "Posted Date",
       "applyForJob": "Apply for this Job",
       "typeHere": "Type here..."
@@ -589,7 +601,8 @@
         "titleRequired": "Job title is required",
         "descriptionRequired": "Job description is required",
         "fieldLabelRequired": "Field label is required",
-        "optionsRequired": "At least one option is required"
+        "optionsRequired": "At least one option is required",
+        "submitFailed": "Failed to create job posting. Please try again."
       }
     },
     "fieldTypes": {
@@ -655,6 +668,7 @@
       "application": "Application",
       "department": "Department",
       "location": "Location",
+      "locationType": "Location Type",
       "postedDate": "Posted Date",
       "applyForJob": "Apply for this Job",
       "typeHere": "Type here..."
@@ -669,7 +683,36 @@
       "description": "The job posting you're looking for doesn't exist.",
       "backToList": "Back to Job Postings"
     },
-    "loading": "Loading job posting..."
+    "loading": "Loading job posting...",
+    "templates": {
+      "chooseTemplate": "Choose a template",
+      "subtitle": "Pick a structure for your job posting, or start fresh",
+      "startFromScratch": "Start from scratch",
+      "blankCanvas": "Begin with an empty description",
+      "dontShowAgain": "Don't show this again",
+      "categories": {
+        "all": {
+          "name": "All",
+          "description": "View all templates"
+        },
+        "tech": {
+          "name": "Tech",
+          "description": "Software, engineering, and technical positions"
+        },
+        "business": {
+          "name": "Business",
+          "description": "Sales, marketing, and operations positions"
+        },
+        "support": {
+          "name": "Support",
+          "description": "Customer success and support positions"
+        },
+        "general": {
+          "name": "General",
+          "description": "Flexible templates for any role"
+        }
+      }
+    }
   },
   "emailTemplates": {
     "title": "Email Templates",

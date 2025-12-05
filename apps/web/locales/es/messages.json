@@ -40,6 +40,17 @@
   "modal": {
     "close": "Cerrar modal"
   },
+  "notifications": {
+    "dismiss": "Descartar notificación",
+    "apiError": "Ocurrió un error. Por favor intenta de nuevo.",
+    "networkError": "Error de red. Verifica tu conexión.",
+    "unknownError": "Algo salió mal.",
+    "fetchFailed": "Error al cargar datos. Por favor actualiza la página.",
+    "saveFailed": "Error al guardar cambios. Por favor intenta de nuevo.",
+    "deleteFailed": "Error al eliminar. Por favor intenta de nuevo.",
+    "updateFailed": "Error al actualizar. Por favor intenta de nuevo.",
+    "signOutFailed": "Error al cerrar sesión. Por favor intenta de nuevo."
+  },
   "departments": {
     "addNew": "Agregar nuevo departamento",
     "create": "Crear Departamento",
@@ -474,6 +485,7 @@
       "application": "Solicitud",
       "department": "Departamento",
       "location": "Ubicación",
+      "locationType": "Tipo de Ubicación",
       "postedDate": "Fecha de Publicación",
       "applyForJob": "Aplicar a este Puesto",
       "typeHere": "Escribe aquí..."
@@ -600,7 +612,8 @@
         "titleRequired": "El título del puesto es obligatorio",
         "descriptionRequired": "La descripción del puesto es obligatoria",
         "fieldLabelRequired": "La etiqueta del campo es obligatoria",
-        "optionsRequired": "Se requiere al menos una opción"
+        "optionsRequired": "Se requiere al menos una opción",
+        "submitFailed": "Error al crear la oferta de empleo. Por favor intenta de nuevo."
       }
     },
     "fieldTypes": {
@@ -666,6 +679,7 @@
       "application": "Solicitud",
       "department": "Departamento",
       "location": "Ubicación",
+      "locationType": "Tipo de Ubicación",
       "postedDate": "Fecha de Publicación",
       "applyForJob": "Aplicar a este Puesto",
       "typeHere": "Escribe aquí..."
@@ -680,7 +694,36 @@
       "description": "La oferta de empleo que buscas no existe.",
       "backToList": "Volver a Ofertas de Empleo"
     },
-    "loading": "Cargando oferta de empleo..."
+    "loading": "Cargando oferta de empleo...",
+    "templates": {
+      "chooseTemplate": "Elige una plantilla",
+      "subtitle": "Escoge una estructura para tu oferta de empleo, o comienza desde cero",
+      "startFromScratch": "Empezar desde cero",
+      "blankCanvas": "Comenzar con una descripción vacía",
+      "dontShowAgain": "No mostrar esto de nuevo",
+      "categories": {
+        "all": {
+          "name": "Todos",
+          "description": "Ver todas las plantillas"
+        },
+        "tech": {
+          "name": "Tecnología",
+          "description": "Posiciones de software, ingeniería y técnicas"
+        },
+        "business": {
+          "name": "Negocios",
+          "description": "Posiciones de ventas, marketing y operaciones"
+        },
+        "support": {
+          "name": "Soporte",
+          "description": "Posiciones de éxito del cliente y soporte"
+        },
+        "general": {
+          "name": "General",
+          "description": "Plantillas flexibles para cualquier rol"
+        }
+      }
+    }
   },
   "emailTemplates": {
     "title": "Plantillas de Email",
