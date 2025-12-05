@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.2.0 (2025-12-05)
+
+* Merge pull request #3 from Franciscuo/feature/sidebar-fix-job-posting ([a89826e](https://github.com/Franciscuo/crocova/commit/a89826e)), closes [#3](https://github.com/Franciscuo/crocova/issues/3)
+* fix: Move job-posting-templates to lib/templates to avoid gitignore ([3da49d8](https://github.com/Franciscuo/crocova/commit/3da49d8))
+* fix: refactor layout to improve context providers and toast handling ([f9ce8f8](https://github.com/Franciscuo/crocova/commit/f9ce8f8))
+* feat: add translation support for notification messages and enforce usage in error handling ([bfaf15d](https://github.com/Franciscuo/crocova/commit/bfaf15d))
+* feat: implement notification system for API error handling ([8358dad](https://github.com/Franciscuo/crocova/commit/8358dad))
+* feat: Implement sidebar context for better state management and auto-collapse functionality ([9e7585b](https://github.com/Franciscuo/crocova/commit/9e7585b))
+
 ## 2.1.0 (2025-12-04)
 
 * Merge pull request #2 from Franciscuo/feature/add-testing-2 ([c51f69a](https://github.com/Franciscuo/crocova/commit/c51f69a)), closes [#2](https://github.com/Franciscuo/crocova/issues/2)
