@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.4.0 (2025-12-05)
+
+* Merge pull request #4 from Franciscuo/feature/org-logo ([11b7dba](https://github.com/Franciscuo/crocova/commit/11b7dba)), closes [#4](https://github.com/Franciscuo/crocova/issues/4)
+* feat: add org logo feature ([0132fd9](https://github.com/Franciscuo/crocova/commit/0132fd9))
+
 ## 2.3.0 (2025-12-05)
 
 * feat: Enhance job posting management with status handling and validation improvements ([598228f](https://github.com/Franciscuo/crocova/commit/598228f))
