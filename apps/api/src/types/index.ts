@@ -38,6 +38,7 @@ export type {
 } from "../organizations/dtos"
 export type { CreateOrganizationDto } from "../organizations/dtos"
 export type { UpdateOrganizationDto } from "../organizations/dtos"
+export type { UploadLogoResponseDto } from "../organizations/dtos"
 
 // Organization Member DTOs
 export type {

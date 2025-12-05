@@ -11,6 +11,7 @@ import { Input } from "../atoms/input"
 import { Textarea } from "../atoms/textarea"
 import { CardContainer } from "../molecules/card-container"
 import { FormField } from "../molecules/form-field"
+import { ImageUpload } from "../molecules/image-upload"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
 
@@ -46,6 +47,8 @@ interface SettingsTemplateProps {
   onCloseDeleteModal: () => void
   onDeleteConfirmTextChange: (value: string) => void
   onDelete: () => void
+  onLogoUpload: (file: File) => Promise<void>
+  onLogoDelete: () => Promise<void>
 }
 
 export function SettingsTemplate({
@@ -71,6 +74,8 @@ export function SettingsTemplate({
   onCloseDeleteModal,
   onDeleteConfirmTextChange,
   onDelete,
+  onLogoUpload,
+  onLogoDelete,
 }: SettingsTemplateProps) {
   const t = useTranslations()
 
@@ -151,18 +156,15 @@ export function SettingsTemplate({
           </Heading>
           <p className="mt-1 text-sm text-gray-500">{t("settings.logoDescription")}</p>
 
-          <div className="mt-6 flex items-center gap-6">
-            <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-purple-100 text-2xl font-bold text-[#a800b7]">
-              {organization.name.charAt(0).toUpperCase()}
-            </div>
-            {canEdit && (
-              <div>
-                <Button variant="outline" size="sm" disabled>
-                  {t("settings.uploadLogo")}
-                </Button>
-                <p className="mt-2 text-xs text-gray-500">{t("settings.comingSoon")}</p>
-              </div>
-            )}
+          <div className="mt-6">
+            <ImageUpload
+              currentImageUrl={organization.logo}
+              placeholderText={organization.name.charAt(0).toUpperCase()}
+              onUpload={onLogoUpload}
+              onDelete={onLogoDelete}
+              disabled={!canEdit}
+              maxSizeMB={5}
+            />
           </div>
         </CardContainer>
 

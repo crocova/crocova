@@ -40,6 +40,7 @@ import type {
   UpdateOrganizationDto,
   UpdateTeamDto,
   UpdateUserDto,
+  UploadLogoResponseDto,
   UserDto,
   ValidateInvitationDto,
   ValidateInvitationResponseDto,
@@ -319,6 +320,41 @@ class ApiClient {
   async switchOrganization(organizationId: string): Promise<SwitchOrganizationResponseDto> {
     return this.request<SwitchOrganizationResponseDto>(`/organizations/${organizationId}/switch`, {
       method: "POST",
+    })
+  }
+
+  async uploadOrganizationLogo(organizationId: string, file: File): Promise<UploadLogoResponseDto> {
+    if (!this.accessToken && typeof window !== "undefined") {
+      this.loadTokensFromStorage()
+    }
+
+    const formData = new FormData()
+    formData.append("file", file)
+
+    const headers: Record<string, string> = {}
+    if (this.accessToken) {
+      headers["Authorization"] = `Bearer ${this.accessToken}`
+    }
+
+    const response = await fetch(`${API_BASE_URL}/organizations/${organizationId}/logo`, {
+      method: "POST",
+      headers,
+      body: formData,
+    })
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({
+        message: response.statusText,
+      }))
+      throw new Error(error.message || `API Error: ${response.statusText}`)
+    }
+
+    return response.json()
+  }
+
+  async deleteOrganizationLogo(organizationId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(`/organizations/${organizationId}/logo`, {
+      method: "DELETE",
     })
   }
 

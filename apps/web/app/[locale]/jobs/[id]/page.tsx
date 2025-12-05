@@ -63,7 +63,7 @@ export default function JobPage() {
   // Loading state
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <div className="text-center">
           <div
             className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-purple-600"
@@ -84,7 +84,7 @@ export default function JobPage() {
   // Success state
   if (isSubmitted) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <div className="mx-auto max-w-md px-6 text-center">
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
             <svg
@@ -161,6 +161,8 @@ export default function JobPage() {
     description: jobPosting.description,
     departmentName: jobPosting.departmentName ?? undefined,
     locations: jobPosting.locations,
+    organizationName: jobPosting.organizationName,
+    organizationLogo: jobPosting.organizationLogo,
     fixedFields: {
       name: jobPosting.fixedFields?.name || defaultFixedFields.name,
       email: jobPosting.fixedFields?.email || defaultFixedFields.email,
@@ -184,12 +186,10 @@ export default function JobPage() {
   const isModernLayout = (jobPosting.previewLayout as string) === "MODERN"
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       {SubmittingOverlay}
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-          {isModernLayout ? <ModernJobPage {...pageProps} /> : <ClassicJobPage {...pageProps} />}
-        </div>
+        {isModernLayout ? <ModernJobPage {...pageProps} /> : <ClassicJobPage {...pageProps} />}
       </div>
     </div>
   )

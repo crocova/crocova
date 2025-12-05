@@ -8,6 +8,7 @@ import type { CustomFieldFormState, FixedFieldKey, JobPageProps } from "@/types/
 
 import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
+import { Image } from "../atoms/image"
 import { Label } from "../atoms/label"
 
 /**
@@ -22,6 +23,8 @@ export function ModernJobPage({
   description,
   departmentName,
   locations,
+  organizationName,
+  organizationLogo,
   fixedFields,
   fixedFieldsOrder,
   customFields,
@@ -64,9 +67,23 @@ export function ModernJobPage({
     <div className="min-h-full bg-white">
       {/* Company Logo - Centered */}
       <div className="flex justify-center pt-6 pb-4">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100">
-          <span className="text-xl font-bold text-purple-600">C</span>
-        </div>
+        {organizationLogo ? (
+          <div className="relative h-20 w-20">
+            <Image
+              src={organizationLogo}
+              alt={organizationName || t("common.organization")}
+              fill
+              className="object-contain"
+              sizes="80px"
+            />
+          </div>
+        ) : (
+          <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-purple-100">
+            <span className="text-3xl font-bold text-purple-600">
+              {organizationName?.[0]?.toUpperCase() || "C"}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Job Title - Centered */}

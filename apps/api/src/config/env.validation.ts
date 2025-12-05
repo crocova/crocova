@@ -95,6 +95,29 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   FRONTEND_URL?: string
+
+  // AWS S3 Configuration
+  @IsOptional()
+  @IsString()
+  AWS_S3_BUCKET?: string
+
+  @ValidateIf((o) => !!o.AWS_S3_BUCKET)
+  @IsNotEmpty({ message: "AWS_ACCESS_KEY_ID is required when AWS_S3_BUCKET is set" })
+  @IsString()
+  AWS_ACCESS_KEY_ID?: string
+
+  @ValidateIf((o) => !!o.AWS_S3_BUCKET)
+  @IsNotEmpty({ message: "AWS_SECRET_ACCESS_KEY is required when AWS_S3_BUCKET is set" })
+  @IsString()
+  AWS_SECRET_ACCESS_KEY?: string
+
+  @IsOptional()
+  @IsString()
+  AWS_S3_REGION?: string
+
+  @IsOptional()
+  @IsString()
+  AWS_S3_PUBLIC_URL?: string
 }
 
 export function validate(config: Record<string, unknown>) {

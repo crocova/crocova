@@ -6,6 +6,7 @@ import type { CustomFieldFormState, FixedFieldKey, JobPageProps } from "@/types/
 
 import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
+import { Image } from "../atoms/image"
 import { Label } from "../atoms/label"
 
 /**
@@ -20,6 +21,8 @@ export function ClassicJobPage({
   description,
   departmentName,
   locations,
+  organizationName,
+  organizationLogo,
   fixedFields,
   fixedFieldsOrder,
   customFields,
@@ -46,7 +49,13 @@ export function ClassicJobPage({
       <div className="mx-auto max-w-2xl">
         {/* Job Header - syncs with basic-info form section */}
         <div data-section="basic-info">
-          <JobHeader title={title} departmentName={departmentName} locations={locations} />
+          <JobHeader
+            title={title}
+            departmentName={departmentName}
+            locations={locations}
+            organizationName={organizationName}
+            organizationLogo={organizationLogo}
+          />
         </div>
 
         {/* Job Description - syncs with description form section */}
@@ -87,9 +96,17 @@ interface JobHeaderProps {
   title: string
   departmentName?: string | null
   locations?: { cityName?: string | null; countryName?: string | null; isRemote?: boolean }[]
+  organizationName?: string
+  organizationLogo?: string | null
 }
 
-function JobHeader({ title, departmentName, locations }: JobHeaderProps) {
+function JobHeader({
+  title,
+  departmentName,
+  locations,
+  organizationName,
+  organizationLogo,
+}: JobHeaderProps) {
   const t = useTranslations()
 
   // Format locations for display
@@ -114,9 +131,23 @@ function JobHeader({ title, departmentName, locations }: JobHeaderProps) {
     <div className="px-6 pt-8 pb-6">
       {/* Company Logo - Centered */}
       <div className="mb-6 flex justify-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-gray-100 bg-white shadow-lg">
-          <span className="text-2xl font-bold text-purple-600">C</span>
-        </div>
+        {organizationLogo ? (
+          <div className="relative h-24 w-24">
+            <Image
+              src={organizationLogo}
+              alt={organizationName || t("common.organization")}
+              fill
+              className="object-contain"
+              sizes="96px"
+            />
+          </div>
+        ) : (
+          <div className="flex h-24 w-24 items-center justify-center rounded-xl border border-gray-100 bg-white shadow-lg">
+            <span className="text-4xl font-bold text-purple-600">
+              {organizationName?.[0]?.toUpperCase() || "C"}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Job Title */}

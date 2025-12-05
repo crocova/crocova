@@ -3,6 +3,7 @@ import { OrganizationRole } from "@prisma/client"
 
 import { DepartmentsRepository } from "../../departments/repositories/departments.repository"
 import { DEFAULT_DEPARTMENTS } from "../../departments/services/departments.service"
+import { S3Service } from "../../s3/services/s3.service"
 import { CreateOrganizationDto } from "../dtos/create-organization.dto"
 import {
   OrganizationDto,
@@ -10,6 +11,7 @@ import {
   OrganizationWithUserRoleDto,
 } from "../dtos/organization.dto"
 import { UpdateOrganizationDto } from "../dtos/update-organization.dto"
+import { UploadLogoResponseDto } from "../dtos/upload-logo.dto"
 import { OrganizationsRepository } from "../repositories/organizations.repository"
 import { OrganizationEventsService } from "./organization-events.service"
 
@@ -18,7 +20,8 @@ export class OrganizationsService {
   constructor(
     private organizationsRepository: OrganizationsRepository,
     private organizationEventsService: OrganizationEventsService,
-    private departmentsRepository: DepartmentsRepository
+    private departmentsRepository: DepartmentsRepository,
+    private s3Service: S3Service
   ) {}
 
   async create(userId: string, data: CreateOrganizationDto): Promise<OrganizationDto> {
@@ -136,5 +139,67 @@ export class OrganizationsService {
   async isMember(organizationId: string, userId: string): Promise<boolean> {
     const membership = await this.getMembership(organizationId, userId)
     return !!membership && membership.status === "ACTIVE"
+  }
+
+  async uploadLogo(
+    organizationId: string,
+    userId: string,
+    file: Express.Multer.File
+  ): Promise<UploadLogoResponseDto> {
+    await this.requireRole(organizationId, userId, [OrganizationRole.OWNER, OrganizationRole.ADMIN])
+
+    const org = await this.organizationsRepository.findById(organizationId)
+    if (!org) {
+      throw new NotFoundException("Organization not found")
+    }
+
+    if (org.logo) {
+      const oldKey = this.s3Service.extractKeyFromUrl(org.logo)
+      if (oldKey) {
+        await this.s3Service.deleteFile(oldKey)
+      }
+    }
+
+    const result = await this.s3Service.uploadFile(
+      file.buffer,
+      `organizations/${organizationId}/logos`,
+      file.originalname,
+      file.mimetype
+    )
+
+    await this.organizationsRepository.update(organizationId, {
+      logo: result.url,
+    })
+
+    await this.organizationEventsService.logOrgUpdated(organizationId, userId, ["logo"])
+
+    return {
+      url: result.url,
+      success: true,
+    }
+  }
+
+  async deleteLogo(organizationId: string, userId: string): Promise<{ success: boolean }> {
+    await this.requireRole(organizationId, userId, [OrganizationRole.OWNER, OrganizationRole.ADMIN])
+
+    const org = await this.organizationsRepository.findById(organizationId)
+    if (!org) {
+      throw new NotFoundException("Organization not found")
+    }
+
+    if (org.logo) {
+      const key = this.s3Service.extractKeyFromUrl(org.logo)
+      if (key) {
+        await this.s3Service.deleteFile(key)
+      }
+    }
+
+    await this.organizationsRepository.update(organizationId, {
+      logo: null,
+    })
+
+    await this.organizationEventsService.logOrgUpdated(organizationId, userId, ["logo"])
+
+    return { success: true }
   }
 }

@@ -31,7 +31,8 @@
     "add": "Add",
     "remote": "Remote",
     "optional": "optional",
-    "noResults": "No results found"
+    "noResults": "No results found",
+    "organization": "Organization"
   },
   "combobox": {
     "clearSelection": "Clear selection",
@@ -961,9 +962,21 @@
     "billingEmail": "Billing Email",
     "billingEmailPlaceholder": "billing@example.com",
     "logo": "Organization Logo",
-    "logoDescription": "Upload your organization's logo",
+    "logoDescription": "Upload your organization's logo. It will be displayed in the organization switcher and various places throughout the platform.",
+    "logoAlt": "Organization logo",
     "uploadLogo": "Upload Logo",
-    "comingSoon": "Coming soon"
+    "changeLogo": "Change Logo",
+    "uploading": "Uploading...",
+    "removing": "Removing...",
+    "logoRequirements": "JPEG, PNG, GIF, WebP or SVG. Max {size}MB.",
+    "logoUpdated": "Logo updated successfully",
+    "logoRemoved": "Logo removed successfully",
+    "logoUploadFailed": "Failed to upload logo",
+    "logoDeleteFailed": "Failed to delete logo",
+    "invalidFileType": "Invalid file type. Please upload an image file.",
+    "fileTooLarge": "File is too large. Maximum size is {size}MB.",
+    "uploadFailed": "Upload failed",
+    "deleteFailed": "Delete failed"
   },
   "billing": {
     "title": "Billing",
