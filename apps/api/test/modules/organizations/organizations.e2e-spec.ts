@@ -19,10 +19,26 @@ import {
 describe("Organizations (e2e)", () => {
   let app: INestApplication
   let prisma: ReturnType<typeof getTestPrismaClient>
+  let testCountryId: number
+
+  async function ensureTestCountry(): Promise<number> {
+    const country = await prisma.country.upsert({
+      where: { id: 99997 },
+      update: {},
+      create: {
+        id: 99997,
+        name: "Test Country",
+        iso2: "TT",
+        iso3: "TST",
+      },
+    })
+    return country.id
+  }
 
   beforeAll(async () => {
     app = await createTestApp()
     prisma = getTestPrismaClient()
+    testCountryId = await ensureTestCountry()
   })
 
   afterAll(async () => {
@@ -73,6 +89,8 @@ describe("Organizations (e2e)", () => {
         .send({
           name: "My New Organization",
           description: "Test org description",
+          countryId: testCountryId,
+          defaultLocale: "en",
         })
         .expect(201)
 
@@ -100,7 +118,11 @@ describe("Organizations (e2e)", () => {
 
       const response = await request(app.getHttpServer())
         .post("/organizations")
-        .send({ name: "Minimal Org" })
+        .send({
+          name: "Minimal Org",
+          countryId: testCountryId,
+          defaultLocale: "en",
+        })
         .expect(201)
 
       expect(response.body.name).toBe("Minimal Org")
@@ -113,7 +135,11 @@ describe("Organizations (e2e)", () => {
 
       const response = await request(app.getHttpServer())
         .post("/organizations")
-        .send({ name: "A" })
+        .send({
+          name: "A",
+          countryId: testCountryId,
+          defaultLocale: "en",
+        })
         .expect(400)
 
       expect(response.body.message).toBeDefined()
@@ -125,7 +151,11 @@ describe("Organizations (e2e)", () => {
 
       await request(app.getHttpServer())
         .post("/organizations")
-        .send({ description: "Test" })
+        .send({
+          description: "Test",
+          countryId: testCountryId,
+          defaultLocale: "en",
+        })
         .expect(400)
     })
 
@@ -135,7 +165,12 @@ describe("Organizations (e2e)", () => {
 
       await request(app.getHttpServer())
         .post("/organizations")
-        .send({ name: "Test Org", website: "not-a-url" })
+        .send({
+          name: "Test Org",
+          website: "not-a-url",
+          countryId: testCountryId,
+          defaultLocale: "en",
+        })
         .expect(400)
     })
 
@@ -145,7 +180,38 @@ describe("Organizations (e2e)", () => {
 
       await request(app.getHttpServer())
         .post("/organizations")
-        .send({ name: "Test Org", billingEmail: "not-an-email" })
+        .send({
+          name: "Test Org",
+          billingEmail: "not-an-email",
+          countryId: testCountryId,
+          defaultLocale: "en",
+        })
+        .expect(400)
+    })
+
+    it("should reject missing countryId", async () => {
+      const user = await createUserFixture()
+      MockJwtAuthGuard.setUser(userToDto(user))
+
+      await request(app.getHttpServer())
+        .post("/organizations")
+        .send({
+          name: "Test Org",
+          defaultLocale: "en",
+        })
+        .expect(400)
+    })
+
+    it("should reject missing defaultLocale", async () => {
+      const user = await createUserFixture()
+      MockJwtAuthGuard.setUser(userToDto(user))
+
+      await request(app.getHttpServer())
+        .post("/organizations")
+        .send({
+          name: "Test Org",
+          countryId: testCountryId,
+        })
         .expect(400)
     })
   })

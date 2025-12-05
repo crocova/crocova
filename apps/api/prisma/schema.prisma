@@ -225,12 +225,15 @@ model Organization {
   status                  OrganizationStatus       @default(ACTIVE)
   settings                Json                     @default("{}")
   ownerId                 String                   @map("owner_id")
+  countryId               Int?                     @map("country_id")
+  defaultLocale           String                   @default("en") @map("default_locale")
   createdAt               DateTime                 @default(now()) @map("created_at")
   updatedAt               DateTime                 @updatedAt @map("updated_at")
   deletedAt               DateTime?                @map("deleted_at")
   invitations             OrganizationInvitation[]
   members                 OrganizationMember[]
   owner                   User                     @relation("organizations_owner_idTousers", fields: [ownerId], references: [id])
+  country                 Country?                 @relation(fields: [countryId], references: [id])
   teams                   Team[]
   departments             Department[]
   jobPostings             JobPosting[]
@@ -240,6 +243,7 @@ model Organization {
   @@index([ownerId])
   @@index([slug])
   @@index([status])
+  @@index([countryId])
   @@map("organizations")
 }
 
@@ -291,6 +295,7 @@ model Country {
   states              State[]
   cities              City[]
   jobPostingLocations JobPostingLocation[]
+  organizations       Organization[]
 
   @@map("countries")
 }

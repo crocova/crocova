@@ -16,7 +16,7 @@ import {
 } from "../dtos/job-posting.dto"
 
 type JobPostingWithRelations = JobPosting & {
-  organization?: { name: string; logo: string | null }
+  organization?: { name: string; logo: string | null; defaultLocale: string }
   department?: { id: string; name: string; description: string | null } | null
   locations?: {
     id: string
@@ -126,6 +126,7 @@ export class JobPostingsRepository {
         departmentName: jobPosting.department?.name,
         organizationName: jobPosting.organization?.name,
         organizationLogo: jobPosting.organization?.logo,
+        organizationDefaultLocale: jobPosting.organization?.defaultLocale ?? "en",
         locations: (jobPosting.locations || []).map((l) => this.toLocationDto(l)),
         fixedFields: jobPosting.fixedFields as Record<string, unknown>,
         fixedFieldsOrder: jobPosting.fixedFieldsOrder as string[],
@@ -154,7 +155,7 @@ export class JobPostingsRepository {
     const jobPosting = await this.prisma.jobPosting.findUnique({
       where: { id: jobPostingId, deletedAt: null, status: JobPostingStatus.PUBLISHED },
       include: {
-        organization: { select: { name: true, logo: true } },
+        organization: { select: { name: true, logo: true, defaultLocale: true } },
         department: { select: { id: true, name: true, description: true } },
         locations: { include: locationInclude },
       },

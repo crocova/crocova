@@ -296,8 +296,29 @@
   },
   "organization": {
     "create": "Crear Organización",
+    "createTitle": "Crear Organización",
+    "createSubtitle": "Configura una nueva organización para empezar a reclutar",
+    "name": "Nombre de la Organización",
     "namePlaceholder": "Nombre de la organización",
-    "label": "Organización"
+    "country": "País",
+    "selectCountry": "Selecciona un país",
+    "language": "Idioma Predeterminado",
+    "selectLanguage": "Selecciona un idioma",
+    "languageDescription": "Este idioma se usará para las ofertas de empleo y comunicaciones con candidatos",
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt-BR": "Português (BR)"
+    },
+    "label": "Organización",
+    "creating": "Creando...",
+    "createError": "Error al crear la organización",
+    "validation": {
+      "nameRequired": "El nombre de la organización es requerido",
+      "nameTooShort": "El nombre debe tener al menos 2 caracteres",
+      "nameTooLong": "El nombre debe tener menos de 100 caracteres",
+      "countryRequired": "El país es requerido"
+    }
   },
   "teams": {
     "title": "Equipos",

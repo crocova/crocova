@@ -262,6 +262,10 @@ export class PublicJobPostingDto {
   @Expose()
   organizationLogo?: string | null
 
+  @ApiProperty({ description: "Organization default locale", example: "en" })
+  @Expose()
+  organizationDefaultLocale: string
+
   @ApiProperty({ description: "Locations", type: [JobPostingLocationDto] })
   @Expose()
   @Type(() => JobPostingLocationDto)

@@ -1,5 +1,17 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { IsEmail, IsOptional, IsString, IsUrl, MaxLength, MinLength } from "class-validator"
+import {
+  IsEmail,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUrl,
+  MaxLength,
+  MinLength,
+} from "class-validator"
+
+const SUPPORTED_LOCALES = ["en", "es", "pt-BR"] as const
 
 export class CreateOrganizationDto {
   @ApiProperty({ example: "Acme Inc", description: "Organization name" })
@@ -23,4 +35,19 @@ export class CreateOrganizationDto {
   @IsOptional()
   @IsEmail({}, { message: "Invalid billing email format" })
   billingEmail?: string
+
+  @ApiProperty({ example: 1, description: "Country ID for the organization" })
+  @IsNotEmpty({ message: "Country is required" })
+  @IsInt({ message: "Country ID must be an integer" })
+  countryId: number
+
+  @ApiProperty({
+    example: "en",
+    description: "Default locale for the organization",
+    enum: SUPPORTED_LOCALES,
+  })
+  @IsNotEmpty({ message: "Default language is required" })
+  @IsString({ message: "Default locale must be a string" })
+  @IsIn(SUPPORTED_LOCALES, { message: "Default locale must be one of: en, es, pt-BR" })
+  defaultLocale: string
 }

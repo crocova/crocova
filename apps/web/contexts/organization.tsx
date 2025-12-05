@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react"
 
-import type { OrganizationDto, OrganizationRole } from "@crocova/types"
+import type { CreateOrganizationDto, OrganizationDto, OrganizationRole } from "@crocova/types"
 
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
@@ -24,7 +24,7 @@ interface OrganizationContextType {
   error: string | null
   // Actions
   switchOrganization: (organizationId: string) => Promise<void>
-  createOrganization: (name: string, description?: string) => Promise<OrganizationDto>
+  createOrganization: (data: CreateOrganizationDto) => Promise<OrganizationDto>
   refreshOrganization: () => Promise<void>
   refreshOrganizations: () => Promise<void>
   // Helpers
@@ -150,11 +150,11 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   }
 
   // Create a new organization
-  const createOrganization = async (name: string, description?: string) => {
+  const createOrganization = async (data: CreateOrganizationDto) => {
     setError(null)
 
     try {
-      const newOrg = await apiClient.createOrganization({ name, description })
+      const newOrg = await apiClient.createOrganization(data)
 
       // Refresh organizations list
       await fetchOrganizations()

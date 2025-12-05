@@ -26,18 +26,26 @@ type OrganizationWithRelations = Organization & {
     email: string
     image: string | null
   } | null
+  country?: { name: string } | null
 }
 
 type MembershipWithOrganization = OrganizationMember & {
-  organization: Organization & { _count: { members: number } }
+  organization: Organization & { _count: { members: number }; country?: { name: string } | null }
 }
 
 @Injectable()
 export class OrganizationsRepository {
   constructor(private prisma: PrismaService) {}
 
-  private toDto(org: Organization): OrganizationDto {
-    return plainToInstance(OrganizationDto, org, { excludeExtraneousValues: true })
+  private toDto(org: Organization & { country?: { name: string } | null }): OrganizationDto {
+    return plainToInstance(
+      OrganizationDto,
+      {
+        ...org,
+        countryName: org.country?.name ?? null,
+      },
+      { excludeExtraneousValues: true }
+    )
   }
 
   private toWithDetailsDto(org: OrganizationWithRelations): OrganizationWithDetailsDto {
@@ -47,6 +55,7 @@ export class OrganizationsRepository {
         ...org,
         memberCount: org._count?.members,
         teamCount: org._count?.teams,
+        countryName: org.country?.name ?? null,
         owner: org.owner
           ? plainToInstance(UserSummaryDto, org.owner, {
               excludeExtraneousValues: true,
@@ -64,6 +73,7 @@ export class OrganizationsRepository {
       {
         ...org,
         memberCount: org._count?.members,
+        countryName: org.country?.name ?? null,
         userRole: membership.role,
       },
       { excludeExtraneousValues: true }
@@ -88,6 +98,9 @@ export class OrganizationsRepository {
             image: true,
           },
         },
+        country: {
+          select: { name: true },
+        },
       },
     })
 
@@ -97,6 +110,9 @@ export class OrganizationsRepository {
   async findBySlug(slug: string): Promise<OrganizationDto | null> {
     const org = await this.prisma.organization.findUnique({
       where: { slug },
+      include: {
+        country: { select: { name: true } },
+      },
     })
 
     return org ? this.toDto(org) : null
@@ -135,6 +151,8 @@ export class OrganizationsRepository {
       website?: string
       billingEmail?: string
       ownerId: string
+      countryId: number
+      defaultLocale: string
     },
     setAsCurrentOrg: boolean = true
   ): Promise<OrganizationDto> {
@@ -152,8 +170,13 @@ export class OrganizationsRepository {
           website: data.website,
           billingEmail: data.billingEmail,
           ownerId: data.ownerId,
+          countryId: data.countryId,
+          defaultLocale: data.defaultLocale,
           status: OrganizationStatus.ACTIVE,
           settings: {},
+        },
+        include: {
+          country: { select: { name: true } },
         },
       })
 
@@ -183,10 +206,41 @@ export class OrganizationsRepository {
     return this.toDto(organization)
   }
 
-  async update(id: string, data: Prisma.OrganizationUpdateInput): Promise<OrganizationDto> {
+  async update(
+    id: string,
+    data: {
+      name?: string
+      description?: string | null
+      website?: string | null
+      billingEmail?: string | null
+      settings?: object
+      countryId?: number | null
+      defaultLocale?: string
+      logo?: string | null
+    }
+  ): Promise<OrganizationDto> {
+    const { countryId, ...rest } = data
+
+    const updateData: Prisma.OrganizationUpdateInput = {
+      ...rest,
+      settings: rest.settings as Prisma.InputJsonValue,
+    }
+
+    // Handle country relation
+    if (countryId !== undefined) {
+      if (countryId === null) {
+        updateData.country = { disconnect: true }
+      } else {
+        updateData.country = { connect: { id: countryId } }
+      }
+    }
+
     const org = await this.prisma.organization.update({
       where: { id },
-      data,
+      data: updateData,
+      include: {
+        country: { select: { name: true } },
+      },
     })
 
     return this.toDto(org)
@@ -216,12 +270,18 @@ export class OrganizationsRepository {
         userId,
         deletedAt: null,
         status: "ACTIVE",
+        organization: {
+          deletedAt: null,
+        },
       },
       include: {
         organization: {
           include: {
             _count: {
               select: { members: true },
+            },
+            country: {
+              select: { name: true },
             },
           },
         },
