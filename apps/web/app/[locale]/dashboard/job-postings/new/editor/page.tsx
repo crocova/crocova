@@ -9,11 +9,11 @@ import type { CreateJobPostingLocationDto } from "@crocova/types"
 
 import { JobPostingFormTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
-import { getTemplateById } from "@/data/job-posting-templates"
 import { useAutoCollapseSidebar } from "@/hooks/use-auto-collapse-sidebar"
 import { useCustomFieldsBuilder } from "@/hooks/use-custom-fields-builder"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
+import { getTemplateById } from "@/lib/templates/job-posting-templates"
 import { cn } from "@/lib/utils"
 import {
   initialJobPostingFormState,

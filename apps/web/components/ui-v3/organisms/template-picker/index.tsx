@@ -2,8 +2,8 @@
 
 import { useCallback, useState } from "react"
 
-import { getTemplatesByCategory, TEMPLATE_CATEGORIES } from "@/data/job-posting-templates"
 import { useTranslations } from "@/lib/i18n"
+import { getTemplatesByCategory, TEMPLATE_CATEGORIES } from "@/lib/templates/job-posting-templates"
 import type { JobPostingTemplate, JobPostingTemplateCategory } from "@/types/job-posting-template"
 
 import { Checkbox } from "../../atoms/checkbox"
