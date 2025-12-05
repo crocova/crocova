@@ -9,6 +9,7 @@ const noHtmlInCompositions = require("./rules/no-html-in-compositions")
 const noHardcodedText = require("./rules/no-hardcoded-text")
 const noDirectCompositionImports = require("./rules/no-direct-composition-imports")
 const requireTranslationKeysExist = require("./rules/require-translation-keys-exist")
+const requireApiErrorNotification = require("./rules/require-api-error-notification")
 
 // Prisma rules
 const prismaModelPascalCaseWithMap = require("./rules/prisma/model-pascal-case-with-map")
@@ -36,6 +37,7 @@ module.exports = {
     "no-hardcoded-text": noHardcodedText,
     "no-direct-composition-imports": noDirectCompositionImports,
     "require-translation-keys-exist": requireTranslationKeysExist,
+    "require-api-error-notification": requireApiErrorNotification,
     // Prisma rules
     "prisma/model-pascal-case-with-map": prismaModelPascalCaseWithMap,
     "prisma/field-camel-case-with-map": prismaFieldCamelCaseWithMap,

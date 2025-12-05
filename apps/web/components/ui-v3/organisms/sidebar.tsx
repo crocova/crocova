@@ -6,6 +6,7 @@ import { useParams } from "next/navigation"
 import { useAuth } from "@/contexts/auth"
 import { useOrganization } from "@/contexts/organization"
 import { useSidebar } from "@/contexts/sidebar"
+import { useNotification } from "@/hooks/use-notification"
 import { useSidebarSections } from "@/hooks/use-sidebar-sections"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
@@ -43,6 +44,7 @@ export function Sidebar({ className }: SidebarProps) {
   const { currentOrganization, canManageMembers } = useOrganization()
   const { user } = useAuth()
   const { collapsed, toggleSidebar } = useSidebar()
+  const notify = useNotification()
 
   const [pendingInvitations, setPendingInvitations] = useState(0)
 
@@ -60,10 +62,12 @@ export function Sidebar({ className }: SidebarProps) {
         setPendingInvitations(pending)
       } catch (error) {
         console.error("Failed to fetch invitations:", error)
+        notify.error(t("notifications.fetchFailed"))
       }
     }
 
     fetchPendingInvitations()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
   }, [currentOrganization])
 
   // Build people section items

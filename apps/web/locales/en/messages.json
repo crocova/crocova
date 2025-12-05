@@ -40,6 +40,16 @@
   "modal": {
     "close": "Close modal"
   },
+  "notifications": {
+    "dismiss": "Dismiss notification",
+    "apiError": "An error occurred. Please try again.",
+    "networkError": "Network error. Check your connection.",
+    "unknownError": "Something went wrong.",
+    "fetchFailed": "Failed to load data. Please refresh the page.",
+    "saveFailed": "Failed to save changes. Please try again.",
+    "deleteFailed": "Failed to delete. Please try again.",
+    "updateFailed": "Failed to update. Please try again."
+  },
   "departments": {
     "addNew": "Add new department",
     "create": "Create Department",
@@ -590,7 +600,8 @@
         "titleRequired": "Job title is required",
         "descriptionRequired": "Job description is required",
         "fieldLabelRequired": "Field label is required",
-        "optionsRequired": "At least one option is required"
+        "optionsRequired": "At least one option is required",
+        "submitFailed": "Failed to create job posting. Please try again."
       }
     },
     "fieldTypes": {
@@ -679,11 +690,26 @@
       "blankCanvas": "Begin with an empty description",
       "dontShowAgain": "Don't show this again",
       "categories": {
-        "all": "All",
-        "tech": "Tech",
-        "business": "Business",
-        "support": "Support",
-        "general": "General"
+        "all": {
+          "name": "All",
+          "description": "View all templates"
+        },
+        "tech": {
+          "name": "Tech",
+          "description": "Software, engineering, and technical positions"
+        },
+        "business": {
+          "name": "Business",
+          "description": "Sales, marketing, and operations positions"
+        },
+        "support": {
+          "name": "Support",
+          "description": "Customer success and support positions"
+        },
+        "general": {
+          "name": "General",
+          "description": "Flexible templates for any role"
+        }
       }
     }
   },

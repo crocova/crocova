@@ -3,7 +3,9 @@ import { Inter, Space_Grotesk } from "next/font/google"
 
 import { ClientBanner } from "@/components/client-banner"
 import { ThemeProvider } from "@/components/theme-provider"
+import { ToastContainer } from "@/components/ui-v3/molecules/toast-container"
 import { AuthProvider } from "@/contexts/auth"
+import { NotificationProvider } from "@/contexts/notification"
 import { OrganizationProvider } from "@/contexts/organization"
 import { locales } from "@/i18n/config"
 
@@ -59,11 +61,14 @@ export default function RootLayout({
     <html className={`${spaceGrotesk.variable} ${inter.variable}`}>
       <body className="font-secondary antialiased">
         <ClientBanner />
-        <AuthProvider>
-          <OrganizationProvider>
-            <ThemeProvider>{children}</ThemeProvider>
-          </OrganizationProvider>
-        </AuthProvider>
+        <NotificationProvider>
+          <AuthProvider>
+            <OrganizationProvider>
+              <ThemeProvider>{children}</ThemeProvider>
+            </OrganizationProvider>
+          </AuthProvider>
+          <ToastContainer />
+        </NotificationProvider>
       </body>
     </html>
   )

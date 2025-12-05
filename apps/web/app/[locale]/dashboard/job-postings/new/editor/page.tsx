@@ -11,6 +11,7 @@ import { JobPostingFormTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
 import { useAutoCollapseSidebar } from "@/hooks/use-auto-collapse-sidebar"
 import { useCustomFieldsBuilder } from "@/hooks/use-custom-fields-builder"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { getTemplateById } from "@/lib/templates/job-posting-templates"
@@ -32,6 +33,7 @@ export default function NewJobPostingEditorPage() {
   const templateId = searchParams.get("template")
   const { currentOrganization } = useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
 
   // Entry animation state
   const [isVisible, setIsVisible] = useState(false)
@@ -198,6 +200,7 @@ export default function NewJobPostingEditorPage() {
       router.push(`/${locale}/dashboard/job-postings`)
     } catch (error) {
       console.error("Failed to create job posting:", error)
+      notify.error(t("jobPostings.form.validation.submitFailed"))
       setIsSubmitting(false)
     }
   }

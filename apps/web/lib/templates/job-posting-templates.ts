@@ -5,42 +5,17 @@
  * Each template provides a structured description with placeholders.
  */
 
-import type {
-  JobPostingTemplate,
-  JobPostingTemplateCategory,
-  TemplateCategory,
-} from "@/types/job-posting-template"
+import type { JobPostingTemplate, JobPostingTemplateCategory } from "@/types/job-posting-template"
 
 /**
- * Template category definitions for filtering
+ * Template category IDs for filtering.
+ * Names and descriptions are internationalized via translations:
+ * - jobPostings.templates.categories.[id].name
+ * - jobPostings.templates.categories.[id].description
  */
-export const TEMPLATE_CATEGORIES: TemplateCategory[] = [
-  {
-    id: "all",
-    name: "All",
-    description: "View all templates",
-  },
-  {
-    id: "tech",
-    name: "Tech",
-    description: "Software, engineering, and technical positions",
-  },
-  {
-    id: "business",
-    name: "Business",
-    description: "Sales, marketing, and operations positions",
-  },
-  {
-    id: "support",
-    name: "Support",
-    description: "Customer success and support positions",
-  },
-  {
-    id: "general",
-    name: "General",
-    description: "Flexible templates for any role",
-  },
-]
+export const TEMPLATE_CATEGORY_IDS = ["all", "tech", "business", "support", "general"] as const
+
+export type TemplateCategoryId = (typeof TEMPLATE_CATEGORY_IDS)[number]
 
 /**
  * All job posting templates

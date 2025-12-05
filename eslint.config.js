@@ -106,6 +106,7 @@ module.exports = [
       "crocova/no-hardcoded-text": "error",
       "crocova/no-direct-composition-imports": "error",
       "crocova/require-translation-keys-exist": "error",
+      "crocova/require-api-error-notification": "error",
     },
   },
 

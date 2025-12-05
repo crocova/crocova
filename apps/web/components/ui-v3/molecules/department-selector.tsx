@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import type { DepartmentDto, DepartmentWithCountDto } from "@crocova/types"
 
 import { useOrganization } from "@/contexts/organization"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -42,6 +43,7 @@ export function DepartmentSelector({
 }: DepartmentSelectorProps) {
   const { currentOrganization, isAdmin } = useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
   const [departments, setDepartments] = useState<DepartmentWithCountDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -59,12 +61,14 @@ export function DepartmentSelector({
         setDepartments(data)
       } catch (err) {
         console.error("Failed to fetch departments:", err)
+        notify.error(t("notifications.fetchFailed"))
       } finally {
         setIsLoading(false)
       }
     }
 
     fetchDepartments()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
   }, [currentOrganization])
 
   const handleChange = useCallback(

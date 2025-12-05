@@ -3,7 +3,10 @@
 import { useCallback, useState } from "react"
 
 import { useTranslations } from "@/lib/i18n"
-import { getTemplatesByCategory, TEMPLATE_CATEGORIES } from "@/lib/templates/job-posting-templates"
+import {
+  getTemplatesByCategory,
+  TEMPLATE_CATEGORY_IDS,
+} from "@/lib/templates/job-posting-templates"
 import type { JobPostingTemplate, JobPostingTemplateCategory } from "@/types/job-posting-template"
 
 import { Checkbox } from "../../atoms/checkbox"
@@ -65,7 +68,7 @@ export function TemplatePicker({
       {/* Category Tabs */}
       <div className="mb-8">
         <TemplateCategoryTabs
-          categories={TEMPLATE_CATEGORIES}
+          categoryIds={TEMPLATE_CATEGORY_IDS}
           activeCategory={activeCategory}
           onCategoryChange={handleCategoryChange}
         />

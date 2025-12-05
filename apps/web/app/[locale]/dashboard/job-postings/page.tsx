@@ -12,6 +12,7 @@ import {
   type ViewMode,
 } from "@/components/ui-v3/templates/job-postings-list-template"
 import { useOrganization } from "@/contexts/organization"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 
@@ -21,6 +22,7 @@ export default function JobPostingsPage() {
   const locale = params.locale as string
   const { currentOrganization, canManageTeams: canManageJobPostings } = useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
 
   // State
   const [jobPostings, setJobPostings] = useState<JobPostingSummaryDto[]>([])
@@ -45,9 +47,11 @@ export default function JobPostingsPage() {
       setJobPostings(response.data)
     } catch (error) {
       console.error("Failed to fetch job postings:", error)
+      notify.error(t("notifications.fetchFailed"))
     } finally {
       setIsLoading(false)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
   }, [currentOrganization, statusFilter])
 
   useEffect(() => {
@@ -146,6 +150,7 @@ export default function JobPostingsPage() {
       await fetchJobPostings()
     } catch (error) {
       console.error("Failed to delete job posting:", error)
+      notify.error(t("notifications.deleteFailed"))
     } finally {
       setJobPostingToDelete(null)
       setIsDeleting(false)

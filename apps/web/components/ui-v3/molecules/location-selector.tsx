@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 
 import type { CountryDto, CreateJobPostingLocationDto, JobPostingLocationDto } from "@crocova/types"
 
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -48,6 +49,7 @@ export function LocationSelector({
   className,
 }: LocationSelectorProps) {
   const t = useTranslations()
+  const notify = useNotification()
   const [countries, setCountries] = useState<CountryDto[]>([])
   const [isLoadingCountries, setIsLoadingCountries] = useState(true)
 
@@ -67,11 +69,13 @@ export function LocationSelector({
         setCountries(data)
       } catch (err) {
         console.error("Failed to fetch countries:", err)
+        notify.error(t("notifications.fetchFailed"))
       } finally {
         setIsLoadingCountries(false)
       }
     }
     fetchCountries()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
   }, [])
 
   // Reset city when country changes
