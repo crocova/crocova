@@ -50,6 +50,8 @@ module.exports = {
     messages: {
       missingNotification:
         "API calls must show user-facing error notifications. Add notify.error() or showNotification() in the catch block instead of only using console.error().",
+      hardcodedMessage:
+        'Notification messages must use translations. Use notify.error(t("key")) instead of hardcoded strings.',
     },
     schema: [],
   },
@@ -138,6 +140,85 @@ module.exports = {
       }
 
       return false
+    }
+
+    /**
+     * Check if a notification call uses a hardcoded string instead of translation
+     * Returns true if the first argument is a string literal or template literal
+     */
+    function hasHardcodedMessage(node) {
+      if (node.type !== "CallExpression") {
+        return false
+      }
+
+      const callee = node.callee
+
+      // Only check notify.error, notify.warning, etc. calls
+      if (callee.type === "MemberExpression") {
+        const objectName = callee.object.type === "Identifier" ? callee.object.name : ""
+        const propertyName = callee.property.type === "Identifier" ? callee.property.name : ""
+
+        // Check for notify.error, notify.warning, etc.
+        if (objectName === "notify" && NOTIFICATION_PROPERTIES.includes(propertyName)) {
+          const firstArg = node.arguments?.[0]
+          if (!firstArg) return false
+
+          // String literal = hardcoded
+          if (firstArg.type === "Literal" && typeof firstArg.value === "string") {
+            return true
+          }
+
+          // Template literal = hardcoded
+          if (firstArg.type === "TemplateLiteral") {
+            return true
+          }
+        }
+      }
+
+      return false
+    }
+
+    /**
+     * Find all hardcoded notification calls in a catch block
+     */
+    function findHardcodedNotificationCalls(catchBody) {
+      const hardcodedCalls = []
+
+      function visit(node) {
+        if (!node) return
+
+        if (hasHardcodedMessage(node)) {
+          hardcodedCalls.push(node)
+        }
+
+        // Check nested structures
+        if (Array.isArray(node)) {
+          node.forEach(visit)
+        } else if (typeof node === "object") {
+          const visitableKeys = [
+            "body",
+            "expression",
+            "argument",
+            "arguments",
+            "declarations",
+            "init",
+            "consequent",
+            "alternate",
+            "left",
+            "right",
+            "callee",
+          ]
+
+          for (const key of visitableKeys) {
+            if (node[key]) {
+              visit(node[key])
+            }
+          }
+        }
+      }
+
+      visit(catchBody.body)
+      return hardcodedCalls
     }
 
     /**
@@ -250,6 +331,16 @@ module.exports = {
           context.report({
             node: node.handler,
             messageId: "missingNotification",
+          })
+          return
+        }
+
+        // Check for hardcoded notification messages
+        const hardcodedCalls = findHardcodedNotificationCalls(node.handler.body)
+        for (const callNode of hardcodedCalls) {
+          context.report({
+            node: callNode,
+            messageId: "hardcodedMessage",
           })
         }
       },

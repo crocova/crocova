@@ -48,7 +48,8 @@
     "fetchFailed": "Failed to load data. Please refresh the page.",
     "saveFailed": "Failed to save changes. Please try again.",
     "deleteFailed": "Failed to delete. Please try again.",
-    "updateFailed": "Failed to update. Please try again."
+    "updateFailed": "Failed to update. Please try again.",
+    "signOutFailed": "Failed to sign out. Please try again."
   },
   "departments": {
     "addNew": "Add new department",

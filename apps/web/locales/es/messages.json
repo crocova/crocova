@@ -48,7 +48,8 @@
     "fetchFailed": "Error al cargar datos. Por favor actualiza la página.",
     "saveFailed": "Error al guardar cambios. Por favor intenta de nuevo.",
     "deleteFailed": "Error al eliminar. Por favor intenta de nuevo.",
-    "updateFailed": "Error al actualizar. Por favor intenta de nuevo."
+    "updateFailed": "Error al actualizar. Por favor intenta de nuevo.",
+    "signOutFailed": "Error al cerrar sesión. Por favor intenta de nuevo."
   },
   "departments": {
     "addNew": "Agregar nuevo departamento",

@@ -6,6 +6,7 @@ import type { OrganizationDto, OrganizationRole } from "@crocova/types"
 
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
+import { useTranslations } from "@/lib/i18n"
 
 import { useAuth } from "./auth"
 
@@ -39,6 +40,7 @@ const OrganizationContext = createContext<OrganizationContextType | undefined>(u
 export function OrganizationProvider({ children }: { children: React.ReactNode }) {
   const { user, isLoading: authLoading } = useAuth()
   const notify = useNotification()
+  const t = useTranslations()
 
   const [currentOrganization, setCurrentOrganization] = useState<OrganizationDto | null>(null)
   const [organizations, setOrganizations] = useState<
@@ -84,10 +86,11 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
       return org
     } catch (err) {
       console.error("Failed to fetch current organization:", err)
-      notify.error("Failed to load organization data")
+      notify.error(t("notifications.fetchFailed"))
       return null
     }
-  }, [user, notify])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
+  }, [user])
 
   // Initialize organization data when user is available
   useEffect(() => {

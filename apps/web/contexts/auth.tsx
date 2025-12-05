@@ -7,6 +7,7 @@ import type { UserDto } from "@crocova/types"
 
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
+import { useTranslations } from "@/lib/i18n"
 
 interface AuthContextType {
   user: UserDto | null
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
   const notify = useNotification()
+  const t = useTranslations()
 
   // Check for existing session on mount
   useEffect(() => {
@@ -101,7 +103,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       router.push("/")
     } catch (err) {
       console.error("Logout failed:", err)
-      notify.error("Failed to sign out. Please try again.")
+      notify.error(t("notifications.signOutFailed"))
     } finally {
       setIsLoading(false)
     }
