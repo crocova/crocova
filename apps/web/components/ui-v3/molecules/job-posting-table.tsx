@@ -1,7 +1,10 @@
 "use client"
 
+import { useParams } from "next/navigation"
+
 import type { JobPostingStatus, JobPostingSummaryDto } from "@crocova/types"
 
+import { useNotification } from "@/hooks/use-notification"
 import { useTranslations } from "@/lib/i18n"
 
 import { Badge } from "../atoms/badge"
@@ -33,6 +36,9 @@ export function JobPostingTable({
   onSort,
 }: JobPostingTableProps) {
   const t = useTranslations()
+  const params = useParams()
+  const locale = params.locale as string
+  const notify = useNotification()
 
   const statusConfig: Record<
     JobPostingStatus,
@@ -160,6 +166,61 @@ export function JobPostingTable({
                         className="flex items-center justify-end gap-1"
                         onClick={(e) => e.stopPropagation()}
                       >
+                        {/* Copy/Open actions for PUBLISHED only */}
+                        {jobPosting.status === "PUBLISHED" && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                const publicUrl = `${window.location.origin}/${locale}/jobs/${jobPosting.id}`
+                                navigator.clipboard.writeText(publicUrl)
+                                notify.success(t("jobPostings.actions.linkCopied"))
+                              }}
+                              className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                              title={t("jobPostings.actions.copyLink")}
+                            >
+                              <svg
+                                className="h-4 w-4"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
+                                />
+                              </svg>
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                const publicUrl = `${window.location.origin}/${locale}/jobs/${jobPosting.id}`
+                                window.open(publicUrl, "_blank")
+                              }}
+                              className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                              title={t("jobPostings.actions.openLink")}
+                            >
+                              <svg
+                                className="h-4 w-4"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                />
+                              </svg>
+                            </Button>
+                            <div className="mx-0.5 h-4 w-px bg-gray-200" />
+                          </>
+                        )}
                         <Button
                           variant="ghost"
                           size="sm"

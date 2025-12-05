@@ -409,6 +409,12 @@
       "resizePanel": "Arrastra para redimensionar",
       "enableSyncScroll": "Activar desplazamiento sincronizado",
       "disableSyncScroll": "Desactivar desplazamiento sincronizado",
+      "publishChanges": "Publicar Cambios",
+      "publishingChanges": "Publicando...",
+      "closePosition": "Cerrar Posición",
+      "closingPosition": "Cerrando...",
+      "closePositionConfirmTitle": "Cerrar Posición",
+      "closePositionConfirmMessage": "¿Estás seguro de que quieres cerrar esta posición? Ya no será visible para los candidatos.",
       "layoutStyle": "Estilo de Diseño",
       "layoutStyleDescription": "Elige cómo se mostrará tu publicación de empleo a los solicitantes",
       "layoutClassic": "Clásico",
@@ -418,8 +424,11 @@
       "validation": {
         "titleRequired": "El título del puesto es obligatorio",
         "descriptionRequired": "La descripción del puesto es obligatoria",
+        "departmentRequired": "El departamento es obligatorio",
+        "locationRequired": "Se requiere al menos una ubicación",
         "fieldLabelRequired": "La etiqueta del campo es obligatoria",
-        "optionsRequired": "Se requiere al menos una opción"
+        "optionsRequired": "Se requiere al menos una opción",
+        "requiredFieldsMissing": "Por favor complete todos los campos obligatorios"
       }
     },
     "fieldTypes": {
@@ -510,7 +519,9 @@
   "jobPostings": {
     "title": "Ofertas de Empleo",
     "subtitle": "Crea y gestiona ofertas de empleo para candidatos",
-    "create": "Crear Oferta",
+    "create": "Crear Borrador",
+    "saveDraft": "Guardar Borrador",
+    "savingDraft": "Guardando...",
     "createNew": "Crear Nueva Oferta",
     "edit": "Editar Oferta",
     "noJobPostings": "Aún no hay ofertas de empleo",
@@ -611,8 +622,11 @@
       "validation": {
         "titleRequired": "El título del puesto es obligatorio",
         "descriptionRequired": "La descripción del puesto es obligatoria",
+        "departmentRequired": "El departamento es obligatorio",
+        "locationRequired": "Se requiere al menos una ubicación",
         "fieldLabelRequired": "La etiqueta del campo es obligatoria",
         "optionsRequired": "Se requiere al menos una opción",
+        "requiredFieldsMissing": "Por favor complete todos los campos obligatorios",
         "submitFailed": "Error al crear la oferta de empleo. Por favor intenta de nuevo."
       }
     },
@@ -630,6 +644,19 @@
       "published": "Publicado",
       "closed": "Cerrado"
     },
+    "actions": {
+      "publish": "Publicar",
+      "publishing": "Publicando...",
+      "publishSuccess": "Oferta de empleo publicada exitosamente",
+      "close": "Cerrar Posición",
+      "closing": "Cerrando...",
+      "closedSuccess": "Oferta de empleo cerrada exitosamente",
+      "republish": "Republicar",
+      "republishing": "Republicando...",
+      "copyLink": "Copiar Enlace",
+      "linkCopied": "Enlace copiado al portapapeles",
+      "openLink": "Abrir"
+    },
     "applicants": "Solicitantes",
     "applicantsCount": "{count} solicitantes",
     "createdBy": "Creado por",
@@ -643,7 +670,7 @@
     "noResults": "Ninguna oferta de empleo coincide con tus filtros",
     "clearFilters": "Limpiar filtros",
     "saving": "Guardando...",
-    "creating": "Creando...",
+    "creating": "Creando Borrador...",
     "preview": {
       "title": "Solicitud de Empleo",
       "url": "careers.tuempresa.com/aplicar",

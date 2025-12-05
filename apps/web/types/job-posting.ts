@@ -85,6 +85,8 @@ export interface CustomFieldOptionFormState {
 export interface JobPostingFormErrors {
   title?: string
   description?: string
+  department?: string
+  locations?: string
   customFields?: Record<string, CustomFieldErrors>
 }
 

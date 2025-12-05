@@ -28,7 +28,7 @@ export function DescriptionSection({
         <p className="mt-1 text-sm text-gray-500">{t("jobPostings.form.descriptionSubtitle")}</p>
       </div>
 
-      <div className="space-y-2">
+      <div data-field="description" className="space-y-2">
         <RichTextEditor
           value={description}
           onChange={onDescriptionChange}

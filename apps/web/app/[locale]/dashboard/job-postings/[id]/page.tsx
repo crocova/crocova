@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 
 import { arrayMove } from "@dnd-kit/sortable"
 
-import type { CreateJobPostingLocationDto } from "@crocova/types"
+import type { CreateJobPostingLocationDto, JobPostingStatus } from "@crocova/types"
 
 import { JobPostingFormTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
@@ -44,6 +44,7 @@ export default function EditJobPostingPage() {
   const [formState, setFormState] = useState<JobPostingFormState>(initialJobPostingFormState)
   const [errors, setErrors] = useState<JobPostingFormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isChangingStatus, setIsChangingStatus] = useState(false)
 
   // Custom fields builder
   const {
@@ -180,13 +181,26 @@ export default function EditJobPostingPage() {
   // Validation
   const validateForm = (): boolean => {
     const newErrors: JobPostingFormErrors = {}
+    let firstErrorField: string | null = null
 
     if (!formState.title.trim()) {
       newErrors.title = t("jobPostings.form.validation.titleRequired")
+      if (!firstErrorField) firstErrorField = "title"
     }
 
     if (!formState.description.trim() || formState.description === "<p></p>") {
       newErrors.description = t("jobPostings.form.validation.descriptionRequired")
+      if (!firstErrorField) firstErrorField = "description"
+    }
+
+    if (!formState.departmentId) {
+      newErrors.department = t("jobPostings.form.validation.departmentRequired")
+      if (!firstErrorField) firstErrorField = "department"
+    }
+
+    if (formState.locations.length === 0) {
+      newErrors.locations = t("jobPostings.form.validation.locationRequired")
+      if (!firstErrorField) firstErrorField = "locations"
     }
 
     // Validate custom fields
@@ -215,7 +229,23 @@ export default function EditJobPostingPage() {
     }
 
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+
+    const hasErrors = Object.keys(newErrors).length > 0
+
+    if (hasErrors) {
+      // Show notification
+      notify.error(t("jobPostings.form.validation.requiredFieldsMissing"))
+
+      // Scroll to first error field
+      if (firstErrorField) {
+        setTimeout(() => {
+          const element = document.querySelector(`[data-field="${firstErrorField}"]`)
+          element?.scrollIntoView({ behavior: "smooth", block: "center" })
+        }, 100)
+      }
+    }
+
+    return !hasErrors
   }
 
   // Submit handler
@@ -250,6 +280,35 @@ export default function EditJobPostingPage() {
   // Cancel handler
   const handleCancel = () => {
     router.push(`/${locale}/dashboard/job-postings`)
+  }
+
+  // Status change handler
+  const handleStatusChange = async (newStatus: JobPostingStatus) => {
+    if (!currentOrganization) return
+
+    setIsChangingStatus(true)
+    try {
+      await apiClient.updateJobPosting(currentOrganization.id, jobPostingId, {
+        status: newStatus,
+      })
+
+      // Show appropriate success message based on new status
+      if (newStatus === "PUBLISHED") {
+        notify.success(t("jobPostings.actions.publishSuccess"))
+        // Redirect to job postings list after publishing
+        router.push(`/${locale}/dashboard/job-postings`)
+      } else if (newStatus === "CLOSED") {
+        setFormState((prev) => ({ ...prev, status: newStatus }))
+        notify.success(t("jobPostings.actions.closedSuccess"))
+      } else {
+        setFormState((prev) => ({ ...prev, status: newStatus }))
+      }
+    } catch (error) {
+      console.error("Failed to change status:", error)
+      notify.error(t("notifications.updateFailed"))
+    } finally {
+      setIsChangingStatus(false)
+    }
   }
 
   // No organization state
@@ -328,6 +387,9 @@ export default function EditJobPostingPage() {
       onFastTrackChange={handleFastTrackChange}
       onSubmit={handleSubmit}
       onCancel={handleCancel}
+      status={formState.status}
+      onStatusChange={handleStatusChange}
+      isChangingStatus={isChangingStatus}
     />
   )
 }

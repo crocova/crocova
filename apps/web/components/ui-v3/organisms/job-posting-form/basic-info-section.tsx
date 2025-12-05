@@ -18,6 +18,7 @@ interface BasicInfoSectionProps {
   onLocationsChange: (locations: CreateJobPostingLocationDto[]) => void
   errors?: {
     title?: string
+    department?: string
     locations?: string
   }
 }
@@ -43,24 +44,45 @@ export function BasicInfoSection({
       </div>
 
       <div className="grid grid-cols-1 gap-5">
-        <FormField label={t("jobPostings.form.title")} required error={errors?.title}>
-          <Input
-            value={title}
-            onChange={(e) => onTitleChange(e.target.value)}
-            placeholder={t("jobPostings.form.titlePlaceholder")}
-            error={!!errors?.title}
+        <div data-field="title">
+          <FormField label={t("jobPostings.form.title")} required error={errors?.title}>
+            <Input
+              value={title}
+              onChange={(e) => onTitleChange(e.target.value)}
+              placeholder={t("jobPostings.form.titlePlaceholder")}
+              error={!!errors?.title}
+            />
+          </FormField>
+        </div>
+
+        <div data-field="department" className="flex flex-col gap-1.5">
+          <DepartmentSelector
+            value={departmentId}
+            onChange={onDepartmentChange}
+            showLabel
+            error={!!errors?.department}
           />
-        </FormField>
+          {errors?.department && (
+            <span className="font-secondary text-xs text-red-600" role="alert">
+              {errors.department}
+            </span>
+          )}
+        </div>
 
-        <DepartmentSelector value={departmentId} onChange={onDepartmentChange} showLabel />
-
-        <LocationSelector
-          value={locations}
-          onChange={onLocationsChange}
-          minLocations={0}
-          error={!!errors?.locations}
-          showLabel
-        />
+        <div data-field="locations" className="flex flex-col gap-1.5">
+          <LocationSelector
+            value={locations}
+            onChange={onLocationsChange}
+            minLocations={0}
+            error={!!errors?.locations}
+            showLabel
+          />
+          {errors?.locations && (
+            <span className="font-secondary text-xs text-red-600" role="alert">
+              {errors.locations}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   )

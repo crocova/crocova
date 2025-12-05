@@ -398,6 +398,12 @@
       "resizePanel": "Arraste para redimensionar",
       "enableSyncScroll": "Ativar rolagem sincronizada",
       "disableSyncScroll": "Desativar rolagem sincronizada",
+      "publishChanges": "Publicar Alterações",
+      "publishingChanges": "Publicando...",
+      "closePosition": "Encerrar Posição",
+      "closingPosition": "Encerrando...",
+      "closePositionConfirmTitle": "Encerrar Posição",
+      "closePositionConfirmMessage": "Tem certeza de que deseja encerrar esta posição? Ela não será mais visível para os candidatos.",
       "layoutStyle": "Estilo de Layout",
       "layoutStyleDescription": "Escolha como sua vaga será exibida para os candidatos",
       "layoutClassic": "Clássico",
@@ -407,8 +413,11 @@
       "validation": {
         "titleRequired": "O título da vaga é obrigatório",
         "descriptionRequired": "A descrição da vaga é obrigatória",
+        "departmentRequired": "Departamento é obrigatório",
+        "locationRequired": "Pelo menos uma localização é obrigatória",
         "fieldLabelRequired": "O rótulo do campo é obrigatório",
-        "optionsRequired": "Pelo menos uma opção é obrigatória"
+        "optionsRequired": "Pelo menos uma opção é obrigatória",
+        "requiredFieldsMissing": "Por favor preencha todos os campos obrigatórios"
       }
     },
     "fieldTypes": {
@@ -499,7 +508,9 @@
   "jobPostings": {
     "title": "Vagas",
     "subtitle": "Crie e gerencie vagas para candidatos",
-    "create": "Criar Vaga",
+    "create": "Criar Rascunho",
+    "saveDraft": "Salvar Rascunho",
+    "savingDraft": "Salvando...",
     "createNew": "Criar Nova Vaga",
     "edit": "Editar Vaga",
     "noJobPostings": "Nenhuma vaga ainda",
@@ -576,6 +587,12 @@
       "resizePanel": "Arraste para redimensionar",
       "enableSyncScroll": "Ativar rolagem sincronizada",
       "disableSyncScroll": "Desativar rolagem sincronizada",
+      "publishChanges": "Publicar Alterações",
+      "publishingChanges": "Publicando...",
+      "closePosition": "Encerrar Posição",
+      "closingPosition": "Encerrando...",
+      "closePositionConfirmTitle": "Encerrar Posição",
+      "closePositionConfirmMessage": "Tem certeza de que deseja encerrar esta posição? Ela não será mais visível para os candidatos.",
       "layoutStyle": "Estilo de Layout",
       "layoutStyleDescription": "Escolha como sua vaga será exibida para os candidatos",
       "layoutClassic": "Clássico",
@@ -600,8 +617,11 @@
       "validation": {
         "titleRequired": "O título da vaga é obrigatório",
         "descriptionRequired": "A descrição da vaga é obrigatória",
+        "departmentRequired": "Departamento é obrigatório",
+        "locationRequired": "Pelo menos uma localização é obrigatória",
         "fieldLabelRequired": "O rótulo do campo é obrigatório",
         "optionsRequired": "Pelo menos uma opção é obrigatória",
+        "requiredFieldsMissing": "Por favor preencha todos os campos obrigatórios",
         "submitFailed": "Falha ao criar a vaga. Por favor tente novamente."
       }
     },
@@ -619,6 +639,19 @@
       "published": "Publicado",
       "closed": "Encerrado"
     },
+    "actions": {
+      "publish": "Publicar",
+      "publishing": "Publicando...",
+      "publishSuccess": "Vaga publicada com sucesso",
+      "close": "Encerrar Vaga",
+      "closing": "Encerrando...",
+      "closedSuccess": "Vaga encerrada com sucesso",
+      "republish": "Republicar",
+      "republishing": "Republicando...",
+      "copyLink": "Copiar Link",
+      "linkCopied": "Link copiado para a área de transferência",
+      "openLink": "Abrir"
+    },
     "applicants": "Candidatos",
     "applicantsCount": "{count} candidatos",
     "createdBy": "Criado por",
@@ -632,7 +665,7 @@
     "noResults": "Nenhuma vaga corresponde aos seus filtros",
     "clearFilters": "Limpar filtros",
     "saving": "Salvando...",
-    "creating": "Criando...",
+    "creating": "Criando Rascunho...",
     "preview": {
       "title": "Inscrição para Vaga",
       "url": "carreiras.suaempresa.com/candidatar",

@@ -57,6 +57,7 @@ export default function NewJobPostingEditorPage() {
 
   const [errors, setErrors] = useState<JobPostingFormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isPublishing, setIsPublishing] = useState(false)
 
   // Trigger entry animation after mount
   useEffect(() => {
@@ -138,13 +139,26 @@ export default function NewJobPostingEditorPage() {
   // Validation
   const validateForm = (): boolean => {
     const newErrors: JobPostingFormErrors = {}
+    let firstErrorField: string | null = null
 
     if (!formState.title.trim()) {
       newErrors.title = t("jobPostings.form.validation.titleRequired")
+      if (!firstErrorField) firstErrorField = "title"
     }
 
     if (!formState.description.trim() || formState.description === "<p></p>") {
       newErrors.description = t("jobPostings.form.validation.descriptionRequired")
+      if (!firstErrorField) firstErrorField = "description"
+    }
+
+    if (!formState.departmentId) {
+      newErrors.department = t("jobPostings.form.validation.departmentRequired")
+      if (!firstErrorField) firstErrorField = "department"
+    }
+
+    if (formState.locations.length === 0) {
+      newErrors.locations = t("jobPostings.form.validation.locationRequired")
+      if (!firstErrorField) firstErrorField = "locations"
     }
 
     // Validate custom fields
@@ -173,7 +187,23 @@ export default function NewJobPostingEditorPage() {
     }
 
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+
+    const hasErrors = Object.keys(newErrors).length > 0
+
+    if (hasErrors) {
+      // Show notification
+      notify.error(t("jobPostings.form.validation.requiredFieldsMissing"))
+
+      // Scroll to first error field
+      if (firstErrorField) {
+        setTimeout(() => {
+          const element = document.querySelector(`[data-field="${firstErrorField}"]`)
+          element?.scrollIntoView({ behavior: "smooth", block: "center" })
+        }, 100)
+      }
+    }
+
+    return !hasErrors
   }
 
   // Submit handler
@@ -183,7 +213,7 @@ export default function NewJobPostingEditorPage() {
     setIsSubmitting(true)
 
     try {
-      await apiClient.createJobPosting(currentOrganization.id, {
+      const newJobPosting = await apiClient.createJobPosting(currentOrganization.id, {
         title: formState.title,
         description: formState.description,
         internalNotes: formState.internalNotes || undefined,
@@ -196,12 +226,47 @@ export default function NewJobPostingEditorPage() {
         fastTrack: formState.fastTrack,
       })
 
-      // Navigate back to list
-      router.push(`/${locale}/dashboard/job-postings`)
+      // Navigate to edit page (shows Draft badge + Publish button)
+      router.replace(`/${locale}/dashboard/job-postings/${newJobPosting.id}`)
     } catch (error) {
       console.error("Failed to create job posting:", error)
       notify.error(t("jobPostings.form.validation.submitFailed"))
       setIsSubmitting(false)
+    }
+  }
+
+  // Publish handler - creates and immediately publishes
+  const handlePublish = async () => {
+    if (!validateForm() || !currentOrganization) return
+
+    setIsPublishing(true)
+
+    try {
+      // Create the job posting first
+      const newJobPosting = await apiClient.createJobPosting(currentOrganization.id, {
+        title: formState.title,
+        description: formState.description,
+        internalNotes: formState.internalNotes || undefined,
+        departmentId: formState.departmentId || undefined,
+        locations: formState.locations,
+        fixedFields: formState.fixedFields,
+        fixedFieldsOrder: formState.fixedFieldsOrder,
+        customFields: customFields.map((field, index) => toCustomFieldDto(field, index)),
+        previewLayout: formState.previewLayout === "classic" ? "CLASSIC" : "MODERN",
+        fastTrack: formState.fastTrack,
+      })
+
+      // Immediately publish it
+      await apiClient.updateJobPosting(currentOrganization.id, newJobPosting.id, {
+        status: "PUBLISHED",
+      })
+
+      notify.success(t("jobPostings.actions.publishSuccess"))
+      router.replace(`/${locale}/dashboard/job-postings/${newJobPosting.id}`)
+    } catch (error) {
+      console.error("Failed to create and publish job posting:", error)
+      notify.error(t("jobPostings.form.validation.submitFailed"))
+      setIsPublishing(false)
     }
   }
 
@@ -271,6 +336,8 @@ export default function NewJobPostingEditorPage() {
         onFastTrackChange={handleFastTrackChange}
         onSubmit={handleSubmit}
         onCancel={handleCancel}
+        onPublish={handlePublish}
+        isPublishing={isPublishing}
       />
     </div>
   )

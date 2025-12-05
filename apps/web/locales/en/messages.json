@@ -398,6 +398,12 @@
       "resizePanel": "Drag to resize",
       "enableSyncScroll": "Enable sync scroll",
       "disableSyncScroll": "Disable sync scroll",
+      "publishChanges": "Publish Changes",
+      "publishingChanges": "Publishing...",
+      "closePosition": "Close Position",
+      "closingPosition": "Closing...",
+      "closePositionConfirmTitle": "Close Position",
+      "closePositionConfirmMessage": "Are you sure you want to close this position? It will no longer be visible to candidates.",
       "layoutStyle": "Layout Style",
       "layoutStyleDescription": "Choose how your job posting will be displayed to applicants",
       "layoutClassic": "Classic",
@@ -407,8 +413,11 @@
       "validation": {
         "titleRequired": "Job title is required",
         "descriptionRequired": "Job description is required",
+        "departmentRequired": "Department is required",
+        "locationRequired": "At least one location is required",
         "fieldLabelRequired": "Field label is required",
-        "optionsRequired": "At least one option is required"
+        "optionsRequired": "At least one option is required",
+        "requiredFieldsMissing": "Please fill in all required fields"
       }
     },
     "fieldTypes": {
@@ -499,7 +508,9 @@
   "jobPostings": {
     "title": "Job Postings",
     "subtitle": "Create and manage job postings for candidates",
-    "create": "Create Job Posting",
+    "create": "Create Draft",
+    "saveDraft": "Save Draft",
+    "savingDraft": "Saving...",
     "createNew": "Create New Job Posting",
     "edit": "Edit Job Posting",
     "noJobPostings": "No job postings yet",
@@ -591,6 +602,12 @@
       "resizePanel": "Drag to resize",
       "enableSyncScroll": "Enable sync scroll",
       "disableSyncScroll": "Disable sync scroll",
+      "publishChanges": "Publish Changes",
+      "publishingChanges": "Publishing...",
+      "closePosition": "Close Position",
+      "closingPosition": "Closing...",
+      "closePositionConfirmTitle": "Close Position",
+      "closePositionConfirmMessage": "Are you sure you want to close this position? It will no longer be visible to candidates.",
       "layoutStyle": "Layout Style",
       "layoutStyleDescription": "Choose how your job posting will be displayed to applicants",
       "layoutClassic": "Classic",
@@ -600,8 +617,11 @@
       "validation": {
         "titleRequired": "Job title is required",
         "descriptionRequired": "Job description is required",
+        "departmentRequired": "Department is required",
+        "locationRequired": "At least one location is required",
         "fieldLabelRequired": "Field label is required",
         "optionsRequired": "At least one option is required",
+        "requiredFieldsMissing": "Please fill in all required fields",
         "submitFailed": "Failed to create job posting. Please try again."
       }
     },
@@ -619,6 +639,19 @@
       "published": "Published",
       "closed": "Closed"
     },
+    "actions": {
+      "publish": "Publish",
+      "publishing": "Publishing...",
+      "publishSuccess": "Job posting published successfully",
+      "close": "Close Position",
+      "closing": "Closing...",
+      "closedSuccess": "Job posting closed successfully",
+      "republish": "Republish",
+      "republishing": "Republishing...",
+      "copyLink": "Copy Link",
+      "linkCopied": "Link copied to clipboard",
+      "openLink": "Open"
+    },
     "applicants": "Applicants",
     "applicantsCount": "{count} applicants",
     "createdBy": "Created by",
@@ -632,7 +665,7 @@
     "noResults": "No job postings match your filters",
     "clearFilters": "Clear filters",
     "saving": "Saving...",
-    "creating": "Creating...",
+    "creating": "Creating Draft...",
     "preview": {
       "title": "Job Application",
       "url": "careers.yourcompany.com/apply",

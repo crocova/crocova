@@ -1,9 +1,11 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useParams } from "next/navigation"
 
-import type { CreateJobPostingLocationDto, CustomFieldType } from "@crocova/types"
+import type { CreateJobPostingLocationDto, CustomFieldType, JobPostingStatus } from "@crocova/types"
 
+import { useNotification } from "@/hooks/use-notification"
 import { usePreviewWindow } from "@/hooks/usePreviewWindow"
 import { useResizablePanel } from "@/hooks/useResizablePanel"
 import { useTranslations } from "@/lib/i18n"
@@ -22,6 +24,7 @@ import { Form } from "../atoms/form"
 import { Heading } from "../atoms/heading"
 import { ChevronLeftIcon, ChevronRightIcon, ClockIcon } from "../atoms/icons"
 import { ApplicationPreview } from "../molecules/application-preview"
+import { ConfirmationModal } from "../molecules/confirmation-modal"
 import { LayoutSelector } from "../molecules/layout-selector"
 import {
   BasicInfoSection,
@@ -88,6 +91,13 @@ interface JobPostingFormTemplateProps {
   // Actions
   onSubmit: () => void
   onCancel: () => void
+  onPublish?: () => void
+  isPublishing?: boolean
+
+  // Status management (edit mode only)
+  status?: JobPostingStatus
+  onStatusChange?: (status: JobPostingStatus) => void
+  isChangingStatus?: boolean
 }
 
 // Section divider component
@@ -97,7 +107,7 @@ function SectionDivider() {
 
 export function JobPostingFormTemplate({
   mode,
-  jobPostingId: _jobPostingId,
+  jobPostingId,
   formState,
   customFields,
   errors,
@@ -121,8 +131,16 @@ export function JobPostingFormTemplate({
   onFastTrackChange,
   onSubmit,
   onCancel,
+  onPublish,
+  isPublishing,
+  status,
+  onStatusChange,
+  isChangingStatus,
 }: JobPostingFormTemplateProps) {
   const t = useTranslations()
+  const params = useParams()
+  const locale = params.locale as string
+  const notify = useNotification()
 
   // Check if using classic layout (sync scroll only works with classic)
   const isClassicLayout = formState.previewLayout !== "modern"
@@ -139,6 +157,7 @@ export function JobPostingFormTemplate({
   // Additional state
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [syncScroll, setSyncScroll] = useState(false)
+  const [showCloseConfirmModal, setShowCloseConfirmModal] = useState(false)
 
   // Refs for sync scroll
   const formScrollRef = useRef<HTMLDivElement>(null)
@@ -280,11 +299,207 @@ export function JobPostingFormTemplate({
         }}
       >
         <div className="px-4 py-4 sm:px-6 lg:px-8">
-          <div>
-            <Heading level={1} size="xl">
-              {title}
-            </Heading>
-            <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>
+          <div className="flex items-start justify-between">
+            {/* Title Section */}
+            <div>
+              <Heading level={1} size="xl">
+                {title}
+              </Heading>
+              <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>
+            </div>
+
+            {/* Header Actions - All statuses */}
+            <div className="flex items-center gap-2">
+              {/* Status Badge - only for edit mode */}
+              {mode === "edit" && status && (
+                <>
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium",
+                      status === "PUBLISHED" && "bg-green-50 text-green-700",
+                      status === "DRAFT" && "bg-yellow-50 text-yellow-700",
+                      status === "CLOSED" && "bg-gray-100 text-gray-600"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        status === "PUBLISHED" && "bg-green-500",
+                        status === "DRAFT" && "bg-yellow-500",
+                        status === "CLOSED" && "bg-gray-400"
+                      )}
+                    />
+                    {t(`jobPostings.status.${status.toLowerCase()}`)}
+                  </span>
+                  <div className="mx-1 h-6 w-px bg-gray-200" />
+                </>
+              )}
+
+              {/* Copy Link - always visible, disabled when not PUBLISHED */}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  if (status === "PUBLISHED" && jobPostingId) {
+                    const publicUrl = `${window.location.origin}/${locale}/jobs/${jobPostingId}`
+                    navigator.clipboard.writeText(publicUrl)
+                    notify.success(t("jobPostings.actions.linkCopied"))
+                  }
+                }}
+                disabled={status !== "PUBLISHED"}
+                className={cn(
+                  "gap-1.5",
+                  status === "PUBLISHED"
+                    ? "text-gray-600 hover:text-gray-900"
+                    : "cursor-not-allowed text-gray-400 opacity-50"
+                )}
+                title={t("jobPostings.actions.copyLink")}
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
+                  />
+                </svg>
+                {t("jobPostings.actions.copyLink")}
+              </Button>
+
+              {/* Open Link - always visible, disabled when not PUBLISHED */}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  if (status === "PUBLISHED" && jobPostingId) {
+                    const publicUrl = `${window.location.origin}/${locale}/jobs/${jobPostingId}`
+                    window.open(publicUrl, "_blank")
+                  }
+                }}
+                disabled={status !== "PUBLISHED"}
+                className={cn(
+                  "gap-1.5",
+                  status === "PUBLISHED"
+                    ? "text-gray-600 hover:text-gray-900"
+                    : "cursor-not-allowed text-gray-400 opacity-50"
+                )}
+                title={t("jobPostings.actions.openLink")}
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                  />
+                </svg>
+                {t("jobPostings.actions.openLink")}
+              </Button>
+
+              {/* Divider */}
+              <div className="mx-1 h-6 w-px bg-gray-200" />
+
+              {/* Cancel */}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onCancel}
+                disabled={isSubmitting || isChangingStatus}
+                className="text-gray-600 hover:text-gray-900"
+              >
+                {t("common.cancel")}
+              </Button>
+
+              {/* Close Position - only for PUBLISHED */}
+              {mode === "edit" && status === "PUBLISHED" && onStatusChange && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setShowCloseConfirmModal(true)}
+                  disabled={isSubmitting || isChangingStatus}
+                  className="bg-red-700 text-white hover:bg-red-800"
+                >
+                  {t("jobPostings.form.closePosition")}
+                </Button>
+              )}
+
+              {/* Save Draft / Save Changes / Publish Changes */}
+              <Button
+                type="button"
+                size="sm"
+                variant={mode === "create" ? "outline" : "default"}
+                onClick={onSubmit}
+                disabled={isSubmitting || isPublishing || isChangingStatus}
+                className={cn(
+                  mode === "edit" &&
+                    status === "PUBLISHED" &&
+                    "gap-1 bg-[#a800b7] hover:bg-[#8a0194]"
+                )}
+              >
+                {isSubmitting
+                  ? mode === "create"
+                    ? t("jobPostings.savingDraft")
+                    : status === "PUBLISHED"
+                      ? t("jobPostings.form.publishingChanges")
+                      : t("jobPostings.saving")
+                  : mode === "create"
+                    ? t("jobPostings.saveDraft")
+                    : status === "PUBLISHED"
+                      ? t("jobPostings.form.publishChanges")
+                      : t("common.saveChanges")}
+                {mode === "edit" && status === "PUBLISHED" && <ChevronRightIcon size="sm" />}
+              </Button>
+
+              {/* Publish - for CREATE mode */}
+              {mode === "create" && onPublish && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={onPublish}
+                  disabled={isSubmitting || isPublishing}
+                  className="gap-1 bg-[#a800b7] hover:bg-[#8a0194]"
+                >
+                  {isPublishing
+                    ? t("jobPostings.actions.publishing")
+                    : t("jobPostings.actions.publish")}
+                  <ChevronRightIcon size="sm" />
+                </Button>
+              )}
+
+              {/* Publish - only for DRAFT */}
+              {mode === "edit" && status === "DRAFT" && onStatusChange && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => onStatusChange("PUBLISHED")}
+                  disabled={isSubmitting || isChangingStatus}
+                  className="gap-1 bg-[#a800b7] hover:bg-[#8a0194]"
+                >
+                  {isChangingStatus
+                    ? t("jobPostings.actions.publishing")
+                    : t("jobPostings.actions.publish")}
+                  <ChevronRightIcon size="sm" />
+                </Button>
+              )}
+
+              {/* Republish - only for CLOSED */}
+              {mode === "edit" && status === "CLOSED" && onStatusChange && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onStatusChange("PUBLISHED")}
+                  disabled={isSubmitting || isChangingStatus}
+                >
+                  {isChangingStatus
+                    ? t("jobPostings.actions.republishing")
+                    : t("jobPostings.actions.republish")}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -346,7 +561,11 @@ export function JobPostingFormTemplate({
                       onTitleChange={onTitleChange}
                       onDepartmentChange={onDepartmentChange}
                       onLocationsChange={onLocationsChange}
-                      errors={{ title: errors.title }}
+                      errors={{
+                        title: errors.title,
+                        department: errors.department,
+                        locations: errors.locations,
+                      }}
                     />
                   </div>
 
@@ -445,29 +664,6 @@ export function JobPostingFormTemplate({
                       value={formState.previewLayout}
                       onChange={onPreviewLayoutChange}
                     />
-                  </div>
-
-                  {/* Form Actions - Inside Container */}
-                  <div className="border-t border-gray-200 bg-gray-50/50 px-6 py-5">
-                    <div className="flex items-center justify-end gap-3">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={onCancel}
-                        disabled={isSubmitting}
-                      >
-                        {t("common.cancel")}
-                      </Button>
-                      <Button type="submit" disabled={isSubmitting}>
-                        {isSubmitting
-                          ? mode === "create"
-                            ? t("jobPostings.creating")
-                            : t("jobPostings.saving")
-                          : mode === "create"
-                            ? t("jobPostings.create")
-                            : t("common.saveChanges")}
-                      </Button>
-                    </div>
                   </div>
                 </div>
               </Form>
@@ -682,6 +878,24 @@ export function JobPostingFormTemplate({
           </div>
         )}
       </div>
+
+      {/* Close Position Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={showCloseConfirmModal}
+        onClose={() => setShowCloseConfirmModal(false)}
+        onConfirm={async () => {
+          if (onStatusChange) {
+            await onStatusChange("CLOSED")
+            setShowCloseConfirmModal(false)
+          }
+        }}
+        title={t("jobPostings.form.closePositionConfirmTitle")}
+        message={t("jobPostings.form.closePositionConfirmMessage")}
+        confirmLabel={t("jobPostings.form.closePosition")}
+        cancelLabel={t("common.cancel")}
+        variant="danger"
+        isLoading={isChangingStatus}
+      />
     </div>
   )
 }
