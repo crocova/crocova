@@ -363,7 +363,12 @@ export function SortableFixedFieldCard({
             </Button>
           ))}
         <span className="text-xs text-gray-500">{t("journeys.form.required")}</span>
-        <Switch checked={required} onChange={onRequiredChange} size="sm" disabled={!enabled} />
+        <Switch
+          checked={required}
+          onChange={onRequiredChange}
+          size="sm"
+          disabled={!enabled || lockedVisible}
+        />
       </div>
     </div>
   )

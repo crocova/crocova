@@ -14,7 +14,7 @@ interface BasicInfoSectionProps {
   departmentId: string | null
   locations: JobPostingLocationDto[] | CreateJobPostingLocationDto[]
   onTitleChange: (title: string) => void
-  onDepartmentChange: (departmentId: string | null) => void
+  onDepartmentChange: (departmentId: string | null, departmentName?: string) => void
   onLocationsChange: (locations: CreateJobPostingLocationDto[]) => void
   errors?: {
     title?: string

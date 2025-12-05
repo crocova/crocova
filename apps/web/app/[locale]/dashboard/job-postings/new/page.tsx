@@ -1,179 +1,70 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
-import { arrayMove } from "@dnd-kit/sortable"
-
-import type { CreateJobPostingLocationDto } from "@crocova/types"
-
-import { JobPostingFormTemplate } from "@/components/ui-v3/templates"
+import { TemplatePickerTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
-import { useCustomFieldsBuilder } from "@/hooks/use-custom-fields-builder"
-import { apiClient } from "@/lib/api/client"
+import { useTemplatePickerPreference } from "@/hooks/use-template-picker-preference"
 import { useTranslations } from "@/lib/i18n"
-import {
-  initialJobPostingFormState,
-  toCustomFieldDto,
-  type FixedFieldKey,
-  type JobPostingFormErrors,
-  type JobPostingFormState,
-  type PreviewLayout,
-} from "@/types/job-posting"
+import { cn } from "@/lib/utils"
+import type { JobPostingTemplate } from "@/types/job-posting-template"
 
-export default function NewJobPostingPage() {
+export default function NewJobPostingTemplatePage() {
   const router = useRouter()
   const params = useParams()
   const locale = params.locale as string
   const { currentOrganization } = useOrganization()
   const t = useTranslations()
 
-  // Form state
-  const [formState, setFormState] = useState<JobPostingFormState>(initialJobPostingFormState)
-  const [errors, setErrors] = useState<JobPostingFormErrors>({})
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  // Template picker preference (skip option)
+  const { shouldSkipPicker, setSkipPreference, setLastUsedTemplate, lastUsedTemplateId, isLoaded } =
+    useTemplatePickerPreference()
 
-  // Custom fields builder
-  const {
-    fields: customFields,
-    addField,
-    updateField,
-    deleteField,
-    reorderFields,
-    addOption,
-    updateOption,
-    deleteOption,
-    reorderOptions,
-  } = useCustomFieldsBuilder()
+  // Animation states
+  const [isExiting, setIsExiting] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
 
-  // Field update helpers
-  const updateFormField = useCallback(
-    <K extends keyof JobPostingFormState>(field: K, value: JobPostingFormState[K]) => {
-      setFormState((prev) => ({ ...prev, [field]: value }))
-      // Clear error when field is updated
-      if (errors[field as keyof JobPostingFormErrors]) {
-        setErrors((prev) => ({ ...prev, [field]: undefined }))
-      }
-    },
-    [errors]
-  )
-
-  // Fixed field update
-  const handleFixedFieldChange = useCallback(
-    (field: FixedFieldKey, updates: { enabled?: boolean; required?: boolean }) => {
-      setFormState((prev) => ({
-        ...prev,
-        fixedFields: {
-          ...prev.fixedFields,
-          [field]: { ...prev.fixedFields[field], ...updates },
-        },
-      }))
-    },
-    []
-  )
-
-  // Reorder fixed fields
-  const handleReorderFixedFields = useCallback((activeId: string, overId: string) => {
-    setFormState((prev) => {
-      const oldIndex = prev.fixedFieldsOrder.indexOf(activeId as FixedFieldKey)
-      const newIndex = prev.fixedFieldsOrder.indexOf(overId as FixedFieldKey)
-      return {
-        ...prev,
-        fixedFieldsOrder: arrayMove(prev.fixedFieldsOrder, oldIndex, newIndex),
-      }
-    })
-  }, [])
-
-  // Fast track toggle - when enabled, force phone to be enabled and required
-  const handleFastTrackChange = useCallback((enabled: boolean) => {
-    setFormState((prev) => ({
-      ...prev,
-      fastTrack: enabled,
-      fixedFields: {
-        ...prev.fixedFields,
-        phone: enabled ? { enabled: true, required: true } : prev.fixedFields.phone,
-      },
-    }))
-  }, [])
-
-  // Handler for locations change
-  const handleLocationsChange = useCallback((locations: CreateJobPostingLocationDto[]) => {
-    setFormState((prev) => ({ ...prev, locations }))
-  }, [])
-
-  // Validation
-  const validateForm = (): boolean => {
-    const newErrors: JobPostingFormErrors = {}
-
-    if (!formState.title.trim()) {
-      newErrors.title = t("jobPostings.form.validation.titleRequired")
+  // Redirect to editor if user has "skip picker" preference
+  useEffect(() => {
+    if (isLoaded && shouldSkipPicker) {
+      const templateParam = lastUsedTemplateId || "blank"
+      router.replace(`/${locale}/dashboard/job-postings/new/editor?template=${templateParam}`)
     }
+  }, [isLoaded, shouldSkipPicker, lastUsedTemplateId, router, locale])
 
-    if (!formState.description.trim() || formState.description === "<p></p>") {
-      newErrors.description = t("jobPostings.form.validation.descriptionRequired")
-    }
-
-    // Validate custom fields
-    const customFieldErrors: Record<string, { label?: string; options?: string }> = {}
-    customFields.forEach((field) => {
-      const fieldErrors: { label?: string; options?: string } = {}
-
-      if (!field.label.trim()) {
-        fieldErrors.label = t("jobPostings.form.validation.fieldLabelRequired")
-      }
-
-      if (
-        (field.type === "RADIO" || field.type === "DROPDOWN") &&
-        field.options.every((opt) => !opt.label.trim())
-      ) {
-        fieldErrors.options = t("jobPostings.form.validation.optionsRequired")
-      }
-
-      if (Object.keys(fieldErrors).length > 0) {
-        customFieldErrors[field.id] = fieldErrors
-      }
-    })
-
-    if (Object.keys(customFieldErrors).length > 0) {
-      newErrors.customFields = customFieldErrors
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  // Submit handler
-  const handleSubmit = async () => {
-    if (!validateForm() || !currentOrganization) return
-
-    setIsSubmitting(true)
-
-    try {
-      await apiClient.createJobPosting(currentOrganization.id, {
-        title: formState.title,
-        description: formState.description,
-        internalNotes: formState.internalNotes || undefined,
-        departmentId: formState.departmentId || undefined,
-        locations: formState.locations,
-        fixedFields: formState.fixedFields,
-        fixedFieldsOrder: formState.fixedFieldsOrder,
-        customFields: customFields.map((field, index) => toCustomFieldDto(field, index)),
-        previewLayout: formState.previewLayout === "classic" ? "CLASSIC" : "MODERN",
-        fastTrack: formState.fastTrack,
+  // Entry animation
+  useEffect(() => {
+    if (!shouldSkipPicker) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setIsVisible(true)
+        })
       })
-
-      // Navigate back to list
-      router.push(`/${locale}/dashboard/job-postings`)
-    } catch (error) {
-      console.error("Failed to create job posting:", error)
-      setIsSubmitting(false)
     }
-  }
+  }, [shouldSkipPicker])
 
-  // Cancel handler
-  const handleCancel = () => {
-    router.push(`/${locale}/dashboard/job-postings`)
-  }
+  // Template selection handler
+  const handleTemplateSelect = useCallback(
+    (template: JobPostingTemplate | null) => {
+      // Start exit animation
+      setIsExiting(true)
+
+      // Save template preference
+      if (template) {
+        setLastUsedTemplate(template.id)
+      } else {
+        setLastUsedTemplate(null)
+      }
+
+      // Navigate to editor after animation
+      const templateParam = template ? template.id : "blank"
+      setTimeout(() => {
+        router.push(`/${locale}/dashboard/job-postings/new/editor?template=${templateParam}`)
+      }, 300)
+    },
+    [setLastUsedTemplate, router, locale]
+  )
 
   // No organization state
   if (!currentOrganization) {
@@ -189,32 +80,24 @@ export default function NewJobPostingPage() {
     )
   }
 
+  // Don't render if we're redirecting due to skip preference
+  if (isLoaded && shouldSkipPicker) {
+    return null
+  }
+
   return (
-    <JobPostingFormTemplate
-      mode="create"
-      formState={formState}
-      customFields={customFields}
-      errors={errors}
-      isSubmitting={isSubmitting}
-      onTitleChange={(value) => updateFormField("title", value)}
-      onDepartmentChange={(value) => updateFormField("departmentId", value)}
-      onLocationsChange={handleLocationsChange}
-      onDescriptionChange={(value) => updateFormField("description", value)}
-      onInternalNotesChange={(value) => updateFormField("internalNotes", value)}
-      onFixedFieldChange={handleFixedFieldChange}
-      onReorderFixedFields={handleReorderFixedFields}
-      onAddField={addField}
-      onUpdateField={updateField}
-      onDeleteField={deleteField}
-      onReorderFields={reorderFields}
-      onAddOption={addOption}
-      onUpdateOption={updateOption}
-      onDeleteOption={deleteOption}
-      onReorderOptions={reorderOptions}
-      onPreviewLayoutChange={(value: PreviewLayout) => updateFormField("previewLayout", value)}
-      onFastTrackChange={handleFastTrackChange}
-      onSubmit={handleSubmit}
-      onCancel={handleCancel}
-    />
+    <div
+      className={cn(
+        "transition-all duration-300 ease-out",
+        isExiting && "pointer-events-none scale-[0.98] opacity-0",
+        !isExiting && (isVisible ? "scale-100 opacity-100" : "scale-[0.98] opacity-0")
+      )}
+    >
+      <TemplatePickerTemplate
+        onSelect={handleTemplateSelect}
+        onSkipPreferenceChange={setSkipPreference}
+        skipPreference={shouldSkipPicker}
+      />
+    </div>
   )
 }

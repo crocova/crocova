@@ -463,6 +463,7 @@
       "application": "Application",
       "department": "Department",
       "location": "Location",
+      "locationType": "Location Type",
       "postedDate": "Posted Date",
       "applyForJob": "Apply for this Job",
       "typeHere": "Type here..."
@@ -655,6 +656,7 @@
       "application": "Application",
       "department": "Department",
       "location": "Location",
+      "locationType": "Location Type",
       "postedDate": "Posted Date",
       "applyForJob": "Apply for this Job",
       "typeHere": "Type here..."
@@ -669,7 +671,21 @@
       "description": "The job posting you're looking for doesn't exist.",
       "backToList": "Back to Job Postings"
     },
-    "loading": "Loading job posting..."
+    "loading": "Loading job posting...",
+    "templates": {
+      "chooseTemplate": "Choose a template",
+      "subtitle": "Pick a structure for your job posting, or start fresh",
+      "startFromScratch": "Start from scratch",
+      "blankCanvas": "Begin with an empty description",
+      "dontShowAgain": "Don't show this again",
+      "categories": {
+        "all": "All",
+        "tech": "Tech",
+        "business": "Business",
+        "support": "Support",
+        "general": "General"
+      }
+    }
   },
   "emailTemplates": {
     "title": "Email Templates",

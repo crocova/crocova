@@ -49,7 +49,7 @@ interface JobPostingFormTemplateProps {
 
   // Form handlers - Basic Info
   onTitleChange: (title: string) => void
-  onDepartmentChange: (departmentId: string | null) => void
+  onDepartmentChange: (departmentId: string | null, departmentName?: string) => void
   onLocationsChange: (locations: CreateJobPostingLocationDto[]) => void
 
   // Form handlers - Description

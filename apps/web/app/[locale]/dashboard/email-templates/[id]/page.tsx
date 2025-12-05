@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 
 import { EmailTemplateFormTemplate } from "@/components/ui-v3/templates/email-template-form-template"
 import { useOrganization } from "@/contexts/organization"
+import { useAutoCollapseSidebar } from "@/hooks/use-auto-collapse-sidebar"
 import { useTranslations } from "@/lib/i18n"
 import { getMockEmailTemplateById } from "@/lib/mock-data/email-templates"
 import type { EmailTemplateFormErrors, EmailTemplateFormState } from "@/types/email-template"
@@ -17,6 +18,9 @@ export default function EditEmailTemplatePage() {
   const templateId = params.id as string
   const { currentOrganization } = useOrganization()
   const t = useTranslations()
+
+  // Auto-collapse sidebar when editor is open
+  useAutoCollapseSidebar()
 
   // State
   const [formState, setFormState] = useState<EmailTemplateFormState | null>(null)

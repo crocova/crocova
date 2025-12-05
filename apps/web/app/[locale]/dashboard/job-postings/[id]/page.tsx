@@ -9,6 +9,7 @@ import type { CreateJobPostingLocationDto } from "@crocova/types"
 
 import { JobPostingFormTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
+import { useAutoCollapseSidebar } from "@/hooks/use-auto-collapse-sidebar"
 import { useCustomFieldsBuilder } from "@/hooks/use-custom-fields-builder"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
@@ -29,6 +30,9 @@ export default function EditJobPostingPage() {
   const jobPostingId = params.id as string
   const { currentOrganization } = useOrganization()
   const t = useTranslations()
+
+  // Auto-collapse sidebar when editor is open
+  useAutoCollapseSidebar()
 
   // Loading state
   const [isLoadingJobPosting, setIsLoadingJobPosting] = useState(true)
@@ -300,7 +304,10 @@ export default function EditJobPostingPage() {
       errors={errors}
       isSubmitting={isSubmitting}
       onTitleChange={(value) => updateFormField("title", value)}
-      onDepartmentChange={(value) => updateFormField("departmentId", value)}
+      onDepartmentChange={(id, name) => {
+        updateFormField("departmentId", id)
+        updateFormField("departmentName", name)
+      }}
       onLocationsChange={handleLocationsChange}
       onDescriptionChange={(value) => updateFormField("description", value)}
       onInternalNotesChange={(value) => updateFormField("internalNotes", value)}

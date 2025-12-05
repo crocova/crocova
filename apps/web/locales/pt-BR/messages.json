@@ -463,6 +463,7 @@
       "application": "Candidatura",
       "department": "Departamento",
       "location": "Localização",
+      "locationType": "Tipo de Localização",
       "postedDate": "Data de Publicação",
       "applyForJob": "Candidatar-se a esta Vaga",
       "typeHere": "Digite aqui..."
@@ -655,6 +656,7 @@
       "application": "Candidatura",
       "department": "Departamento",
       "location": "Localização",
+      "locationType": "Tipo de Localização",
       "postedDate": "Data de Publicação",
       "applyForJob": "Candidatar-se a esta Vaga",
       "typeHere": "Digite aqui..."
@@ -669,7 +671,21 @@
       "description": "A vaga que você está procurando não existe.",
       "backToList": "Voltar às Vagas"
     },
-    "loading": "Carregando vaga..."
+    "loading": "Carregando vaga...",
+    "templates": {
+      "chooseTemplate": "Escolha um modelo",
+      "subtitle": "Escolha uma estrutura para sua vaga, ou comece do zero",
+      "startFromScratch": "Começar do zero",
+      "blankCanvas": "Começar com uma descrição vazia",
+      "dontShowAgain": "Não mostrar isso novamente",
+      "categories": {
+        "all": "Todos",
+        "tech": "Tecnologia",
+        "business": "Negócios",
+        "support": "Suporte",
+        "general": "Geral"
+      }
+    }
   },
   "emailTemplates": {
     "title": "Modelos de Email",

@@ -18,7 +18,7 @@ const ADD_NEW_DEPARTMENT_VALUE = "__add_new_department__"
 
 interface DepartmentSelectorProps {
   value?: string | null
-  onChange: (departmentId: string | null) => void
+  onChange: (departmentId: string | null, departmentName?: string) => void
   disabled?: boolean
   error?: boolean
   label?: string
@@ -74,17 +74,18 @@ export function DepartmentSelector({
         setIsModalOpen(true)
         return
       }
-      onChange(newValue as string | null)
+      const dept = departments.find((d) => d.id === newValue)
+      onChange(newValue as string | null, dept?.name)
     },
-    [onChange]
+    [onChange, departments]
   )
 
   const handleDepartmentCreated = useCallback(
     (newDepartment: DepartmentDto) => {
       // Add the new department to the list
       setDepartments((prev) => [...prev, { ...newDepartment, jobPostingCount: 0 }])
-      // Select it
-      onChange(newDepartment.id)
+      // Select it (pass both id and name)
+      onChange(newDepartment.id, newDepartment.name)
       // Close modal
       setIsModalOpen(false)
       // Notify parent if callback provided

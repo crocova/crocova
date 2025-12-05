@@ -8,6 +8,7 @@ export { JobPostingsListTemplate } from "./job-postings-list-template"
 export type { SortColumn, SortDirection } from "./job-postings-list-template"
 export type { ViewMode } from "../molecules/view-toggle"
 export { JobPostingFormTemplate } from "./job-posting-form-template"
+export { TemplatePickerTemplate } from "./template-picker-template"
 
 // Public pages
 export { AcceptInvitationPage } from "./accept-invitation-page"

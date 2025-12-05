@@ -474,6 +474,7 @@
       "application": "Solicitud",
       "department": "Departamento",
       "location": "Ubicación",
+      "locationType": "Tipo de Ubicación",
       "postedDate": "Fecha de Publicación",
       "applyForJob": "Aplicar a este Puesto",
       "typeHere": "Escribe aquí..."
@@ -666,6 +667,7 @@
       "application": "Solicitud",
       "department": "Departamento",
       "location": "Ubicación",
+      "locationType": "Tipo de Ubicación",
       "postedDate": "Fecha de Publicación",
       "applyForJob": "Aplicar a este Puesto",
       "typeHere": "Escribe aquí..."
@@ -680,7 +682,21 @@
       "description": "La oferta de empleo que buscas no existe.",
       "backToList": "Volver a Ofertas de Empleo"
     },
-    "loading": "Cargando oferta de empleo..."
+    "loading": "Cargando oferta de empleo...",
+    "templates": {
+      "chooseTemplate": "Elige una plantilla",
+      "subtitle": "Escoge una estructura para tu oferta de empleo, o comienza desde cero",
+      "startFromScratch": "Empezar desde cero",
+      "blankCanvas": "Comenzar con una descripción vacía",
+      "dontShowAgain": "No mostrar esto de nuevo",
+      "categories": {
+        "all": "Todos",
+        "tech": "Tecnología",
+        "business": "Negocios",
+        "support": "Soporte",
+        "general": "General"
+      }
+    }
   },
   "emailTemplates": {
     "title": "Plantillas de Email",
