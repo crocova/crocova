@@ -136,11 +136,14 @@ model AuthEvent {
   userAgent String?         @map("user_agent")
   metadata  Json?
   createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+  deletedAt DateTime?       @map("deleted_at")
 
   @@index([userId])
   @@index([action])
   @@index([createdAt])
   @@index([email])
+  @@index([deletedAt])
   @@map("auth_events")
 }
 
@@ -154,6 +157,8 @@ model OrganizationEvent {
   targetTeamId   String?                 @map("target_team_id") // Which team (for team events)
   metadata       Json?
   createdAt      DateTime                @default(now()) @map("created_at")
+  updatedAt      DateTime                @updatedAt @map("updated_at")
+  deletedAt      DateTime?               @map("deleted_at")
 
   @@index([organizationId])
   @@index([userId])
@@ -161,6 +166,7 @@ model OrganizationEvent {
   @@index([createdAt])
   @@index([targetUserId])
   @@index([targetTeamId])
+  @@index([deletedAt])
   @@map("organization_events")
 }
 
@@ -293,22 +299,30 @@ model Country {
   name                String
   iso3                String               @unique @db.Char(3)
   iso2                String               @unique @db.Char(2)
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  deletedAt           DateTime?            @map("deleted_at")
   states              State[]
   cities              City[]
   jobPostingLocations JobPostingLocation[]
   organizations       Organization[]
 
+  @@index([deletedAt])
   @@map("countries")
 }
 
 model State {
-  id        Int     @id
+  id        Int       @id
   name      String
-  countryId Int     @map("country_id")
-  country   Country @relation(fields: [countryId], references: [id])
+  countryId Int       @map("country_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  country   Country   @relation(fields: [countryId], references: [id])
   cities    City[]
 
   @@index([countryId])
+  @@index([deletedAt])
   @@map("states")
 }
 
@@ -317,6 +331,9 @@ model City {
   name                String
   stateId             Int                  @map("state_id")
   countryId           Int                  @map("country_id")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  deletedAt           DateTime?            @map("deleted_at")
   state               State                @relation(fields: [stateId], references: [id])
   country             Country              @relation(fields: [countryId], references: [id])
   jobPostingLocations JobPostingLocation[]
@@ -324,6 +341,7 @@ model City {
   @@index([stateId])
   @@index([countryId])
   @@index([name])
+  @@index([deletedAt])
   @@map("cities")
 }
 
@@ -512,11 +530,14 @@ model JobPosting {
 // ============================================================================
 
 model JobPostingLocation {
-  id           String  @id
-  jobPostingId String  @map("job_posting_id")
-  cityId       Int?    @map("city_id")
-  countryId    Int     @map("country_id")
-  isRemote     Boolean @default(false) @map("is_remote")
+  id           String    @id
+  jobPostingId String    @map("job_posting_id")
+  cityId       Int?      @map("city_id")
+  countryId    Int       @map("country_id")
+  isRemote     Boolean   @default(false) @map("is_remote")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
 
   jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
   city       City?      @relation(fields: [cityId], references: [id])
@@ -525,6 +546,7 @@ model JobPostingLocation {
   @@index([jobPostingId])
   @@index([cityId])
   @@index([countryId])
+  @@index([deletedAt])
   @@map("job_posting_locations")
 }
 
@@ -539,6 +561,8 @@ model JobPostingEvent {
   userId       String?               @map("user_id")
   metadata     Json?
   createdAt    DateTime              @default(now()) @map("created_at")
+  updatedAt    DateTime              @updatedAt @map("updated_at")
+  deletedAt    DateTime?             @map("deleted_at")
 
   jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
   user       User?      @relation(fields: [userId], references: [id])
@@ -547,6 +571,7 @@ model JobPostingEvent {
   @@index([userId])
   @@index([action])
   @@index([createdAt])
+  @@index([deletedAt])
   @@map("job_posting_events")
 }
 
@@ -638,6 +663,8 @@ model ApplicationEvent {
   userId        String?                @map("user_id")
   metadata      Json?
   createdAt     DateTime               @default(now()) @map("created_at")
+  updatedAt     DateTime               @updatedAt @map("updated_at")
+  deletedAt     DateTime?              @map("deleted_at")
 
   application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   user        User?       @relation(fields: [userId], references: [id])
@@ -646,5 +673,6 @@ model ApplicationEvent {
   @@index([userId])
   @@index([action])
   @@index([createdAt])
+  @@index([deletedAt])
   @@map("application_events")
 }

@@ -4,6 +4,7 @@
 const noPrismaInServices = require("./rules/no-prisma-in-services")
 const noPrismaInControllers = require("./rules/no-prisma-in-controllers")
 const noRepositoriesInControllers = require("./rules/no-repositories-in-controllers")
+const noHardDeletes = require("./rules/no-hard-deletes")
 const requireDtoInApiClient = require("./rules/require-dto-in-api-client")
 const noHtmlInCompositions = require("./rules/no-html-in-compositions")
 const noHardcodedText = require("./rules/no-hardcoded-text")
@@ -15,6 +16,7 @@ const requireApiErrorNotification = require("./rules/require-api-error-notificat
 const prismaModelPascalCaseWithMap = require("./rules/prisma/model-pascal-case-with-map")
 const prismaFieldCamelCaseWithMap = require("./rules/prisma/field-camel-case-with-map")
 const prismaConsistentTimestamps = require("./rules/prisma/consistent-timestamps")
+const prismaRequireTimestampFields = require("./rules/prisma/require-timestamp-fields")
 
 // Prisma parser
 const prismaParser = require("./parsers/prisma-parser")
@@ -32,6 +34,7 @@ module.exports = {
     "no-prisma-in-services": noPrismaInServices,
     "no-prisma-in-controllers": noPrismaInControllers,
     "no-repositories-in-controllers": noRepositoriesInControllers,
+    "no-hard-deletes": noHardDeletes,
     "require-dto-in-api-client": requireDtoInApiClient,
     "no-html-in-compositions": noHtmlInCompositions,
     "no-hardcoded-text": noHardcodedText,
@@ -42,5 +45,6 @@ module.exports = {
     "prisma/model-pascal-case-with-map": prismaModelPascalCaseWithMap,
     "prisma/field-camel-case-with-map": prismaFieldCamelCaseWithMap,
     "prisma/consistent-timestamps": prismaConsistentTimestamps,
+    "prisma/require-timestamp-fields": prismaRequireTimestampFields,
   },
 }
