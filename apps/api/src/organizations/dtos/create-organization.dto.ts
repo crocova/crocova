@@ -11,7 +11,7 @@ import {
   MinLength,
 } from "class-validator"
 
-const SUPPORTED_LOCALES = ["en", "es", "pt-BR"] as const
+import { SUPPORTED_LOCALES } from "../constants"
 
 export class CreateOrganizationDto {
   @ApiProperty({ example: "Acme Inc", description: "Organization name" })

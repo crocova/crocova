@@ -225,7 +225,7 @@ model Organization {
   status                  OrganizationStatus       @default(ACTIVE)
   settings                Json                     @default("{}")
   ownerId                 String                   @map("owner_id")
-  countryId               Int?                     @map("country_id")
+  countryId               Int                      @map("country_id")
   defaultLocale           String                   @default("en") @map("default_locale")
   createdAt               DateTime                 @default(now()) @map("created_at")
   updatedAt               DateTime                 @updatedAt @map("updated_at")
@@ -233,7 +233,7 @@ model Organization {
   invitations             OrganizationInvitation[]
   members                 OrganizationMember[]
   owner                   User                     @relation("organizations_owner_idTousers", fields: [ownerId], references: [id])
-  country                 Country?                 @relation(fields: [countryId], references: [id])
+  country                 Country                  @relation(fields: [countryId], references: [id])
   teams                   Team[]
   departments             Department[]
   jobPostings             JobPosting[]

@@ -10,7 +10,7 @@ import {
   MaxLength,
 } from "class-validator"
 
-const SUPPORTED_LOCALES = ["en", "es", "pt-BR"] as const
+import { SUPPORTED_LOCALES } from "../constants"
 
 export class UpdateOrganizationDto {
   @ApiPropertyOptional({ example: "Acme Inc", description: "Organization name" })
@@ -43,7 +43,7 @@ export class UpdateOrganizationDto {
   @ApiPropertyOptional({ example: 1, description: "Country ID for the organization" })
   @IsOptional()
   @IsInt({ message: "Country ID must be an integer" })
-  countryId?: number | null
+  countryId?: number
 
   @ApiPropertyOptional({
     example: "en",

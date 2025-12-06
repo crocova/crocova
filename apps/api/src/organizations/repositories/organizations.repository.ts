@@ -118,31 +118,6 @@ export class OrganizationsRepository {
     return org ? this.toDto(org) : null
   }
 
-  async create(data: {
-    name: string
-    slug: string
-    description?: string
-    website?: string
-    billingEmail?: string
-    ownerId: string
-  }): Promise<OrganizationDto> {
-    const org = await this.prisma.organization.create({
-      data: {
-        id: randomBytes(12).toString("hex"),
-        name: data.name,
-        slug: data.slug,
-        description: data.description,
-        website: data.website,
-        billingEmail: data.billingEmail,
-        ownerId: data.ownerId,
-        status: OrganizationStatus.ACTIVE,
-        settings: {},
-      },
-    })
-
-    return this.toDto(org)
-  }
-
   async createWithOwnerMembership(
     data: {
       name: string
@@ -228,11 +203,7 @@ export class OrganizationsRepository {
 
     // Handle country relation
     if (countryId !== undefined) {
-      if (countryId === null) {
-        updateData.country = { disconnect: true }
-      } else {
-        updateData.country = { connect: { id: countryId } }
-      }
+      updateData.country = { connect: { id: countryId } }
     }
 
     const org = await this.prisma.organization.update({

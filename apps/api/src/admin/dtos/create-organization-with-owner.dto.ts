@@ -3,7 +3,7 @@ import { OrganizationStatus } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
 import { IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator"
 
-const SUPPORTED_LOCALES = ["en", "es", "pt-BR"]
+import { SUPPORTED_LOCALES } from "../../organizations/constants"
 
 export class CreateOrganizationWithOwnerDto {
   @ApiProperty({ description: "Organization name" })
