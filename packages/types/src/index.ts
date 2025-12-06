@@ -201,6 +201,25 @@ export type {
 // Location DTOs
 export type { CountryDto, CityDto } from "@crocova/api/types"
 
+// Application DTOs
+export type {
+  ApplicationDto,
+  ApplicationSummaryDto,
+  ApplicationWithDetailsDto,
+  PublicApplicationStatusDto,
+  CreateApplicationDto,
+  ApplicantInfoDto,
+  UpdateApplicationDto,
+  ApplicationEventDto,
+} from "@crocova/api/types"
+
+// Document DTOs
+export type {
+  RequestUploadUrlDto,
+  UploadUrlResponseDto,
+  DownloadUrlResponseDto,
+} from "@crocova/api/types"
+
 // ==============================================
 // Frontend-specific types
 // ==============================================

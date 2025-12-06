@@ -2,10 +2,12 @@ import type {
   AddLocationDto,
   AdminOrganizationDto,
   AdminStatsDto,
+  ApplicationDto,
   AuthLoginResponseDto,
   AuthTokensDto,
   CityDto,
   CountryDto,
+  CreateApplicationDto,
   CreateDepartmentDto,
   CreateInvitationDto,
   CreateJobPostingDto,
@@ -27,7 +29,9 @@ import type {
   OrganizationInvitationWithDetailsDto,
   OrganizationMemberWithUserDto,
   OrganizationRole,
+  PublicApplicationStatusDto,
   PublicJobPostingDto,
+  RequestUploadUrlDto,
   SessionUserResponseDto,
   SuccessResponseDto,
   SwitchOrganizationResponseDto,
@@ -41,6 +45,7 @@ import type {
   UpdateTeamDto,
   UpdateUserDto,
   UploadLogoResponseDto,
+  UploadUrlResponseDto,
   UserDto,
   ValidateInvitationDto,
   ValidateInvitationResponseDto,
@@ -696,6 +701,80 @@ class ApiClient {
 
   async getPublicJobPosting(jobPostingId: string): Promise<PublicJobPostingDto> {
     return this.request<PublicJobPostingDto>(`/public/job-postings/${jobPostingId}`)
+  }
+
+  // ========================================
+  // Public Application endpoints (no auth required)
+  // ========================================
+
+  async submitPublicApplication(data: CreateApplicationDto): Promise<ApplicationDto> {
+    return this.request<ApplicationDto>(`/public/applications`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async getPublicApplicationStatus(email: string): Promise<PublicApplicationStatusDto[]> {
+    return this.request<PublicApplicationStatusDto[]>(
+      `/public/applications/status?email=${encodeURIComponent(email)}`
+    )
+  }
+
+  async withdrawPublicApplication(
+    applicationId: string,
+    reason?: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(`/public/applications/${applicationId}/withdraw`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    })
+  }
+
+  async getPublicDocumentUploadUrl(data: RequestUploadUrlDto): Promise<UploadUrlResponseDto> {
+    return this.request<UploadUrlResponseDto>(`/public/documents/upload-url`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  // ========================================
+  // Resume Download (authenticated, streams through API)
+  // ========================================
+
+  /**
+   * Get the URL for downloading a resume.
+   * This URL streams the file through the API (no expiring S3 URLs).
+   * The download requires authentication via the access token.
+   */
+  getResumeDownloadUrl(organizationId: string, applicationId: string): string {
+    return `${API_BASE_URL}/organizations/${organizationId}/applications/${applicationId}/resume/download`
+  }
+
+  /**
+   * Download a resume file. Returns a Blob that can be used for download.
+   * Uses streaming through the API for full privacy control.
+   */
+  async downloadResume(organizationId: string, applicationId: string): Promise<Blob> {
+    // Ensure tokens are loaded
+    if (!this.accessToken && typeof window !== "undefined") {
+      this.loadTokensFromStorage()
+    }
+
+    const url = this.getResumeDownloadUrl(organizationId, applicationId)
+    const headers: Record<string, string> = {}
+
+    if (this.accessToken) {
+      headers["Authorization"] = `Bearer ${this.accessToken}`
+    }
+
+    const response = await fetch(url, { headers })
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: "Download failed" }))
+      throw new Error(error.message || "Failed to download resume")
+    }
+
+    return response.blob()
   }
 
   // ========================================

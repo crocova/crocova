@@ -44,6 +44,14 @@ export interface S3Config {
   publicUrl: string
 }
 
+export interface PrivateS3Config {
+  bucket: string
+  region: string
+  accessKeyId: string
+  secretAccessKey: string
+  presignedUrlExpiration: number
+}
+
 export interface Configuration {
   server: ServerConfig
   database: DatabaseConfig
@@ -52,6 +60,7 @@ export interface Configuration {
   google: GoogleAuthConfig | null
   app: AppConfig
   s3: S3Config | null
+  privateS3: PrivateS3Config | null
 }
 
 export function getConfiguration(): Configuration {
@@ -114,6 +123,15 @@ export function getConfiguration(): Configuration {
           publicUrl:
             process.env.AWS_S3_PUBLIC_URL ||
             `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_S3_REGION || "us-east-1"}.amazonaws.com`,
+        }
+      : null,
+    privateS3: process.env.AWS_S3_PRIVATE_BUCKET
+      ? {
+          bucket: process.env.AWS_S3_PRIVATE_BUCKET,
+          region: process.env.AWS_S3_PRIVATE_REGION || process.env.AWS_S3_REGION || "us-east-1",
+          accessKeyId: process.env.AWS_ACCESS_KEY_ID || "",
+          secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "",
+          presignedUrlExpiration: parseInt(process.env.AWS_PRESIGNED_URL_EXPIRATION || "3600", 10),
         }
       : null,
   }

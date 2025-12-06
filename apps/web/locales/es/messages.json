@@ -524,7 +524,16 @@
     "application": {
       "submitted": "¡Solicitud Enviada!",
       "thankYou": "Gracias por aplicar a {jobTitle}. Revisaremos tu solicitud y te contactaremos pronto.",
-      "submitting": "Enviando tu solicitud..."
+      "submitting": "Enviando tu solicitud...",
+      "errors": {
+        "title": "Error de Envío",
+        "generic": "Algo salió mal. Por favor, inténtalo de nuevo.",
+        "invalidFileType": "Tipo de archivo no válido. Por favor, sube un archivo PDF, DOC o DOCX.",
+        "fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es 10MB.",
+        "uploadFailed": "Error al subir tu currículum. Por favor, inténtalo de nuevo.",
+        "alreadyApplied": "Ya has aplicado a esta posición.",
+        "positionClosed": "Esta posición ya no acepta solicitudes."
+      }
     },
     "notFound": {
       "title": "Proceso No Encontrado",

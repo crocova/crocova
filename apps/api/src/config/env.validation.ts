@@ -118,6 +118,24 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   AWS_S3_PUBLIC_URL?: string
+
+  // AWS S3 Private Bucket Configuration
+  // Uploads use presigned URLs, downloads stream through API
+  @IsOptional()
+  @IsString()
+  AWS_S3_PRIVATE_BUCKET?: string
+
+  @IsOptional()
+  @IsString()
+  AWS_S3_PRIVATE_REGION?: string
+
+  // Expiration for upload presigned URLs (downloads stream through API, no expiration)
+  @IsOptional()
+  @Transform(({ value }) => parseInt(value, 10))
+  @IsNumber()
+  @Min(60)
+  @Max(604800) // Max 7 days
+  AWS_PRESIGNED_URL_EXPIRATION?: number
 }
 
 export function validate(config: Record<string, unknown>) {

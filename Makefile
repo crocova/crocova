@@ -1,7 +1,7 @@
 # E2E Test Environment - Mirrors GitHub Actions CI workflow
 # Usage: make test-e2e
 
-.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate db-migrate db-seed db-migrate-seed
+.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate db-migrate db-seed db-migrate-seed check
 
 # Paths
 API_DIR := apps/api
@@ -65,3 +65,14 @@ db-seed:
 
 db-migrate-seed: db-migrate db-seed
 	@echo "Migrations and seeders completed"
+
+# Full code quality check pipeline
+check:
+	@echo "Running format..."
+	pnpm format
+	@echo "Running lint..."
+	pnpm lint
+	@echo "Running build..."
+	pnpm build
+	@echo "Running E2E tests with coverage..."
+	$(MAKE) test-e2e-cov

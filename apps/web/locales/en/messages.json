@@ -513,7 +513,16 @@
     "application": {
       "submitted": "Application Submitted!",
       "thankYou": "Thank you for applying to {jobTitle}. We'll review your application and get back to you soon.",
-      "submitting": "Submitting your application..."
+      "submitting": "Submitting your application...",
+      "errors": {
+        "title": "Submission Error",
+        "generic": "Something went wrong. Please try again.",
+        "invalidFileType": "Invalid file type. Please upload a PDF, DOC, or DOCX file.",
+        "fileTooLarge": "File is too large. Maximum size is 10MB.",
+        "uploadFailed": "Failed to upload your resume. Please try again.",
+        "alreadyApplied": "You have already applied to this position.",
+        "positionClosed": "This position is no longer accepting applications."
+      }
     },
     "notFound": {
       "title": "Journey Not Found",
