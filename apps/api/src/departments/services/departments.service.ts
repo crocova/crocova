@@ -44,8 +44,8 @@ export class DepartmentsService {
     return this.departmentsRepository.findAll(organizationId)
   }
 
-  async findById(departmentId: string): Promise<DepartmentDto> {
-    const department = await this.departmentsRepository.findById(departmentId)
+  async findById(departmentId: string, organizationId: string): Promise<DepartmentDto> {
+    const department = await this.departmentsRepository.findById(departmentId, organizationId)
 
     if (!department) {
       throw new NotFoundException("Department not found")
@@ -54,38 +54,43 @@ export class DepartmentsService {
     return department
   }
 
-  async update(departmentId: string, data: UpdateDepartmentDto): Promise<DepartmentDto> {
-    const department = await this.departmentsRepository.findById(departmentId)
+  async update(
+    departmentId: string,
+    organizationId: string,
+    data: UpdateDepartmentDto
+  ): Promise<DepartmentDto> {
+    const department = await this.departmentsRepository.findById(departmentId, organizationId)
 
     if (!department) {
       throw new NotFoundException("Department not found")
     }
 
     if (data.name && data.name !== department.name) {
-      const existing = await this.departmentsRepository.findByName(
-        department.organizationId,
-        data.name
-      )
+      const existing = await this.departmentsRepository.findByName(organizationId, data.name)
 
       if (existing) {
         throw new BadRequestException("A department with this name already exists")
       }
     }
 
-    return this.departmentsRepository.update(departmentId, {
+    const updated = await this.departmentsRepository.update(departmentId, organizationId, {
       name: data.name,
       description: data.description,
     })
-  }
 
-  async delete(departmentId: string): Promise<{ success: boolean }> {
-    const department = await this.departmentsRepository.findById(departmentId)
-
-    if (!department) {
+    if (!updated) {
       throw new NotFoundException("Department not found")
     }
 
-    await this.departmentsRepository.softDelete(departmentId)
+    return updated
+  }
+
+  async delete(departmentId: string, organizationId: string): Promise<{ success: boolean }> {
+    const deleted = await this.departmentsRepository.softDelete(departmentId, organizationId)
+
+    if (!deleted) {
+      throw new NotFoundException("Department not found")
+    }
 
     return { success: true }
   }

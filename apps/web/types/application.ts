@@ -2,15 +2,10 @@
  * Application-related types for public job applications
  */
 
-// Application status enum (matches backend)
-export type ApplicationStatus =
-  | "PENDING"
-  | "REVIEWING"
-  | "INTERVIEW"
-  | "OFFERED"
-  | "REJECTED"
-  | "HIRED"
-  | "WITHDRAWN"
+// Import and re-export ApplicationStatus from shared types (matches Prisma enum)
+import { ApplicationStatus } from "@crocova/types"
+
+export { ApplicationStatus }
 
 // Applicant information for creating an application
 export interface ApplicantInfoDto {

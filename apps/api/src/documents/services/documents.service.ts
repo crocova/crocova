@@ -113,7 +113,9 @@ export class DocumentsService {
     const command = new GetObjectCommand({
       Bucket: this.bucket,
       Key: key,
-      ResponseContentDisposition: fileName ? `attachment; filename="${fileName}"` : undefined,
+      ResponseContentDisposition: fileName
+        ? `attachment; filename="${fileName.replace(/["\\]/g, "_")}"`
+        : undefined,
     })
 
     const downloadUrl = await getSignedUrl(this.s3Client, command, {

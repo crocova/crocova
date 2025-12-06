@@ -755,23 +755,60 @@ class ApiClient {
    * Uses streaming through the API for full privacy control.
    */
   async downloadResume(organizationId: string, applicationId: string): Promise<Blob> {
-    // Ensure tokens are loaded
+    const path = `/organizations/${organizationId}/applications/${applicationId}/resume/download`
+    return this.requestBlob(path)
+  }
+
+  /**
+   * Make a request that returns a Blob (for file downloads).
+   * Includes token refresh handling like the standard request() method.
+   */
+  private async requestBlob(path: string, options: RequestInit = {}): Promise<Blob> {
+    // Ensure tokens are loaded (handles SSR/hydration edge cases)
     if (!this.accessToken && typeof window !== "undefined") {
       this.loadTokensFromStorage()
     }
 
-    const url = this.getResumeDownloadUrl(organizationId, applicationId)
-    const headers: Record<string, string> = {}
+    const headers: Record<string, string> = {
+      ...((options.headers as Record<string, string>) || {}),
+    }
 
     if (this.accessToken) {
       headers["Authorization"] = `Bearer ${this.accessToken}`
     }
 
-    const response = await fetch(url, { headers })
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+    })
+
+    // Handle token refresh
+    if (response.status === 401 && this.refreshToken) {
+      const refreshed = await this.refreshTokens()
+      if (refreshed) {
+        // Retry the original request with new token
+        headers["Authorization"] = `Bearer ${this.accessToken}`
+        const retryResponse = await fetch(`${API_BASE_URL}${path}`, {
+          ...options,
+          headers,
+        })
+
+        if (!retryResponse.ok) {
+          const error = await retryResponse.json().catch(() => ({
+            message: retryResponse.statusText,
+          }))
+          throw new Error(error.message || `Download failed: ${retryResponse.statusText}`)
+        }
+
+        return retryResponse.blob()
+      }
+    }
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: "Download failed" }))
-      throw new Error(error.message || "Failed to download resume")
+      const error = await response.json().catch(() => ({
+        message: response.statusText,
+      }))
+      throw new Error(error.message || `Download failed: ${response.statusText}`)
     }
 
     return response.blob()

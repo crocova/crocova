@@ -127,7 +127,7 @@ export class ApplicationsController {
       OrganizationRole.VIEWER,
     ])
 
-    return this.applicationsService.findById(applicationId)
+    return this.applicationsService.findById(applicationId, organizationId)
   }
 
   @Get(":applicationId/events")
@@ -153,7 +153,7 @@ export class ApplicationsController {
       OrganizationRole.VIEWER,
     ])
 
-    return this.applicationsService.getEvents(applicationId, {
+    return this.applicationsService.getEvents(applicationId, organizationId, {
       limit: limit ? parseInt(limit, 10) : undefined,
       offset: offset ? parseInt(offset, 10) : undefined,
     })
@@ -183,7 +183,7 @@ export class ApplicationsController {
       OrganizationRole.MEMBER,
     ])
 
-    return this.applicationsService.update(applicationId, req.user.id, updateDto)
+    return this.applicationsService.update(applicationId, organizationId, req.user.id, updateDto)
   }
 
   @Patch(":applicationId/status")
@@ -210,7 +210,7 @@ export class ApplicationsController {
       OrganizationRole.MEMBER,
     ])
 
-    return this.applicationsService.updateStatus(applicationId, req.user.id, status)
+    return this.applicationsService.updateStatus(applicationId, organizationId, req.user.id, status)
   }
 
   @Delete(":applicationId")
@@ -234,6 +234,6 @@ export class ApplicationsController {
       OrganizationRole.ADMIN,
     ])
 
-    return this.applicationsService.delete(applicationId, req.user.id)
+    return this.applicationsService.delete(applicationId, organizationId, req.user.id)
   }
 }

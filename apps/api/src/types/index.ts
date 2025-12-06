@@ -12,6 +12,7 @@ export {
   JobPostingStatus,
   PreviewLayout,
   JobPostingEventAction,
+  ApplicationStatus,
 } from "@prisma/client"
 
 // Common DTOs

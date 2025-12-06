@@ -123,7 +123,7 @@ export class JobPostingsController {
       OrganizationRole.VIEWER,
     ])
 
-    return this.jobPostingsService.findById(jobPostingId)
+    return this.jobPostingsService.findById(jobPostingId, organizationId)
   }
 
   @Patch(":jobPostingId")
@@ -149,7 +149,7 @@ export class JobPostingsController {
       OrganizationRole.MEMBER,
     ])
 
-    return this.jobPostingsService.update(jobPostingId, req.user.id, updateDto)
+    return this.jobPostingsService.update(jobPostingId, organizationId, req.user.id, updateDto)
   }
 
   @Delete(":jobPostingId")
@@ -173,7 +173,7 @@ export class JobPostingsController {
       OrganizationRole.ADMIN,
     ])
 
-    return this.jobPostingsService.delete(jobPostingId, req.user.id)
+    return this.jobPostingsService.delete(jobPostingId, organizationId, req.user.id)
   }
 
   @Post(":jobPostingId/locations")
@@ -199,7 +199,12 @@ export class JobPostingsController {
       OrganizationRole.MEMBER,
     ])
 
-    return this.jobPostingsService.addLocation(jobPostingId, req.user.id, addLocationDto)
+    return this.jobPostingsService.addLocation(
+      jobPostingId,
+      organizationId,
+      req.user.id,
+      addLocationDto
+    )
   }
 
   @Delete(":jobPostingId/locations/:locationId")
@@ -227,6 +232,11 @@ export class JobPostingsController {
       OrganizationRole.MEMBER,
     ])
 
-    return this.jobPostingsService.removeLocation(jobPostingId, locationId, req.user.id)
+    return this.jobPostingsService.removeLocation(
+      jobPostingId,
+      organizationId,
+      locationId,
+      req.user.id
+    )
   }
 }

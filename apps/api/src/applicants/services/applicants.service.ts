@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common"
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common"
 
 import { ApplicantDto, ApplicantWithApplicationCountDto } from "../dtos/applicant.dto"
 import { CreateApplicantDto } from "../dtos/create-applicant.dto"
@@ -50,11 +55,21 @@ export class ApplicantsService {
     return this.applicantsRepository.findByOrganization(organizationId, options)
   }
 
-  async findById(applicantId: string): Promise<ApplicantDto> {
+  async findById(applicantId: string, organizationId: string): Promise<ApplicantDto> {
     const applicant = await this.applicantsRepository.findById(applicantId)
 
     if (!applicant) {
       throw new NotFoundException("Applicant not found")
+    }
+
+    // Verify applicant has applications in this organization
+    const hasAccess = await this.applicantsRepository.hasApplicationInOrganization(
+      applicantId,
+      organizationId
+    )
+
+    if (!hasAccess) {
+      throw new ForbiddenException("Applicant not found in this organization")
     }
 
     return applicant
@@ -64,11 +79,25 @@ export class ApplicantsService {
     return this.applicantsRepository.findByEmail(email)
   }
 
-  async update(applicantId: string, data: UpdateApplicantDto): Promise<ApplicantDto> {
+  async update(
+    applicantId: string,
+    organizationId: string,
+    data: UpdateApplicantDto
+  ): Promise<ApplicantDto> {
     const existing = await this.applicantsRepository.findById(applicantId)
 
     if (!existing) {
       throw new NotFoundException("Applicant not found")
+    }
+
+    // Verify applicant has applications in this organization
+    const hasAccess = await this.applicantsRepository.hasApplicationInOrganization(
+      applicantId,
+      organizationId
+    )
+
+    if (!hasAccess) {
+      throw new ForbiddenException("Applicant not found in this organization")
     }
 
     // If updating email, check for conflicts
@@ -94,11 +123,21 @@ export class ApplicantsService {
     })
   }
 
-  async delete(applicantId: string): Promise<{ success: boolean }> {
+  async delete(applicantId: string, organizationId: string): Promise<{ success: boolean }> {
     const applicant = await this.applicantsRepository.findById(applicantId)
 
     if (!applicant) {
       throw new NotFoundException("Applicant not found")
+    }
+
+    // Verify applicant has applications in this organization
+    const hasAccess = await this.applicantsRepository.hasApplicationInOrganization(
+      applicantId,
+      organizationId
+    )
+
+    if (!hasAccess) {
+      throw new ForbiddenException("Applicant not found in this organization")
     }
 
     await this.applicantsRepository.softDelete(applicantId)

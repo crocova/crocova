@@ -108,8 +108,11 @@ export class ApplicationsService {
     return this.applicationsRepository.findByJobPosting(jobPostingId, options)
   }
 
-  async findById(applicationId: string): Promise<ApplicationWithDetailsDto> {
-    const application = await this.applicationsRepository.findById(applicationId)
+  async findById(
+    applicationId: string,
+    organizationId: string
+  ): Promise<ApplicationWithDetailsDto> {
+    const application = await this.applicationsRepository.findById(applicationId, organizationId)
 
     if (!application) {
       throw new NotFoundException("Application not found")
@@ -135,10 +138,11 @@ export class ApplicationsService {
 
   async update(
     applicationId: string,
+    organizationId: string,
     userId: string,
     data: UpdateApplicationDto
   ): Promise<ApplicationDto> {
-    const existing = await this.applicationsRepository.findById(applicationId)
+    const existing = await this.applicationsRepository.findById(applicationId, organizationId)
 
     if (!existing) {
       throw new NotFoundException("Application not found")
@@ -156,7 +160,7 @@ export class ApplicationsService {
       await this.handleStatusTransition(existing.status, data.status!, applicationId, userId)
     }
 
-    const application = await this.applicationsRepository.update(applicationId, {
+    const application = await this.applicationsRepository.update(applicationId, organizationId, {
       status: data.status,
       formResponses: data.formResponses,
       resumeUrl: data.resumeUrl,
@@ -168,6 +172,10 @@ export class ApplicationsService {
       referredBy: data.referredBy,
       referralSource: data.referralSource,
     })
+
+    if (!application) {
+      throw new NotFoundException("Application not found")
+    }
 
     // Log events
     if (statusChanged) {
@@ -195,10 +203,11 @@ export class ApplicationsService {
 
   async updateStatus(
     applicationId: string,
+    organizationId: string,
     userId: string,
     newStatus: ApplicationStatus
   ): Promise<ApplicationDto> {
-    const existing = await this.applicationsRepository.findById(applicationId)
+    const existing = await this.applicationsRepository.findById(applicationId, organizationId)
 
     if (!existing) {
       throw new NotFoundException("Application not found")
@@ -210,7 +219,15 @@ export class ApplicationsService {
 
     await this.handleStatusTransition(existing.status, newStatus, applicationId, userId)
 
-    const application = await this.applicationsRepository.updateStatus(applicationId, newStatus)
+    const application = await this.applicationsRepository.updateStatus(
+      applicationId,
+      organizationId,
+      newStatus
+    )
+
+    if (!application) {
+      throw new NotFoundException("Application not found")
+    }
 
     await this.eventsService.logStatusChanged(applicationId, userId, existing.status, newStatus)
 
@@ -257,20 +274,22 @@ export class ApplicationsService {
     }
   }
 
-  async delete(applicationId: string, _userId: string): Promise<{ success: boolean }> {
-    const application = await this.applicationsRepository.findById(applicationId)
+  async delete(
+    applicationId: string,
+    organizationId: string,
+    _userId: string
+  ): Promise<{ success: boolean }> {
+    const deleted = await this.applicationsRepository.softDelete(applicationId, organizationId)
 
-    if (!application) {
+    if (!deleted) {
       throw new NotFoundException("Application not found")
     }
-
-    await this.applicationsRepository.softDelete(applicationId)
 
     return { success: true }
   }
 
   async withdraw(applicationId: string, reason?: string): Promise<ApplicationDto> {
-    const existing = await this.applicationsRepository.findById(applicationId)
+    const existing = await this.applicationsRepository.findByIdInternal(applicationId)
 
     if (!existing) {
       throw new NotFoundException("Application not found")
@@ -284,10 +303,14 @@ export class ApplicationsService {
       throw new BadRequestException("Cannot withdraw application in current status")
     }
 
-    const application = await this.applicationsRepository.updateStatus(
+    const application = await this.applicationsRepository.updateStatusInternal(
       applicationId,
       ApplicationStatus.WITHDRAWN
     )
+
+    if (!application) {
+      throw new NotFoundException("Application not found")
+    }
 
     await this.eventsService.logWithdrawn(applicationId, reason)
 
@@ -311,7 +334,18 @@ export class ApplicationsService {
     return this.applicationsRepository.getCountByStatus(organizationId, jobPostingId)
   }
 
-  async getEvents(applicationId: string, options?: { limit?: number; offset?: number }) {
+  async getEvents(
+    applicationId: string,
+    organizationId: string,
+    options?: { limit?: number; offset?: number }
+  ) {
+    // Validate application belongs to organization
+    const application = await this.applicationsRepository.findById(applicationId, organizationId)
+
+    if (!application) {
+      throw new NotFoundException("Application not found")
+    }
+
     return this.eventsService.getEvents(applicationId, options)
   }
 }

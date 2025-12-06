@@ -131,7 +131,10 @@ export function getConfiguration(): Configuration {
           region: process.env.AWS_S3_PRIVATE_REGION || process.env.AWS_S3_REGION || "us-east-1",
           accessKeyId: process.env.AWS_ACCESS_KEY_ID || "",
           secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "",
-          presignedUrlExpiration: parseInt(process.env.AWS_PRESIGNED_URL_EXPIRATION || "3600", 10),
+          presignedUrlExpiration: (() => {
+            const parsed = parseInt(process.env.AWS_PRESIGNED_URL_EXPIRATION || "3600", 10)
+            return Number.isFinite(parsed) ? parsed : 3600
+          })(),
         }
       : null,
   }

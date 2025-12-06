@@ -1,228 +1,236 @@
-# AWS S3 Setup for Organization Logo Upload
+# AWS S3 Setup Guide for Crocova
 
-This guide walks you through setting up AWS S3 for storing organization logos.
+This guide covers setting up both S3 buckets used by Crocova:
+
+- **Public bucket** - Organization logos, public assets
+- **Private bucket** - Resumes, CVs, sensitive documents
 
 ## Prerequisites
 
-- AWS Account ([Create one here](https://aws.amazon.com/))
-- AWS CLI installed (optional, for command-line setup)
+If you already have AWS credentials for ECR, you can reuse them for S3 by adding S3 permissions to the IAM user.
 
 ---
 
-## Step 1: Create an S3 Bucket
+## Step 1: Add S3 Permissions to Your IAM User
 
-### Via AWS Console
+If using existing ECR credentials, add S3 permissions:
 
-1. Go to [S3 Console](https://s3.console.aws.amazon.com/s3/)
-2. Click **Create bucket**
-3. Configure:
-   - **Bucket name**: `crocova-uploads` (or your preferred name)
-   - **AWS Region**: `us-east-1` (or your preferred region)
-   - **Object Ownership**: ACLs disabled (recommended)
-   - **Block Public Access**: Uncheck "Block all public access" (we need public read for logos)
-   - Acknowledge the warning about public access
-4. Click **Create bucket**
+1. Go to **IAM Console** → **Users** → Select your user
+2. Click **Add permissions** → **Attach policies directly**
+3. Search and attach: `AmazonS3FullAccess` (or use the custom policy below)
 
-### Via AWS CLI
-
-```bash
-aws s3 mb s3://crocova-uploads --region us-east-1
-```
-
----
-
-## Step 2: Configure Bucket Policy (Public Read)
-
-This allows anyone to view uploaded logos (required for displaying them on the frontend).
-
-1. Go to your bucket → **Permissions** tab
-2. Scroll to **Bucket policy** and click **Edit**
-3. Paste this policy (replace `crocova-uploads` with your bucket name):
+### Custom Policy (Recommended for Production)
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "PublicReadForLogos",
       "Effect": "Allow",
-      "Principal": "*",
-      "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::crocova-uploads/organizations/*"
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:ListBucket",
+        "s3:HeadObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::your-public-bucket-name",
+        "arn:aws:s3:::your-public-bucket-name/*",
+        "arn:aws:s3:::your-private-bucket-name",
+        "arn:aws:s3:::your-private-bucket-name/*"
+      ]
     }
   ]
 }
 ```
 
-4. Click **Save changes**
-
 ---
 
-## Step 3: Configure CORS (Cross-Origin Resource Sharing)
+## Step 2: Create Public Bucket (Logos, Public Assets)
 
-1. In your bucket → **Permissions** tab
-2. Scroll to **Cross-origin resource sharing (CORS)** and click **Edit**
-3. Paste this configuration:
+1. Go to **S3 Console** → **Create bucket**
+2. Configure:
+   - **Bucket name**: `crocova-public-assets` (must be globally unique)
+   - **Region**: `us-east-1` (or your preferred region)
+   - **Object Ownership**: ACLs disabled
+   - **Block Public Access**: **UNCHECK** "Block all public access"
+   - Acknowledge the warning checkbox
+
+3. After creation, go to bucket → **Permissions** → **Bucket Policy**:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PublicReadGetObject",
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::crocova-public-assets/*"
+    }
+  ]
+}
+```
+
+4. Go to **Permissions** → **Cross-origin resource sharing (CORS)**:
 
 ```json
 [
   {
     "AllowedHeaders": ["*"],
-    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedMethods": ["GET", "PUT", "POST"],
     "AllowedOrigins": ["*"],
-    "ExposeHeaders": []
+    "ExposeHeaders": ["ETag"]
   }
 ]
 ```
 
-4. Click **Save changes**
-
 ---
 
-## Step 4: Create IAM User with Access Keys
+## Step 3: Create Private Bucket (Resumes, Documents)
 
-### Create IAM Policy
+1. Go to **S3 Console** → **Create bucket**
+2. Configure:
+   - **Bucket name**: `crocova-private-documents` (must be globally unique)
+   - **Region**: `us-east-1` (same region recommended)
+   - **Object Ownership**: ACLs disabled
+   - **Block Public Access**: **KEEP ALL CHECKED** (block everything)
 
-1. Go to [IAM Console](https://console.aws.amazon.com/iam/)
-2. Navigate to **Policies** → **Create policy**
-3. Click **JSON** tab and paste:
+3. Go to **Permissions** → **Cross-origin resource sharing (CORS)**:
 
 ```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "S3LogoUploadAccess",
-      "Effect": "Allow",
-      "Action": ["s3:PutObject", "s3:DeleteObject", "s3:GetObject"],
-      "Resource": "arn:aws:s3:::crocova-uploads/organizations/*"
-    }
-  ]
-}
+[
+  {
+    "AllowedHeaders": ["*"],
+    "AllowedMethods": ["GET", "PUT", "POST", "HEAD"],
+    "AllowedOrigins": ["*"],
+    "ExposeHeaders": ["ETag", "Content-Length", "Content-Type"]
+  }
+]
 ```
 
-4. Click **Next**
-5. Name it `CrocovaS3UploadPolicy`
-6. Click **Create policy**
-
-### Create IAM User
-
-1. Go to **Users** → **Create user**
-2. **User name**: `crocova-api-s3`
-3. Click **Next**
-4. Select **Attach policies directly**
-5. Search for and select `CrocovaS3UploadPolicy`
-6. Click **Next** → **Create user**
-
-### Generate Access Keys
-
-1. Click on the newly created user
-2. Go to **Security credentials** tab
-3. Scroll to **Access keys** → **Create access key**
-4. Select **Application running outside AWS**
-5. Click **Next** → **Create access key**
-6. **Important**: Copy both the **Access key ID** and **Secret access key** (you won't see the secret again!)
+No bucket policy needed - bucket stays private, accessed only via API proxy.
 
 ---
 
-## Step 5: Configure Environment Variables
+## Step 4: Configure Environment Variables
 
-Add these to your `apps/api/.env` file:
+### Local Development (`.env`)
 
-```env
-# AWS S3 Configuration
-AWS_S3_BUCKET=crocova-uploads
-AWS_S3_REGION=us-east-1
-AWS_ACCESS_KEY_ID=AKIAXXXXXXXXXXXXXXXX
-AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```bash
+# AWS Credentials (same as ECR if reusing)
+AWS_ACCESS_KEY_ID="your-access-key"
+AWS_SECRET_ACCESS_KEY="your-secret-key"
+
+# Public Bucket (logos, public assets)
+AWS_S3_BUCKET="crocova-public-assets"
+AWS_S3_REGION="us-east-1"
+
+# Private Bucket (resumes, documents)
+AWS_S3_PRIVATE_BUCKET="crocova-private-documents"
+AWS_S3_PRIVATE_REGION="us-east-1"
+AWS_PRESIGNED_URL_EXPIRATION=3600
 ```
 
-Replace:
+### GitHub Actions Secrets/Variables
 
-- `crocova-uploads` with your bucket name
-- `us-east-1` with your bucket's region
-- Access key values with your actual keys from Step 4
+Go to **Repository** → **Settings** → **Secrets and variables** → **Actions**
+
+**Secrets** (click "New repository secret"):
+
+| Name                    | Value                       |
+| ----------------------- | --------------------------- |
+| `AWS_ACCESS_KEY_ID`     | Your access key             |
+| `AWS_SECRET_ACCESS_KEY` | Your secret key             |
+| `AWS_S3_BUCKET`         | `crocova-public-assets`     |
+| `AWS_S3_PRIVATE_BUCKET` | `crocova-private-documents` |
+
+**Variables** (click "Variables" tab → "New repository variable"):
+
+| Name                           | Value       |
+| ------------------------------ | ----------- |
+| `AWS_S3_REGION`                | `us-east-1` |
+| `AWS_S3_PRIVATE_REGION`        | `us-east-1` |
+| `AWS_PRESIGNED_URL_EXPIRATION` | `3600`      |
 
 ---
 
-## Step 6: Verify Setup
+## Step 5: Verify Setup
 
-1. Start the API server:
+### Test Locally
 
-   ```bash
-   pnpm --filter @crocova/api dev
-   ```
+```bash
+# Start the API
+pnpm --filter api dev
 
-2. Start the web app:
+# Check logs - should NOT see "Private S3 is not configured" errors
+```
 
-   ```bash
-   pnpm --filter @crocova/web dev
-   ```
+### Test Upload (via API)
 
-3. Go to **Dashboard** → **Settings**
+```bash
+# Request upload URL for resume
+curl -X POST http://localhost:4000/organizations/{orgId}/job-postings/{jobId}/documents/upload-url \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"fileName":"test.pdf","contentType":"application/pdf","fileSize":1000}'
+```
 
-4. Try uploading a logo image
+---
+
+## Summary
+
+| Bucket                      | Purpose              | Public Access   | CORS    |
+| --------------------------- | -------------------- | --------------- | ------- |
+| `crocova-public-assets`     | Logos, public images | Yes (read-only) | Enabled |
+| `crocova-private-documents` | Resumes, CVs         | No (API proxy)  | Enabled |
 
 ---
 
 ## File Storage Structure
 
-Uploaded logos are stored with this path structure:
-
 ```
-s3://crocova-uploads/organizations/{organizationId}/logos/{randomId}.jpg
+# Public bucket
+s3://crocova-public-assets/organizations/{orgId}/logos/{randomId}.jpg
+
+# Private bucket
+s3://crocova-private-documents/resumes/{jobPostingId}/{uniqueId}/{filename}.pdf
 ```
-
-Example:
-
-```
-s3://crocova-uploads/organizations/abc123/logos/f7a9b2c1.jpg
-```
-
----
-
-## Image Optimization
-
-Before upload, images are automatically:
-
-- Resized to max 400x400 pixels (maintaining aspect ratio)
-- Converted to JPEG format
-- Compressed to 85% quality
-- Made progressive for faster perceived loading
 
 ---
 
 ## Security Notes
 
-1. **Access Keys**: Never commit `.env` files to git. They're already in `.gitignore`.
+1. **Private bucket downloads** - Files stream through the API with JWT authentication. No presigned URLs exposed to clients.
 
-2. **Minimal Permissions**: The IAM policy only allows access to the `organizations/` prefix, not the entire bucket.
+2. **Upload presigned URLs** - Used for efficient direct-to-S3 uploads. Expire after `AWS_PRESIGNED_URL_EXPIRATION` seconds.
 
-3. **Public Read Only**: The bucket policy only allows reading files, not listing or modifying.
+3. **Access Keys** - Never commit `.env` files to git.
 
-4. **Authorization**: Upload/delete endpoints require authentication and OWNER/ADMIN role in the organization.
+4. **Minimal Permissions** - Use the custom IAM policy to limit access to specific buckets only.
 
 ---
 
 ## Troubleshooting
 
+### "Private S3 is not configured" error
+
+- Verify `AWS_S3_PRIVATE_BUCKET` is set in `.env`
+- Check that `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set
+
 ### "Access Denied" on upload
 
-- Verify IAM user has `s3:PutObject` permission
-- Check the bucket name matches in policy and `.env`
-- Ensure access keys are correct
-
-### "Access Denied" on viewing logo
-
-- Check bucket policy allows `s3:GetObject` for the `organizations/*` path
-- Verify "Block all public access" is disabled
+- Verify IAM user has `s3:PutObject` permission for the bucket
+- Check the bucket name matches in IAM policy and `.env`
 
 ### CORS errors in browser
 
-- Verify CORS configuration is saved on the bucket
-- Check `AllowedOrigins` includes your frontend domain (or `*` for all)
+- Verify CORS configuration is saved on both buckets
+- For uploads, ensure `PUT` and `POST` methods are allowed
 
-### Images not displaying
+### Images/logos not displaying
 
-- Check the logo URL in browser dev tools
-- Verify the S3 region in the URL matches your bucket's region
+- Check bucket policy allows public `s3:GetObject`
+- Verify "Block all public access" is disabled on public bucket

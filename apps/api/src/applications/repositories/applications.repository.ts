@@ -120,7 +120,6 @@ export class ApplicationsRepository {
               JobPostingSummaryDto,
               {
                 ...application.jobPosting,
-                locations: [],
               },
               { excludeExtraneousValues: true }
             )
@@ -144,7 +143,27 @@ export class ApplicationsRepository {
     )
   }
 
-  async findById(applicationId: string): Promise<ApplicationWithDetailsDto | null> {
+  async findById(
+    applicationId: string,
+    organizationId: string
+  ): Promise<ApplicationWithDetailsDto | null> {
+    const application = await this.prisma.application.findFirst({
+      where: { id: applicationId, organizationId, deletedAt: null },
+      include: {
+        applicant: { select: applicantSelect },
+        jobPosting: { select: jobPostingSelect },
+      },
+    })
+
+    return application ? this.toWithDetailsDto(application as ApplicationWithRelations) : null
+  }
+
+  /**
+   * Find application by ID without organization validation.
+   * Use only for public endpoints where organization context is not available
+   * (e.g., applicant withdrawing their own application).
+   */
+  async findByIdInternal(applicationId: string): Promise<ApplicationWithDetailsDto | null> {
     const application = await this.prisma.application.findUnique({
       where: { id: applicationId, deletedAt: null },
       include: {
@@ -350,6 +369,7 @@ export class ApplicationsRepository {
 
   async update(
     applicationId: string,
+    organizationId: string,
     data: {
       status?: ApplicationStatus
       formResponses?: Record<string, unknown>
@@ -366,7 +386,7 @@ export class ApplicationsRepository {
       offeredAt?: Date
       decidedAt?: Date
     }
-  ): Promise<ApplicationDto> {
+  ): Promise<ApplicationDto | null> {
     const updateData: Prisma.ApplicationUncheckedUpdateInput = {
       ...data,
       formResponses: data.formResponses as Prisma.InputJsonValue,
@@ -374,15 +394,27 @@ export class ApplicationsRepository {
       evaluationData: data.evaluationData as Prisma.InputJsonValue,
     }
 
-    const application = await this.prisma.application.update({
-      where: { id: applicationId },
+    const application = await this.prisma.application.updateMany({
+      where: { id: applicationId, organizationId, deletedAt: null },
       data: updateData,
     })
 
-    return this.toDto(application)
+    if (application.count === 0) {
+      return null
+    }
+
+    const updated = await this.prisma.application.findUnique({
+      where: { id: applicationId },
+    })
+
+    return updated ? this.toDto(updated) : null
   }
 
-  async updateStatus(applicationId: string, status: ApplicationStatus): Promise<ApplicationDto> {
+  async updateStatus(
+    applicationId: string,
+    organizationId: string,
+    status: ApplicationStatus
+  ): Promise<ApplicationDto | null> {
     const timestampUpdates: Partial<Application> = {}
 
     // Set appropriate timestamp based on status
@@ -398,31 +430,78 @@ export class ApplicationsRepository {
         break
       case ApplicationStatus.HIRED:
       case ApplicationStatus.REJECTED:
+      case ApplicationStatus.WITHDRAWN:
         timestampUpdates.decidedAt = new Date()
         break
     }
 
-    const application = await this.prisma.application.update({
-      where: { id: applicationId },
+    const result = await this.prisma.application.updateMany({
+      where: { id: applicationId, organizationId, deletedAt: null },
       data: {
         status,
         ...timestampUpdates,
       },
     })
 
+    if (result.count === 0) {
+      return null
+    }
+
+    const application = await this.prisma.application.findUnique({
+      where: { id: applicationId },
+    })
+
+    return application ? this.toDto(application) : null
+  }
+
+  /**
+   * Update status without organization validation.
+   * Use only for public endpoints where organization context is not available
+   * (e.g., applicant withdrawing their own application).
+   */
+  async updateStatusInternal(
+    applicationId: string,
+    status: ApplicationStatus
+  ): Promise<ApplicationDto | null> {
+    const existing = await this.prisma.application.findUnique({
+      where: { id: applicationId, deletedAt: null },
+    })
+
+    if (!existing) {
+      return null
+    }
+
+    const timestampUpdates: Partial<Application> = {}
+
+    // Set decidedAt for terminal statuses
+    if (
+      status === ApplicationStatus.HIRED ||
+      status === ApplicationStatus.REJECTED ||
+      status === ApplicationStatus.WITHDRAWN
+    ) {
+      timestampUpdates.decidedAt = new Date()
+    }
+
+    const application = await this.prisma.application.update({
+      where: { id: applicationId },
+      data: { status, ...timestampUpdates },
+    })
+
     return this.toDto(application)
   }
 
-  async softDelete(applicationId: string): Promise<void> {
-    await this.prisma.application.update({
-      where: { id: applicationId },
+  async softDelete(applicationId: string, organizationId: string): Promise<boolean> {
+    const result = await this.prisma.application.updateMany({
+      where: { id: applicationId, organizationId, deletedAt: null },
       data: { deletedAt: new Date() },
     })
+
+    return result.count > 0
   }
 
   async getOrganizationId(applicationId: string): Promise<string | null> {
     const application = await this.prisma.application.findUnique({
-      where: { id: applicationId },
+      where: { id: applicationId, deletedAt: null },
       select: { organizationId: true },
     })
 

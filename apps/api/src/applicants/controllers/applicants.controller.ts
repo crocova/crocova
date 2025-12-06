@@ -115,7 +115,7 @@ export class ApplicantsController {
       OrganizationRole.VIEWER,
     ])
 
-    return this.applicantsService.findById(applicantId)
+    return this.applicantsService.findById(applicantId, organizationId)
   }
 
   @Patch(":applicantId")
@@ -142,7 +142,7 @@ export class ApplicantsController {
       OrganizationRole.MEMBER,
     ])
 
-    return this.applicantsService.update(applicantId, updateDto)
+    return this.applicantsService.update(applicantId, organizationId, updateDto)
   }
 
   @Delete(":applicantId")
@@ -166,6 +166,6 @@ export class ApplicantsController {
       OrganizationRole.ADMIN,
     ])
 
-    return this.applicantsService.delete(applicantId)
+    return this.applicantsService.delete(applicantId, organizationId)
   }
 }

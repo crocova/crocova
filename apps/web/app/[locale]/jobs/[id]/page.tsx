@@ -67,9 +67,10 @@ export default function JobPage() {
   useEffect(() => {
     const handleFileChange = (e: Event) => {
       const input = e.target as HTMLInputElement
-      if (input.name === "cv" && input.files?.[0]) {
-        cvFileRef.current = input.files[0]
-      }
+      if (input.name !== "cv") return
+
+      // Keep ref in sync with the field: set to null when cleared
+      cvFileRef.current = input.files?.[0] ?? null
     }
 
     // Listen for file input changes

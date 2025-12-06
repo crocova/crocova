@@ -265,4 +265,23 @@ export class ApplicantsRepository {
     const applicant = await this.create(data)
     return { applicant, isNew: true }
   }
+
+  /**
+   * Check if an applicant has at least one application in the specified organization.
+   * Used to validate organization access to global applicant data.
+   */
+  async hasApplicationInOrganization(
+    applicantId: string,
+    organizationId: string
+  ): Promise<boolean> {
+    const count = await this.prisma.application.count({
+      where: {
+        applicantId,
+        organizationId,
+        deletedAt: null,
+      },
+    })
+
+    return count > 0
+  }
 }

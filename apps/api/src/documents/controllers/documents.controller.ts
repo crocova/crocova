@@ -1,13 +1,4 @@
-import {
-  Controller,
-  ForbiddenException,
-  Get,
-  NotFoundException,
-  Param,
-  Request,
-  Res,
-  UseGuards,
-} from "@nestjs/common"
+import { Controller, Get, NotFoundException, Param, Request, Res, UseGuards } from "@nestjs/common"
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -61,12 +52,8 @@ export class DocumentsController {
       OrganizationRole.VIEWER,
     ])
 
-    // Get application and verify it belongs to this organization
-    const application = await this.applicationsService.findById(applicationId)
-
-    if (application.organizationId !== organizationId) {
-      throw new ForbiddenException("Application does not belong to this organization")
-    }
+    // Get application (validates it belongs to this organization)
+    const application = await this.applicationsService.findById(applicationId, organizationId)
 
     if (!application.resumeUrl) {
       throw new NotFoundException("No resume attached to this application")
@@ -105,12 +92,8 @@ export class DocumentsController {
       OrganizationRole.VIEWER,
     ])
 
-    // Get application and verify it belongs to this organization
-    const application = await this.applicationsService.findById(applicationId)
-
-    if (application.organizationId !== organizationId) {
-      throw new ForbiddenException("Application does not belong to this organization")
-    }
+    // Get application (validates it belongs to this organization)
+    const application = await this.applicationsService.findById(applicationId, organizationId)
 
     if (!application.resumeUrl) {
       throw new NotFoundException("No resume attached to this application")
