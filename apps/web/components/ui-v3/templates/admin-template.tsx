@@ -1,6 +1,8 @@
 "use client"
 
-import type { AdminOrganizationDto, AdminStatsDto } from "@crocova/types"
+import { useMemo } from "react"
+
+import type { AdminOrganizationDto, AdminStatsDto, CountryDto } from "@crocova/types"
 
 import { useTranslations } from "@/lib/i18n"
 
@@ -10,6 +12,7 @@ import { Form } from "../atoms/form"
 import { Heading } from "../atoms/heading"
 import { CheckIcon, PlusIcon, UsersIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
+import { SearchableSelect, type SearchableSelectOption } from "../atoms/searchable-select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../atoms/table"
 import { CardContainer } from "../molecules/card-container"
 import { FormField } from "../molecules/form-field"
@@ -39,6 +42,10 @@ interface AdminTemplateProps {
   orgName: string
   ownerEmail: string
   ownerName: string
+  countryId: number | null
+  defaultLocale: string
+  countries: CountryDto[]
+  isLoadingCountries: boolean
   isCreating: boolean
   error: string | null
   success: string | null
@@ -47,6 +54,8 @@ interface AdminTemplateProps {
   onOrgNameChange: (value: string) => void
   onOwnerEmailChange: (value: string) => void
   onOwnerNameChange: (value: string) => void
+  onCountryIdChange: (value: number | null) => void
+  onDefaultLocaleChange: (value: string) => void
   onCreateOrganization: (e: React.FormEvent) => void
 }
 
@@ -58,6 +67,10 @@ export function AdminTemplate({
   orgName,
   ownerEmail,
   ownerName,
+  countryId,
+  defaultLocale,
+  countries,
+  isLoadingCountries,
   isCreating,
   error,
   success,
@@ -66,9 +79,25 @@ export function AdminTemplate({
   onOrgNameChange,
   onOwnerEmailChange,
   onOwnerNameChange,
+  onCountryIdChange,
+  onDefaultLocaleChange,
   onCreateOrganization,
 }: AdminTemplateProps) {
   const t = useTranslations()
+
+  const countryOptions: SearchableSelectOption[] = useMemo(
+    () => countries.map((c) => ({ value: c.id, label: c.name })),
+    [countries]
+  )
+
+  const localeOptions: SearchableSelectOption[] = useMemo(
+    () => [
+      { value: "en", label: t("organization.languages.en") },
+      { value: "es", label: t("organization.languages.es") },
+      { value: "pt-BR", label: t("organization.languages.pt-BR") },
+    ],
+    [t]
+  )
 
   const formatDate = (date: Date | string) => {
     return new Date(date).toLocaleDateString("en-US", {
@@ -258,6 +287,36 @@ export function AdminTemplate({
             />
           </FormField>
 
+          <FormField label={t("organization.country")} required>
+            <SearchableSelect
+              value={countryId}
+              onChange={(val) => onCountryIdChange(val as number | null)}
+              options={countryOptions}
+              placeholder={
+                isLoadingCountries ? t("common.loading") : t("organization.selectCountry")
+              }
+              searchPlaceholder={t("common.search")}
+              emptyMessage={t("common.noResults")}
+              isLoading={isLoadingCountries}
+              disabled={isLoadingCountries || isCreating}
+              size="md"
+            />
+          </FormField>
+
+          <FormField label={t("organization.language")} required>
+            <SearchableSelect
+              value={defaultLocale}
+              onChange={(val) => onDefaultLocaleChange(val as string)}
+              options={localeOptions}
+              placeholder={t("organization.selectLanguage")}
+              searchPlaceholder={t("common.search")}
+              emptyMessage={t("common.noResults")}
+              disabled={isCreating}
+              size="md"
+            />
+            <p className="mt-1 text-xs text-gray-500">{t("organization.languageDescription")}</p>
+          </FormField>
+
           {error && (
             <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</div>
           )}
@@ -271,7 +330,12 @@ export function AdminTemplate({
             >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" disabled={isCreating || !orgName.trim() || !ownerEmail.trim()}>
+            <Button
+              type="submit"
+              disabled={
+                isCreating || !orgName.trim() || !ownerEmail.trim() || !countryId || !defaultLocale
+              }
+            >
               {isCreating ? t("admin.creating") : t("admin.createOrganization")}
             </Button>
           </ModalFooter>

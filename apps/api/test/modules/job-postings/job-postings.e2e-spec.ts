@@ -9,8 +9,8 @@ import {
   createJobPostingFixture,
   createOrganizationFixture,
   createUserFixture,
-  ensureTestCountry,
-  ensureTestCountry2,
+  ensureTestCountry2Fixture,
+  ensureTestCountryFixture,
 } from "../../fixtures"
 import {
   cleanDatabase,
@@ -69,7 +69,7 @@ describe("Job Postings (e2e)", () => {
   describe("POST /organizations/:organizationId/job-postings", () => {
     it("should create job posting as OWNER", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       const response = await request(app.getHttpServer())
@@ -99,7 +99,7 @@ describe("Job Postings (e2e)", () => {
 
     it("should create job posting as ADMIN", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       const adminUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
 
@@ -119,7 +119,7 @@ describe("Job Postings (e2e)", () => {
 
     it("should create job posting as MEMBER", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
 
@@ -139,7 +139,7 @@ describe("Job Postings (e2e)", () => {
 
     it("should reject creation by VIEWER", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       const viewerUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
 
@@ -157,7 +157,7 @@ describe("Job Postings (e2e)", () => {
 
     it("should reject creation by non-member", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
@@ -174,7 +174,7 @@ describe("Job Postings (e2e)", () => {
 
     it("should reject missing title", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       await request(app.getHttpServer())
@@ -188,7 +188,7 @@ describe("Job Postings (e2e)", () => {
 
     it("should reject title shorter than 3 characters", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       await request(app.getHttpServer())
@@ -203,7 +203,7 @@ describe("Job Postings (e2e)", () => {
 
     it("should reject missing description", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       await request(app.getHttpServer())
@@ -217,7 +217,7 @@ describe("Job Postings (e2e)", () => {
 
     it("should reject description shorter than 10 characters", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       await request(app.getHttpServer())
@@ -259,7 +259,7 @@ describe("Job Postings (e2e)", () => {
 
     it("should create with department association", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       const department = await createDepartmentFixture({ organizationId: org.id })
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
@@ -278,8 +278,8 @@ describe("Job Postings (e2e)", () => {
 
     it("should create with multiple locations", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
-      const testCountry2 = await ensureTestCountry2()
+      const testCountry = await ensureTestCountryFixture()
+      const testCountry2 = await ensureTestCountry2Fixture()
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       const response = await request(app.getHttpServer())
@@ -729,7 +729,7 @@ describe("Job Postings (e2e)", () => {
         organizationId: org.id,
         createdById: org.owner.id,
       })
-      const testCountry2 = await ensureTestCountry2()
+      const testCountry2 = await ensureTestCountry2Fixture()
 
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
@@ -748,7 +748,7 @@ describe("Job Postings (e2e)", () => {
         organizationId: org.id,
         createdById: org.owner.id,
       })
-      const testCountry2 = await ensureTestCountry2()
+      const testCountry2 = await ensureTestCountry2Fixture()
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
 
@@ -768,7 +768,7 @@ describe("Job Postings (e2e)", () => {
         organizationId: org.id,
         createdById: org.owner.id,
       })
-      const testCountry2 = await ensureTestCountry2()
+      const testCountry2 = await ensureTestCountry2Fixture()
       const viewerUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
 
@@ -782,7 +782,7 @@ describe("Job Postings (e2e)", () => {
 
     it("should return 404 for non-existent job posting", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       await request(app.getHttpServer())
@@ -795,8 +795,8 @@ describe("Job Postings (e2e)", () => {
   describe("DELETE /organizations/:organizationId/job-postings/:jobPostingId/locations/:locationId", () => {
     it("should remove location as OWNER", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
-      const testCountry2 = await ensureTestCountry2()
+      const testCountry = await ensureTestCountryFixture()
+      const testCountry2 = await ensureTestCountry2Fixture()
       const jobPosting = await createJobPostingFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -822,8 +822,8 @@ describe("Job Postings (e2e)", () => {
 
     it("should deny by VIEWER", async () => {
       const org = await createOrganizationFixture()
-      const testCountry = await ensureTestCountry()
-      const testCountry2 = await ensureTestCountry2()
+      const testCountry = await ensureTestCountryFixture()
+      const testCountry2 = await ensureTestCountry2Fixture()
       const jobPosting = await createJobPostingFixture({
         organizationId: org.id,
         createdById: org.owner.id,

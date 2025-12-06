@@ -3,6 +3,63 @@ import { getTestPrismaClient } from "../utils/test-prisma"
 // Test data constants
 const TEST_CITY_BASE_ID = 99900
 const TEST_STATE_ID = 99999
+const TEST_COUNTRY = {
+  id: 999,
+  name: "Test Country",
+  iso3: "TST",
+  iso2: "TS",
+}
+
+const TEST_COUNTRY_2 = {
+  id: 998,
+  name: "Test Country 2",
+  iso3: "TS2",
+  iso2: "T2",
+}
+
+/**
+ * Ensure test country exists in database
+ * Countries are reference data and not cleaned between tests
+ * Uses upsert to handle race conditions when tests run in parallel
+ */
+export async function ensureTestCountryFixture(): Promise<{
+  id: number
+  name: string
+  iso3: string
+  iso2: string
+}> {
+  const prisma = getTestPrismaClient()
+
+  const country = await prisma.country.upsert({
+    where: { iso3: TEST_COUNTRY.iso3 },
+    update: {},
+    create: TEST_COUNTRY,
+  })
+
+  return country
+}
+
+/**
+ * Ensure second test country exists in database
+ * Countries are reference data and not cleaned between tests
+ * Uses upsert to handle race conditions when tests run in parallel
+ */
+export async function ensureTestCountry2Fixture(): Promise<{
+  id: number
+  name: string
+  iso3: string
+  iso2: string
+}> {
+  const prisma = getTestPrismaClient()
+
+  const country = await prisma.country.upsert({
+    where: { iso3: TEST_COUNTRY_2.iso3 },
+    update: {},
+    create: TEST_COUNTRY_2,
+  })
+
+  return country
+}
 
 /**
  * Ensure a test state exists for a country

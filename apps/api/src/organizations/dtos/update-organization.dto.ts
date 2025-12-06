@@ -1,5 +1,16 @@
 import { ApiPropertyOptional } from "@nestjs/swagger"
-import { IsEmail, IsObject, IsOptional, IsString, IsUrl, MaxLength } from "class-validator"
+import {
+  IsEmail,
+  IsIn,
+  IsInt,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUrl,
+  MaxLength,
+} from "class-validator"
+
+import { SUPPORTED_LOCALES } from "../constants"
 
 export class UpdateOrganizationDto {
   @ApiPropertyOptional({ example: "Acme Inc", description: "Organization name" })
@@ -28,4 +39,19 @@ export class UpdateOrganizationDto {
   @IsOptional()
   @IsObject({ message: "Settings must be an object" })
   settings?: Record<string, unknown>
+
+  @ApiPropertyOptional({ example: 1, description: "Country ID for the organization" })
+  @IsOptional()
+  @IsInt({ message: "Country ID must be an integer" })
+  countryId?: number
+
+  @ApiPropertyOptional({
+    example: "en",
+    description: "Default locale for the organization",
+    enum: SUPPORTED_LOCALES,
+  })
+  @IsOptional()
+  @IsString({ message: "Default locale must be a string" })
+  @IsIn(SUPPORTED_LOCALES, { message: "Default locale must be one of: en, es, pt-BR" })
+  defaultLocale?: string
 }

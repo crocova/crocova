@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { notFound, useParams } from "next/navigation"
+import { notFound, useParams, useRouter } from "next/navigation"
 
 import type { PublicJobPostingDto } from "@crocova/types"
 
@@ -19,19 +19,31 @@ import { toCustomFieldFormState, type FixedFieldKey, type JobPageProps } from "@
  */
 export default function JobPage() {
   const params = useParams()
+  const router = useRouter()
   const id = params.id as string
+  const urlLocale = params.locale as string
   const t = useTranslations()
 
   const [jobPosting, setJobPosting] = useState<PublicJobPostingDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isRedirecting, setIsRedirecting] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
 
-  // Fetch job posting data
+  // Fetch job posting data and handle locale redirect
   useEffect(() => {
     const fetchJobPosting = async () => {
       try {
         const data = await apiClient.getPublicJobPosting(id)
+
+        // Redirect to organization's default locale if different from URL
+        const orgLocale = data.organizationDefaultLocale
+        if (urlLocale !== orgLocale) {
+          setIsRedirecting(true)
+          router.replace(`/${orgLocale}/jobs/${id}`)
+          return
+        }
+
         setJobPosting(data)
       } catch {
         // Job posting not found or not published
@@ -42,7 +54,7 @@ export default function JobPage() {
     }
 
     fetchJobPosting()
-  }, [id])
+  }, [id, urlLocale, router])
 
   // Form submission handler
   const handleSubmit = async (data: Record<string, string>) => {
@@ -60,8 +72,8 @@ export default function JobPage() {
     setIsSubmitted(true)
   }
 
-  // Loading state
-  if (isLoading) {
+  // Loading state (including redirect)
+  if (isLoading || isRedirecting) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
         <div className="text-center">

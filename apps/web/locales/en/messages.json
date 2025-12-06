@@ -296,8 +296,29 @@
   },
   "organization": {
     "create": "Create Organization",
+    "createTitle": "Create Organization",
+    "createSubtitle": "Set up a new organization to start recruiting",
+    "name": "Organization Name",
     "namePlaceholder": "Organization name",
-    "label": "Organization"
+    "country": "Country",
+    "selectCountry": "Select a country",
+    "language": "Default Language",
+    "selectLanguage": "Select a language",
+    "languageDescription": "This language will be used for job postings and candidate communications",
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "pt-BR": "Português (BR)"
+    },
+    "label": "Organization",
+    "creating": "Creating...",
+    "createError": "Failed to create organization",
+    "validation": {
+      "nameRequired": "Organization name is required",
+      "nameTooShort": "Name must be at least 2 characters",
+      "nameTooLong": "Name must be less than 100 characters",
+      "countryRequired": "Country is required"
+    }
   },
   "teams": {
     "title": "Teams",

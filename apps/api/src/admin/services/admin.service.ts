@@ -39,6 +39,8 @@ export class AdminService {
       organizationName: string
       ownerEmail: string
       ownerName?: string
+      countryId: number
+      defaultLocale: string
     },
     superadminId: string
   ): Promise<CreateOrganizationWithOwnerResponseDto> {
@@ -81,6 +83,8 @@ export class AdminService {
       name: data.organizationName,
       slug,
       ownerId: owner.id,
+      countryId: data.countryId,
+      defaultLocale: data.defaultLocale,
     })
 
     // Add user as owner member

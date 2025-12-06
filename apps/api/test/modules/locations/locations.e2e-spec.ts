@@ -6,7 +6,7 @@ import { UserDto } from "../../../src/users/dtos/user.dto"
 import {
   createUserFixture,
   ensureTestCityFixture,
-  ensureTestCountry,
+  ensureTestCountryFixture,
   getSeededCitiesForCountry,
   getSeededCountry,
 } from "../../fixtures"
@@ -70,7 +70,7 @@ describe("Locations (e2e)", () => {
       MockJwtAuthGuard.setUser(userToDto(user))
 
       // Ensure at least one test country exists
-      await ensureTestCountry()
+      await ensureTestCountryFixture()
 
       const response = await request(app.getHttpServer()).get("/locations/countries").expect(200)
 
@@ -88,7 +88,7 @@ describe("Locations (e2e)", () => {
       MockJwtAuthGuard.setUser(userToDto(user))
 
       // Ensure test country exists
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
 
       const response = await request(app.getHttpServer()).get("/locations/countries").expect(200)
 
@@ -139,7 +139,7 @@ describe("Locations (e2e)", () => {
       MockJwtAuthGuard.setUser(userToDto(user))
 
       // Ensure test country and city exist
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       const testCity = await ensureTestCityFixture(testCountry.id, { name: "Test City Alpha" })
 
       const response = await request(app.getHttpServer())
@@ -163,7 +163,7 @@ describe("Locations (e2e)", () => {
       MockJwtAuthGuard.setUser(userToDto(user))
 
       // Ensure test country with multiple cities
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       await ensureTestCityFixture(testCountry.id, { name: "Zebra City" })
       await ensureTestCityFixture(testCountry.id, { name: "Alpha City" })
       await ensureTestCityFixture(testCountry.id, { name: "Beta City" })
@@ -228,7 +228,7 @@ describe("Locations (e2e)", () => {
       const user = await createUserFixture()
       MockJwtAuthGuard.setUser(userToDto(user))
 
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       const testCity = await ensureTestCityFixture(testCountry.id, { name: "Structure Test City" })
 
       const response = await request(app.getHttpServer())
@@ -248,7 +248,7 @@ describe("Locations (e2e)", () => {
       const user = await createUserFixture()
       MockJwtAuthGuard.setUser(userToDto(user))
 
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       const testCity = await ensureTestCityFixture(testCountry.id, {
         name: "UniqueSearchableCity123",
       })
@@ -268,7 +268,7 @@ describe("Locations (e2e)", () => {
       const user = await createUserFixture()
       MockJwtAuthGuard.setUser(userToDto(user))
 
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       await ensureTestCityFixture(testCountry.id, { name: "CaseSensitiveTest" })
 
       // Search with different case
@@ -288,7 +288,7 @@ describe("Locations (e2e)", () => {
       const user = await createUserFixture()
       MockJwtAuthGuard.setUser(userToDto(user))
 
-      const testCountry1 = await ensureTestCountry()
+      const testCountry1 = await ensureTestCountryFixture()
       const testCountry2 = await prisma.country.upsert({
         where: { id: 99997 },
         update: {},
@@ -384,7 +384,7 @@ describe("Locations (e2e)", () => {
       const user = await createUserFixture()
       MockJwtAuthGuard.setUser(userToDto(user))
 
-      const testCountry = await ensureTestCountry()
+      const testCountry = await ensureTestCountryFixture()
       await ensureTestCityFixture(testCountry.id, { name: "SearchZebra" })
       await ensureTestCityFixture(testCountry.id, { name: "SearchAlpha" })
       await ensureTestCityFixture(testCountry.id, { name: "SearchBeta" })

@@ -115,13 +115,21 @@ export class AdminRepository {
     })
   }
 
-  async createOrganization(data: { name: string; slug: string; ownerId: string }) {
+  async createOrganization(data: {
+    name: string
+    slug: string
+    ownerId: string
+    countryId: number
+    defaultLocale: string
+  }) {
     return this.prisma.organization.create({
       data: {
         id: randomBytes(12).toString("hex"),
         name: data.name,
         slug: data.slug,
         ownerId: data.ownerId,
+        countryId: data.countryId,
+        defaultLocale: data.defaultLocale,
         status: OrganizationStatus.ACTIVE,
         settings: {},
       },

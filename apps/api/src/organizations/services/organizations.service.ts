@@ -47,6 +47,8 @@ export class OrganizationsService {
       website: data.website,
       billingEmail: data.billingEmail,
       ownerId: userId,
+      countryId: data.countryId,
+      defaultLocale: data.defaultLocale,
     })
 
     // Log organization created event
@@ -84,6 +86,8 @@ export class OrganizationsService {
       website: data.website,
       billingEmail: data.billingEmail,
       settings: data.settings as object,
+      countryId: data.countryId,
+      defaultLocale: data.defaultLocale,
     })
 
     await this.organizationEventsService.logOrgUpdated(id, userId, Object.keys(data))
@@ -106,6 +110,12 @@ export class OrganizationsService {
     userId: string,
     organizationId: string
   ): Promise<{ success: boolean; organizationId: string }> {
+    // Verify organization exists and is not deleted
+    const org = await this.organizationsRepository.findById(organizationId)
+    if (!org) {
+      throw new NotFoundException("Organization not found")
+    }
+
     // Verify user is a member
     const membership = await this.organizationsRepository.findMembership(organizationId, userId)
 
@@ -153,19 +163,21 @@ export class OrganizationsService {
       throw new NotFoundException("Organization not found")
     }
 
-    if (org.logo) {
-      const oldKey = this.s3Service.extractKeyFromUrl(org.logo)
-      if (oldKey) {
-        await this.s3Service.deleteFile(oldKey)
-      }
-    }
-
+    // Upload new logo first to avoid data loss if upload fails
     const result = await this.s3Service.uploadFile(
       file.buffer,
       `organizations/${organizationId}/logos`,
       file.originalname,
       file.mimetype
     )
+
+    // Delete old logo only after successful upload
+    if (org.logo) {
+      const oldKey = this.s3Service.extractKeyFromUrl(org.logo)
+      if (oldKey) {
+        await this.s3Service.deleteFile(oldKey)
+      }
+    }
 
     await this.organizationsRepository.update(organizationId, {
       logo: result.url,

@@ -4,22 +4,8 @@ import { JobPostingStatus, PreviewLayout } from "@prisma/client"
 
 import { getTestPrismaClient } from "../utils/test-prisma"
 import { createDepartmentFixture } from "./department.fixture"
+import { ensureTestCountryFixture } from "./location.fixture"
 import { createOrganizationFixture } from "./organization.fixture"
-
-// Test country data
-const TEST_COUNTRY = {
-  id: 999,
-  name: "Test Country",
-  iso3: "TST",
-  iso2: "TS",
-}
-
-const TEST_COUNTRY_2 = {
-  id: 998,
-  name: "Test Country 2",
-  iso3: "TS2",
-  iso2: "T2",
-}
 
 export interface CreateJobPostingFixtureInput {
   organizationId?: string
@@ -39,45 +25,6 @@ function generateId(): string {
 }
 
 /**
- * Ensure test country exists in database
- * Countries are reference data and not cleaned between tests
- */
-export async function ensureTestCountry() {
-  const prisma = getTestPrismaClient()
-
-  const existing = await prisma.country.findUnique({
-    where: { id: TEST_COUNTRY.id },
-  })
-
-  if (!existing) {
-    await prisma.country.create({
-      data: TEST_COUNTRY,
-    })
-  }
-
-  return TEST_COUNTRY
-}
-
-/**
- * Ensure second test country exists
- */
-export async function ensureTestCountry2() {
-  const prisma = getTestPrismaClient()
-
-  const existing = await prisma.country.findUnique({
-    where: { id: TEST_COUNTRY_2.id },
-  })
-
-  if (!existing) {
-    await prisma.country.create({
-      data: TEST_COUNTRY_2,
-    })
-  }
-
-  return TEST_COUNTRY_2
-}
-
-/**
  * Create a job posting in the test database
  */
 export async function createJobPostingFixture(input: CreateJobPostingFixtureInput = {}) {
@@ -85,7 +32,7 @@ export async function createJobPostingFixture(input: CreateJobPostingFixtureInpu
   const uniqueSuffix = `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`
 
   // Ensure test country exists
-  const testCountry = await ensureTestCountry()
+  const testCountry = await ensureTestCountryFixture()
 
   // Create org if not provided
   let organizationId = input.organizationId

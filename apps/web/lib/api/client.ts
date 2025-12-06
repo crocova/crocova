@@ -65,14 +65,19 @@ class ApiClient {
     }
   }
 
-  private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  private async request<T>(
+    path: string,
+    options: RequestInit = {},
+    isFormData = false
+  ): Promise<T> {
     // Ensure tokens are loaded (handles SSR/hydration edge cases)
     if (!this.accessToken && typeof window !== "undefined") {
       this.loadTokensFromStorage()
     }
 
     const headers: Record<string, string> = {
-      "Content-Type": "application/json",
+      // Don't set Content-Type for FormData - browser sets it with boundary
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...((options.headers as Record<string, string>) || {}),
     }
 
@@ -97,7 +102,10 @@ class ApiClient {
         })
 
         if (!retryResponse.ok) {
-          throw new Error(`API Error: ${retryResponse.statusText}`)
+          const error = await retryResponse.json().catch(() => ({
+            message: retryResponse.statusText,
+          }))
+          throw new Error(error.message || `API Error: ${retryResponse.statusText}`)
         }
 
         return retryResponse.json()
@@ -324,32 +332,14 @@ class ApiClient {
   }
 
   async uploadOrganizationLogo(organizationId: string, file: File): Promise<UploadLogoResponseDto> {
-    if (!this.accessToken && typeof window !== "undefined") {
-      this.loadTokensFromStorage()
-    }
-
     const formData = new FormData()
     formData.append("file", file)
 
-    const headers: Record<string, string> = {}
-    if (this.accessToken) {
-      headers["Authorization"] = `Bearer ${this.accessToken}`
-    }
-
-    const response = await fetch(`${API_BASE_URL}/organizations/${organizationId}/logo`, {
-      method: "POST",
-      headers,
-      body: formData,
-    })
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({
-        message: response.statusText,
-      }))
-      throw new Error(error.message || `API Error: ${response.statusText}`)
-    }
-
-    return response.json()
+    return this.request<UploadLogoResponseDto>(
+      `/organizations/${organizationId}/logo`,
+      { method: "POST", body: formData },
+      true
+    )
   }
 
   async deleteOrganizationLogo(organizationId: string): Promise<SuccessResponseDto> {

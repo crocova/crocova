@@ -53,6 +53,18 @@ export class OrganizationDto {
   @Expose()
   ownerId: string
 
+  @ApiProperty({ description: "Country ID" })
+  @Expose()
+  countryId: number
+
+  @ApiProperty({ description: "Default locale for the organization", example: "en" })
+  @Expose()
+  defaultLocale: string
+
+  @ApiPropertyOptional({ description: "Country name for display", nullable: true })
+  @Expose()
+  countryName: string | null
+
   @ApiProperty({ description: "Creation date" })
   @Expose()
   createdAt: Date

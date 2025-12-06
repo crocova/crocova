@@ -8,6 +8,7 @@ import {
   createOrganizationFixture,
   createSuperadminUserFixture,
   createUserFixture,
+  ensureTestCountryFixture,
 } from "../../fixtures"
 import {
   cleanDatabase,
@@ -20,10 +21,13 @@ import {
 describe("Admin (e2e)", () => {
   let app: INestApplication
   let prisma: ReturnType<typeof getTestPrismaClient>
+  let testCountryId: number
 
   beforeAll(async () => {
     app = await createTestApp()
     prisma = getTestPrismaClient()
+    const testCountry = await ensureTestCountryFixture()
+    testCountryId = testCountry.id
   })
 
   afterAll(async () => {
@@ -218,6 +222,8 @@ describe("Admin (e2e)", () => {
           organizationName: "New Company",
           ownerEmail: "newowner@example.com",
           ownerName: "New Owner",
+          countryId: testCountryId,
+          defaultLocale: "en",
         })
         .expect(201)
 
@@ -264,6 +270,8 @@ describe("Admin (e2e)", () => {
         .send({
           organizationName: "Existing User Org",
           ownerEmail: "existing@example.com",
+          countryId: testCountryId,
+          defaultLocale: "en",
         })
         .expect(201)
 
@@ -286,6 +294,8 @@ describe("Admin (e2e)", () => {
         .send({
           organizationName: "Inactive User Org",
           ownerEmail: "inactive@example.com",
+          countryId: testCountryId,
+          defaultLocale: "en",
         })
         .expect(201)
 
@@ -305,6 +315,8 @@ describe("Admin (e2e)", () => {
         .send({
           organizationName: "My Amazing Company!",
           ownerEmail: "slug-test@example.com",
+          countryId: testCountryId,
+          defaultLocale: "en",
         })
         .expect(201)
 
@@ -329,6 +341,8 @@ describe("Admin (e2e)", () => {
         .send({
           organizationName: "Test Org",
           ownerEmail: "slug-collision@example.com",
+          countryId: testCountryId,
+          defaultLocale: "en",
         })
         .expect(201)
 
