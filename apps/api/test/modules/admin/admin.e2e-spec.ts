@@ -8,6 +8,7 @@ import {
   createOrganizationFixture,
   createSuperadminUserFixture,
   createUserFixture,
+  ensureTestCountryFixture,
 } from "../../fixtures"
 import {
   cleanDatabase,
@@ -22,24 +23,11 @@ describe("Admin (e2e)", () => {
   let prisma: ReturnType<typeof getTestPrismaClient>
   let testCountryId: number
 
-  async function ensureTestCountry(): Promise<number> {
-    const country = await prisma.country.upsert({
-      where: { id: 99998 },
-      update: {},
-      create: {
-        id: 99998,
-        name: "Test Country",
-        iso2: "TC",
-        iso3: "TST",
-      },
-    })
-    return country.id
-  }
-
   beforeAll(async () => {
     app = await createTestApp()
     prisma = getTestPrismaClient()
-    testCountryId = await ensureTestCountry()
+    const testCountry = await ensureTestCountryFixture()
+    testCountryId = testCountry.id
   })
 
   afterAll(async () => {
