@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.6.0 (2025-12-06)
+
+* Merge pull request #6 from Franciscuo/feature/add-application-applicants ([5137f0d](https://github.com/Franciscuo/crocova/commit/5137f0d)), closes [#6](https://github.com/Franciscuo/crocova/issues/6)
+* feat: add applications applicants backend s3 logic and upload cvs ([3965f59](https://github.com/Franciscuo/crocova/commit/3965f59))
+* feat: Enhance organization-specific application handling ([ea4c0ca](https://github.com/Franciscuo/crocova/commit/ea4c0ca))
+* feat: Update AWS S3 credentials in deployment workflow and documentation ([a37e019](https://github.com/Franciscuo/crocova/commit/a37e019))
+
 ## 2.5.0 (2025-12-06)
 
 * Merge pull request #5 from Franciscuo/feature/add-org-countr-lenguage ([c3e3848](https://github.com/Franciscuo/crocova/commit/c3e3848)), closes [#5](https://github.com/Franciscuo/crocova/issues/5)
