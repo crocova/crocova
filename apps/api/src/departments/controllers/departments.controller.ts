@@ -92,7 +92,7 @@ export class DepartmentsController {
       OrganizationRole.VIEWER,
     ])
 
-    return this.departmentsService.findById(departmentId)
+    return this.departmentsService.findById(departmentId, organizationId)
   }
 
   @Patch(":departmentId")
@@ -114,7 +114,7 @@ export class DepartmentsController {
       OrganizationRole.ADMIN,
     ])
 
-    return this.departmentsService.update(departmentId, updateDto)
+    return this.departmentsService.update(departmentId, organizationId, updateDto)
   }
 
   @Delete(":departmentId")
@@ -138,6 +138,6 @@ export class DepartmentsController {
       OrganizationRole.ADMIN,
     ])
 
-    return this.departmentsService.delete(departmentId)
+    return this.departmentsService.delete(departmentId, organizationId)
   }
 }

@@ -3,7 +3,12 @@
 // ==============================================
 
 // Import for local use, then re-export
-import { JobPostingEventAction, JobPostingStatus, PreviewLayout } from "@crocova/api/types"
+import {
+  ApplicationStatus,
+  JobPostingEventAction,
+  JobPostingStatus,
+  PreviewLayout,
+} from "@crocova/api/types"
 // Job Posting DTOs - Import JobPostingSummaryDto for local use
 
 // ==============================================
@@ -77,7 +82,7 @@ export enum TeamRole {
   MEMBER = "MEMBER",
 }
 
-export { JobPostingStatus, PreviewLayout, JobPostingEventAction }
+export { ApplicationStatus, JobPostingStatus, PreviewLayout, JobPostingEventAction }
 
 // CustomFieldType, CustomFieldOptionDto, and CustomFieldDto are re-exported below
 
@@ -200,6 +205,25 @@ export type {
 
 // Location DTOs
 export type { CountryDto, CityDto } from "@crocova/api/types"
+
+// Application DTOs
+export type {
+  ApplicationDto,
+  ApplicationSummaryDto,
+  ApplicationWithDetailsDto,
+  PublicApplicationStatusDto,
+  CreateApplicationDto,
+  ApplicantInfoDto,
+  UpdateApplicationDto,
+  ApplicationEventDto,
+} from "@crocova/api/types"
+
+// Document DTOs
+export type {
+  RequestUploadUrlDto,
+  UploadUrlResponseDto,
+  DownloadUrlResponseDto,
+} from "@crocova/api/types"
 
 // ==============================================
 // Frontend-specific types

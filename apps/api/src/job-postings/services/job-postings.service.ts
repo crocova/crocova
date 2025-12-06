@@ -60,8 +60,8 @@ export class JobPostingsService {
     return this.jobPostingsRepository.findAll(organizationId, options)
   }
 
-  async findById(jobPostingId: string): Promise<JobPostingWithDetailsDto> {
-    const jobPosting = await this.jobPostingsRepository.findById(jobPostingId)
+  async findById(jobPostingId: string, organizationId: string): Promise<JobPostingWithDetailsDto> {
+    const jobPosting = await this.jobPostingsRepository.findById(jobPostingId, organizationId)
 
     if (!jobPosting) {
       throw new NotFoundException("Job posting not found")
@@ -82,10 +82,11 @@ export class JobPostingsService {
 
   async update(
     jobPostingId: string,
+    organizationId: string,
     updatedByUserId: string,
     data: UpdateJobPostingDto
   ): Promise<JobPostingDto> {
-    const existing = await this.jobPostingsRepository.findById(jobPostingId)
+    const existing = await this.jobPostingsRepository.findById(jobPostingId, organizationId)
 
     if (!existing) {
       throw new NotFoundException("Job posting not found")
@@ -103,7 +104,7 @@ export class JobPostingsService {
       await this.jobPostingsRepository.replaceLocations(jobPostingId, data.locations)
     }
 
-    const jobPosting = await this.jobPostingsRepository.update(jobPostingId, {
+    const jobPosting = await this.jobPostingsRepository.update(jobPostingId, organizationId, {
       title: data.title,
       description: data.description,
       departmentId: data.departmentId,
@@ -116,6 +117,10 @@ export class JobPostingsService {
       fastTrack: data.fastTrack,
       updatedById: updatedByUserId,
     })
+
+    if (!jobPosting) {
+      throw new NotFoundException("Job posting not found")
+    }
 
     if (statusChanged) {
       await this.eventsService.logStatusChanged(
@@ -131,14 +136,22 @@ export class JobPostingsService {
     return jobPosting
   }
 
-  async delete(jobPostingId: string, deletedByUserId: string): Promise<{ success: boolean }> {
-    const jobPosting = await this.jobPostingsRepository.findById(jobPostingId)
+  async delete(
+    jobPostingId: string,
+    organizationId: string,
+    deletedByUserId: string
+  ): Promise<{ success: boolean }> {
+    const jobPosting = await this.jobPostingsRepository.findById(jobPostingId, organizationId)
 
     if (!jobPosting) {
       throw new NotFoundException("Job posting not found")
     }
 
-    await this.jobPostingsRepository.softDelete(jobPostingId)
+    const deleted = await this.jobPostingsRepository.softDelete(jobPostingId, organizationId)
+
+    if (!deleted) {
+      throw new NotFoundException("Job posting not found")
+    }
 
     await this.eventsService.logDeleted(jobPostingId, deletedByUserId, {
       title: jobPosting.title,
@@ -149,10 +162,11 @@ export class JobPostingsService {
 
   async addLocation(
     jobPostingId: string,
+    organizationId: string,
     userId: string,
     data: AddLocationDto
   ): Promise<JobPostingLocationDto> {
-    const jobPosting = await this.jobPostingsRepository.findById(jobPostingId)
+    const jobPosting = await this.jobPostingsRepository.findById(jobPostingId, organizationId)
 
     if (!jobPosting) {
       throw new NotFoundException("Job posting not found")
@@ -175,10 +189,11 @@ export class JobPostingsService {
 
   async removeLocation(
     jobPostingId: string,
+    organizationId: string,
     locationId: string,
     userId: string
   ): Promise<{ success: boolean }> {
-    const jobPosting = await this.jobPostingsRepository.findById(jobPostingId)
+    const jobPosting = await this.jobPostingsRepository.findById(jobPostingId, organizationId)
 
     if (!jobPosting) {
       throw new NotFoundException("Job posting not found")

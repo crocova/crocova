@@ -12,6 +12,7 @@ export {
   JobPostingStatus,
   PreviewLayout,
   JobPostingEventAction,
+  ApplicationStatus,
 } from "@prisma/client"
 
 // Common DTOs
@@ -126,3 +127,18 @@ export type { JobPostingEventDto } from "../job-postings/dtos"
 
 // Location DTOs
 export type { CountryDto, CityDto } from "../locations/dtos"
+
+// Application DTOs
+export type {
+  ApplicationDto,
+  ApplicationSummaryDto,
+  ApplicationWithDetailsDto,
+  PublicApplicationStatusDto,
+} from "../applications/dtos"
+export type { CreateApplicationDto, ApplicantInfoDto } from "../applications/dtos"
+export type { UpdateApplicationDto } from "../applications/dtos"
+export type { ApplicationEventDto } from "../applications/dtos"
+
+// Document DTOs
+export type { RequestUploadUrlDto } from "../documents/dtos"
+export type { UploadUrlResponseDto, DownloadUrlResponseDto } from "../documents/dtos"

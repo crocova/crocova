@@ -4,10 +4,13 @@ import { ConfigModule } from "@nestjs/config"
 import { AdminModule } from "./admin/admin.module"
 import { AppController } from "./app.controller"
 import { AppService } from "./app.service"
+import { ApplicantsModule } from "./applicants/applicants.module"
+import { ApplicationsModule } from "./applications/applications.module"
 import { AuthModule } from "./auth/auth.module"
 import configuration from "./config/configuration"
 import { validate } from "./config/env.validation"
 import { DepartmentsModule } from "./departments/departments.module"
+import { DocumentsModule } from "./documents/documents.module"
 import { EmailModule } from "./email/email.module"
 import { HealthModule } from "./health/health.module"
 import { InvitationsModule } from "./invitations/invitations.module"
@@ -41,6 +44,10 @@ import { UsersModule } from "./users/users.module"
     DepartmentsModule,
     JobPostingsModule,
     LocationsModule,
+    // Applicants and Applications
+    ApplicantsModule,
+    ApplicationsModule,
+    DocumentsModule,
     // Team management
     TeamsModule,
     TeamMembersModule,

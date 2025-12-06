@@ -1286,8 +1286,10 @@ export async function sendInvitationEmail(
 ```typescript
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
+
 import { auth } from "@/lib/auth"
-import { locales, defaultLocale } from "./i18n/config"
+
+import { defaultLocale, locales } from "./i18n/config"
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
@@ -1344,9 +1346,11 @@ export const config = {
 ```typescript
 import NextAuth from "next-auth"
 import GoogleProvider from "next-auth/providers/google"
+
 import { PrismaAdapter } from "@auth/prisma-adapter"
-import { prisma } from "@/lib/prisma"
 import type { UserRole, UserStatus } from "@prisma/client"
+
+import { prisma } from "@/lib/prisma"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma),

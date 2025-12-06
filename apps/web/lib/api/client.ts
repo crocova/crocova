@@ -2,10 +2,12 @@ import type {
   AddLocationDto,
   AdminOrganizationDto,
   AdminStatsDto,
+  ApplicationDto,
   AuthLoginResponseDto,
   AuthTokensDto,
   CityDto,
   CountryDto,
+  CreateApplicationDto,
   CreateDepartmentDto,
   CreateInvitationDto,
   CreateJobPostingDto,
@@ -27,7 +29,9 @@ import type {
   OrganizationInvitationWithDetailsDto,
   OrganizationMemberWithUserDto,
   OrganizationRole,
+  PublicApplicationStatusDto,
   PublicJobPostingDto,
+  RequestUploadUrlDto,
   SessionUserResponseDto,
   SuccessResponseDto,
   SwitchOrganizationResponseDto,
@@ -41,6 +45,7 @@ import type {
   UpdateTeamDto,
   UpdateUserDto,
   UploadLogoResponseDto,
+  UploadUrlResponseDto,
   UserDto,
   ValidateInvitationDto,
   ValidateInvitationResponseDto,
@@ -696,6 +701,117 @@ class ApiClient {
 
   async getPublicJobPosting(jobPostingId: string): Promise<PublicJobPostingDto> {
     return this.request<PublicJobPostingDto>(`/public/job-postings/${jobPostingId}`)
+  }
+
+  // ========================================
+  // Public Application endpoints (no auth required)
+  // ========================================
+
+  async submitPublicApplication(data: CreateApplicationDto): Promise<ApplicationDto> {
+    return this.request<ApplicationDto>(`/public/applications`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async getPublicApplicationStatus(email: string): Promise<PublicApplicationStatusDto[]> {
+    return this.request<PublicApplicationStatusDto[]>(
+      `/public/applications/status?email=${encodeURIComponent(email)}`
+    )
+  }
+
+  async withdrawPublicApplication(
+    applicationId: string,
+    reason?: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(`/public/applications/${applicationId}/withdraw`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    })
+  }
+
+  async getPublicDocumentUploadUrl(data: RequestUploadUrlDto): Promise<UploadUrlResponseDto> {
+    return this.request<UploadUrlResponseDto>(`/public/documents/upload-url`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  // ========================================
+  // Resume Download (authenticated, streams through API)
+  // ========================================
+
+  /**
+   * Get the URL for downloading a resume.
+   * This URL streams the file through the API (no expiring S3 URLs).
+   * The download requires authentication via the access token.
+   */
+  getResumeDownloadUrl(organizationId: string, applicationId: string): string {
+    return `${API_BASE_URL}/organizations/${organizationId}/applications/${applicationId}/resume/download`
+  }
+
+  /**
+   * Download a resume file. Returns a Blob that can be used for download.
+   * Uses streaming through the API for full privacy control.
+   */
+  async downloadResume(organizationId: string, applicationId: string): Promise<Blob> {
+    const path = `/organizations/${organizationId}/applications/${applicationId}/resume/download`
+    return this.requestBlob(path)
+  }
+
+  /**
+   * Make a request that returns a Blob (for file downloads).
+   * Includes token refresh handling like the standard request() method.
+   */
+  private async requestBlob(path: string, options: RequestInit = {}): Promise<Blob> {
+    // Ensure tokens are loaded (handles SSR/hydration edge cases)
+    if (!this.accessToken && typeof window !== "undefined") {
+      this.loadTokensFromStorage()
+    }
+
+    const headers: Record<string, string> = {
+      ...((options.headers as Record<string, string>) || {}),
+    }
+
+    if (this.accessToken) {
+      headers["Authorization"] = `Bearer ${this.accessToken}`
+    }
+
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+    })
+
+    // Handle token refresh
+    if (response.status === 401 && this.refreshToken) {
+      const refreshed = await this.refreshTokens()
+      if (refreshed) {
+        // Retry the original request with new token
+        headers["Authorization"] = `Bearer ${this.accessToken}`
+        const retryResponse = await fetch(`${API_BASE_URL}${path}`, {
+          ...options,
+          headers,
+        })
+
+        if (!retryResponse.ok) {
+          const error = await retryResponse.json().catch(() => ({
+            message: retryResponse.statusText,
+          }))
+          throw new Error(error.message || `Download failed: ${retryResponse.statusText}`)
+        }
+
+        return retryResponse.blob()
+      }
+    }
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({
+        message: response.statusText,
+      }))
+      throw new Error(error.message || `Download failed: ${response.statusText}`)
+    }
+
+    return response.blob()
   }
 
   // ========================================

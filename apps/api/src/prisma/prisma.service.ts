@@ -69,6 +69,15 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get jobPostingEvent() {
     return this.prismaClient.jobPostingEvent
   }
+  get applicant() {
+    return this.prismaClient.applicant
+  }
+  get application() {
+    return this.prismaClient.application
+  }
+  get applicationEvent() {
+    return this.prismaClient.applicationEvent
+  }
 
   // Prisma client methods
   get $connect() {

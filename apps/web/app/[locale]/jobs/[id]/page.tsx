@@ -1,13 +1,15 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { notFound, useParams, useRouter } from "next/navigation"
 
 import type { PublicJobPostingDto } from "@crocova/types"
 
 import { ClassicJobPage, ModernJobPage } from "@/components/ui-v3/pages"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
+import { ALLOWED_RESUME_TYPES, MAX_RESUME_SIZE } from "@/types/application"
 import { toCustomFieldFormState, type FixedFieldKey, type JobPageProps } from "@/types/job-posting"
 
 /**
@@ -23,12 +25,17 @@ export default function JobPage() {
   const id = params.id as string
   const urlLocale = params.locale as string
   const t = useTranslations()
+  const notify = useNotification()
 
   const [jobPosting, setJobPosting] = useState<PublicJobPostingDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isRedirecting, setIsRedirecting] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
+  // Track the CV file separately since FormData converts files to strings
+  const cvFileRef = useRef<File | null>(null)
 
   // Fetch job posting data and handle locale redirect
   useEffect(() => {
@@ -56,20 +63,127 @@ export default function JobPage() {
     fetchJobPosting()
   }, [id, urlLocale, router])
 
+  // Track CV file when it changes
+  useEffect(() => {
+    const handleFileChange = (e: Event) => {
+      const input = e.target as HTMLInputElement
+      if (input.name !== "cv") return
+
+      // Keep ref in sync with the field: set to null when cleared
+      cvFileRef.current = input.files?.[0] ?? null
+    }
+
+    // Listen for file input changes
+    document.addEventListener("change", handleFileChange)
+    return () => document.removeEventListener("change", handleFileChange)
+  }, [])
+
+  // Upload CV file to S3 and return the URL
+  const uploadResume = async (file: File): Promise<{ url: string; fileName: string } | null> => {
+    // Validate file type
+    if (!ALLOWED_RESUME_TYPES.includes(file.type as (typeof ALLOWED_RESUME_TYPES)[number])) {
+      throw new Error(t("journeys.application.errors.invalidFileType"))
+    }
+
+    // Validate file size
+    if (file.size > MAX_RESUME_SIZE) {
+      throw new Error(t("journeys.application.errors.fileTooLarge"))
+    }
+
+    // Get presigned upload URL
+    const { uploadUrl, key } = await apiClient.getPublicDocumentUploadUrl({
+      fileName: file.name,
+      contentType: file.type,
+      fileSize: file.size,
+      jobPostingId: id,
+    })
+
+    // Upload file to S3
+    const uploadResponse = await fetch(uploadUrl, {
+      method: "PUT",
+      body: file,
+      headers: {
+        "Content-Type": file.type,
+      },
+    })
+
+    if (!uploadResponse.ok) {
+      throw new Error(t("journeys.application.errors.uploadFailed"))
+    }
+
+    return { url: key, fileName: file.name }
+  }
+
+  // Parse full name into first and last name
+  const parseFullName = (fullName: string): { firstName: string; lastName: string } => {
+    const trimmed = fullName.trim()
+    const parts = trimmed.split(/\s+/)
+    if (parts.length === 1) {
+      return { firstName: parts[0], lastName: "" }
+    }
+    const firstName = parts[0]
+    const lastName = parts.slice(1).join(" ")
+    return { firstName, lastName }
+  }
+
   // Form submission handler
   const handleSubmit = async (data: Record<string, string>) => {
     setIsSubmitting(true)
+    setSubmitError(null)
 
-    // TODO: Replace with real API call to submit application
-    // API endpoint: POST /api/journeys/{id}/applications
-    // Payload: { journeyId: id, ...data }
-    void data // Suppress unused variable warning until API integration
+    try {
+      // Parse applicant info from form data
+      const { firstName, lastName } = parseFullName(data.name || "")
+      const email = data.email || ""
+      const phone = data.phone || undefined
 
-    // Simulate API delay
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+      // Upload CV if provided
+      let resumeUrl: string | undefined
+      let resumeFileName: string | undefined
 
-    setIsSubmitting(false)
-    setIsSubmitted(true)
+      if (cvFileRef.current) {
+        const uploadResult = await uploadResume(cvFileRef.current)
+        if (uploadResult) {
+          resumeUrl = uploadResult.url
+          resumeFileName = uploadResult.fileName
+        }
+      }
+
+      // Build form responses from custom fields (exclude fixed fields)
+      const fixedFieldKeys = ["name", "email", "cv", "phone"]
+      const formResponses: Record<string, unknown> = {}
+      for (const [key, value] of Object.entries(data)) {
+        if (!fixedFieldKeys.includes(key) && value) {
+          formResponses[key] = value
+        }
+      }
+
+      // Submit application
+      await apiClient.submitPublicApplication({
+        jobPostingId: id,
+        applicant: {
+          firstName,
+          lastName,
+          email,
+          phone,
+          gdprConsent: true, // Implicit consent by submitting
+        },
+        formResponses: Object.keys(formResponses).length > 0 ? formResponses : undefined,
+        resumeUrl,
+        resumeFileName,
+        source: "direct", // Direct application from job page
+      })
+
+      setIsSubmitted(true)
+    } catch (error) {
+      console.error("Application submission error:", error)
+      const errorMessage =
+        error instanceof Error ? error.message : t("journeys.application.errors.generic")
+      setSubmitError(errorMessage)
+      notify.error(errorMessage)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   // Loading state (including redirect)
@@ -201,6 +315,52 @@ export default function JobPage() {
     <div className="min-h-screen bg-white">
       {SubmittingOverlay}
       <div className="mx-auto max-w-4xl px-4 py-8">
+        {/* Error alert */}
+        {submitError && (
+          <div
+            className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4"
+            role="alert"
+            aria-live="polite"
+          >
+            <div className="flex items-start gap-3">
+              <svg
+                className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <div>
+                <h3 className="font-medium text-red-800">
+                  {t("journeys.application.errors.title")}
+                </h3>
+                <p className="mt-1 text-sm text-red-700">{submitError}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSubmitError(null)}
+                className="ml-auto flex-shrink-0 rounded-md p-1.5 text-red-600 hover:bg-red-100"
+                aria-label={t("common.close")}
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
         {isModernLayout ? <ModernJobPage {...pageProps} /> : <ClassicJobPage {...pageProps} />}
       </div>
     </div>

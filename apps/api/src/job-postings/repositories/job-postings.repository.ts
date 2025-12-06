@@ -137,9 +137,12 @@ export class JobPostingsRepository {
     )
   }
 
-  async findById(jobPostingId: string): Promise<JobPostingWithDetailsDto | null> {
-    const jobPosting = await this.prisma.jobPosting.findUnique({
-      where: { id: jobPostingId, deletedAt: null },
+  async findById(
+    jobPostingId: string,
+    organizationId: string
+  ): Promise<JobPostingWithDetailsDto | null> {
+    const jobPosting = await this.prisma.jobPosting.findFirst({
+      where: { id: jobPostingId, organizationId, deletedAt: null },
       include: {
         department: { select: { id: true, name: true, description: true } },
         locations: { include: locationInclude },
@@ -247,6 +250,7 @@ export class JobPostingsRepository {
 
   async update(
     jobPostingId: string,
+    organizationId: string,
     data: {
       title?: string
       description?: string
@@ -260,7 +264,7 @@ export class JobPostingsRepository {
       fastTrack?: boolean
       updatedById?: string
     }
-  ): Promise<JobPostingDto> {
+  ): Promise<JobPostingDto | null> {
     const updateInput: Prisma.JobPostingUncheckedUpdateInput = {
       ...data,
       fixedFields: data.fixedFields as Prisma.InputJsonValue,
@@ -268,19 +272,29 @@ export class JobPostingsRepository {
       customFields: data.customFields as Prisma.InputJsonValue,
     }
 
-    const jobPosting = await this.prisma.jobPosting.update({
-      where: { id: jobPostingId },
+    const result = await this.prisma.jobPosting.updateMany({
+      where: { id: jobPostingId, organizationId, deletedAt: null },
       data: updateInput,
     })
 
-    return this.toDto(jobPosting)
+    if (result.count === 0) {
+      return null
+    }
+
+    const jobPosting = await this.prisma.jobPosting.findUnique({
+      where: { id: jobPostingId },
+    })
+
+    return jobPosting ? this.toDto(jobPosting) : null
   }
 
-  async softDelete(jobPostingId: string): Promise<void> {
-    await this.prisma.jobPosting.update({
-      where: { id: jobPostingId },
+  async softDelete(jobPostingId: string, organizationId: string): Promise<boolean> {
+    const result = await this.prisma.jobPosting.updateMany({
+      where: { id: jobPostingId, organizationId, deletedAt: null },
       data: { deletedAt: new Date() },
     })
+
+    return result.count > 0
   }
 
   async addLocation(

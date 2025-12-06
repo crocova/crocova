@@ -30,9 +30,9 @@ export class DepartmentsRepository {
     )
   }
 
-  async findById(departmentId: string): Promise<DepartmentDto | null> {
-    const department = await this.prisma.department.findUnique({
-      where: { id: departmentId, deletedAt: null },
+  async findById(departmentId: string, organizationId: string): Promise<DepartmentDto | null> {
+    const department = await this.prisma.department.findFirst({
+      where: { id: departmentId, organizationId, deletedAt: null },
     })
 
     return department ? this.toDto(department) : null
@@ -97,20 +97,34 @@ export class DepartmentsRepository {
     return { count: result.count }
   }
 
-  async update(departmentId: string, data: Prisma.DepartmentUpdateInput): Promise<DepartmentDto> {
-    const department = await this.prisma.department.update({
-      where: { id: departmentId },
+  async update(
+    departmentId: string,
+    organizationId: string,
+    data: Prisma.DepartmentUpdateInput
+  ): Promise<DepartmentDto | null> {
+    const result = await this.prisma.department.updateMany({
+      where: { id: departmentId, organizationId, deletedAt: null },
       data,
     })
 
-    return this.toDto(department)
+    if (result.count === 0) {
+      return null
+    }
+
+    const department = await this.prisma.department.findUnique({
+      where: { id: departmentId },
+    })
+
+    return department ? this.toDto(department) : null
   }
 
-  async softDelete(departmentId: string): Promise<void> {
-    await this.prisma.department.update({
-      where: { id: departmentId },
+  async softDelete(departmentId: string, organizationId: string): Promise<boolean> {
+    const result = await this.prisma.department.updateMany({
+      where: { id: departmentId, organizationId, deletedAt: null },
       data: { deletedAt: new Date() },
     })
+
+    return result.count > 0
   }
 
   async getOrganizationId(departmentId: string): Promise<string | null> {

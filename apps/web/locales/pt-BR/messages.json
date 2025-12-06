@@ -500,7 +500,7 @@
       "priorityReview": "Revisão Prioritária",
       "humanReachOut": "Analisaremos seu perfil e entraremos em contato em até 2h se houver match",
       "uploadCV": "Envie seu currículo",
-      "cvFormats": "PDF, DOC ou DOCX (máx 5MB)",
+      "cvFormats": "PDF, DOC ou DOCX (máx 10MB)",
       "overview": "Visão Geral",
       "application": "Candidatura",
       "department": "Departamento",
@@ -513,7 +513,16 @@
     "application": {
       "submitted": "Candidatura Enviada!",
       "thankYou": "Obrigado por se candidatar a {jobTitle}. Revisaremos sua candidatura e entraremos em contato em breve.",
-      "submitting": "Enviando sua candidatura..."
+      "submitting": "Enviando sua candidatura...",
+      "errors": {
+        "title": "Erro no Envio",
+        "generic": "Algo deu errado. Por favor, tente novamente.",
+        "invalidFileType": "Tipo de arquivo inválido. Por favor, envie um arquivo PDF, DOC ou DOCX.",
+        "fileTooLarge": "O arquivo é muito grande. O tamanho máximo é 10MB.",
+        "uploadFailed": "Falha ao enviar seu currículo. Por favor, tente novamente.",
+        "alreadyApplied": "Você já se candidatou a esta vaga.",
+        "positionClosed": "Esta vaga não está mais aceitando candidaturas."
+      }
     },
     "notFound": {
       "title": "Jornada Não Encontrada",
@@ -718,7 +727,7 @@
       "priorityReview": "Revisão Prioritária",
       "humanReachOut": "Analisaremos seu perfil e entraremos em contato em até 2h se houver match",
       "uploadCV": "Envie seu currículo",
-      "cvFormats": "PDF, DOC ou DOCX (máx 5MB)",
+      "cvFormats": "PDF, DOC ou DOCX (máx 10MB)",
       "overview": "Visão Geral",
       "application": "Candidatura",
       "department": "Departamento",
