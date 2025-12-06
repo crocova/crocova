@@ -138,16 +138,21 @@ Replace NextAuth hooks with custom auth hooks:
 ```tsx
 // Before
 import { useSession } from "next-auth/react"
-const { data: session, status } = useSession()
 
 // After
 import { useAuth } from "@/contexts/auth"
+
+const { data: session, status } = useSession()
+
 const { user, isLoading } = useAuth()
 ```
 
 ### 4. Update Protected Pages
 
 ```tsx
+// After
+import { ProtectedRoute } from "@/contexts/auth"
+
 // Before
 export default function ProtectedPage() {
   const { data: session } = useSession({
@@ -158,9 +163,6 @@ export default function ProtectedPage() {
   })
   // ...
 }
-
-// After
-import { ProtectedRoute } from "@/contexts/auth"
 
 export default function ProtectedPage() {
   return <ProtectedRoute>{/* Your protected content */}</ProtectedRoute>
