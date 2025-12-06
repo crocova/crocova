@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.5.0 (2025-12-06)
+
+* Merge pull request #5 from Franciscuo/feature/add-org-countr-lenguage ([c3e3848](https://github.com/Franciscuo/crocova/commit/c3e3848)), closes [#5](https://github.com/Franciscuo/crocova/issues/5)
+* feat: add country and default locale fields to organization creation and update ([4abeb7b](https://github.com/Franciscuo/crocova/commit/4abeb7b))
+* feat: enforce country_id as required and update locale handling in organization models ([4127715](https://github.com/Franciscuo/crocova/commit/4127715))
+* feat: implement upsert for test country fixtures to handle race conditions ([766fc90](https://github.com/Franciscuo/crocova/commit/766fc90))
+
 ## 2.4.0 (2025-12-05)
 
 * Merge pull request #4 from Franciscuo/feature/org-logo ([11b7dba](https://github.com/Franciscuo/crocova/commit/11b7dba)), closes [#4](https://github.com/Franciscuo/crocova/issues/4)
