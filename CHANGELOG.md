@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.7.0 (2025-12-07)
+
+* Merge pull request #7 from Franciscuo/fix/add-new-eslint-rules ([1bfd334](https://github.com/Franciscuo/crocova/commit/1bfd334)), closes [#7](https://github.com/Franciscuo/crocova/issues/7)
+* feat: implement soft delete mechanism and enforce timestamp fields across models ([daae02f](https://github.com/Franciscuo/crocova/commit/daae02f))
+* feat: update AWS S3 configuration and enhance job postings e2e test to filter deleted locations ([1244515](https://github.com/Franciscuo/crocova/commit/1244515))
+
 ## 2.6.0 (2025-12-06)
 
 * Merge pull request #6 from Franciscuo/feature/add-application-applicants ([5137f0d](https://github.com/Franciscuo/crocova/commit/5137f0d)), closes [#6](https://github.com/Franciscuo/crocova/issues/6)
