@@ -1,12 +1,14 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3"
 import { notFound, useParams, useRouter } from "next/navigation"
 
 import { motion } from "framer-motion"
 
 import type { PublicJobPostingDto } from "@crocova/types"
 
+import { RecaptchaProvider } from "@/components/providers/recaptcha-provider"
 import { ClassicJobPage, ModernJobPage } from "@/components/ui-v3/pages"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
@@ -22,12 +24,21 @@ import { toCustomFieldFormState, type FixedFieldKey, type JobPageProps } from "@
  * functional form submission.
  */
 export default function JobPage() {
+  return (
+    <RecaptchaProvider>
+      <JobPageContent />
+    </RecaptchaProvider>
+  )
+}
+
+function JobPageContent() {
   const params = useParams()
   const router = useRouter()
   const id = params.id as string
   const urlLocale = params.locale as string
   const t = useTranslations()
   const notify = useNotification()
+  const { executeRecaptcha } = useGoogleReCaptcha()
 
   const [jobPosting, setJobPosting] = useState<PublicJobPostingDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -125,6 +136,17 @@ export default function JobPage() {
     setSubmitError(null)
 
     try {
+      // Get reCAPTCHA token if available
+      let recaptchaToken: string | undefined
+      if (executeRecaptcha) {
+        try {
+          recaptchaToken = await executeRecaptcha("submit_application")
+        } catch (recaptchaError) {
+          console.warn("reCAPTCHA token generation failed:", recaptchaError)
+          // Continue without token - server will decide if it's required
+        }
+      }
+
       // Parse applicant info from form data
       const { firstName, lastName } = parseFullName(data.name || "")
       const email = data.email || ""
@@ -165,6 +187,7 @@ export default function JobPage() {
         resumeUrl,
         resumeFileName,
         source: "direct", // Direct application from job page
+        recaptchaToken,
       })
 
       setIsSubmitted(true)

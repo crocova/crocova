@@ -2,8 +2,10 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from "@nestjs/common"
+import { ConfigService } from "@nestjs/config"
 import { ApplicationStatus } from "@prisma/client"
 
 import { ApplicantsRepository } from "../../applicants/repositories/applicants.repository"
@@ -21,14 +23,77 @@ import { ApplicationEventsService } from "./application-events.service"
 
 @Injectable()
 export class ApplicationsService {
+  private readonly logger = new Logger(ApplicationsService.name)
+  private readonly recaptchaSecretKey: string | undefined
+  private readonly recaptchaScoreThreshold: number = 0.5
+
   constructor(
     private applicationsRepository: ApplicationsRepository,
     private applicantsRepository: ApplicantsRepository,
     private jobPostingsService: JobPostingsService,
-    private eventsService: ApplicationEventsService
-  ) {}
+    private eventsService: ApplicationEventsService,
+    private configService: ConfigService
+  ) {
+    this.recaptchaSecretKey = this.configService.get<string>("RECAPTCHA_SECRET_KEY")
+  }
+
+  /**
+   * Verify reCAPTCHA token with Google's API
+   * Returns true if verification passes, false otherwise
+   */
+  private async verifyRecaptchaToken(token: string): Promise<boolean> {
+    if (!this.recaptchaSecretKey) {
+      this.logger.warn("RECAPTCHA_SECRET_KEY not configured, skipping verification")
+      return true // Skip verification if not configured
+    }
+
+    try {
+      const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          secret: this.recaptchaSecretKey,
+          response: token,
+        }),
+      })
+
+      const result = await response.json()
+
+      if (!result.success) {
+        this.logger.warn("reCAPTCHA verification failed", { errorCodes: result["error-codes"] })
+        return false
+      }
+
+      // Check score for reCAPTCHA v3
+      if (result.score !== undefined && result.score < this.recaptchaScoreThreshold) {
+        this.logger.warn("reCAPTCHA score below threshold", {
+          score: result.score,
+          threshold: this.recaptchaScoreThreshold,
+        })
+        return false
+      }
+
+      this.logger.debug("reCAPTCHA verification passed", { score: result.score })
+      return true
+    } catch (error) {
+      this.logger.error("reCAPTCHA verification error", { error })
+      // Don't block submissions on verification errors
+      return true
+    }
+  }
 
   async create(data: CreateApplicationDto): Promise<ApplicationDto> {
+    // Verify reCAPTCHA token if provided
+    if (data.recaptchaToken) {
+      const isValid = await this.verifyRecaptchaToken(data.recaptchaToken)
+      if (!isValid) {
+        throw new BadRequestException("reCAPTCHA verification failed. Please try again.")
+      }
+    } else if (this.recaptchaSecretKey) {
+      // If reCAPTCHA is configured but no token provided, log warning but allow submission
+      this.logger.warn("No reCAPTCHA token provided for application submission")
+    }
+
     // Get job posting to verify it exists and is published
     const jobPosting = await this.jobPostingsService.findPublicById(data.jobPostingId)
 

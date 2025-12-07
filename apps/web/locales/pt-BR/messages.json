@@ -38,6 +38,16 @@
     "clearSelection": "Limpar seleção",
     "searching": "Buscando..."
   },
+  "phoneInput": {
+    "searchCountries": "Buscar países...",
+    "noCountriesFound": "Nenhum país encontrado"
+  },
+  "jobPageFooter": {
+    "poweredBy": "Desenvolvido por",
+    "privacyPolicy": "Política de Privacidade",
+    "termsOfService": "Termos de Serviço",
+    "recaptchaNotice": "Este site é protegido pelo reCAPTCHA e a {privacyPolicy} e os {termsOfService} do Google se aplicam."
+  },
   "modal": {
     "close": "Fechar modal"
   },

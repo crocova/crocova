@@ -2,15 +2,20 @@
 
 import { useState } from "react"
 
+import { AnimatePresence, motion } from "framer-motion"
+import type { E164Number } from "libphonenumber-js"
+
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { CustomFieldFormState, FixedFieldKey, JobPageProps } from "@/types/job-posting"
 
 import { Button } from "../atoms/button"
+import { PhoneInput } from "../atoms/external/phone-input"
 import { Heading } from "../atoms/heading"
 import { Image } from "../atoms/image"
 import { Label } from "../atoms/label"
 import { CVUploadField } from "../molecules/cv-upload-field"
+import { JobPageFooter } from "../organisms/external/job-page-footer"
 
 /**
  * ModernJobPage - Two-column layout with tabs (Ashby-inspired)
@@ -65,96 +70,119 @@ export function ModernJobPage({
     onSubmit(data)
   }
 
+  const showFooter = mode === "live"
+
   return (
-    <div className="min-h-full bg-white">
-      {/* Company Logo - Centered */}
-      <div className="flex justify-center pt-6 pb-4">
-        {organizationLogo ? (
-          <div className="relative h-20 w-20">
-            <Image
-              src={organizationLogo}
-              alt={organizationName || t("common.organization")}
-              fill
-              className="object-contain"
-              sizes="80px"
-            />
-          </div>
-        ) : (
-          <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-purple-100">
-            <span className="text-3xl font-bold text-purple-600">
-              {organizationName?.[0]?.toUpperCase() || "C"}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Job Title - Centered */}
-      <div className="px-6 pb-6 text-center">
-        <Heading level={1} size="2xl" className="text-gray-900">
-          {title || <span className="text-gray-300">{t("journeys.preview.jobTitle")}</span>}
-        </Heading>
-      </div>
-
-      {/* Two-column layout */}
-      <div className="mx-auto flex max-w-4xl px-6 pb-8">
-        {/* Left Sidebar - Job Metadata */}
-        <div className="w-48 flex-shrink-0 border-r border-gray-100 pr-6">
-          <div className="divide-y divide-gray-100">
-            {locationDisplay && (
-              <div className="py-4 first:pt-0">
-                <MetadataItem label={t("journeys.preview.location")} value={locationDisplay} />
-              </div>
-            )}
-            {hasRemoteLocation && (
-              <div className="py-4 first:pt-0">
-                <MetadataItem
-                  label={t("journeys.preview.locationType")}
-                  value={t("common.remote")}
-                />
-              </div>
-            )}
-            {departmentName && (
-              <div className="py-4 first:pt-0">
-                <MetadataItem label={t("journeys.preview.department")} value={departmentName} />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Right Content - Tabs */}
-        <div className="flex-1 pl-8">
-          {/* Tab Navigation */}
-          <div className="mb-6 flex gap-6 border-b border-gray-200">
-            <TabButton active={activeTab === "overview"} onClick={() => setActiveTab("overview")}>
-              {t("journeys.preview.overview")}
-            </TabButton>
-            <TabButton
-              active={activeTab === "application"}
-              onClick={() => setActiveTab("application")}
-            >
-              {t("journeys.preview.application")}
-            </TabButton>
-          </div>
-
-          {/* Tab Content */}
-          {activeTab === "overview" ? (
-            <OverviewTab
-              description={description}
-              fastTrack={fastTrack}
-              onApplyClick={() => setActiveTab("application")}
-            />
+    <div className="font-secondary flex min-h-full flex-col bg-white">
+      <div className="flex-1">
+        {/* Company Logo - Centered */}
+        <div className="flex justify-center pt-6 pb-4">
+          {organizationLogo ? (
+            <div className="relative h-20 w-20">
+              <Image
+                src={organizationLogo}
+                alt={organizationName || t("common.organization")}
+                fill
+                className="object-contain"
+                sizes="80px"
+              />
+            </div>
           ) : (
-            <ApplicationTab
-              fixedFields={fixedFields}
-              fixedFieldsOrder={fixedFieldsOrder}
-              customFields={customFields}
-              isPreview={isPreview}
-              onSubmit={handleSubmit}
-              onFileSelect={onFileSelect}
-            />
+            <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-purple-100">
+              <span className="text-3xl font-bold text-purple-600">
+                {organizationName?.[0]?.toUpperCase() || "C"}
+              </span>
+            </div>
           )}
         </div>
+
+        {/* Job Title - Centered */}
+        <div className="px-6 pb-6 text-center">
+          <Heading level={1} size="2xl" className="text-gray-900">
+            {title || <span className="text-gray-300">{t("journeys.preview.jobTitle")}</span>}
+          </Heading>
+        </div>
+
+        {/* Two-column layout */}
+        <div className="mx-auto flex max-w-4xl px-6 pb-8">
+          {/* Left Sidebar - Job Metadata */}
+          <div className="w-48 flex-shrink-0 border-r border-gray-100 pr-6">
+            <div className="divide-y divide-gray-100">
+              {locationDisplay && (
+                <div className="py-4 first:pt-0">
+                  <MetadataItem label={t("journeys.preview.location")} value={locationDisplay} />
+                </div>
+              )}
+              {hasRemoteLocation && (
+                <div className="py-4 first:pt-0">
+                  <MetadataItem
+                    label={t("journeys.preview.locationType")}
+                    value={t("common.remote")}
+                  />
+                </div>
+              )}
+              {departmentName && (
+                <div className="py-4 first:pt-0">
+                  <MetadataItem label={t("journeys.preview.department")} value={departmentName} />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right Content - Tabs */}
+          <div className="flex-1 pl-8">
+            {/* Tab Navigation */}
+            <div className="mb-6 flex gap-6 border-b border-gray-200">
+              <TabButton active={activeTab === "overview"} onClick={() => setActiveTab("overview")}>
+                {t("journeys.preview.overview")}
+              </TabButton>
+              <TabButton
+                active={activeTab === "application"}
+                onClick={() => setActiveTab("application")}
+              >
+                {t("journeys.preview.application")}
+              </TabButton>
+            </div>
+
+            {/* Tab Content */}
+            <AnimatePresence mode="wait">
+              {activeTab === "overview" ? (
+                <motion.div
+                  key="overview"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2, ease: "easeInOut" }}
+                >
+                  <OverviewTab
+                    description={description}
+                    fastTrack={fastTrack}
+                    onApplyClick={() => setActiveTab("application")}
+                  />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="application"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2, ease: "easeInOut" }}
+                >
+                  <ApplicationTab
+                    fixedFields={fixedFields}
+                    fixedFieldsOrder={fixedFieldsOrder}
+                    customFields={customFields}
+                    isPreview={isPreview}
+                    onSubmit={handleSubmit}
+                    onFileSelect={onFileSelect}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
+      {showFooter && <JobPageFooter />}
     </div>
   )
 }
@@ -305,6 +333,7 @@ function ApplicationTab({
   onFileSelect,
 }: ApplicationTabProps) {
   const t = useTranslations()
+  const [phoneValue, setPhoneValue] = useState<E164Number | undefined>()
 
   const fieldLabels: Record<FixedFieldKey, string> = {
     name: t("journeys.preview.fields.name"),
@@ -333,6 +362,21 @@ function ApplicationTab({
             disabled={isPreview}
             onFileSelect={onFileSelect}
           />
+        ) : field.key === "phone" ? (
+          <div key={field.key}>
+            <Label htmlFor={field.key} className="mb-2 block text-sm font-medium text-gray-700">
+              {field.label}
+              {field.required && <span className="ml-0.5 text-red-500">*</span>}
+            </Label>
+            <PhoneInput
+              name={field.key}
+              value={phoneValue}
+              onChange={setPhoneValue}
+              placeholder={getPlaceholder(field.key)}
+              required={field.required}
+              disabled={isPreview}
+            />
+          </div>
         ) : (
           <FormField
             key={field.key}

@@ -96,4 +96,9 @@ export class CreateApplicationDto {
   @IsOptional()
   @IsString()
   referralSource?: string
+
+  @ApiPropertyOptional({ description: "reCAPTCHA token for spam protection" })
+  @IsOptional()
+  @IsString()
+  recaptchaToken?: string
 }

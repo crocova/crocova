@@ -1,14 +1,20 @@
 "use client"
 
+import { useState } from "react"
+
+import type { E164Number } from "libphonenumber-js"
+
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { CustomFieldFormState, FixedFieldKey, JobPageProps } from "@/types/job-posting"
 
 import { Button } from "../atoms/button"
+import { PhoneInput } from "../atoms/external/phone-input"
 import { Heading } from "../atoms/heading"
 import { Image } from "../atoms/image"
 import { Label } from "../atoms/label"
 import { CVUploadField } from "../molecules/cv-upload-field"
+import { JobPageFooter } from "../organisms/external/job-page-footer"
 
 /**
  * ClassicJobPage - Single-column centered layout for job postings
@@ -33,6 +39,7 @@ export function ClassicJobPage({
   onFileSelect,
 }: JobPageProps) {
   const isPreview = mode === "preview"
+  const showFooter = mode === "live"
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -47,46 +54,51 @@ export function ClassicJobPage({
   }
 
   return (
-    <div className="min-h-full bg-white">
-      <div className="mx-auto max-w-2xl">
-        {/* Job Header - syncs with basic-info form section */}
-        <div data-section="basic-info">
-          <JobHeader
-            title={title}
-            departmentName={departmentName}
-            locations={locations}
-            organizationName={organizationName}
-            organizationLogo={organizationLogo}
-          />
-        </div>
+    <div className="font-secondary flex min-h-full flex-col bg-white">
+      <div className="flex-1">
+        <div className="mx-auto max-w-2xl">
+          {/* Job Header - syncs with basic-info form section */}
+          <div data-section="basic-info">
+            <JobHeader
+              title={title}
+              departmentName={departmentName}
+              locations={locations}
+              organizationName={organizationName}
+              organizationLogo={organizationLogo}
+            />
+          </div>
 
-        {/* Job Description - syncs with description form section */}
-        <div data-section="description">
-          {description && description !== "<p></p>" && <JobDescription description={description} />}
-        </div>
+          {/* Job Description - syncs with description form section */}
+          <div data-section="description">
+            {description && description !== "<p></p>" && (
+              <JobDescription description={description} />
+            )}
+          </div>
 
-        {/* Fast Track Badge - syncs with fast-track form section */}
-        {/* Always render wrapper for sync scroll, content is conditional */}
-        <div data-section="fast-track">
-          {fastTrack && (
-            <div className="px-6 pb-4">
-              <FastTrackBadge />
-            </div>
-          )}
-        </div>
+          {/* Fast Track Badge - syncs with fast-track form section */}
+          {/* Always render wrapper for sync scroll, content is conditional */}
+          <div data-section="fast-track">
+            {fastTrack && (
+              <div className="px-6 pb-4">
+                <FastTrackBadge />
+              </div>
+            )}
+          </div>
 
-        {/* Application Form - syncs with custom-fields form section */}
-        <div data-section="custom-fields">
-          <ApplicationForm
-            fixedFields={fixedFields}
-            fixedFieldsOrder={fixedFieldsOrder}
-            customFields={customFields}
-            isPreview={isPreview}
-            onSubmit={handleSubmit}
-            onFileSelect={onFileSelect}
-          />
+          {/* Application Form - syncs with custom-fields form section */}
+          <div data-section="custom-fields">
+            <ApplicationForm
+              fixedFields={fixedFields}
+              fixedFieldsOrder={fixedFieldsOrder}
+              customFields={customFields}
+              isPreview={isPreview}
+              onSubmit={handleSubmit}
+              onFileSelect={onFileSelect}
+            />
+          </div>
         </div>
       </div>
+      {showFooter && <JobPageFooter />}
     </div>
   )
 }
@@ -268,6 +280,7 @@ function ApplicationForm({
   onFileSelect,
 }: ApplicationFormProps) {
   const t = useTranslations()
+  const [phoneValue, setPhoneValue] = useState<E164Number | undefined>()
 
   const fieldLabels: Record<FixedFieldKey, string> = {
     name: t("journeys.preview.fields.name"),
@@ -309,6 +322,22 @@ function ApplicationForm({
               disabled={isPreview}
               onFileSelect={onFileSelect}
             />
+          ) : field.key === "phone" ? (
+            <div key={field.key}>
+              <Label htmlFor={field.key} className="mb-1.5 block text-sm font-medium text-gray-700">
+                {field.label}
+                {field.required && <span className="ml-0.5 text-red-500">*</span>}
+              </Label>
+              <PhoneInput
+                name={field.key}
+                value={phoneValue}
+                onChange={setPhoneValue}
+                placeholder={getPlaceholder(field.key)}
+                required={field.required}
+                disabled={isPreview}
+                className="[&_.PhoneInput]:h-10 [&_.PhoneInput]:rounded-lg [&_.PhoneInput]:border-gray-200 [&_.PhoneInput]:bg-gray-50/50"
+              />
+            </div>
           ) : (
             <FormField
               key={field.key}
