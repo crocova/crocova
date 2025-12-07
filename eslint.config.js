@@ -135,6 +135,7 @@ module.exports = [
       "crocova/prisma/model-pascal-case-with-map": "error",
       "crocova/prisma/field-camel-case-with-map": "error",
       "crocova/prisma/consistent-timestamps": "warn",
+      "crocova/prisma/require-timestamp-fields": "error",
     },
   },
 
@@ -179,6 +180,7 @@ module.exports = [
       "crocova/no-prisma-in-services": "error",
       "crocova/no-prisma-in-controllers": "error",
       "crocova/no-repositories-in-controllers": "error",
+      "crocova/no-hard-deletes": "error",
     },
   },
 

@@ -815,7 +815,7 @@ describe("Job Postings (e2e)", () => {
       // Verify removed
       const updatedJobPosting = await prisma.jobPosting.findUnique({
         where: { id: jobPosting.id },
-        include: { locations: true },
+        include: { locations: { where: { deletedAt: null } } },
       })
       expect(updatedJobPosting!.locations).toHaveLength(1)
     })

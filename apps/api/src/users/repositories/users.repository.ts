@@ -87,8 +87,9 @@ export class UsersRepository {
   }
 
   async delete(id: string): Promise<UserDto> {
-    const user = await this.prisma.user.delete({
+    const user = await this.prisma.user.update({
       where: { id },
+      data: { deletedAt: new Date() },
     })
 
     return this.toDto(user)

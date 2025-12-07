@@ -316,8 +316,9 @@ export class JobPostingsRepository {
   }
 
   async removeLocation(locationId: string): Promise<void> {
-    await this.prisma.jobPostingLocation.delete({
+    await this.prisma.jobPostingLocation.update({
       where: { id: locationId },
+      data: { deletedAt: new Date() },
     })
   }
 
@@ -325,9 +326,10 @@ export class JobPostingsRepository {
     jobPostingId: string,
     locations: { cityId?: number; countryId: number; isRemote?: boolean }[]
   ): Promise<void> {
-    // Delete all existing locations
-    await this.prisma.jobPostingLocation.deleteMany({
-      where: { jobPostingId },
+    // Soft delete all existing locations
+    await this.prisma.jobPostingLocation.updateMany({
+      where: { jobPostingId, deletedAt: null },
+      data: { deletedAt: new Date() },
     })
 
     // Create new locations

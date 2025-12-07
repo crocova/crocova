@@ -147,13 +147,15 @@ export class InvitationsRepository {
   }
 
   async deleteExpired(): Promise<number> {
-    const result = await this.prisma.invitation.deleteMany({
+    const result = await this.prisma.invitation.updateMany({
       where: {
         status: InvitationStatus.PENDING,
         expiresAt: {
           lt: new Date(),
         },
+        deletedAt: null,
       },
+      data: { deletedAt: new Date() },
     })
 
     return result.count

@@ -115,6 +115,15 @@ export class DocumentsController {
       `attachment; filename="${encodeURIComponent(fileData.fileName)}"`
     )
 
+    // Handle stream errors
+    fileData.stream.on("error", () => {
+      if (!res.headersSent) {
+        res.status(500).json({ message: "Error streaming file" })
+      } else {
+        res.end()
+      }
+    })
+
     // Pipe the S3 stream to the response
     fileData.stream.pipe(res)
   }
