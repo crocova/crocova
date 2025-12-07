@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.8.0 (2025-12-07)
+
+* Merge pull request #8 from Franciscuo/fix/cv-upload ([41eed89](https://github.com/Franciscuo/crocova/commit/41eed89)), closes [#8](https://github.com/Franciscuo/crocova/issues/8)
+* feat: enhance application process with CV upload functionality ([b8f93e6](https://github.com/Franciscuo/crocova/commit/b8f93e6))
+
 ## 2.7.0 (2025-12-07)
 
 * Merge pull request #7 from Franciscuo/fix/add-new-eslint-rules ([1bfd334](https://github.com/Franciscuo/crocova/commit/1bfd334)), closes [#7](https://github.com/Franciscuo/crocova/issues/7)
