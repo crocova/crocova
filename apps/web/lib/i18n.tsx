@@ -30,6 +30,13 @@ export function I18nProvider({ children, locale }: { children: React.ReactNode; 
   )
 }
 
+export type { Locale }
+
+export function useLocale(): Locale {
+  const context = useContext(I18nContext)
+  return context?.locale ?? "en"
+}
+
 export function useTranslations() {
   const context = useContext(I18nContext)
 

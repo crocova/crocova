@@ -102,6 +102,7 @@ jobs:
             NEXT_PUBLIC_GIT_COMMIT=${{ github.sha }}
             NEXT_PUBLIC_APP_VERSION=${{ steps.get_tag.outputs.version }}
             NEXT_PUBLIC_BUILD_TIME=${{ github.event.head_commit.timestamp }}
+            NEXT_PUBLIC_RECAPTCHA_SITE_KEY=${{ vars.NEXT_PUBLIC_RECAPTCHA_SITE_KEY }}
           tags: |
             ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
             ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.VERSION_TAG }}
