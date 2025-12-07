@@ -136,6 +136,18 @@ export class EnvironmentVariables {
   @Min(60)
   @Max(604800) // Max 7 days
   AWS_PRESIGNED_URL_EXPIRATION?: number
+
+  // reCAPTCHA Configuration
+  @IsOptional()
+  @IsString()
+  RECAPTCHA_SECRET_KEY?: string
+
+  @IsOptional()
+  @Transform(({ value }) => parseFloat(value))
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  RECAPTCHA_SCORE_THRESHOLD?: number
 }
 
 export function validate(config: Record<string, unknown>) {

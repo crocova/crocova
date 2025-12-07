@@ -25,7 +25,7 @@ import { ApplicationEventsService } from "./application-events.service"
 export class ApplicationsService {
   private readonly logger = new Logger(ApplicationsService.name)
   private readonly recaptchaSecretKey: string | undefined
-  private readonly recaptchaScoreThreshold: number = 0.5
+  private readonly recaptchaScoreThreshold: number
 
   constructor(
     private applicationsRepository: ApplicationsRepository,
@@ -35,6 +35,8 @@ export class ApplicationsService {
     private configService: ConfigService
   ) {
     this.recaptchaSecretKey = this.configService.get<string>("RECAPTCHA_SECRET_KEY")
+    this.recaptchaScoreThreshold =
+      this.configService.get<number>("RECAPTCHA_SCORE_THRESHOLD") ?? 0.5
   }
 
   /**
@@ -48,6 +50,9 @@ export class ApplicationsService {
     }
 
     try {
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 5000) // 5 second timeout
+
       const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -55,7 +60,10 @@ export class ApplicationsService {
           secret: this.recaptchaSecretKey,
           response: token,
         }),
+        signal: controller.signal,
       })
+
+      clearTimeout(timeoutId)
 
       const result = await response.json()
 
@@ -75,9 +83,11 @@ export class ApplicationsService {
 
       this.logger.debug("reCAPTCHA verification passed", { score: result.score })
       return true
-    } catch (error) {
+    } catch (error: unknown) {
       this.logger.error("reCAPTCHA verification error", { error })
-      // Don't block submissions on verification errors
+      // Fail-open strategy: don't block legitimate users if Google API is down or times out
+      // Trade-off: allows potential spam during API outages
+      // Alternative: fail-closed (return false) blocks all submissions during outages
       return true
     }
   }
@@ -90,8 +100,9 @@ export class ApplicationsService {
         throw new BadRequestException("reCAPTCHA verification failed. Please try again.")
       }
     } else if (this.recaptchaSecretKey) {
-      // If reCAPTCHA is configured but no token provided, log warning but allow submission
-      this.logger.warn("No reCAPTCHA token provided for application submission")
+      // Strict mode: require token when reCAPTCHA is configured
+      this.logger.warn("No reCAPTCHA token provided for application submission - rejecting")
+      throw new BadRequestException("Security verification required. Please refresh and try again.")
     }
 
     // Get job posting to verify it exists and is published
