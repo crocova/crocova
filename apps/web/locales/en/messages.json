@@ -522,7 +522,13 @@
         "uploadFailed": "Failed to upload your resume. Please try again.",
         "alreadyApplied": "You have already applied to this position.",
         "positionClosed": "This position is no longer accepting applications."
-      }
+      },
+      "removeFile": "Remove file",
+      "fileSelected": "File selected",
+      "dragDropCV": "Drop your CV here or click to browse",
+      "backToJob": "Back to job posting",
+      "alreadyApplied": "Already Applied",
+      "alreadyAppliedMessage": "You've already applied to {jobTitle}. We have your application on file."
     },
     "notFound": {
       "title": "Journey Not Found",

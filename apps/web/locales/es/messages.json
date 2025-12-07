@@ -533,7 +533,13 @@
         "uploadFailed": "Error al subir tu currículum. Por favor, inténtalo de nuevo.",
         "alreadyApplied": "Ya has aplicado a esta posición.",
         "positionClosed": "Esta posición ya no acepta solicitudes."
-      }
+      },
+      "removeFile": "Eliminar archivo",
+      "fileSelected": "Archivo seleccionado",
+      "dragDropCV": "Arrastra tu CV aquí o haz clic para buscar",
+      "backToJob": "Volver a la oferta",
+      "alreadyApplied": "Ya aplicaste",
+      "alreadyAppliedMessage": "Ya has aplicado a {jobTitle}. Tu solicitud está registrada."
     },
     "notFound": {
       "title": "Proceso No Encontrado",
