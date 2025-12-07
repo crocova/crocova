@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.9.0 (2025-12-07)
+
+* Merge pull request #9 from Franciscuo/feature/improve-job-description ([a358a7f](https://github.com/Franciscuo/crocova/commit/a358a7f)), closes [#9](https://github.com/Franciscuo/crocova/issues/9)
+* feat: add reCAPTCHA provider and phone input components ([03a0664](https://github.com/Franciscuo/crocova/commit/03a0664))
+* feat: integrate reCAPTCHA v3 for spam protection on job applications ([dac5b71](https://github.com/Franciscuo/crocova/commit/dac5b71))
+
 ## 2.8.0 (2025-12-07)
 
 * Merge pull request #8 from Franciscuo/fix/cv-upload ([41eed89](https://github.com/Franciscuo/crocova/commit/41eed89)), closes [#8](https://github.com/Franciscuo/crocova/issues/8)
