@@ -522,7 +522,13 @@
         "uploadFailed": "Falha ao enviar seu currículo. Por favor, tente novamente.",
         "alreadyApplied": "Você já se candidatou a esta vaga.",
         "positionClosed": "Esta vaga não está mais aceitando candidaturas."
-      }
+      },
+      "removeFile": "Remover arquivo",
+      "fileSelected": "Arquivo selecionado",
+      "dragDropCV": "Arraste seu currículo aqui ou clique para buscar",
+      "backToJob": "Voltar para a vaga",
+      "alreadyApplied": "Já aplicado",
+      "alreadyAppliedMessage": "Você já se candidatou a {jobTitle}. Sua candidatura está registrada."
     },
     "notFound": {
       "title": "Jornada Não Encontrada",

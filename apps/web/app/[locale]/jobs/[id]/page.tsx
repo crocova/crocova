@@ -1,7 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { notFound, useParams, useRouter } from "next/navigation"
+
+import { motion } from "framer-motion"
 
 import type { PublicJobPostingDto } from "@crocova/types"
 
@@ -32,10 +34,16 @@ export default function JobPage() {
   const [isRedirecting, setIsRedirecting] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isAlreadyApplied, setIsAlreadyApplied] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  // Track the CV file separately since FormData converts files to strings
-  const cvFileRef = useRef<File | null>(null)
+  // Track the CV file using state (updated via callback from CVUploadField)
+  const [cvFile, setCvFile] = useState<File | null>(null)
+
+  // Callback for when CV file is selected/changed in the upload field
+  const handleFileSelect = useCallback((file: File | null) => {
+    setCvFile(file)
+  }, [])
 
   // Fetch job posting data and handle locale redirect
   useEffect(() => {
@@ -62,21 +70,6 @@ export default function JobPage() {
 
     fetchJobPosting()
   }, [id, urlLocale, router])
-
-  // Track CV file when it changes
-  useEffect(() => {
-    const handleFileChange = (e: Event) => {
-      const input = e.target as HTMLInputElement
-      if (input.name !== "cv") return
-
-      // Keep ref in sync with the field: set to null when cleared
-      cvFileRef.current = input.files?.[0] ?? null
-    }
-
-    // Listen for file input changes
-    document.addEventListener("change", handleFileChange)
-    return () => document.removeEventListener("change", handleFileChange)
-  }, [])
 
   // Upload CV file to S3 and return the URL
   const uploadResume = async (file: File): Promise<{ url: string; fileName: string } | null> => {
@@ -141,8 +134,8 @@ export default function JobPage() {
       let resumeUrl: string | undefined
       let resumeFileName: string | undefined
 
-      if (cvFileRef.current) {
-        const uploadResult = await uploadResume(cvFileRef.current)
+      if (cvFile) {
+        const uploadResult = await uploadResume(cvFile)
         if (uploadResult) {
           resumeUrl = uploadResult.url
           resumeFileName = uploadResult.fileName
@@ -176,6 +169,12 @@ export default function JobPage() {
 
       setIsSubmitted(true)
     } catch (error) {
+      // Check if it's an "already applied" error (409 Conflict)
+      if (error instanceof Error && error.message.toLowerCase().includes("already applied")) {
+        setIsAlreadyApplied(true)
+        return // Show success-like screen instead of error
+      }
+
       console.error("Application submission error:", error)
       const errorMessage =
         error instanceof Error ? error.message : t("journeys.application.errors.generic")
@@ -190,14 +189,14 @@ export default function JobPage() {
   if (isLoading || isRedirecting) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
-        <div className="text-center">
-          <div
-            className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-purple-600"
-            role="status"
-            aria-label={t("common.loading")}
-          />
-          <p className="text-gray-600">{t("common.loading")}</p>
-        </div>
+        <motion.div
+          className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100"
+          initial={{ scale: 0.7, opacity: 0 }}
+          animate={{ scale: [0.7, 1.3, 0.7], opacity: 1 }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+          role="status"
+          aria-label={t("common.loading")}
+        />
       </div>
     )
   }
@@ -207,36 +206,102 @@ export default function JobPage() {
     notFound()
   }
 
-  // Success state
-  if (isSubmitted) {
+  // Success/Loading state with instant animation (also handles "already applied")
+  if (isSubmitting || isSubmitted || isAlreadyApplied) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
-        <div className="mx-auto max-w-md px-6 text-center">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
+        <motion.div
+          className="mx-auto max-w-md px-6 text-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+        >
+          {/* Animated circle - breathes while loading, settles on complete */}
+          <motion.div
+            key={isSubmitted || isAlreadyApplied ? "complete" : "loading"}
+            className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100"
+            initial={{ scale: 0.7, opacity: 0 }}
+            animate={
+              isSubmitted || isAlreadyApplied
+                ? { scale: 1, opacity: 1 }
+                : {
+                    scale: [0.7, 1.3, 0.7],
+                    opacity: 1,
+                  }
+            }
+            transition={
+              isSubmitted || isAlreadyApplied
+                ? { type: "spring", stiffness: 200, damping: 15 }
+                : { duration: 1.5, repeat: Infinity, ease: "easeInOut" }
+            }
+          >
+            {/* Checkmark - only draws when complete */}
             <svg
-              className="h-8 w-8 text-green-600"
+              className="h-8 w-8 text-gray-800"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
               aria-hidden="true"
             >
-              <path
+              <motion.path
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth={2}
                 d="M5 13l4 4L19 7"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={
+                  isSubmitted || isAlreadyApplied
+                    ? { pathLength: 1, opacity: 1 }
+                    : { pathLength: 0, opacity: 0 }
+                }
+                transition={{ duration: 0.4, ease: "easeOut" }}
               />
             </svg>
-          </div>
-          <h1 className="mb-2 text-2xl font-bold text-gray-900">
-            {t("journeys.application.submitted")}
-          </h1>
-          <p className="mb-6 text-gray-600">
-            {t("journeys.application.thankYou", { jobTitle: jobPosting.title })}
-          </p>
-          <a
-            href="/"
-            className="inline-flex items-center gap-2 font-medium text-purple-600 hover:text-purple-700"
+          </motion.div>
+
+          {/* Title - only shows when complete */}
+          <motion.h1
+            className="mb-2 text-2xl font-bold text-gray-900"
+            initial={{ opacity: 0, y: 10 }}
+            animate={isSubmitted || isAlreadyApplied ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{
+              duration: 0.4,
+              delay: isSubmitted || isAlreadyApplied ? 0.2 : 0,
+              ease: "easeOut",
+            }}
+          >
+            {isAlreadyApplied
+              ? t("journeys.application.alreadyApplied")
+              : t("journeys.application.submitted")}
+          </motion.h1>
+
+          {/* Thank you message - only shows when complete */}
+          <motion.p
+            className="mb-6 text-gray-600"
+            initial={{ opacity: 0, y: 10 }}
+            animate={isSubmitted || isAlreadyApplied ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{
+              duration: 0.4,
+              delay: isSubmitted || isAlreadyApplied ? 0.3 : 0,
+              ease: "easeOut",
+            }}
+          >
+            {isAlreadyApplied
+              ? t("journeys.application.alreadyAppliedMessage", { jobTitle: jobPosting.title })
+              : t("journeys.application.thankYou", { jobTitle: jobPosting.title })}
+          </motion.p>
+
+          {/* Back link - only shows when complete */}
+          <motion.a
+            href={`/${urlLocale}/jobs/${id}`}
+            className="inline-flex items-center gap-2 font-medium text-gray-600 hover:text-gray-800"
+            initial={{ opacity: 0 }}
+            animate={isSubmitted || isAlreadyApplied ? { opacity: 1 } : { opacity: 0 }}
+            transition={{
+              duration: 0.3,
+              delay: isSubmitted || isAlreadyApplied ? 0.4 : 0,
+              ease: "easeOut",
+            }}
           >
             <svg
               className="h-4 w-4"
@@ -252,26 +317,12 @@ export default function JobPage() {
                 d="M10 19l-7-7m0 0l7-7m-7 7h18"
               />
             </svg>
-            {t("common.backToHome")}
-          </a>
-        </div>
+            {t("journeys.application.backToJob")}
+          </motion.a>
+        </motion.div>
       </div>
     )
   }
-
-  // Submitting overlay
-  const SubmittingOverlay = isSubmitting ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/80">
-      <div className="text-center">
-        <div
-          className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-purple-600"
-          role="status"
-          aria-label={t("journeys.application.submitting")}
-        />
-        <p className="text-gray-600">{t("journeys.application.submitting")}</p>
-      </div>
-    </div>
-  ) : null
 
   // Default fixed fields configuration
   const defaultFixedFields = {
@@ -305,6 +356,7 @@ export default function JobPage() {
     fastTrack: false, // Not exposed in public API for security
     mode: "live",
     onSubmit: handleSubmit,
+    onFileSelect: handleFileSelect,
   }
 
   // PreviewLayout from API is uppercase enum (CLASSIC, MODERN)
@@ -313,8 +365,11 @@ export default function JobPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {SubmittingOverlay}
-      <div className="mx-auto max-w-4xl px-4 py-8">
+      <div
+        className={`mx-auto max-w-4xl px-4 py-8 transition-opacity duration-300 ${
+          isSubmitting ? "pointer-events-none opacity-50" : "opacity-100"
+        }`}
+      >
         {/* Error alert */}
         {submitError && (
           <div

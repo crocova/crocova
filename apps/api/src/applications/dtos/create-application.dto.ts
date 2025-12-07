@@ -17,10 +17,10 @@ export class ApplicantInfoDto {
   @MinLength(1)
   firstName: string
 
-  @ApiProperty({ description: "Applicant last name" })
+  @ApiPropertyOptional({ description: "Applicant last name" })
+  @IsOptional()
   @IsString()
-  @MinLength(1)
-  lastName: string
+  lastName?: string
 
   @ApiProperty({ description: "Applicant email address" })
   @IsEmail()

@@ -46,6 +46,9 @@ export interface JobPageProps {
 
   // Optional: for live mode form submission
   onSubmit?: (data: Record<string, string>) => void
+
+  // Optional: callback when CV file is selected
+  onFileSelect?: (file: File | null) => void
 }
 
 // Form state for creating/editing job postings
