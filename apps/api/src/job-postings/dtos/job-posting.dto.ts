@@ -22,11 +22,11 @@ export class JobPostingLocationDto {
 
   @ApiPropertyOptional({ description: "City ID", nullable: true })
   @Expose()
-  cityId: number | null
+  cityId: string | null
 
   @ApiProperty({ description: "Country ID" })
   @Expose()
-  countryId: number
+  countryId: string
 
   @ApiProperty({ description: "Whether this location is remote" })
   @Expose()

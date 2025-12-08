@@ -37,7 +37,7 @@ export function CreateOrganizationModal({
   const { createOrganization } = useOrganization()
 
   const [name, setName] = useState("")
-  const [countryId, setCountryId] = useState<number | null>(null)
+  const [countryId, setCountryId] = useState<string | null>(null)
   const [defaultLocale, setDefaultLocale] = useState<string>("en")
   const [isCreating, setIsCreating] = useState(false)
   const [errors, setErrors] = useState<FormErrors>({})
@@ -172,7 +172,7 @@ export function CreateOrganizationModal({
             </Label>
             <SearchableSelect
               value={countryId}
-              onChange={(val) => setCountryId(val as number | null)}
+              onChange={(val) => setCountryId(val as string | null)}
               options={countryOptions}
               placeholder={
                 isLoadingCountries ? t("common.loading") : t("organization.selectCountry")

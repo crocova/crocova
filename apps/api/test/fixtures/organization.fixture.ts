@@ -1,5 +1,3 @@
-import { randomUUID } from "crypto"
-
 import {
   MemberStatus,
   OrganizationPlan,
@@ -8,6 +6,7 @@ import {
   Prisma,
 } from "@prisma/client"
 
+import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
 import { ensureTestCountryFixture } from "./location.fixture"
 import { createUserFixture } from "./user.fixture"
@@ -55,7 +54,7 @@ export async function createOrganizationFixture(
     ownerId = owner.id
   }
 
-  const orgId = randomUUID()
+  const orgId = generateId()
   const slug = input.slug ?? `test-org-${uniqueSuffix}`
 
   return prisma.organization.create({
@@ -76,7 +75,7 @@ export async function createOrganizationFixture(
       // Automatically add owner as OWNER member
       members: {
         create: {
-          id: randomUUID(),
+          id: generateId(),
           userId: ownerId,
           role: OrganizationRole.OWNER,
           status: MemberStatus.ACTIVE,
@@ -102,7 +101,7 @@ export async function createOrganizationWithMembersFixture(
     const user = await createUserFixture()
     await prisma.organizationMember.create({
       data: {
-        id: randomUUID(),
+        id: generateId(),
         organizationId: org.id,
         userId: user.id,
         role: OrganizationRole.MEMBER,
@@ -129,7 +128,7 @@ export async function addOrganizationMemberFixture(
 
   return prisma.organizationMember.create({
     data: {
-      id: randomUUID(),
+      id: generateId(),
       organizationId,
       userId,
       role,

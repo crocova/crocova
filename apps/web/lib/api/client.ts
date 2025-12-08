@@ -822,13 +822,13 @@ class ApiClient {
     return this.request<CountryDto[]>("/locations/countries")
   }
 
-  async getCitiesByCountry(countryId: number): Promise<CityDto[]> {
+  async getCitiesByCountry(countryId: string): Promise<CityDto[]> {
     return this.request<CityDto[]>(`/locations/countries/${countryId}/cities`)
   }
 
-  async searchCities(query: string, countryId?: number): Promise<CityDto[]> {
+  async searchCities(query: string, countryId?: string): Promise<CityDto[]> {
     const params = new URLSearchParams({ q: query })
-    if (countryId) params.append("countryId", countryId.toString())
+    if (countryId) params.append("countryId", countryId)
     return this.request<CityDto[]>(`/locations/cities/search?${params.toString()}`)
   }
 }

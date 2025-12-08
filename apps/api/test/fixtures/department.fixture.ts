@@ -1,5 +1,4 @@
-import { randomBytes } from "crypto"
-
+import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
 import { createOrganizationFixture } from "./organization.fixture"
 
@@ -7,13 +6,6 @@ export interface CreateDepartmentFixtureInput {
   name?: string
   description?: string
   organizationId?: string
-}
-
-/**
- * Generate a department ID (24-char hex string like the real implementation)
- */
-function generateDepartmentId(): string {
-  return randomBytes(12).toString("hex")
 }
 
 /**
@@ -33,7 +25,7 @@ export async function createDepartmentFixture(input: CreateDepartmentFixtureInpu
 
   return prisma.department.create({
     data: {
-      id: generateDepartmentId(),
+      id: generateId(),
       organizationId,
       name: input.name ?? `Test Department ${uniqueSuffix}`,
       description: input.description ?? "Test department for E2E tests",
@@ -54,7 +46,7 @@ export async function createDepartmentsFixture(organizationId: string, names: st
     names.map((name) =>
       prisma.department.create({
         data: {
-          id: generateDepartmentId(),
+          id: generateId(),
           organizationId,
           name,
         },

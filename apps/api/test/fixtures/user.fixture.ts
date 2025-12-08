@@ -1,7 +1,6 @@
-import { randomUUID } from "crypto"
-
 import { UserRole, UserStatus } from "@prisma/client"
 
+import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
 
 export interface CreateUserFixtureInput {
@@ -23,7 +22,7 @@ export async function createUserFixture(input: CreateUserFixtureInput = {}) {
 
   return prisma.user.create({
     data: {
-      id: input.id ?? randomUUID(),
+      id: input.id ?? generateId(),
       email: input.email ?? `user-${uniqueSuffix}@test.com`,
       name: input.name ?? `Test User ${uniqueSuffix}`,
       role: input.role ?? UserRole.USER,

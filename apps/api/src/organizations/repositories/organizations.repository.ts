@@ -1,5 +1,3 @@
-import { randomBytes } from "crypto"
-
 import { Injectable } from "@nestjs/common"
 import {
   Organization,
@@ -126,19 +124,15 @@ export class OrganizationsRepository {
       website?: string
       billingEmail?: string
       ownerId: string
-      countryId: number
+      countryId: string
       defaultLocale: string
     },
     setAsCurrentOrg: boolean = true
   ): Promise<OrganizationDto> {
-    const orgId = randomBytes(12).toString("hex")
-    const memberId = randomBytes(12).toString("hex")
-
     const organization = await this.prisma.$transaction(async (tx) => {
       // Create organization
       const org = await tx.organization.create({
         data: {
-          id: orgId,
           name: data.name,
           slug: data.slug,
           description: data.description,
@@ -158,7 +152,6 @@ export class OrganizationsRepository {
       // Add user as owner member
       await tx.organizationMember.create({
         data: {
-          id: memberId,
           organizationId: org.id,
           userId: data.ownerId,
           role: OrganizationRole.OWNER,
@@ -189,7 +182,7 @@ export class OrganizationsRepository {
       website?: string | null
       billingEmail?: string | null
       settings?: object
-      countryId?: number | null
+      countryId?: string | null
       defaultLocale?: string
       logo?: string | null
     }

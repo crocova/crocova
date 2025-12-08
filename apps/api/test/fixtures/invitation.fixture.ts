@@ -1,7 +1,8 @@
-import { randomBytes, randomUUID } from "crypto"
+import { randomBytes } from "crypto"
 
 import { InvitationStatus, OrganizationRole, UserRole } from "@prisma/client"
 
+import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
 
 // ============================================
@@ -28,7 +29,7 @@ export async function createUserInvitationFixture(options: {
   expiresAt: Date
 }> {
   const prisma = getTestPrismaClient()
-  const id = randomUUID()
+  const id = generateId()
   const token = options.token ?? randomBytes(32).toString("hex")
   const email =
     options.email ?? `invite-${Date.now()}-${Math.random().toString(36).slice(2)}@test.com`
@@ -141,7 +142,7 @@ export async function createOrganizationInvitationFixture(options: {
   message: string | null
 }> {
   const prisma = getTestPrismaClient()
-  const id = randomUUID()
+  const id = generateId()
   const token = options.token ?? randomBytes(32).toString("hex")
   const email =
     options.email ?? `org-invite-${Date.now()}-${Math.random().toString(36).slice(2)}@test.com`

@@ -1,5 +1,3 @@
-import { randomBytes } from "crypto"
-
 import { Injectable } from "@nestjs/common"
 import {
   InvitationStatus,
@@ -148,7 +146,6 @@ export class OrganizationInvitationsRepository {
   }): Promise<OrganizationInvitationWithDetailsDto> {
     const invitation = await this.prisma.organizationInvitation.create({
       data: {
-        id: randomBytes(12).toString("hex"),
         organizationId: data.organizationId,
         email: data.email,
         token: data.token,
@@ -237,7 +234,6 @@ export class OrganizationInvitationsRepository {
   }) {
     return this.prisma.organizationMember.create({
       data: {
-        id: randomBytes(12).toString("hex"),
         organizationId: data.organizationId,
         userId: data.userId,
         role: data.role,

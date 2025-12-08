@@ -11,12 +11,14 @@ const noHardcodedText = require("./rules/no-hardcoded-text")
 const noDirectCompositionImports = require("./rules/no-direct-composition-imports")
 const requireTranslationKeysExist = require("./rules/require-translation-keys-exist")
 const requireApiErrorNotification = require("./rules/require-api-error-notification")
+const noInvalidIdGeneration = require("./rules/no-invalid-id-generation")
 
 // Prisma rules
 const prismaModelPascalCaseWithMap = require("./rules/prisma/model-pascal-case-with-map")
 const prismaFieldCamelCaseWithMap = require("./rules/prisma/field-camel-case-with-map")
 const prismaConsistentTimestamps = require("./rules/prisma/consistent-timestamps")
 const prismaRequireTimestampFields = require("./rules/prisma/require-timestamp-fields")
+const prismaRequireUuidV7Ids = require("./rules/prisma/require-uuid-v7-ids")
 
 // Prisma parser
 const prismaParser = require("./parsers/prisma-parser")
@@ -24,7 +26,7 @@ const prismaParser = require("./parsers/prisma-parser")
 module.exports = {
   meta: {
     name: "eslint-plugin-crocova",
-    version: "1.7.0",
+    version: "1.8.0",
   },
   parsers: {
     prisma: prismaParser,
@@ -41,10 +43,12 @@ module.exports = {
     "no-direct-composition-imports": noDirectCompositionImports,
     "require-translation-keys-exist": requireTranslationKeysExist,
     "require-api-error-notification": requireApiErrorNotification,
+    "no-invalid-id-generation": noInvalidIdGeneration,
     // Prisma rules
     "prisma/model-pascal-case-with-map": prismaModelPascalCaseWithMap,
     "prisma/field-camel-case-with-map": prismaFieldCamelCaseWithMap,
     "prisma/consistent-timestamps": prismaConsistentTimestamps,
     "prisma/require-timestamp-fields": prismaRequireTimestampFields,
+    "prisma/require-uuid-v7-ids": prismaRequireUuidV7Ids,
   },
 }

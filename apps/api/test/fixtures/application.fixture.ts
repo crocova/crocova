@@ -1,7 +1,6 @@
-import { randomUUID } from "crypto"
-
 import { ApplicationStatus } from "@prisma/client"
 
+import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
 import { createApplicantFixture } from "./applicant.fixture"
 
@@ -33,7 +32,7 @@ export async function createApplicationFixture(input: CreateApplicationFixtureIn
 
   return prisma.application.create({
     data: {
-      id: randomUUID(),
+      id: generateId(),
       jobPostingId: input.jobPostingId,
       organizationId: input.organizationId,
       applicantId,

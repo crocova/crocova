@@ -1,15 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { IsBoolean, IsInt, IsOptional } from "class-validator"
+import { IsBoolean, IsOptional, IsString } from "class-validator"
 
 export class AddLocationDto {
   @ApiPropertyOptional({ description: "City ID" })
   @IsOptional()
-  @IsInt({ message: "City ID must be an integer" })
-  cityId?: number
+  @IsString({ message: "City ID must be a string" })
+  cityId?: string
 
   @ApiProperty({ description: "Country ID" })
-  @IsInt({ message: "Country ID must be an integer" })
-  countryId: number
+  @IsString({ message: "Country ID must be a string" })
+  countryId: string
 
   @ApiPropertyOptional({ description: "Whether this location is remote", default: false })
   @IsOptional()

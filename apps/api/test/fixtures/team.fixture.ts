@@ -1,7 +1,6 @@
-import { randomUUID } from "crypto"
-
 import { TeamRole } from "@prisma/client"
 
+import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
 import { createOrganizationFixture } from "./organization.fixture"
 
@@ -38,7 +37,7 @@ export async function createTeamFixture(input: CreateTeamFixtureInput = {}) {
     createdById = org!.ownerId
   }
 
-  const teamId = randomUUID()
+  const teamId = generateId()
 
   return prisma.team.create({
     data: {
@@ -51,7 +50,7 @@ export async function createTeamFixture(input: CreateTeamFixtureInput = {}) {
       // Creator becomes team lead
       members: {
         create: {
-          id: randomUUID(),
+          id: generateId(),
           userId: createdById,
           role: TeamRole.LEAD,
         },
@@ -81,7 +80,7 @@ export async function addTeamMemberFixture(
 
   return prisma.teamMember.create({
     data: {
-      id: randomUUID(),
+      id: generateId(),
       teamId,
       userId,
       role,

@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { OrganizationStatus } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
-import { IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator"
+import { IsEmail, IsIn, IsNotEmpty, IsOptional, IsString } from "class-validator"
 
 import { SUPPORTED_LOCALES } from "../../organizations/constants"
 
@@ -21,10 +21,10 @@ export class CreateOrganizationWithOwnerDto {
   @IsString({ message: "Owner name must be a string" })
   ownerName?: string
 
-  @ApiProperty({ description: "Country ID" })
+  @ApiProperty({ example: "01234567-89ab-7cde-f012-3456789abcde", description: "Country ID" })
   @IsNotEmpty({ message: "Country is required" })
-  @IsInt({ message: "Country ID must be an integer" })
-  countryId: number
+  @IsString({ message: "Country ID must be a string" })
+  countryId: string
 
   @ApiProperty({ description: "Default locale for the organization" })
   @IsNotEmpty({ message: "Default language is required" })

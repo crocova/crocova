@@ -7,15 +7,15 @@
   },
   "exports": {
     "./types": {
-      "types": "./dist/src/types/index.d.ts",
-      "import": "./dist/src/types/index.js",
-      "require": "./dist/src/types/index.js"
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js",
+      "require": "./dist/types/index.js"
     }
   },
   "typesVersions": {
     "*": {
       "types": [
-        "./dist/src/types/index.d.ts"
+        "./dist/types/index.d.ts"
       ]
     }
   },
@@ -28,8 +28,8 @@
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" \"prisma/**/*.prisma\" --max-warnings 0",
     "lint:fix": "eslint \"{src,apps,libs,test}/**/*.ts\" \"prisma/**/*.prisma\" --fix",
-    "format": "prettier --write \"{src,test}/**/*.{js,ts,json}\"",
-    "format:check": "prettier --check \"{src,test}/**/*.{js,ts,json}\"",
+    "format": "prettier --write \"{src,test}/**/*.{js,ts,json}\" \"prisma/*.ts\"",
+    "format:check": "prettier --check \"{src,test}/**/*.{js,ts,json}\" \"prisma/*.ts\"",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
@@ -70,7 +70,8 @@
     "resend": "6.4.2",
     "rxjs": "^7.8.1",
     "sharp": "0.34.5",
-    "swagger-ui-express": "^5.0.1"
+    "swagger-ui-express": "^5.0.1",
+    "uuidv7": "1.1.0"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",

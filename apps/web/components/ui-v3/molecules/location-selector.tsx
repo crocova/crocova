@@ -54,8 +54,8 @@ export function LocationSelector({
   const [isLoadingCountries, setIsLoadingCountries] = useState(true)
 
   // New location form state
-  const [newCountryId, setNewCountryId] = useState<number | null>(null)
-  const [newCityId, setNewCityId] = useState<number | null>(null)
+  const [newCountryId, setNewCountryId] = useState<string | null>(null)
+  const [newCityId, setNewCityId] = useState<string | null>(null)
   const [newCityName, setNewCityName] = useState<string>("")
   const [newIsRemote, setNewIsRemote] = useState(false)
   const [showAddForm, setShowAddForm] = useState(false)
@@ -224,7 +224,7 @@ export function LocationSelector({
 
   // Handle city selection - capture both ID and name
   const handleCityChange = useCallback((value: string | number | null) => {
-    setNewCityId(value as number | null)
+    setNewCityId(value as string | null)
     if (value === null) {
       setNewCityName("")
     }
@@ -282,7 +282,7 @@ export function LocationSelector({
               </Label>
               <SearchableSelect
                 value={newCountryId}
-                onChange={(val) => setNewCountryId(val as number | null)}
+                onChange={(val) => setNewCountryId(val as string | null)}
                 options={countryOptions}
                 placeholder={countryPlaceholder}
                 searchPlaceholder={t("common.search")}

@@ -1,5 +1,3 @@
-import { randomBytes } from "crypto"
-
 import { Injectable } from "@nestjs/common"
 import { Organization, OrganizationRole, OrganizationStatus, UserStatus } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
@@ -93,7 +91,6 @@ export class AdminRepository {
   async createUser(data: { email: string; name?: string }) {
     return this.prisma.user.create({
       data: {
-        id: randomBytes(12).toString("hex"),
         email: data.email,
         name: data.name || null,
         role: "USER",
@@ -119,12 +116,11 @@ export class AdminRepository {
     name: string
     slug: string
     ownerId: string
-    countryId: number
+    countryId: string
     defaultLocale: string
   }) {
     return this.prisma.organization.create({
       data: {
-        id: randomBytes(12).toString("hex"),
         name: data.name,
         slug: data.slug,
         ownerId: data.ownerId,
@@ -139,7 +135,6 @@ export class AdminRepository {
   async createOwnerMembership(organizationId: string, userId: string) {
     return this.prisma.organizationMember.create({
       data: {
-        id: randomBytes(12).toString("hex"),
         organizationId,
         userId,
         role: OrganizationRole.OWNER,

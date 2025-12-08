@@ -1,5 +1,3 @@
-import { randomBytes } from "crypto"
-
 import { Injectable } from "@nestjs/common"
 import { Department, Prisma } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
@@ -74,7 +72,6 @@ export class DepartmentsRepository {
   }): Promise<DepartmentDto> {
     const department = await this.prisma.department.create({
       data: {
-        id: randomBytes(12).toString("hex"),
         organizationId: data.organizationId,
         name: data.name,
         description: data.description,
@@ -87,7 +84,6 @@ export class DepartmentsRepository {
   async createMany(organizationId: string, names: string[]): Promise<{ count: number }> {
     const result = await this.prisma.department.createMany({
       data: names.map((name) => ({
-        id: randomBytes(12).toString("hex"),
         organizationId,
         name,
       })),

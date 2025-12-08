@@ -1,21 +1,22 @@
+import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
 
 // Test data constants
-const TEST_CITY_BASE_ID = 99900
-const TEST_STATE_ID = 99999
 const TEST_COUNTRY = {
-  id: 999,
+  id: "01900000-0000-7000-8000-000000000001",
   name: "Test Country",
   iso3: "TST",
   iso2: "TS",
 }
 
 const TEST_COUNTRY_2 = {
-  id: 998,
+  id: "01900000-0000-7000-8000-000000000002",
   name: "Test Country 2",
   iso3: "TS2",
   iso2: "T2",
 }
+
+const TEST_STATE_ID = "01900000-0000-7000-8000-000000000010"
 
 /**
  * Ensure test country exists in database
@@ -23,7 +24,7 @@ const TEST_COUNTRY_2 = {
  * Uses upsert to handle race conditions when tests run in parallel
  */
 export async function ensureTestCountryFixture(): Promise<{
-  id: number
+  id: string
   name: string
   iso3: string
   iso2: string
@@ -45,7 +46,7 @@ export async function ensureTestCountryFixture(): Promise<{
  * Uses upsert to handle race conditions when tests run in parallel
  */
 export async function ensureTestCountry2Fixture(): Promise<{
-  id: number
+  id: string
   name: string
   iso3: string
   iso2: string
@@ -66,9 +67,9 @@ export async function ensureTestCountry2Fixture(): Promise<{
  * States are reference data and not cleaned between tests
  */
 export async function ensureTestStateFixture(
-  countryId: number,
-  options: { id?: number; name?: string } = {}
-): Promise<{ id: number; name: string; countryId: number }> {
+  countryId: string,
+  options: { id?: string; name?: string } = {}
+): Promise<{ id: string; name: string; countryId: string }> {
   const prisma = getTestPrismaClient()
   const stateId = options.id ?? TEST_STATE_ID
   const stateName = options.name ?? "Test State"
@@ -105,12 +106,12 @@ export async function ensureTestStateFixture(
  * Cities are reference data and not cleaned between tests
  */
 export async function ensureTestCityFixture(
-  countryId: number,
-  options: { name?: string; stateId?: number } = {}
-): Promise<{ id: number; name: string; countryId: number; stateId: number }> {
+  countryId: string,
+  options: { name?: string; stateId?: string } = {}
+): Promise<{ id: string; name: string; countryId: string; stateId: string }> {
   const prisma = getTestPrismaClient()
   const uniqueSuffix = Date.now()
-  const cityId = TEST_CITY_BASE_ID + Math.floor(Math.random() * 1000)
+  const cityId = generateId()
   const cityName = options.name ?? `Test City ${uniqueSuffix}`
 
   // Check if city with this name already exists for this country
@@ -159,9 +160,9 @@ export async function ensureTestCityFixture(
  * Create multiple test cities for a country
  */
 export async function ensureTestCitiesFixture(
-  countryId: number,
+  countryId: string,
   count: number
-): Promise<{ id: number; name: string; countryId: number }[]> {
+): Promise<{ id: string; name: string; countryId: string }[]> {
   const cities = await Promise.all(
     Array.from({ length: count }).map((_, index) =>
       ensureTestCityFixture(countryId, { name: `Test City ${index + 1} ${Date.now()}` })
@@ -175,7 +176,7 @@ export async function ensureTestCitiesFixture(
  * The seed data contains comprehensive location information
  */
 export async function getSeededCountry(): Promise<{
-  id: number
+  id: string
   name: string
   iso2: string
   iso3: string
@@ -215,8 +216,8 @@ export async function getSeededCountry(): Promise<{
  * Get a city from seed data for a specific country
  */
 export async function getSeededCityForCountry(
-  countryId: number
-): Promise<{ id: number; name: string; countryId: number } | null> {
+  countryId: string
+): Promise<{ id: string; name: string; countryId: string } | null> {
   const prisma = getTestPrismaClient()
 
   const city = await prisma.city.findFirst({
@@ -239,9 +240,9 @@ export async function getSeededCityForCountry(
  * Get multiple cities from seed data for a specific country
  */
 export async function getSeededCitiesForCountry(
-  countryId: number,
+  countryId: string,
   limit: number = 10
-): Promise<{ id: number; name: string; countryId: number }[]> {
+): Promise<{ id: string; name: string; countryId: string }[]> {
   const prisma = getTestPrismaClient()
 
   const cities = await prisma.city.findMany({
@@ -262,11 +263,11 @@ export async function getSeededCitiesForCountry(
  */
 export async function searchCitiesByName(
   query: string,
-  countryId?: number
-): Promise<{ id: number; name: string; countryId: number }[]> {
+  countryId?: string
+): Promise<{ id: string; name: string; countryId: string }[]> {
   const prisma = getTestPrismaClient()
 
-  const where: { name: { contains: string; mode: "insensitive" }; countryId?: number } = {
+  const where: { name: { contains: string; mode: "insensitive" }; countryId?: string } = {
     name: { contains: query, mode: "insensitive" },
   }
 

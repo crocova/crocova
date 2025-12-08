@@ -8,7 +8,7 @@ import { useDebounce } from "./use-debounce"
 
 interface UseCitySearchOptions {
   /** Country ID to filter cities (required for searching) */
-  countryId: number | null
+  countryId: string | null
   /** Minimum characters before searching (default: 2) */
   minQueryLength?: number
   /** Debounce delay in ms (default: 300) */

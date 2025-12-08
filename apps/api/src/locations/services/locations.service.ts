@@ -11,11 +11,11 @@ export class LocationsService {
     return this.locationsRepository.findAllCountries()
   }
 
-  async getCitiesByCountry(countryId: number): Promise<CityDto[]> {
+  async getCitiesByCountry(countryId: string): Promise<CityDto[]> {
     return this.locationsRepository.findCitiesByCountry(countryId)
   }
 
-  async searchCities(query: string, countryId?: number): Promise<CityDto[]> {
+  async searchCities(query: string, countryId?: string): Promise<CityDto[]> {
     return this.locationsRepository.searchCities(query, countryId)
   }
 }

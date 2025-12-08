@@ -4,7 +4,7 @@ import { Expose } from "class-transformer"
 export class CountryDto {
   @ApiProperty({ description: "Country ID" })
   @Expose()
-  id: number
+  id: string
 
   @ApiProperty({ description: "Country name" })
   @Expose()
@@ -22,7 +22,7 @@ export class CountryDto {
 export class CityDto {
   @ApiProperty({ description: "City ID" })
   @Expose()
-  id: number
+  id: string
 
   @ApiProperty({ description: "City name" })
   @Expose()
@@ -30,5 +30,5 @@ export class CityDto {
 
   @ApiProperty({ description: "Country ID" })
   @Expose()
-  countryId: number
+  countryId: string
 }

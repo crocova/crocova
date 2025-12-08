@@ -19,12 +19,12 @@ import { UniqueLocations } from "../../common/validators/unique-locations.valida
 export class CreateJobPostingLocationDto {
   @ApiPropertyOptional({ description: "City ID" })
   @IsOptional()
-  @IsInt({ message: "City ID must be an integer" })
-  cityId?: number
+  @IsString({ message: "City ID must be a string" })
+  cityId?: string
 
   @ApiProperty({ description: "Country ID" })
-  @IsInt({ message: "Country ID must be an integer" })
-  countryId: number
+  @IsString({ message: "Country ID must be a string" })
+  countryId: string
 
   @ApiPropertyOptional({ description: "Whether this location is remote", default: false })
   @IsOptional()
