@@ -42,7 +42,7 @@ interface AdminTemplateProps {
   orgName: string
   ownerEmail: string
   ownerName: string
-  countryId: number | null
+  countryId: string | null
   defaultLocale: string
   countries: CountryDto[]
   isLoadingCountries: boolean
@@ -54,7 +54,7 @@ interface AdminTemplateProps {
   onOrgNameChange: (value: string) => void
   onOwnerEmailChange: (value: string) => void
   onOwnerNameChange: (value: string) => void
-  onCountryIdChange: (value: number | null) => void
+  onCountryIdChange: (value: string | null) => void
   onDefaultLocaleChange: (value: string) => void
   onCreateOrganization: (e: React.FormEvent) => void
 }
@@ -290,7 +290,7 @@ export function AdminTemplate({
           <FormField label={t("organization.country")} required>
             <SearchableSelect
               value={countryId}
-              onChange={(val) => onCountryIdChange(val as number | null)}
+              onChange={(val) => onCountryIdChange(val as string | null)}
               options={countryOptions}
               placeholder={
                 isLoadingCountries ? t("common.loading") : t("organization.selectCountry")

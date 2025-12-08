@@ -27,7 +27,7 @@ export default function AdminPage() {
   const [orgName, setOrgName] = useState("")
   const [ownerEmail, setOwnerEmail] = useState("")
   const [ownerName, setOwnerName] = useState("")
-  const [countryId, setCountryId] = useState<number | null>(null)
+  const [countryId, setCountryId] = useState<string | null>(null)
   const [defaultLocale, setDefaultLocale] = useState<string>("en")
   const [isCreating, setIsCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)

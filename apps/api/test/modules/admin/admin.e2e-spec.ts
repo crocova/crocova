@@ -21,7 +21,7 @@ import {
 describe("Admin (e2e)", () => {
   let app: INestApplication
   let prisma: ReturnType<typeof getTestPrismaClient>
-  let testCountryId: number
+  let testCountryId: string
 
   beforeAll(async () => {
     app = await createTestApp()

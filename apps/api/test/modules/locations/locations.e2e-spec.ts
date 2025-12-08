@@ -2,6 +2,7 @@ import { INestApplication } from "@nestjs/common"
 import { UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
+import { generateId } from "../../../src/common/utils"
 import { UserDto } from "../../../src/users/dtos/user.dto"
 import {
   createUserFixture,
@@ -93,7 +94,7 @@ describe("Locations (e2e)", () => {
       const response = await request(app.getHttpServer()).get("/locations/countries").expect(200)
 
       // Find our test country in response
-      const foundCountry = response.body.find((c: { id: number }) => c.id === testCountry.id)
+      const foundCountry = response.body.find((c: { id: string }) => c.id === testCountry.id)
       expect(foundCountry).toBeDefined()
       expect(foundCountry).toMatchObject({
         id: testCountry.id,
@@ -127,7 +128,7 @@ describe("Locations (e2e)", () => {
 
       // If we have seeded data, verify it's included
       if (seededCountry) {
-        const foundSeeded = response.body.find((c: { id: number }) => c.id === seededCountry.id)
+        const foundSeeded = response.body.find((c: { id: string }) => c.id === seededCountry.id)
         expect(foundSeeded).toBeDefined()
       }
     })
@@ -149,7 +150,7 @@ describe("Locations (e2e)", () => {
       expect(Array.isArray(response.body)).toBe(true)
 
       // Find our test city
-      const foundCity = response.body.find((c: { id: number }) => c.id === testCity.id)
+      const foundCity = response.body.find((c: { id: string }) => c.id === testCity.id)
       expect(foundCity).toBeDefined()
       expect(foundCity).toMatchObject({
         id: testCity.id,
@@ -185,11 +186,12 @@ describe("Locations (e2e)", () => {
       MockJwtAuthGuard.setUser(userToDto(user))
 
       // Create a country that has no cities
+      const emptyCountryId = generateId()
       const emptyCountry = await prisma.country.upsert({
-        where: { id: 99999 },
+        where: { id: emptyCountryId },
         update: {},
         create: {
-          id: 99999,
+          id: emptyCountryId,
           name: "Empty Country",
           iso2: "EC",
           iso3: "EMP",
@@ -235,7 +237,7 @@ describe("Locations (e2e)", () => {
         .get(`/locations/countries/${testCountry.id}/cities`)
         .expect(200)
 
-      const foundCity = response.body.find((c: { id: number }) => c.id === testCity.id)
+      const foundCity = response.body.find((c: { id: string }) => c.id === testCity.id)
       expect(foundCity).toBeDefined()
       expect(foundCity).toHaveProperty("id")
       expect(foundCity).toHaveProperty("name")
@@ -260,7 +262,7 @@ describe("Locations (e2e)", () => {
 
       expect(Array.isArray(response.body)).toBe(true)
 
-      const foundCity = response.body.find((c: { id: number }) => c.id === testCity.id)
+      const foundCity = response.body.find((c: { id: string }) => c.id === testCity.id)
       expect(foundCity).toBeDefined()
     })
 
@@ -289,11 +291,12 @@ describe("Locations (e2e)", () => {
       MockJwtAuthGuard.setUser(userToDto(user))
 
       const testCountry1 = await ensureTestCountryFixture()
+      const filterTestCountryId = generateId()
       const testCountry2 = await prisma.country.upsert({
-        where: { id: 99997 },
+        where: { id: filterTestCountryId },
         update: {},
         create: {
-          id: 99997,
+          id: filterTestCountryId,
           name: "Filter Test Country",
           iso2: "FT",
           iso3: "FLT",
@@ -311,7 +314,7 @@ describe("Locations (e2e)", () => {
 
       // Should only return cities from testCountry1
       expect(
-        response.body.every((c: { countryId: number }) => c.countryId === testCountry1.id)
+        response.body.every((c: { countryId: string }) => c.countryId === testCountry1.id)
       ).toBe(true)
     })
 

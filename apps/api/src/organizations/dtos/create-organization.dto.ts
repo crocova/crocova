@@ -2,7 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import {
   IsEmail,
   IsIn,
-  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -36,10 +35,13 @@ export class CreateOrganizationDto {
   @IsEmail({}, { message: "Invalid billing email format" })
   billingEmail?: string
 
-  @ApiProperty({ example: 1, description: "Country ID for the organization" })
+  @ApiProperty({
+    example: "01234567-89ab-7cde-f012-3456789abcde",
+    description: "Country ID for the organization",
+  })
   @IsNotEmpty({ message: "Country is required" })
-  @IsInt({ message: "Country ID must be an integer" })
-  countryId: number
+  @IsString({ message: "Country ID must be a string" })
+  countryId: string
 
   @ApiProperty({
     example: "en",

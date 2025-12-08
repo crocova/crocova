@@ -1,5 +1,3 @@
-import { randomBytes } from "crypto"
-
 import { Injectable } from "@nestjs/common"
 import { Prisma, Team, TeamMember, TeamRole } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
@@ -149,7 +147,6 @@ export class TeamsRepository {
   }): Promise<TeamDto> {
     const team = await this.prisma.team.create({
       data: {
-        id: randomBytes(12).toString("hex"),
         organizationId: data.organizationId,
         name: data.name,
         description: data.description,
@@ -164,7 +161,6 @@ export class TeamsRepository {
   async createTeamLead(teamId: string, userId: string): Promise<void> {
     await this.prisma.teamMember.create({
       data: {
-        id: randomBytes(12).toString("hex"),
         teamId,
         userId,
         role: TeamRole.LEAD,

@@ -1,5 +1,3 @@
-import { randomBytes } from "crypto"
-
 import { Injectable } from "@nestjs/common"
 import { JobPosting, JobPostingStatus, PreviewLayout, Prisma } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
@@ -20,11 +18,11 @@ type JobPostingWithRelations = JobPosting & {
   department?: { id: string; name: string; description: string | null } | null
   locations?: {
     id: string
-    cityId: number | null
-    countryId: number
+    cityId: string | null
+    countryId: string
     isRemote: boolean
-    city?: { id: number; name: string } | null
-    country?: { id: number; name: string }
+    city?: { id: string; name: string } | null
+    country?: { id: string; name: string }
   }[]
   createdBy?: { id: string; name: string | null; email: string; image: string | null }
   updatedBy?: { id: string; name: string | null; email: string; image: string | null } | null
@@ -216,16 +214,13 @@ export class JobPostingsRepository {
     previewLayout?: string
     fastTrack?: boolean
     createdById: string
-    locations: { cityId?: number; countryId: number; isRemote?: boolean }[]
+    locations: { cityId?: string; countryId: string; isRemote?: boolean }[]
   }): Promise<JobPostingDto> {
-    const jobPostingId = randomBytes(12).toString("hex")
-
     // Deduplicate locations before creating
     const uniqueLocations = this.deduplicateLocations(data.locations)
 
     const jobPosting = await this.prisma.jobPosting.create({
       data: {
-        id: jobPostingId,
         organizationId: data.organizationId,
         title: data.title,
         description: data.description,
@@ -240,7 +235,6 @@ export class JobPostingsRepository {
         createdById: data.createdById,
         locations: {
           create: uniqueLocations.map((loc) => ({
-            id: randomBytes(12).toString("hex"),
             cityId: loc.cityId,
             countryId: loc.countryId,
             isRemote: loc.isRemote || false,
@@ -303,7 +297,7 @@ export class JobPostingsRepository {
 
   async findLocation(
     jobPostingId: string,
-    data: { cityId?: number; countryId: number; isRemote: boolean }
+    data: { cityId?: string; countryId: string; isRemote: boolean }
   ): Promise<JobPostingLocationDto | null> {
     const location = await this.prisma.jobPostingLocation.findFirst({
       where: {
@@ -321,11 +315,10 @@ export class JobPostingsRepository {
 
   async addLocation(
     jobPostingId: string,
-    data: { cityId?: number; countryId: number; isRemote?: boolean }
+    data: { cityId?: string; countryId: string; isRemote?: boolean }
   ): Promise<JobPostingLocationDto> {
     const location = await this.prisma.jobPostingLocation.create({
       data: {
-        id: randomBytes(12).toString("hex"),
         jobPostingId,
         cityId: data.cityId,
         countryId: data.countryId,
@@ -346,7 +339,7 @@ export class JobPostingsRepository {
 
   async replaceLocations(
     jobPostingId: string,
-    locations: { cityId?: number; countryId: number; isRemote?: boolean }[]
+    locations: { cityId?: string; countryId: string; isRemote?: boolean }[]
   ): Promise<void> {
     // Soft delete all existing locations
     await this.prisma.jobPostingLocation.updateMany({
@@ -361,7 +354,6 @@ export class JobPostingsRepository {
     if (uniqueLocations.length > 0) {
       await this.prisma.jobPostingLocation.createMany({
         data: uniqueLocations.map((loc) => ({
-          id: randomBytes(12).toString("hex"),
           jobPostingId,
           cityId: loc.cityId,
           countryId: loc.countryId,
@@ -376,7 +368,7 @@ export class JobPostingsRepository {
    * Two locations are considered duplicates if they have the same countryId and cityId.
    * The first occurrence is kept, subsequent duplicates are removed.
    */
-  private deduplicateLocations<T extends { cityId?: number; countryId: number }>(
+  private deduplicateLocations<T extends { cityId?: string; countryId: string }>(
     locations: T[]
   ): T[] {
     const seen = new Set<string>()

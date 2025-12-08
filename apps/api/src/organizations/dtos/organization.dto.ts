@@ -55,7 +55,7 @@ export class OrganizationDto {
 
   @ApiProperty({ description: "Country ID" })
   @Expose()
-  countryId: number
+  countryId: string
 
   @ApiProperty({ description: "Default locale for the organization", example: "en" })
   @Expose()

@@ -1,5 +1,4 @@
-import { randomUUID } from "crypto"
-
+import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
 
 export interface CreateApplicantFixtureInput {
@@ -15,7 +14,7 @@ export async function createApplicantFixture(input: CreateApplicantFixtureInput 
 
   return prisma.applicant.create({
     data: {
-      id: randomUUID(),
+      id: generateId(),
       email: input.email ?? `applicant-${uniqueSuffix}@example.com`,
       firstName: input.firstName ?? "Test",
       lastName: input.lastName ?? "Applicant",

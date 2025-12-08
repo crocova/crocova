@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseIntPipe, Query, UseGuards } from "@nestjs/common"
+import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common"
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -30,9 +30,7 @@ export class LocationsController {
   @ApiOperation({ summary: "Get cities by country" })
   @ApiParam({ name: "countryId", description: "Country ID" })
   @ApiResponse({ status: 200, description: "List of cities", type: [CityDto] })
-  async getCitiesByCountry(
-    @Param("countryId", ParseIntPipe) countryId: number
-  ): Promise<CityDto[]> {
+  async getCitiesByCountry(@Param("countryId") countryId: string): Promise<CityDto[]> {
     return this.locationsService.getCitiesByCountry(countryId)
   }
 
@@ -45,9 +43,6 @@ export class LocationsController {
     @Query("q") query: string,
     @Query("countryId") countryId?: string
   ): Promise<CityDto[]> {
-    return this.locationsService.searchCities(
-      query,
-      countryId ? parseInt(countryId, 10) : undefined
-    )
+    return this.locationsService.searchCities(query, countryId)
   }
 }

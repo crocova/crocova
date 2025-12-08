@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "Custom ESLint rules for Crocova - enforces repository pattern",
   "main": "index.js",
+  "scripts": {
+    "format": "prettier --write \"**/*.js\"",
+    "format:check": "prettier --check \"**/*.js\""
+  },
   "peerDependencies": {
     "eslint": ">=9.0.0"
   },

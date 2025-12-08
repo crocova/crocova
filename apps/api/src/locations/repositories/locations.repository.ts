@@ -18,7 +18,7 @@ export class LocationsRepository {
     )
   }
 
-  async findCitiesByCountry(countryId: number): Promise<CityDto[]> {
+  async findCitiesByCountry(countryId: string): Promise<CityDto[]> {
     const cities = await this.prisma.city.findMany({
       where: { countryId },
       orderBy: { name: "asc" },
@@ -27,7 +27,7 @@ export class LocationsRepository {
     return cities.map((city) => plainToInstance(CityDto, city, { excludeExtraneousValues: true }))
   }
 
-  async searchCities(query: string, countryId?: number, limit = 50): Promise<CityDto[]> {
+  async searchCities(query: string, countryId?: string, limit = 50): Promise<CityDto[]> {
     const cities = await this.prisma.city.findMany({
       where: {
         name: { contains: query, mode: "insensitive" },

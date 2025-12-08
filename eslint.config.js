@@ -136,6 +136,7 @@ module.exports = [
       "crocova/prisma/field-camel-case-with-map": "error",
       "crocova/prisma/consistent-timestamps": "warn",
       "crocova/prisma/require-timestamp-fields": "error",
+      "crocova/prisma/require-uuid-v7-ids": "error",
     },
   },
 
@@ -181,6 +182,7 @@ module.exports = [
       "crocova/no-prisma-in-controllers": "error",
       "crocova/no-repositories-in-controllers": "error",
       "crocova/no-hard-deletes": "error",
+      "crocova/no-invalid-id-generation": "error",
     },
   },
 

@@ -1,7 +1,6 @@
-import { randomBytes } from "crypto"
-
 import { JobPostingStatus, PreviewLayout } from "@prisma/client"
 
+import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
 import { createDepartmentFixture } from "./department.fixture"
 import { ensureTestCountryFixture } from "./location.fixture"
@@ -14,14 +13,7 @@ export interface CreateJobPostingFixtureInput {
   title?: string
   description?: string
   status?: JobPostingStatus
-  locations?: { cityId?: number; countryId: number; isRemote?: boolean }[]
-}
-
-/**
- * Generate a job posting ID (24-char hex string)
- */
-function generateId(): string {
-  return randomBytes(12).toString("hex")
+  locations?: { cityId?: string; countryId: string; isRemote?: boolean }[]
 }
 
 /**
@@ -144,7 +136,7 @@ export async function createJobPostingsFixture(
  */
 export async function addJobPostingLocationFixture(
   jobPostingId: string,
-  location: { cityId?: number; countryId: number; isRemote?: boolean }
+  location: { cityId?: string; countryId: string; isRemote?: boolean }
 ) {
   const prisma = getTestPrismaClient()
 

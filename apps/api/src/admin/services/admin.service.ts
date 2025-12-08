@@ -39,7 +39,7 @@ export class AdminService {
       organizationName: string
       ownerEmail: string
       ownerName?: string
-      countryId: number
+      countryId: string
       defaultLocale: string
     },
     superadminId: string

@@ -1,7 +1,8 @@
-import { randomBytes, randomUUID } from "crypto"
+import { randomBytes } from "crypto"
 
 import { InvitationStatus, UserRole } from "@prisma/client"
 
+import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
 
 /**
@@ -60,7 +61,7 @@ export async function createInvitationFixture(options: {
   expiresIn?: number
 }): Promise<{ token: string; email: string }> {
   const prisma = getTestPrismaClient()
-  const token = randomUUID()
+  const token = randomBytes(32).toString("hex")
 
   // Default: 7 days from now
   const expiresIn = options.expiresIn ?? 7 * 24 * 60 * 60 * 1000
@@ -68,7 +69,7 @@ export async function createInvitationFixture(options: {
 
   await prisma.invitation.create({
     data: {
-      id: randomUUID(),
+      id: generateId(),
       token,
       email: options.email,
       role: options.role ?? UserRole.USER,
@@ -87,14 +88,14 @@ export async function createExpiredInvitationFixture(
   email: string
 ): Promise<{ token: string; email: string }> {
   const prisma = getTestPrismaClient()
-  const token = randomUUID()
+  const token = randomBytes(32).toString("hex")
 
   // Expired 1 day ago
   const expiresAt = new Date(Date.now() - 24 * 60 * 60 * 1000)
 
   await prisma.invitation.create({
     data: {
-      id: randomUUID(),
+      id: generateId(),
       token,
       email,
       role: UserRole.USER,
@@ -113,13 +114,13 @@ export async function createUsedInvitationFixture(
   email: string
 ): Promise<{ token: string; email: string }> {
   const prisma = getTestPrismaClient()
-  const token = randomUUID()
+  const token = randomBytes(32).toString("hex")
 
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
 
   await prisma.invitation.create({
     data: {
-      id: randomUUID(),
+      id: generateId(),
       token,
       email,
       role: UserRole.USER,

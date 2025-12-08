@@ -5,7 +5,6 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
-  IsInt,
   IsOptional,
   IsString,
   MaxLength,
@@ -19,12 +18,12 @@ import { CustomFieldInputDto, FixedFieldConfigInputDto } from "./create-job-post
 export class UpdateLocationDto {
   @ApiPropertyOptional({ description: "City ID" })
   @IsOptional()
-  @IsInt()
-  cityId?: number
+  @IsString()
+  cityId?: string
 
   @ApiPropertyOptional({ description: "Country ID" })
-  @IsInt()
-  countryId: number
+  @IsString()
+  countryId: string
 
   @ApiPropertyOptional({ description: "Whether this location is remote" })
   @IsOptional()

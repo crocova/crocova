@@ -21,7 +21,7 @@ datasource db {
 }
 
 model Account {
-  id                String    @id @default(cuid())
+  id                String    @id @default(uuid(7))
   userId            String    @map("user_id")
   type              String
   provider          String
@@ -44,7 +44,7 @@ model Account {
 }
 
 model Session {
-  id           String    @id @default(cuid())
+  id           String    @id @default(uuid(7))
   sessionToken String    @unique @map("session_token")
   userId       String    @map("user_id")
   expires      DateTime
@@ -71,7 +71,7 @@ model VerificationToken {
 }
 
 model User {
-  id                      String                   @id @default(cuid())
+  id                      String                   @id @default(uuid(7))
   name                    String?
   email                   String                   @unique
   emailVerified           DateTime?                @map("email_verified")
@@ -104,7 +104,7 @@ model User {
 }
 
 model Invitation {
-  id         String           @id @default(cuid())
+  id         String           @id @default(uuid(7))
   email      String
   token      String           @unique
   role       UserRole         @default(USER)
@@ -128,7 +128,7 @@ model Invitation {
 
 // Auth events - sign in, sign out, token refresh
 model AuthEvent {
-  id        String          @id @default(cuid())
+  id        String          @id @default(uuid(7))
   action    AuthEventAction
   userId    String?         @map("user_id")
   email     String?
@@ -149,7 +149,7 @@ model AuthEvent {
 
 // Organization events - org CRUD, members, teams
 model OrganizationEvent {
-  id             String                  @id @default(cuid())
+  id             String                  @id @default(uuid(7))
   action         OrganizationEventAction
   organizationId String                  @map("organization_id")
   userId         String?                 @map("user_id") // Who performed the action
@@ -171,7 +171,7 @@ model OrganizationEvent {
 }
 
 model OrganizationInvitation {
-  id             String           @id
+  id             String           @id @default(uuid(7))
   organizationId String           @map("organization_id")
   email          String
   token          String           @unique
@@ -196,7 +196,7 @@ model OrganizationInvitation {
 }
 
 model OrganizationMember {
-  id             String           @id
+  id             String           @id @default(uuid(7))
   organizationId String           @map("organization_id")
   userId         String           @map("user_id")
   role           OrganizationRole @default(MEMBER)
@@ -219,7 +219,7 @@ model OrganizationMember {
 }
 
 model Organization {
-  id                  String                   @id
+  id                  String                   @id @default(uuid(7))
   name                String
   slug                String                   @unique
   description         String?
@@ -231,7 +231,7 @@ model Organization {
   status              OrganizationStatus       @default(ACTIVE)
   settings            Json                     @default("{}")
   ownerId             String                   @map("owner_id")
-  countryId           Int                      @map("country_id")
+  countryId           String                   @map("country_id")
   defaultLocale       String                   @default("en") @map("default_locale")
   createdAt           DateTime                 @default(now()) @map("created_at")
   updatedAt           DateTime                 @updatedAt @map("updated_at")
@@ -255,7 +255,7 @@ model Organization {
 }
 
 model TeamMember {
-  id        String    @id
+  id        String    @id @default(uuid(7))
   teamId    String    @map("team_id")
   userId    String    @map("user_id")
   role      TeamRole  @default(MEMBER)
@@ -274,7 +274,7 @@ model TeamMember {
 }
 
 model Team {
-  id             String       @id
+  id             String       @id @default(uuid(7))
   organizationId String       @map("organization_id")
   name           String
   description    String?
@@ -295,7 +295,7 @@ model Team {
 
 // Location models for countries, states, and cities
 model Country {
-  id                  Int                  @id
+  id                  String               @id @default(uuid(7))
   name                String
   iso3                String               @unique @db.Char(3)
   iso2                String               @unique @db.Char(2)
@@ -312,9 +312,9 @@ model Country {
 }
 
 model State {
-  id        Int       @id
+  id        String    @id @default(uuid(7))
   name      String
-  countryId Int       @map("country_id")
+  countryId String    @map("country_id")
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
@@ -327,10 +327,10 @@ model State {
 }
 
 model City {
-  id                  Int                  @id
+  id                  String               @id @default(uuid(7))
   name                String
-  stateId             Int                  @map("state_id")
-  countryId           Int                  @map("country_id")
+  stateId             String               @map("state_id")
+  countryId           String               @map("country_id")
   createdAt           DateTime             @default(now()) @map("created_at")
   updatedAt           DateTime             @updatedAt @map("updated_at")
   deletedAt           DateTime?            @map("deleted_at")
@@ -469,7 +469,7 @@ enum ApplicationEventAction {
 // ============================================================================
 
 model Department {
-  id             String    @id
+  id             String    @id @default(uuid(7))
   organizationId String    @map("organization_id")
   name           String
   description    String?
@@ -491,7 +491,7 @@ model Department {
 // ============================================================================
 
 model JobPosting {
-  id               String           @id
+  id               String           @id @default(uuid(7))
   organizationId   String           @map("organization_id")
   departmentId     String?          @map("department_id")
   title            String
@@ -530,10 +530,10 @@ model JobPosting {
 // ============================================================================
 
 model JobPostingLocation {
-  id           String    @id
+  id           String    @id @default(uuid(7))
   jobPostingId String    @map("job_posting_id")
-  cityId       Int?      @map("city_id")
-  countryId    Int       @map("country_id")
+  cityId       String?   @map("city_id")
+  countryId    String    @map("country_id")
   isRemote     Boolean   @default(false) @map("is_remote")
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
@@ -555,7 +555,7 @@ model JobPostingLocation {
 // ============================================================================
 
 model JobPostingEvent {
-  id           String                @id @default(cuid())
+  id           String                @id @default(uuid(7))
   action       JobPostingEventAction
   jobPostingId String                @map("job_posting_id")
   userId       String?               @map("user_id")
@@ -580,7 +580,7 @@ model JobPostingEvent {
 // ============================================================================
 
 model Applicant {
-  id               String    @id @default(cuid())
+  id               String    @id @default(uuid(7))
   firstName        String    @map("first_name")
   lastName         String    @map("last_name")
   email            String    @unique
@@ -611,7 +611,7 @@ model Applicant {
 // ============================================================================
 
 model Application {
-  id             String            @id @default(cuid())
+  id             String            @id @default(uuid(7))
   applicantId    String            @map("applicant_id")
   jobPostingId   String            @map("job_posting_id")
   organizationId String            @map("organization_id")
@@ -657,7 +657,7 @@ model Application {
 // ============================================================================
 
 model ApplicationEvent {
-  id            String                 @id @default(cuid())
+  id            String                 @id @default(uuid(7))
   action        ApplicationEventAction
   applicationId String                 @map("application_id")
   userId        String?                @map("user_id")
