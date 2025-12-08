@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>2.13.2 (2025-12-08)</small>
+
+* Merge pull request #15 from Franciscuo/fix/fix-job-posting-copies ([2b0617c](https://github.com/Franciscuo/crocova/commit/2b0617c)), closes [#15](https://github.com/Franciscuo/crocova/issues/15)
+* fix: fix job posting copies ([293e800](https://github.com/Franciscuo/crocova/commit/293e800))
+
 ## <small>2.13.1 (2025-12-08)</small>
 
 * Merge pull request #14 from Franciscuo/fix/migrate-to-uuid-v7 ([7cc857b](https://github.com/Franciscuo/crocova/commit/7cc857b)), closes [#14](https://github.com/Franciscuo/crocova/issues/14)
