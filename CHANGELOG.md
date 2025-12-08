@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>2.12.1 (2025-12-08)</small>
+
+* fix: correct import syntax for express-basic-auth module ([dd1dfd3](https://github.com/Franciscuo/crocova/commit/dd1dfd3))
+
 ## 2.12.0 (2025-12-08)
 
 * Merge pull request #12 from Franciscuo/feature/add-password-to-api-docs ([08c20a3](https://github.com/Franciscuo/crocova/commit/08c20a3)), closes [#12](https://github.com/Franciscuo/crocova/issues/12)
