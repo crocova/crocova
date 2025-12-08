@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.13.0 (2025-12-08)
+
+* Merge pull request #13 from Franciscuo/feat/mobile-friendly-job-pages ([8b149b9](https://github.com/Franciscuo/crocova/commit/8b149b9)), closes [#13](https://github.com/Franciscuo/crocova/issues/13)
+* feat: make job posting pages mobile-friendly ([2013288](https://github.com/Franciscuo/crocova/commit/2013288))
+* style: hide reCAPTCHA v3 badge on job application page ([6aa95e0](https://github.com/Franciscuo/crocova/commit/6aa95e0))
+
 ## <small>2.12.2 (2025-12-08)</small>
 
 * fix: add NEXT_PUBLIC_RECAPTCHA_SITE_KEY to Dockerfile build args ([42026ba](https://github.com/Franciscuo/crocova/commit/42026ba))

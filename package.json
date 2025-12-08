@@ -1,6 +1,6 @@
 {
   "name": "crocova-monorepo",
-  "version": "2.12.2",
+  "version": "2.13.0",
   "private": true,
   "packageManager": "pnpm@9.14.1",
   "scripts": {
