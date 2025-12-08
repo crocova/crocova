@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>2.13.1 (2025-12-08)</small>
+
+* Merge pull request #14 from Franciscuo/fix/migrate-to-uuid-v7 ([7cc857b](https://github.com/Franciscuo/crocova/commit/7cc857b)), closes [#14](https://github.com/Franciscuo/crocova/issues/14)
+* fix: migrate to uuid v7 ([9634934](https://github.com/Franciscuo/crocova/commit/9634934))
+
 ## 2.13.0 (2025-12-08)
 
 * Merge pull request #13 from Franciscuo/feat/mobile-friendly-job-pages ([8b149b9](https://github.com/Franciscuo/crocova/commit/8b149b9)), closes [#13](https://github.com/Franciscuo/crocova/issues/13)
