@@ -2,7 +2,7 @@ import { ValidationPipe } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { NestFactory } from "@nestjs/core"
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger"
-import basicAuth from "express-basic-auth"
+import * as basicAuth from "express-basic-auth"
 
 import { AppModule } from "./app.module"
 import { DocsConfig } from "./config/configuration"
