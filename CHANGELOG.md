@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.11.0 (2025-12-08)
+
+* feat: add SUPERADMIN_WHITELIST environment variable to deployment ([de51cf6](https://github.com/Franciscuo/crocova/commit/de51cf6))
+
 ## 2.10.0 (2025-12-08)
 
 * Merge pull request #10 from Franciscuo/fix/fix-location-issues-job-posting ([23323c3](https://github.com/Franciscuo/crocova/commit/23323c3)), closes [#10](https://github.com/Franciscuo/crocova/issues/10)
