@@ -84,6 +84,15 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     get jobPostingEvent() {
       return prisma.jobPostingEvent
     },
+    get applicant() {
+      return prisma.applicant
+    },
+    get application() {
+      return prisma.application
+    },
+    get applicationEvent() {
+      return prisma.applicationEvent
+    },
     // Prisma client methods
     $connect: () => prisma.$connect(),
     $disconnect: () => prisma.$disconnect(),

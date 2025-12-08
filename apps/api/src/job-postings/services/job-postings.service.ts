@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common"
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common"
 import { JobPostingStatus } from "@prisma/client"
 
 import { AddLocationDto } from "../dtos/add-location.dto"
@@ -170,6 +175,18 @@ export class JobPostingsService {
 
     if (!jobPosting) {
       throw new NotFoundException("Job posting not found")
+    }
+
+    const existingLocation = await this.jobPostingsRepository.findLocation(jobPostingId, {
+      cityId: data.cityId,
+      countryId: data.countryId,
+      isRemote: data.isRemote ?? false,
+    })
+
+    if (existingLocation) {
+      throw new ConflictException(
+        "A location with the same country, city, and remote status already exists"
+      )
     }
 
     const location = await this.jobPostingsRepository.addLocation(jobPostingId, {
