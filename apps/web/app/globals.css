@@ -144,3 +144,8 @@ h6 {
   border-width: 0 1px 1px 0;
   transform: rotate(45deg);
 }
+
+/* Hide reCAPTCHA v3 badge - attribution text is displayed in job page footer */
+.grecaptcha-badge {
+  visibility: hidden;
+}
