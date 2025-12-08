@@ -173,6 +173,7 @@ jobs:
             -e RESEND_FROM_NAME="${{ vars.RESEND_FROM_NAME }}" \
             -e FRONTEND_URL="${{ vars.FRONTEND_URL }}" \
             -e ADMIN_WHITELIST="${{ vars.ADMIN_WHITELIST }}" \
+            -e SUPERADMIN_WHITELIST="${{ vars.SUPERADMIN_WHITELIST }}" \
             -e AWS_ACCESS_KEY_ID="${{ secrets.AWS_S3_ACCESS_KEY_ID }}" \
             -e AWS_SECRET_ACCESS_KEY="${{ secrets.AWS_S3_SECRET_ACCESS_KEY }}" \
             -e AWS_S3_BUCKET="${{ secrets.AWS_S3_BUCKET }}" \
