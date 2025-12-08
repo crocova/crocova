@@ -20,9 +20,11 @@ export function LayoutSelector({ value, onChange }: LayoutSelectorProps) {
     <div className="space-y-3">
       <div>
         <Label className="text-sm font-medium text-gray-700">
-          {t("journeys.form.layoutStyle")}
+          {t("jobPostings.form.layoutStyle")}
         </Label>
-        <p className="mt-0.5 text-xs text-gray-500">{t("journeys.form.layoutStyleDescription")}</p>
+        <p className="mt-0.5 text-xs text-gray-500">
+          {t("jobPostings.form.layoutStyleDescription")}
+        </p>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -31,8 +33,8 @@ export function LayoutSelector({ value, onChange }: LayoutSelectorProps) {
           layout="classic"
           selected={value === "classic"}
           onClick={() => onChange("classic")}
-          label={t("journeys.form.layoutClassic")}
-          description={t("journeys.form.layoutClassicDescription")}
+          label={t("jobPostings.form.layoutClassic")}
+          description={t("jobPostings.form.layoutClassicDescription")}
         >
           <ClassicLayoutPreview />
         </LayoutCard>
@@ -42,8 +44,8 @@ export function LayoutSelector({ value, onChange }: LayoutSelectorProps) {
           layout="modern"
           selected={value === "modern"}
           onClick={() => onChange("modern")}
-          label={t("journeys.form.layoutModern")}
-          description={t("journeys.form.layoutModernDescription")}
+          label={t("jobPostings.form.layoutModern")}
+          description={t("jobPostings.form.layoutModernDescription")}
         >
           <ModernLayoutPreview />
         </LayoutCard>

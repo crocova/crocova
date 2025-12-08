@@ -37,7 +37,7 @@ export function ViewToggle({ value, onChange, className }: ViewToggleProps) {
             ? "bg-[#a800b7] text-white shadow-sm hover:bg-[#a800b7]"
             : "text-gray-500 hover:bg-gray-100 hover:text-gray-700"
         )}
-        aria-label={t("journeys.viewList")}
+        aria-label={t("jobPostings.viewList")}
         aria-pressed={value === "list"}
       >
         <ListIcon size="sm" />
@@ -53,7 +53,7 @@ export function ViewToggle({ value, onChange, className }: ViewToggleProps) {
             ? "bg-[#a800b7] text-white shadow-sm hover:bg-[#a800b7]"
             : "text-gray-500 hover:bg-gray-100 hover:text-gray-700"
         )}
-        aria-label={t("journeys.viewCards")}
+        aria-label={t("jobPostings.viewCards")}
         aria-pressed={value === "cards"}
       >
         <GridIcon size="sm" />

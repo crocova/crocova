@@ -99,7 +99,7 @@ export function ModernJobPage({
         {/* Job Title - Centered */}
         <div className="px-6 pb-6 text-center">
           <Heading level={1} size="2xl" className="text-gray-900">
-            {title || <span className="text-gray-300">{t("journeys.preview.jobTitle")}</span>}
+            {title || <span className="text-gray-300">{t("jobPostings.preview.jobTitle")}</span>}
           </Heading>
         </div>
 
@@ -159,20 +159,23 @@ export function ModernJobPage({
             <div className="divide-y divide-gray-100">
               {locationDisplay && (
                 <div className="py-4 first:pt-0">
-                  <MetadataItem label={t("journeys.preview.location")} value={locationDisplay} />
+                  <MetadataItem label={t("jobPostings.preview.location")} value={locationDisplay} />
                 </div>
               )}
               {hasRemoteLocation && (
                 <div className="py-4 first:pt-0">
                   <MetadataItem
-                    label={t("journeys.preview.locationType")}
+                    label={t("jobPostings.preview.locationType")}
                     value={t("common.remote")}
                   />
                 </div>
               )}
               {departmentName && (
                 <div className="py-4 first:pt-0">
-                  <MetadataItem label={t("journeys.preview.department")} value={departmentName} />
+                  <MetadataItem
+                    label={t("jobPostings.preview.department")}
+                    value={departmentName}
+                  />
                 </div>
               )}
             </div>
@@ -187,13 +190,13 @@ export function ModernJobPage({
                   active={activeTab === "overview"}
                   onClick={() => setActiveTab("overview")}
                 >
-                  {t("journeys.preview.overview")}
+                  {t("jobPostings.preview.overview")}
                 </TabButton>
                 <TabButton
                   active={activeTab === "application"}
                   onClick={() => setActiveTab("application")}
                 >
-                  {t("journeys.preview.application")}
+                  {t("jobPostings.preview.application")}
                 </TabButton>
               </div>
             </div>
@@ -313,8 +316,10 @@ function FastTrackBadge() {
         />
       </svg>
       <div>
-        <p className="text-sm font-medium text-gray-900">{t("journeys.preview.priorityReview")}</p>
-        <p className="text-sm text-gray-600">{t("journeys.preview.humanReachOut")}</p>
+        <p className="text-sm font-medium text-gray-900">
+          {t("jobPostings.preview.priorityReview")}
+        </p>
+        <p className="text-sm text-gray-600">{t("jobPostings.preview.humanReachOut")}</p>
       </div>
     </div>
   )
@@ -349,7 +354,7 @@ function OverviewTab({ description, fastTrack, onApplyClick }: OverviewTabProps)
           dangerouslySetInnerHTML={{ __html: description }}
         />
       ) : (
-        <p className="text-sm text-gray-400 italic">{t("journeys.preview.emptyDescription")}</p>
+        <p className="text-sm text-gray-400 italic">{t("jobPostings.preview.emptyDescription")}</p>
       )}
 
       {/* Apply Button - Always at the bottom */}
@@ -359,7 +364,7 @@ function OverviewTab({ description, fastTrack, onApplyClick }: OverviewTabProps)
           onClick={onApplyClick}
           className="w-full rounded-lg bg-gray-900 py-3 text-white hover:bg-gray-800"
         >
-          {t("journeys.preview.applyForJob")}
+          {t("jobPostings.preview.applyForJob")}
         </Button>
       </div>
     </div>
@@ -391,10 +396,10 @@ function ApplicationTab({
   const [phoneValue, setPhoneValue] = useState<E164Number | undefined>()
 
   const fieldLabels: Record<FixedFieldKey, string> = {
-    name: t("journeys.preview.fields.name"),
-    email: t("journeys.preview.fields.email"),
-    cv: t("journeys.preview.fields.cv"),
-    phone: t("journeys.preview.fields.phone"),
+    name: t("jobPostings.preview.fields.name"),
+    email: t("jobPostings.preview.fields.email"),
+    cv: t("jobPostings.preview.fields.cv"),
+    phone: t("jobPostings.preview.fields.phone"),
   }
 
   const enabledFixedFields = fixedFieldsOrder
@@ -459,7 +464,7 @@ function ApplicationTab({
             isPreview && "cursor-not-allowed"
           )}
         >
-          {t("journeys.preview.submitApplication")}
+          {t("jobPostings.preview.submitApplication")}
         </Button>
       </div>
     </form>
@@ -542,7 +547,7 @@ interface CustomFormFieldProps {
 
 function CustomFormField({ field, disabled }: CustomFormFieldProps) {
   const t = useTranslations()
-  const label = field.label || t("journeys.preview.untitledField")
+  const label = field.label || t("jobPostings.preview.untitledField")
 
   switch (field.type) {
     case "TEXT":
@@ -597,12 +602,12 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
                     defaultChecked={idx === 0}
                     className="sr-only"
                   />
-                  {option.label || t("journeys.preview.option", { n: idx + 1 })}
+                  {option.label || t("jobPostings.preview.option", { n: idx + 1 })}
                 </label>
               ))
             ) : (
               <span className="text-xs text-gray-400 italic">
-                {t("journeys.preview.noOptions")}
+                {t("jobPostings.preview.noOptions")}
               </span>
             )}
           </div>
@@ -618,7 +623,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
           </Label>
           {disabled ? (
             <div className="flex h-12 w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-400">
-              <span>{field.options[0]?.label || t("journeys.preview.selectOption")}</span>
+              <span>{field.options[0]?.label || t("jobPostings.preview.selectOption")}</span>
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
@@ -635,7 +640,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
               required={field.required}
               className="h-12 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm"
             >
-              <option value="">{t("journeys.preview.selectOption")}</option>
+              <option value="">{t("jobPostings.preview.selectOption")}</option>
               {field.options.map((option) => (
                 <option key={option.id} value={option.value || option.label}>
                   {option.label}

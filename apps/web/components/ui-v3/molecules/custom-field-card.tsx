@@ -116,13 +116,13 @@ export function CustomFieldCard({
   const [isExpanded, setIsExpanded] = useState(true)
 
   const fieldTypeLabels: Record<CustomFieldType, string> = {
-    TEXT: t("journeys.fieldTypes.text"),
-    TEXTAREA: t("journeys.fieldTypes.textarea"),
-    NUMBER: t("journeys.fieldTypes.number"),
-    DATE: t("journeys.fieldTypes.date"),
-    CHECKBOX: t("journeys.fieldTypes.checkbox"),
-    RADIO: t("journeys.fieldTypes.radio"),
-    DROPDOWN: t("journeys.fieldTypes.dropdown"),
+    TEXT: t("jobPostings.fieldTypes.text"),
+    TEXTAREA: t("jobPostings.fieldTypes.textarea"),
+    NUMBER: t("jobPostings.fieldTypes.number"),
+    DATE: t("jobPostings.fieldTypes.date"),
+    CHECKBOX: t("jobPostings.fieldTypes.checkbox"),
+    RADIO: t("jobPostings.fieldTypes.radio"),
+    DROPDOWN: t("jobPostings.fieldTypes.dropdown"),
   }
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -165,14 +165,14 @@ export function CustomFieldCard({
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <span className="text-gray-500">{fieldTypeIcons[field.type]}</span>
           <span className="truncate font-medium text-gray-900">
-            {field.label || t("journeys.form.untitledField")}
+            {field.label || t("jobPostings.form.untitledField")}
           </span>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-400">
             {fieldTypeLabels[field.type]}
           </span>
           {field.required && (
             <span className="text-xs font-medium text-purple-600">
-              {t("journeys.form.required")}
+              {t("jobPostings.form.required")}
             </span>
           )}
         </div>
@@ -194,7 +194,7 @@ export function CustomFieldCard({
             size="sm"
             onClick={onDelete}
             className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
-            aria-label={t("journeys.form.deleteField")}
+            aria-label={t("jobPostings.form.deleteField")}
           >
             <TrashIcon size="sm" />
           </Button>
@@ -207,13 +207,13 @@ export function CustomFieldCard({
           {/* Label Field */}
           <div className="space-y-2">
             <Label>
-              {t("journeys.form.fieldLabel")}
+              {t("jobPostings.form.fieldLabel")}
               <span className="ml-1 text-red-600">*</span>
             </Label>
             <Input
               value={field.label}
               onChange={(e) => onUpdate({ label: e.target.value })}
-              placeholder={t("journeys.form.fieldLabelPlaceholder")}
+              placeholder={t("jobPostings.form.fieldLabelPlaceholder")}
               error={!!errors?.label}
             />
             {errors?.label && <span className="text-xs text-red-600">{errors.label}</span>}
@@ -222,11 +222,11 @@ export function CustomFieldCard({
           {/* Placeholder Field (for TEXT and TEXTAREA) */}
           {(field.type === "TEXT" || field.type === "TEXTAREA") && (
             <div className="space-y-2">
-              <Label>{t("journeys.form.placeholderText")}</Label>
+              <Label>{t("jobPostings.form.placeholderText")}</Label>
               <Input
                 value={field.placeholder}
                 onChange={(e) => onUpdate({ placeholder: e.target.value })}
-                placeholder={t("journeys.form.placeholderTextPlaceholder")}
+                placeholder={t("jobPostings.form.placeholderTextPlaceholder")}
               />
             </div>
           )}
@@ -235,7 +235,7 @@ export function CustomFieldCard({
           {hasOptions && (
             <div className="space-y-2">
               <Label>
-                {t("journeys.form.options")}
+                {t("jobPostings.form.options")}
                 <span className="ml-1 text-red-600">*</span>
               </Label>
               <FieldOptionsEditor
@@ -252,9 +252,9 @@ export function CustomFieldCard({
           {/* Required Toggle */}
           <div className="flex items-center justify-between border-t border-gray-100 pt-2">
             <div className="flex flex-col">
-              <Label className="cursor-pointer">{t("journeys.form.requiredField")}</Label>
+              <Label className="cursor-pointer">{t("jobPostings.form.requiredField")}</Label>
               <span className="text-xs text-gray-500">
-                {t("journeys.form.requiredFieldHelper")}
+                {t("jobPostings.form.requiredFieldHelper")}
               </span>
             </div>
             <Switch
@@ -341,7 +341,7 @@ export function SortableFixedFieldCard({
           (lockedVisible ? (
             <div
               className="cursor-not-allowed rounded-sm p-1.5 text-purple-400"
-              title={t("journeys.form.phoneLockedForFastTrack")}
+              title={t("jobPostings.form.phoneLockedForFastTrack")}
             >
               <LockIcon size="sm" />
             </div>
@@ -362,7 +362,7 @@ export function SortableFixedFieldCard({
               {enabled ? <EyeIcon size="sm" /> : <EyeOffIcon size="sm" />}
             </Button>
           ))}
-        <span className="text-xs text-gray-500">{t("journeys.form.required")}</span>
+        <span className="text-xs text-gray-500">{t("jobPostings.form.required")}</span>
         <Switch
           checked={required}
           onChange={onRequiredChange}

@@ -1,32 +1,13 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 
-import { useAuth } from "@/contexts/auth"
-import { useOrganization } from "@/contexts/organization"
 import { useSidebar } from "@/contexts/sidebar"
-import { useNotification } from "@/hooks/use-notification"
-import { useSidebarSections } from "@/hooks/use-sidebar-sections"
-import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { Button } from "../atoms/button"
-import {
-  AdminIcon,
-  BriefcaseIcon,
-  CollapseIcon,
-  DashboardIcon,
-  InvitationsIcon,
-  JourneyIcon,
-  MailIcon,
-  MembersIcon,
-  OrganizationIcon,
-  SettingsIcon,
-  TeamsIcon,
-  UsersIcon,
-} from "../atoms/icons"
+import { BriefcaseIcon, CollapseIcon, DashboardIcon, JourneyIcon, MailIcon } from "../atoms/icons"
 import { Aside, Nav } from "../atoms/semantic"
 import { BrandIdentity } from "../molecules/brand-identity"
 import { SidebarNavSection } from "../molecules/sidebar-nav-section"
@@ -41,78 +22,7 @@ export function Sidebar({ className }: SidebarProps) {
   const t = useTranslations()
   const params = useParams()
   const locale = (params?.locale as string) || "en"
-  const { currentOrganization, canManageMembers } = useOrganization()
-  const { user } = useAuth()
   const { collapsed, toggleSidebar } = useSidebar()
-  const notify = useNotification()
-
-  const [pendingInvitations, setPendingInvitations] = useState(0)
-
-  // Section expansion state
-  const { isExpanded, toggleSection } = useSidebarSections(["people", "settings", "platform"])
-
-  // Fetch pending invitations count
-  useEffect(() => {
-    const fetchPendingInvitations = async () => {
-      if (!currentOrganization) return
-
-      try {
-        const invitations = await apiClient.getOrganizationInvitations(currentOrganization.id)
-        const pending = invitations.filter((inv) => inv.status === "PENDING").length
-        setPendingInvitations(pending)
-      } catch (error) {
-        console.error("Failed to fetch invitations:", error)
-        notify.error(t("notifications.fetchFailed"))
-      }
-    }
-
-    fetchPendingInvitations()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
-  }, [currentOrganization])
-
-  // Build people section items
-  const peopleItems = [
-    {
-      href: `/${locale}/dashboard/teams`,
-      icon: <TeamsIcon size="sm" />,
-      label: t("navigation.teams"),
-    },
-    ...(canManageMembers
-      ? [
-          {
-            href: `/${locale}/dashboard/members`,
-            icon: <MembersIcon size="sm" />,
-            label: t("navigation.members"),
-          },
-          {
-            href: `/${locale}/dashboard/invitations`,
-            icon: <InvitationsIcon size="sm" />,
-            label: t("navigation.invitations"),
-            badge: pendingInvitations > 0 ? pendingInvitations : undefined,
-          },
-        ]
-      : []),
-  ]
-
-  // Build settings section items
-  const settingsItems = [
-    {
-      href: `/${locale}/dashboard/settings`,
-      icon: <OrganizationIcon size="sm" />,
-      label: t("navigation.organization"),
-    },
-    {
-      href: `/${locale}/dashboard/account`,
-      icon: <UsersIcon size="sm" />,
-      label: t("navigation.account"),
-    },
-  ]
-
-  // Build platform section items (only for SUPERADMIN)
-  const platformItems =
-    user?.role === "SUPERADMIN"
-      ? [{ href: `/${locale}/admin`, icon: <AdminIcon size="sm" />, label: t("navigation.admin") }]
-      : []
 
   return (
     <Aside
@@ -164,9 +74,9 @@ export function Sidebar({ className }: SidebarProps) {
         <OrganizationSwitcher collapsed={collapsed} />
       </div>
 
-      {/* Navigation */}
+      {/* Navigation - Core features only */}
       <Nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {/* Dashboard - Single item, direct link */}
+        {/* Dashboard */}
         <SidebarNavSection
           id="dashboard"
           icon={<DashboardIcon size="sm" />}
@@ -175,7 +85,7 @@ export function Sidebar({ className }: SidebarProps) {
           sidebarCollapsed={collapsed}
         />
 
-        {/* Journeys - Single item, direct link */}
+        {/* Journeys */}
         <SidebarNavSection
           id="journeys"
           icon={<JourneyIcon size="sm" />}
@@ -184,7 +94,7 @@ export function Sidebar({ className }: SidebarProps) {
           sidebarCollapsed={collapsed}
         />
 
-        {/* Job Postings - Single item, direct link */}
+        {/* Job Postings */}
         <SidebarNavSection
           id="job-postings"
           icon={<BriefcaseIcon size="sm" />}
@@ -193,7 +103,7 @@ export function Sidebar({ className }: SidebarProps) {
           sidebarCollapsed={collapsed}
         />
 
-        {/* Email Templates - Single item, direct link */}
+        {/* Email Templates */}
         <SidebarNavSection
           id="email-templates"
           icon={<MailIcon size="sm" />}
@@ -201,44 +111,9 @@ export function Sidebar({ className }: SidebarProps) {
           href={`/${locale}/dashboard/email-templates`}
           sidebarCollapsed={collapsed}
         />
-
-        {/* People - Collapsible section */}
-        <SidebarNavSection
-          id="people"
-          icon={<UsersIcon size="sm" />}
-          label={t("navigation.people")}
-          items={peopleItems}
-          sidebarCollapsed={collapsed}
-          isExpanded={isExpanded("people")}
-          onToggle={() => toggleSection("people")}
-        />
-
-        {/* Settings - Collapsible section */}
-        <SidebarNavSection
-          id="settings"
-          icon={<SettingsIcon size="sm" />}
-          label={t("navigation.settingsSection")}
-          items={settingsItems}
-          sidebarCollapsed={collapsed}
-          isExpanded={isExpanded("settings")}
-          onToggle={() => toggleSection("settings")}
-        />
-
-        {/* Platform - Collapsible section (SUPERADMIN only) */}
-        {platformItems.length > 0 && (
-          <SidebarNavSection
-            id="platform"
-            icon={<AdminIcon size="sm" />}
-            label={t("navigation.platform")}
-            items={platformItems}
-            sidebarCollapsed={collapsed}
-            isExpanded={isExpanded("platform")}
-            onToggle={() => toggleSection("platform")}
-          />
-        )}
       </Nav>
 
-      {/* User Section */}
+      {/* User Section - Will be a dropdown menu */}
       <div className="border-t border-gray-200/60 px-3 py-4">
         <SidebarUserSection collapsed={collapsed} />
       </div>

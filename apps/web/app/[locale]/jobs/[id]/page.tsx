@@ -86,12 +86,12 @@ function JobPageContent() {
   const uploadResume = async (file: File): Promise<{ url: string; fileName: string } | null> => {
     // Validate file type
     if (!ALLOWED_RESUME_TYPES.includes(file.type as (typeof ALLOWED_RESUME_TYPES)[number])) {
-      throw new Error(t("journeys.application.errors.invalidFileType"))
+      throw new Error(t("jobPostings.application.errors.invalidFileType"))
     }
 
     // Validate file size
     if (file.size > MAX_RESUME_SIZE) {
-      throw new Error(t("journeys.application.errors.fileTooLarge"))
+      throw new Error(t("jobPostings.application.errors.fileTooLarge"))
     }
 
     // Get presigned upload URL
@@ -112,7 +112,7 @@ function JobPageContent() {
     })
 
     if (!uploadResponse.ok) {
-      throw new Error(t("journeys.application.errors.uploadFailed"))
+      throw new Error(t("jobPostings.application.errors.uploadFailed"))
     }
 
     return { url: key, fileName: file.name }
@@ -200,7 +200,7 @@ function JobPageContent() {
 
       console.error("Application submission error:", error)
       const errorMessage =
-        error instanceof Error ? error.message : t("journeys.application.errors.generic")
+        error instanceof Error ? error.message : t("jobPostings.application.errors.generic")
       setSubmitError(errorMessage)
       notify.error(errorMessage)
     } finally {
@@ -294,8 +294,8 @@ function JobPageContent() {
             }}
           >
             {isAlreadyApplied
-              ? t("journeys.application.alreadyApplied")
-              : t("journeys.application.submitted")}
+              ? t("jobPostings.application.alreadyApplied")
+              : t("jobPostings.application.submitted")}
           </motion.h1>
 
           {/* Thank you message - only shows when complete */}
@@ -310,8 +310,8 @@ function JobPageContent() {
             }}
           >
             {isAlreadyApplied
-              ? t("journeys.application.alreadyAppliedMessage", { jobTitle: jobPosting.title })
-              : t("journeys.application.thankYou", { jobTitle: jobPosting.title })}
+              ? t("jobPostings.application.alreadyAppliedMessage", { jobTitle: jobPosting.title })
+              : t("jobPostings.application.thankYou", { jobTitle: jobPosting.title })}
           </motion.p>
 
           {/* Back link - only shows when complete */}
@@ -340,7 +340,7 @@ function JobPageContent() {
                 d="M10 19l-7-7m0 0l7-7m-7 7h18"
               />
             </svg>
-            {t("journeys.application.backToJob")}
+            {t("jobPostings.application.backToJob")}
           </motion.a>
         </motion.div>
       </div>
@@ -417,7 +417,7 @@ function JobPageContent() {
               </svg>
               <div>
                 <h3 className="font-medium text-red-800">
-                  {t("journeys.application.errors.title")}
+                  {t("jobPostings.application.errors.title")}
                 </h3>
                 <p className="mt-1 text-sm text-red-700">{submitError}</p>
               </div>
