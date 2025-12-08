@@ -14,6 +14,8 @@ import {
   ValidateNested,
 } from "class-validator"
 
+import { UniqueLocations } from "../../common/validators/unique-locations.validator"
+
 export class CreateJobPostingLocationDto {
   @ApiPropertyOptional({ description: "City ID" })
   @IsOptional()
@@ -125,6 +127,10 @@ export class CreateJobPostingDto {
   @ArrayMinSize(1, { message: "At least one location is required" })
   @ValidateNested({ each: true })
   @Type(() => CreateJobPostingLocationDto)
+  @UniqueLocations({
+    message:
+      "Duplicate locations are not allowed. Each location must have a unique country and city combination.",
+  })
   locations: CreateJobPostingLocationDto[]
 
   @ApiPropertyOptional({ description: "Fixed fields configuration" })

@@ -13,6 +13,7 @@ import {
   ValidateNested,
 } from "class-validator"
 
+import { UniqueLocations } from "../../common/validators/unique-locations.validator"
 import { CustomFieldInputDto, FixedFieldConfigInputDto } from "./create-job-posting.dto"
 
 export class UpdateLocationDto {
@@ -95,5 +96,9 @@ export class UpdateJobPostingDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => UpdateLocationDto)
+  @UniqueLocations({
+    message:
+      "Duplicate locations are not allowed. Each location must have a unique country and city combination.",
+  })
   locations?: UpdateLocationDto[]
 }

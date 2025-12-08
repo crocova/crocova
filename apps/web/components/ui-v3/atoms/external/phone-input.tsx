@@ -239,6 +239,28 @@ function CountrySelect({
 }
 
 // =============================================================================
+// Phone Input Field Component (extracted to prevent re-creation on every render)
+// =============================================================================
+
+const PhoneInputField = React.forwardRef<
+  HTMLInputElement,
+  React.InputHTMLAttributes<HTMLInputElement>
+>(function PhoneInputField(props, inputRef) {
+  return (
+    <input
+      {...props}
+      ref={inputRef}
+      className={cn(
+        "font-secondary flex h-full w-full bg-transparent text-base outline-none",
+        "placeholder:text-gray-400",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        props.className
+      )}
+    />
+  )
+})
+
+// =============================================================================
 // Phone Input Component - External/Gray Theme
 // =============================================================================
 
@@ -254,7 +276,7 @@ export interface PhoneInputProps {
   name?: string
 }
 
-const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
+const PhoneInput = React.forwardRef<HTMLDivElement, PhoneInputProps>(
   (
     {
       value,
@@ -267,12 +289,12 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
       error,
       name,
     },
-    _ref
+    ref
   ) => {
     const locale = useLocale()
 
     return (
-      <div className={cn("phone-input-wrapper", className)}>
+      <div ref={ref} className={cn("phone-input-wrapper", className)}>
         <PhoneInputWithCountry
           international
           countryCallingCodeEditable={false}
@@ -284,25 +306,9 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           flags={flags}
           labels={localeLabels[locale]}
           countrySelectComponent={CountrySelect}
-          inputComponent={React.forwardRef<
-            HTMLInputElement,
-            React.InputHTMLAttributes<HTMLInputElement>
-          >(function PhoneInputField(props, inputRef) {
-            return (
-              <input
-                {...props}
-                ref={inputRef}
-                name={name}
-                required={required}
-                className={cn(
-                  "font-secondary flex h-full w-full bg-transparent text-base outline-none",
-                  "placeholder:text-gray-400",
-                  "disabled:cursor-not-allowed disabled:opacity-50",
-                  props.className
-                )}
-              />
-            )
-          })}
+          inputComponent={PhoneInputField}
+          name={name}
+          required={required}
           className={cn(
             "font-secondary flex h-12 w-full rounded-sm border bg-white px-3 py-2 text-base transition-colors",
             "focus-within:ring-2 focus-within:ring-offset-0",

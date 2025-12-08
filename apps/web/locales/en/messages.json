@@ -593,6 +593,7 @@
       "remotePosition": "Remote position",
       "remote": "Remote",
       "unknownLocation": "Unknown location",
+      "duplicateLocationWarning": "This location already exists",
       "searchCity": "Search for a city...",
       "noCitiesFound": "No cities found",
       "typeToSearch": "Type to search cities...",
