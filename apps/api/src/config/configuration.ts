@@ -29,11 +29,19 @@ export interface GoogleAuthConfig {
   callbackUrl: string
 }
 
+export interface DocsConfig {
+  username: string
+  password: string
+  enabled: boolean
+}
+
 export interface AppConfig {
   name: string
   adminWhitelist: string[]
   superadminWhitelist: string[]
   frontendUrl: string
+  version: string
+  docs: DocsConfig
 }
 
 export interface S3Config {
@@ -113,6 +121,12 @@ export function getConfiguration(): Configuration {
       adminWhitelist,
       superadminWhitelist,
       frontendUrl: process.env.FRONTEND_URL || "http://localhost:3003",
+      version: process.env.npm_package_version || "1.0.0",
+      docs: {
+        username: process.env.DOCS_USERNAME || "",
+        password: process.env.DOCS_PASSWORD || "",
+        enabled: !!(process.env.DOCS_USERNAME && process.env.DOCS_PASSWORD),
+      },
     },
     s3: process.env.AWS_S3_BUCKET
       ? {

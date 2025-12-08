@@ -148,6 +148,16 @@ export class EnvironmentVariables {
   @Min(0)
   @Max(1)
   RECAPTCHA_SCORE_THRESHOLD?: number
+
+  // API Docs Authentication
+  @IsOptional()
+  @IsString()
+  DOCS_USERNAME?: string
+
+  @ValidateIf((o) => !!o.DOCS_USERNAME)
+  @IsNotEmpty({ message: "DOCS_PASSWORD is required when DOCS_USERNAME is set" })
+  @IsString()
+  DOCS_PASSWORD?: string
 }
 
 export function validate(config: Record<string, unknown>) {
