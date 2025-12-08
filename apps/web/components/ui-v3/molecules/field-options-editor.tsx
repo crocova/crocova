@@ -142,7 +142,7 @@ export function FieldOptionsEditor({
               onUpdate={(updates) => onUpdateOption(option.id, updates)}
               onDelete={() => onDeleteOption(option.id)}
               canDelete={canDelete}
-              placeholder={t("journeys.form.optionPlaceholder")}
+              placeholder={t("jobPostings.form.optionPlaceholder")}
             />
           ))}
         </SortableContext>
@@ -156,7 +156,7 @@ export function FieldOptionsEditor({
         className="text-purple-600 hover:text-purple-700"
       >
         <PlusIcon size="sm" className="mr-1" />
-        {t("journeys.form.addOption")}
+        {t("jobPostings.form.addOption")}
       </Button>
     </div>
   )

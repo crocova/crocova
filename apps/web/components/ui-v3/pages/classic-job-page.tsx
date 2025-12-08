@@ -167,7 +167,7 @@ function JobHeader({
 
       {/* Job Title */}
       <Heading level={1} size="2xl" className="mb-2 text-gray-900">
-        {title || <span className="text-gray-300">{t("journeys.preview.jobTitle")}</span>}
+        {title || <span className="text-gray-300">{t("jobPostings.preview.jobTitle")}</span>}
       </Heading>
 
       {/* Meta Info */}
@@ -232,8 +232,10 @@ function FastTrackBadge() {
         />
       </svg>
       <div>
-        <p className="text-sm font-medium text-gray-900">{t("journeys.preview.priorityReview")}</p>
-        <p className="text-sm text-gray-600">{t("journeys.preview.humanReachOut")}</p>
+        <p className="text-sm font-medium text-gray-900">
+          {t("jobPostings.preview.priorityReview")}
+        </p>
+        <p className="text-sm text-gray-600">{t("jobPostings.preview.humanReachOut")}</p>
       </div>
     </div>
   )
@@ -283,10 +285,10 @@ function ApplicationForm({
   const [phoneValue, setPhoneValue] = useState<E164Number | undefined>()
 
   const fieldLabels: Record<FixedFieldKey, string> = {
-    name: t("journeys.preview.fields.name"),
-    email: t("journeys.preview.fields.email"),
-    cv: t("journeys.preview.fields.cv"),
-    phone: t("journeys.preview.fields.phone"),
+    name: t("jobPostings.preview.fields.name"),
+    email: t("jobPostings.preview.fields.email"),
+    cv: t("jobPostings.preview.fields.cv"),
+    phone: t("jobPostings.preview.fields.phone"),
   }
 
   const enabledFixedFields = fixedFieldsOrder
@@ -306,9 +308,9 @@ function ApplicationForm({
       {/* Section Header */}
       <div className="mb-4 border-t border-gray-100 pt-6">
         <Heading level={2} size="xs" className="tracking-wide text-gray-900 uppercase">
-          {t("journeys.preview.applicationForm")}
+          {t("jobPostings.preview.applicationForm")}
         </Heading>
-        <p className="mt-1 text-xs text-gray-500">{t("journeys.preview.requiredFields")}</p>
+        <p className="mt-1 text-xs text-gray-500">{t("jobPostings.preview.requiredFields")}</p>
       </div>
 
       <form onSubmit={onSubmit} className="space-y-4">
@@ -366,7 +368,7 @@ function ApplicationForm({
               isPreview && "cursor-not-allowed opacity-90"
             )}
           >
-            {t("journeys.preview.submitApplication")}
+            {t("jobPostings.preview.submitApplication")}
           </Button>
         </div>
       </form>
@@ -443,7 +445,7 @@ interface CustomFormFieldProps {
 
 function CustomFormField({ field, disabled }: CustomFormFieldProps) {
   const t = useTranslations()
-  const label = field.label || t("journeys.preview.untitledField")
+  const label = field.label || t("jobPostings.preview.untitledField")
 
   switch (field.type) {
     case "TEXT":
@@ -496,12 +498,14 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
                     className="h-4 w-4 border-gray-300 text-purple-600 focus:ring-purple-500"
                   />
                   <span className="text-sm text-gray-600">
-                    {option.label || t("journeys.preview.option", { n: idx + 1 })}
+                    {option.label || t("jobPostings.preview.option", { n: idx + 1 })}
                   </span>
                 </label>
               ))
             ) : (
-              <div className="text-xs text-gray-400 italic">{t("journeys.preview.noOptions")}</div>
+              <div className="text-xs text-gray-400 italic">
+                {t("jobPostings.preview.noOptions")}
+              </div>
             )}
           </div>
         </div>
@@ -516,7 +520,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
           </Label>
           {disabled ? (
             <div className="flex h-12 w-full cursor-not-allowed items-center justify-between rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-400">
-              <span>{field.options[0]?.label || t("journeys.preview.selectOption")}</span>
+              <span>{field.options[0]?.label || t("jobPostings.preview.selectOption")}</span>
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
@@ -533,7 +537,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
               required={field.required}
               className="h-12 w-full rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm"
             >
-              <option value="">{t("journeys.preview.selectOption")}</option>
+              <option value="">{t("jobPostings.preview.selectOption")}</option>
               {field.options.map((option) => (
                 <option key={option.id} value={option.value || option.label}>
                   {option.label}

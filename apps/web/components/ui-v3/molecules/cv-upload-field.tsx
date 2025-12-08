@@ -49,12 +49,12 @@ export function CVUploadField({
     (file: File): string | null => {
       // Validate file type
       if (!ALLOWED_RESUME_TYPES.includes(file.type as (typeof ALLOWED_RESUME_TYPES)[number])) {
-        return t("journeys.application.errors.invalidFileType")
+        return t("jobPostings.application.errors.invalidFileType")
       }
 
       // Validate file size
       if (file.size > MAX_RESUME_SIZE) {
-        return t("journeys.application.errors.fileTooLarge")
+        return t("jobPostings.application.errors.fileTooLarge")
       }
 
       return null
@@ -157,8 +157,8 @@ export function CVUploadField({
                 d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
               />
             </svg>
-            <p className="text-sm text-gray-500">{t("journeys.preview.uploadCV")}</p>
-            <p className="mt-1 text-xs text-gray-400">{t("journeys.preview.cvFormats")}</p>
+            <p className="text-sm text-gray-500">{t("jobPostings.preview.uploadCV")}</p>
+            <p className="mt-1 text-xs text-gray-400">{t("jobPostings.preview.cvFormats")}</p>
           </div>
         </div>
       ) : selectedFile ? (
@@ -166,7 +166,7 @@ export function CVUploadField({
         <div
           className="w-full rounded-lg border-2 border-dashed border-gray-300 bg-gray-50/50 p-4 transition-colors"
           role="status"
-          aria-label={t("journeys.application.fileSelected")}
+          aria-label={t("jobPostings.application.fileSelected")}
         >
           <div className="flex items-center gap-3">
             {/* Success icon */}
@@ -202,7 +202,7 @@ export function CVUploadField({
               size="sm"
               onClick={handleRemoveFile}
               className="h-10 w-10 flex-shrink-0 p-0 text-gray-400 hover:bg-gray-100 hover:text-gray-600 md:h-8 md:w-8"
-              aria-label={t("journeys.application.removeFile")}
+              aria-label={t("jobPostings.application.removeFile")}
             >
               <svg
                 className="h-5 w-5"
@@ -244,7 +244,7 @@ export function CVUploadField({
               handleClick()
             }
           }}
-          aria-label={t("journeys.application.dragDropCV")}
+          aria-label={t("jobPostings.application.dragDropCV")}
         >
           <div className="flex flex-col items-center justify-center text-center">
             <svg
@@ -262,9 +262,9 @@ export function CVUploadField({
               />
             </svg>
             <p className={cn("text-sm", dragOver ? "text-purple-600" : "text-gray-600")}>
-              {t("journeys.application.dragDropCV")}
+              {t("jobPostings.application.dragDropCV")}
             </p>
-            <p className="mt-1 text-xs text-gray-400">{t("journeys.preview.cvFormats")}</p>
+            <p className="mt-1 text-xs text-gray-400">{t("jobPostings.preview.cvFormats")}</p>
           </div>
         </div>
       )}

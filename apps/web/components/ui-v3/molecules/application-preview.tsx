@@ -111,9 +111,11 @@ function EmptyPreview() {
           />
         </svg>
       </div>
-      <p className="mb-1 text-sm font-medium text-gray-900">{t("journeys.preview.emptyTitle")}</p>
+      <p className="mb-1 text-sm font-medium text-gray-900">
+        {t("jobPostings.preview.emptyTitle")}
+      </p>
       <p className="max-w-[200px] text-xs text-gray-500">
-        {t("journeys.preview.emptyDescription")}
+        {t("jobPostings.preview.emptyDescription")}
       </p>
     </div>
   )
