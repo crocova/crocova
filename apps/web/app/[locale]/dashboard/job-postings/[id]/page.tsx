@@ -95,6 +95,8 @@ export default function EditJobPostingPage() {
             countryId: loc.countryId,
             cityId: loc.cityId ?? undefined,
             isRemote: loc.isRemote ?? false,
+            cityName: loc.cityName ?? undefined,
+            countryName: loc.countryName ?? undefined,
           })),
           fixedFields,
           fixedFieldsOrder: (jobPosting.fixedFieldsOrder || [

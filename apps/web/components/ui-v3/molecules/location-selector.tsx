@@ -84,8 +84,22 @@ export function LocationSelector({
     setNewCityName("")
   }, [newCountryId])
 
+  // Check if current selection would be a duplicate
+  const isCurrentSelectionDuplicate = useMemo(() => {
+    if (!newCountryId) return false
+    return value.some(
+      (loc) => loc.countryId === newCountryId && (loc.cityId ?? null) === (newCityId ?? null)
+    )
+  }, [newCountryId, newCityId, value])
+
   const handleAddLocation = useCallback(() => {
     if (!newCountryId) return
+
+    // Check for duplicate location
+    if (isCurrentSelectionDuplicate) {
+      notify.warning(t("jobPostings.form.duplicateLocationWarning"))
+      return
+    }
 
     // Get country name
     const country = countries.find((c) => c.id === newCountryId)
@@ -117,7 +131,18 @@ export function LocationSelector({
     setNewCityName("")
     setNewIsRemote(false)
     setShowAddForm(false)
-  }, [newCountryId, newCityId, newCityName, newIsRemote, value, onChange, countries])
+  }, [
+    newCountryId,
+    newCityId,
+    newCityName,
+    newIsRemote,
+    value,
+    onChange,
+    countries,
+    isCurrentSelectionDuplicate,
+    notify,
+    t,
+  ])
 
   const handleRemoveLocation = useCallback(
     (index: number) => {
@@ -316,6 +341,13 @@ export function LocationSelector({
             </Label>
           </div>
 
+          {/* Duplicate warning */}
+          {isCurrentSelectionDuplicate && (
+            <p className="text-xs text-amber-600">
+              {t("jobPostings.form.duplicateLocationWarning")}
+            </p>
+          )}
+
           {/* Actions */}
           <div className="flex gap-2">
             <Button
@@ -323,7 +355,7 @@ export function LocationSelector({
               variant="default"
               size="sm"
               onClick={handleAddLocation}
-              disabled={!newCountryId}
+              disabled={!newCountryId || isCurrentSelectionDuplicate}
             >
               {t("common.add")}
             </Button>

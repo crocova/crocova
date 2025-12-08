@@ -145,7 +145,7 @@ export class JobPostingsRepository {
       where: { id: jobPostingId, organizationId, deletedAt: null },
       include: {
         department: { select: { id: true, name: true, description: true } },
-        locations: { include: locationInclude },
+        locations: { where: { deletedAt: null }, include: locationInclude },
         createdBy: { select: userSelect },
         updatedBy: { select: userSelect },
       },
@@ -160,7 +160,7 @@ export class JobPostingsRepository {
       include: {
         organization: { select: { name: true, logo: true, defaultLocale: true } },
         department: { select: { id: true, name: true, description: true } },
-        locations: { include: locationInclude },
+        locations: { where: { deletedAt: null }, include: locationInclude },
       },
     })
 
@@ -188,7 +188,7 @@ export class JobPostingsRepository {
         where,
         include: {
           department: { select: { id: true, name: true, description: true } },
-          locations: { include: locationInclude },
+          locations: { where: { deletedAt: null }, include: locationInclude },
         },
         orderBy: { createdAt: "desc" },
         take: options?.limit,
@@ -219,6 +219,9 @@ export class JobPostingsRepository {
   }): Promise<JobPostingDto> {
     const jobPostingId = randomBytes(12).toString("hex")
 
+    // Deduplicate locations before creating
+    const uniqueLocations = this.deduplicateLocations(data.locations)
+
     const jobPosting = await this.prisma.jobPosting.create({
       data: {
         id: jobPostingId,
@@ -235,7 +238,7 @@ export class JobPostingsRepository {
         fastTrack: data.fastTrack || false,
         createdById: data.createdById,
         locations: {
-          create: data.locations.map((loc) => ({
+          create: uniqueLocations.map((loc) => ({
             id: randomBytes(12).toString("hex"),
             cityId: loc.cityId,
             countryId: loc.countryId,
@@ -332,10 +335,13 @@ export class JobPostingsRepository {
       data: { deletedAt: new Date() },
     })
 
+    // Deduplicate locations before creating
+    const uniqueLocations = this.deduplicateLocations(locations)
+
     // Create new locations
-    if (locations.length > 0) {
+    if (uniqueLocations.length > 0) {
       await this.prisma.jobPostingLocation.createMany({
-        data: locations.map((loc) => ({
+        data: uniqueLocations.map((loc) => ({
           id: randomBytes(12).toString("hex"),
           jobPostingId,
           cityId: loc.cityId,
@@ -346,9 +352,28 @@ export class JobPostingsRepository {
     }
   }
 
+  /**
+   * Removes duplicate locations from the array.
+   * Two locations are considered duplicates if they have the same countryId and cityId.
+   * The first occurrence is kept, subsequent duplicates are removed.
+   */
+  private deduplicateLocations<T extends { cityId?: number; countryId: number }>(
+    locations: T[]
+  ): T[] {
+    const seen = new Set<string>()
+    return locations.filter((loc) => {
+      const key = `${loc.countryId}:${loc.cityId ?? "null"}`
+      if (seen.has(key)) {
+        return false
+      }
+      seen.add(key)
+      return true
+    })
+  }
+
   async getLocationCount(jobPostingId: string): Promise<number> {
     return this.prisma.jobPostingLocation.count({
-      where: { jobPostingId },
+      where: { jobPostingId, deletedAt: null },
     })
   }
 
@@ -363,7 +388,7 @@ export class JobPostingsRepository {
 
   async locationBelongsToJobPosting(locationId: string, jobPostingId: string): Promise<boolean> {
     const location = await this.prisma.jobPostingLocation.findFirst({
-      where: { id: locationId, jobPostingId },
+      where: { id: locationId, jobPostingId, deletedAt: null },
     })
 
     return !!location

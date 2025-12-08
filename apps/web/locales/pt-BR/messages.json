@@ -657,6 +657,7 @@
       "remotePosition": "Posição remota",
       "remote": "Remoto",
       "unknownLocation": "Localização desconhecida",
+      "duplicateLocationWarning": "Esta localização já existe",
       "searchCity": "Buscar uma cidade...",
       "noCitiesFound": "Nenhuma cidade encontrada",
       "typeToSearch": "Digite para buscar cidades...",
