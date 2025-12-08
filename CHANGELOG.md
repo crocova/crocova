@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.10.0 (2025-12-08)
+
+* Merge pull request #10 from Franciscuo/fix/fix-location-issues-job-posting ([23323c3](https://github.com/Franciscuo/crocova/commit/23323c3)), closes [#10](https://github.com/Franciscuo/crocova/issues/10)
+* Merge pull request #11 from Franciscuo/fix/fix-fastrack-badge-add-testing ([fd260a3](https://github.com/Franciscuo/crocova/commit/fd260a3)), closes [#11](https://github.com/Franciscuo/crocova/issues/11)
+* feat: enhance test app and database utilities JobPageContent to expose fastTrack ([183dd79](https://github.com/Franciscuo/crocova/commit/183dd79))
+* feat: implement unique location validation and deduplication for job postings ([1bd9aef](https://github.com/Franciscuo/crocova/commit/1bd9aef))
+
 ## 2.9.0 (2025-12-07)
 
 * Merge pull request #9 from Franciscuo/feature/improve-job-description ([a358a7f](https://github.com/Franciscuo/crocova/commit/a358a7f)), closes [#9](https://github.com/Franciscuo/crocova/issues/9)
