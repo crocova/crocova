@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.12.0 (2025-12-08)
+
+* Merge pull request #12 from Franciscuo/feature/add-password-to-api-docs ([08c20a3](https://github.com/Franciscuo/crocova/commit/08c20a3)), closes [#12](https://github.com/Franciscuo/crocova/issues/12)
+* feat: add password configuration to API documentation ([fc98c66](https://github.com/Franciscuo/crocova/commit/fc98c66))
+
 ## 2.11.0 (2025-12-08)
 
 * feat: add SUPERADMIN_WHITELIST environment variable to deployment ([de51cf6](https://github.com/Franciscuo/crocova/commit/de51cf6))
