@@ -66,7 +66,7 @@ export function JobPageFooter({ className }: JobPageFooterProps) {
 
   return (
     <Footer className={cn("bg-white pt-6 pb-8", className)}>
-      <div className="mx-auto max-w-4xl px-6">
+      <div className="mx-auto max-w-4xl px-4 md:px-6">
         {/* reCAPTCHA Notice - part of form area, not footer */}
         <p className="font-secondary mb-6 text-center text-xs text-gray-400">
           <RecaptchaNotice

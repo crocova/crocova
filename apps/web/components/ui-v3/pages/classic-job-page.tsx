@@ -143,7 +143,7 @@ function JobHeader({
   const locationDisplay = formatLocations()
 
   return (
-    <div className="px-6 pt-8 pb-6">
+    <div className="px-4 pt-6 pb-4 md:px-6 md:pt-8 md:pb-6">
       {/* Company Logo - Centered */}
       <div className="mb-6 flex justify-center">
         {organizationLogo ? (
@@ -171,7 +171,7 @@ function JobHeader({
       </Heading>
 
       {/* Meta Info */}
-      <div className="flex flex-wrap items-center gap-3 text-sm">
+      <div className="flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
         {departmentName && (
           <span className="inline-flex items-center gap-1.5 font-medium text-gray-700">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -249,7 +249,7 @@ interface JobDescriptionProps {
 
 function JobDescription({ description }: JobDescriptionProps) {
   return (
-    <div className="px-6 pb-6">
+    <div className="px-4 pb-4 md:px-6 md:pb-6">
       <div
         className="prose prose-sm prose-headings:text-gray-900 prose-headings:font-semibold prose-h2:text-base prose-h2:mt-4 prose-h2:mb-2 prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1.5 prose-p:my-2 prose-p:leading-relaxed prose-p:min-h-[1.5em] prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5 prose-a:text-purple-600 prose-a:no-underline hover:prose-a:underline max-w-none text-gray-600 [&_p_br:only-child]:block [&_p:empty]:block [&_p:empty]:min-h-[1em] [&_p:has(br:only-child)]:min-h-[1em]"
         dangerouslySetInnerHTML={{ __html: description }}
@@ -302,7 +302,7 @@ function ApplicationForm({
   if (!hasFields) return null
 
   return (
-    <div className="px-6 pb-6">
+    <div className="px-4 pb-4 md:px-6 md:pb-6">
       {/* Section Header */}
       <div className="mb-4 border-t border-gray-100 pt-6">
         <Heading level={2} size="xs" className="tracking-wide text-gray-900 uppercase">
@@ -408,18 +408,18 @@ function FormField({ name, label, required, type, placeholder, disabled }: FormF
       </Label>
       {type === "textarea" ? (
         disabled ? (
-          <div className={cn(baseClasses, disabledClasses, "h-20 px-3 py-2")}>{placeholder}</div>
+          <div className={cn(baseClasses, disabledClasses, "h-24 px-3 py-2")}>{placeholder}</div>
         ) : (
           <textarea
             id={name}
             name={name}
             required={required}
             placeholder={placeholder}
-            className={cn(baseClasses, "h-20 px-3 py-2")}
+            className={cn(baseClasses, "h-24 px-3 py-2")}
           />
         )
       ) : disabled ? (
-        <div className={cn(baseClasses, disabledClasses, "flex h-10 items-center px-3 py-2")}>
+        <div className={cn(baseClasses, disabledClasses, "flex h-12 items-center px-3 py-2")}>
           {placeholder}
         </div>
       ) : (
@@ -429,7 +429,7 @@ function FormField({ name, label, required, type, placeholder, disabled }: FormF
           type={name === "email" ? "email" : "text"}
           required={required}
           placeholder={placeholder}
-          className={cn(baseClasses, "h-10 px-3 py-2")}
+          className={cn(baseClasses, "h-12 px-3 py-2")}
         />
       )}
     </div>
@@ -483,7 +483,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
                 <label
                   key={option.id}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50/50 p-3",
+                    "flex min-h-[48px] items-center gap-3 rounded-lg border border-gray-200 bg-gray-50/50 p-3",
                     disabled ? "cursor-not-allowed" : "cursor-pointer hover:border-gray-300"
                   )}
                 >
@@ -515,7 +515,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
             {field.required && <span className="ml-0.5 text-red-500">*</span>}
           </Label>
           {disabled ? (
-            <div className="flex h-10 w-full cursor-not-allowed items-center justify-between rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-400">
+            <div className="flex h-12 w-full cursor-not-allowed items-center justify-between rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-400">
               <span>{field.options[0]?.label || t("journeys.preview.selectOption")}</span>
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -531,7 +531,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
               id={field.id}
               name={field.id}
               required={field.required}
-              className="h-10 w-full rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm"
+              className="h-12 w-full rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm"
             >
               <option value="">{t("journeys.preview.selectOption")}</option>
               {field.options.map((option) => (

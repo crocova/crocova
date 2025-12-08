@@ -184,7 +184,7 @@ function CountrySelect({
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 z-50 mt-1 w-64 rounded-md border border-gray-200 bg-white shadow-lg">
+        <div className="absolute top-full left-0 z-50 mt-1 w-[calc(100vw-2rem)] max-w-64 rounded-md border border-gray-200 bg-white shadow-lg sm:w-64">
           {/* Search input */}
           <div className="border-b border-gray-100 p-2">
             <input
