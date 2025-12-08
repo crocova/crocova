@@ -286,4 +286,8 @@ export class PublicJobPostingDto {
   @ApiProperty({ enum: PreviewLayout, description: "Preview layout" })
   @Expose()
   previewLayout: PreviewLayout
+
+  @ApiProperty({ description: "Fast track flag" })
+  @Expose()
+  fastTrack: boolean
 }

@@ -187,6 +187,7 @@ export class JobPostingsController {
   })
   @ApiResponse({ status: 403, description: "Insufficient permissions" })
   @ApiResponse({ status: 404, description: "Job posting not found" })
+  @ApiResponse({ status: 409, description: "Duplicate location already exists" })
   async addLocation(
     @Param("organizationId") organizationId: string,
     @Param("jobPostingId") jobPostingId: string,

@@ -132,6 +132,7 @@ export class JobPostingsRepository {
         fixedFieldsOrder: jobPosting.fixedFieldsOrder as string[],
         customFields: jobPosting.customFields as unknown[],
         previewLayout: jobPosting.previewLayout,
+        fastTrack: jobPosting.fastTrack,
       },
       { excludeExtraneousValues: true }
     )
@@ -298,6 +299,24 @@ export class JobPostingsRepository {
     })
 
     return result.count > 0
+  }
+
+  async findLocation(
+    jobPostingId: string,
+    data: { cityId?: number; countryId: number; isRemote: boolean }
+  ): Promise<JobPostingLocationDto | null> {
+    const location = await this.prisma.jobPostingLocation.findFirst({
+      where: {
+        jobPostingId,
+        cityId: data.cityId ?? null,
+        countryId: data.countryId,
+        isRemote: data.isRemote,
+        deletedAt: null,
+      },
+      include: locationInclude,
+    })
+
+    return location ? this.toLocationDto(location) : null
   }
 
   async addLocation(

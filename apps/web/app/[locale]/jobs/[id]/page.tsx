@@ -376,7 +376,7 @@ function JobPageContent() {
       "phone",
     ]) as FixedFieldKey[],
     customFields: jobPosting.customFields.map(toCustomFieldFormState),
-    fastTrack: false, // Not exposed in public API for security
+    fastTrack: jobPosting.fastTrack,
     mode: "live",
     onSubmit: handleSubmit,
     onFileSelect: handleFileSelect,

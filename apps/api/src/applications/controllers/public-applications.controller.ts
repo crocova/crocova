@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common"
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common"
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from "@nestjs/swagger"
 
 import { ApplicationDto, PublicApplicationStatusDto } from "../dtos/application.dto"
@@ -36,6 +36,7 @@ export class PublicApplicationsController {
   }
 
   @Post(":applicationId/withdraw")
+  @HttpCode(200)
   @ApiOperation({ summary: "Withdraw an application" })
   @ApiParam({ name: "applicationId", description: "Application ID" })
   @ApiResponse({
