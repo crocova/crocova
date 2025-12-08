@@ -201,7 +201,7 @@ export function CVUploadField({
               variant="ghost"
               size="sm"
               onClick={handleRemoveFile}
-              className="h-8 w-8 flex-shrink-0 p-0 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              className="h-10 w-10 flex-shrink-0 p-0 text-gray-400 hover:bg-gray-100 hover:text-gray-600 md:h-8 md:w-8"
               aria-label={t("journeys.application.removeFile")}
             >
               <svg
@@ -225,7 +225,7 @@ export function CVUploadField({
         // Default upload state
         <div
           className={cn(
-            "w-full cursor-pointer rounded-lg border-2 border-dashed p-4 transition-colors",
+            "w-full cursor-pointer rounded-lg border-2 border-dashed p-5 transition-colors md:p-4",
             dragOver
               ? "border-purple-500 bg-purple-50"
               : error
