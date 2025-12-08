@@ -2,8 +2,10 @@ import { ValidationPipe } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { NestFactory } from "@nestjs/core"
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger"
+import basicAuth from "express-basic-auth"
 
 import { AppModule } from "./app.module"
+import { DocsConfig } from "./config/configuration"
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
@@ -23,11 +25,22 @@ async function bootstrap() {
     })
   )
 
-  // Swagger API documentation
+  // Swagger API documentation with optional basic auth protection croco123
+  const docsConfig = configService.get<DocsConfig>("app.docs")
+  if (docsConfig?.enabled) {
+    app.use(
+      ["/docs", "/docs-json"],
+      basicAuth({
+        challenge: true,
+        users: { [docsConfig.username]: docsConfig.password },
+      })
+    )
+  }
+
   const config = new DocumentBuilder()
     .setTitle("Crocova API")
     .setDescription("The Crocova API documentation")
-    .setVersion(configService.get<string>("app.version"))
+    .setVersion(configService.get<string>("app.version") || "1.0.0")
     .addBearerAuth()
     .build()
   const document = SwaggerModule.createDocument(app, config)

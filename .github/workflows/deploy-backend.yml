@@ -183,6 +183,8 @@ jobs:
             -e AWS_PRESIGNED_URL_EXPIRATION="${{ vars.AWS_PRESIGNED_URL_EXPIRATION }}" \
             -e RECAPTCHA_SECRET_KEY="${{ secrets.RECAPTCHA_SECRET_KEY }}" \
             -e RECAPTCHA_SCORE_THRESHOLD="${{ vars.RECAPTCHA_SCORE_THRESHOLD }}" \
+            -e DOCS_USERNAME="${{ vars.DOCS_USERNAME }}" \
+            -e DOCS_PASSWORD="${{ secrets.DOCS_PASSWORD }}" \
             -e NODE_ENV=production \
             -e PORT=4000 \
             ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
