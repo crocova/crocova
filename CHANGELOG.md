@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>2.12.2 (2025-12-08)</small>
+
+* fix: add NEXT_PUBLIC_RECAPTCHA_SITE_KEY to Dockerfile build args ([42026ba](https://github.com/Franciscuo/crocova/commit/42026ba))
+
 ## <small>2.12.1 (2025-12-08)</small>
 
 * fix: correct import syntax for express-basic-auth module ([dd1dfd3](https://github.com/Franciscuo/crocova/commit/dd1dfd3))
