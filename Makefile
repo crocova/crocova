@@ -1,10 +1,11 @@
 # E2E Test Environment - Mirrors GitHub Actions CI workflow
 # Usage: make test-e2e
 
-.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate db-migrate db-seed db-migrate-seed check
+.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate db-migrate db-seed db-migrate-seed check playwright playwright-ui playwright-headed playwright-install
 
 # Paths
 API_DIR := apps/api
+WEB_DIR := apps/web
 
 # Load environment from .env.test
 include $(API_DIR)/.env.test
@@ -66,6 +67,23 @@ db-seed:
 db-migrate-seed: db-migrate db-seed
 	@echo "Migrations and seeders completed"
 
+# Playwright E2E tests for web app
+playwright-install:
+	@echo "Installing Playwright browsers..."
+	cd $(WEB_DIR) && npx playwright install --with-deps
+
+playwright: playwright-install
+	@echo "Running Playwright E2E tests..."
+	cd $(WEB_DIR) && pnpm test:e2e
+
+playwright-ui:
+	@echo "Running Playwright E2E tests with UI..."
+	cd $(WEB_DIR) && pnpm test:e2e:ui
+
+playwright-headed:
+	@echo "Running Playwright E2E tests in headed mode..."
+	cd $(WEB_DIR) && pnpm test:e2e:headed
+
 # Full code quality check pipeline
 check:
 	@echo "Running format..."
@@ -74,5 +92,7 @@ check:
 	pnpm lint
 	@echo "Running build..."
 	pnpm build
-	@echo "Running E2E tests with coverage..."
+	@echo "Running API E2E tests with coverage..."
 	$(MAKE) test-e2e-cov
+	@echo "Running Playwright E2E tests..."
+	$(MAKE) playwright

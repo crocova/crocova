@@ -58,6 +58,7 @@ export interface PrivateS3Config {
   accessKeyId: string
   secretAccessKey: string
   presignedUrlExpiration: number
+  endpoint?: string
 }
 
 export interface Configuration {
@@ -149,6 +150,7 @@ export function getConfiguration(): Configuration {
             const parsed = parseInt(process.env.AWS_PRESIGNED_URL_EXPIRATION || "3600", 10)
             return Number.isFinite(parsed) ? parsed : 3600
           })(),
+          endpoint: process.env.AWS_S3_ENDPOINT || undefined,
         }
       : null,
   }

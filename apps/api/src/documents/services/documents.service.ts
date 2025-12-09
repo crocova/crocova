@@ -55,6 +55,10 @@ export class DocumentsService {
           accessKeyId: config.accessKeyId,
           secretAccessKey: config.secretAccessKey,
         },
+        ...(config.endpoint && {
+          endpoint: config.endpoint,
+          forcePathStyle: true, // Required for MinIO/localstack
+        }),
       })
       this.bucket = config.bucket
       this.presignedUrlExpiration = config.presignedUrlExpiration
