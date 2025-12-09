@@ -6,6 +6,10 @@ node_modules
 # Testing
 coverage
 .nyc_output
+test-results/
+playwright-report/
+playwright/.auth/*.json
+!playwright/.auth/.gitkeep
 
 # Next.js
 .next/
