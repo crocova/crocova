@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.14.0 (2025-12-09)
+
+* fix: fix release workflow ([f807ed4](https://github.com/Franciscuo/crocova/commit/f807ed4))
+* Merge pull request #16 from Franciscuo/feature/add-playwright-documents-testing ([0898a42](https://github.com/Franciscuo/crocova/commit/0898a42)), closes [#16](https://github.com/Franciscuo/crocova/issues/16)
+* feat: add backend document testing and add 1version of playwright ([43566c8](https://github.com/Franciscuo/crocova/commit/43566c8))
+
 ## <small>2.13.2 (2025-12-08)</small>
 
 * Merge pull request #15 from Franciscuo/fix/fix-job-posting-copies ([2b0617c](https://github.com/Franciscuo/crocova/commit/2b0617c)), closes [#15](https://github.com/Franciscuo/crocova/issues/15)
