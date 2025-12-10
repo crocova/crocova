@@ -6,6 +6,7 @@ export interface DropdownOption {
   value: string
   label: string
   icon?: React.ReactNode
+  disabled?: boolean
 }
 
 interface DropdownProps {
@@ -65,9 +66,9 @@ export function Dropdown({
     return () => document.removeEventListener("keydown", handleEscape)
   }, [])
 
-  const handleSelect = (optionValue: string) => {
-    if (disabled) return
-    onChange(optionValue)
+  const handleSelect = (option: DropdownOption) => {
+    if (disabled || option.disabled) return
+    onChange(option.value)
     setIsOpen(false)
   }
 
@@ -118,18 +119,22 @@ export function Dropdown({
                 <button
                   key={option.value}
                   type="button"
-                  onClick={() => handleSelect(option.value)}
+                  onClick={() => handleSelect(option)}
+                  disabled={option.disabled}
                   className={`font-secondary flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm transition-colors ${
-                    option.value === value
-                      ? "bg-purple-50 font-medium text-purple-700"
-                      : "text-gray-700 hover:bg-gray-50"
+                    option.disabled
+                      ? "cursor-not-allowed text-gray-400"
+                      : option.value === value
+                        ? "bg-purple-50 font-medium text-purple-700"
+                        : "text-gray-700 hover:bg-gray-50"
                   }`}
                   role="option"
                   aria-selected={option.value === value}
+                  aria-disabled={option.disabled}
                 >
                   {option.icon && <span className="flex items-center">{option.icon}</span>}
                   <span>{option.label}</span>
-                  {option.value === value && (
+                  {option.value === value && !option.disabled && (
                     <svg
                       className="ml-auto h-4 w-4 text-purple-600"
                       fill="currentColor"

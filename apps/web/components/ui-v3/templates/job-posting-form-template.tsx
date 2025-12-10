@@ -169,7 +169,13 @@ export function JobPostingFormTemplate({
   useEffect(() => {
     const checkCollapsed = () => {
       const saved = localStorage.getItem("sidebar-collapsed")
-      if (saved) setSidebarCollapsed(JSON.parse(saved))
+      if (saved) {
+        try {
+          setSidebarCollapsed(JSON.parse(saved))
+        } catch {
+          // Ignore malformed localStorage data
+        }
+      }
     }
     checkCollapsed()
     window.addEventListener("storage", checkCollapsed)
@@ -179,7 +185,13 @@ export function JobPostingFormTemplate({
   // Load sync scroll preference from localStorage
   useEffect(() => {
     const saved = localStorage.getItem("job-posting-form-sync-scroll")
-    if (saved) setSyncScroll(JSON.parse(saved))
+    if (saved) {
+      try {
+        setSyncScroll(JSON.parse(saved))
+      } catch {
+        // Ignore malformed localStorage data
+      }
+    }
   }, [])
 
   // Toggle sync scroll

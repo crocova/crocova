@@ -31,5 +31,6 @@ export function MailIcon({ size = "md", className }: MailIconProps) {
   )
 }
 
-// Alias for semantic usage
+// Aliases for semantic usage
 export { MailIcon as InvitationsIcon }
+export { MailIcon as EmailIcon }
