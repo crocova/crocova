@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
 import type { ViewMode } from "@/components/ui-v3/templates"
@@ -10,8 +10,9 @@ import type {
   SortDirection,
 } from "@/components/ui-v3/templates/email-templates-list-template"
 import { useOrganization } from "@/contexts/organization"
+import { useNotification } from "@/hooks/use-notification"
+import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
-import { filterMockEmailTemplates } from "@/lib/mock-data/email-templates"
 import type { EmailTemplateWithDetailsDto } from "@/types/email-template"
 import { TemplateCategory, TemplateStatus } from "@/types/email-template"
 
@@ -21,8 +22,10 @@ export default function EmailTemplatesPage() {
   const locale = params.locale as string
   const { currentOrganization, isAdmin: canManageEmailTemplates } = useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
 
   // State
+  const [templates, setTemplates] = useState<EmailTemplateWithDetailsDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<TemplateStatus | "ALL">("ALL")
@@ -33,36 +36,73 @@ export default function EmailTemplatesPage() {
   const [templateToDelete, setTemplateToDelete] = useState<EmailTemplateWithDetailsDto | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  // Simulate initial data loading
-  useEffect(() => {
+  // Fetch templates from API
+  const fetchTemplates = useCallback(async () => {
     if (!currentOrganization) return
 
-    setIsLoading(true)
-    // Simulate API call delay
-    const timer = setTimeout(() => {
+    try {
+      setIsLoading(true)
+      const response = await apiClient.getEmailTemplates(currentOrganization.id, {
+        status: statusFilter !== "ALL" ? statusFilter : undefined,
+        category: categoryFilter !== "ALL" ? categoryFilter : undefined,
+      })
+      setTemplates(response.data)
+    } catch (error) {
+      console.error("Failed to fetch email templates:", error)
+      notify.error(t("emailTemplates.notifications.fetchFailed"))
+    } finally {
       setIsLoading(false)
-    }, 500)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
+  }, [currentOrganization, statusFilter, categoryFilter])
 
-    return () => clearTimeout(timer)
-  }, [currentOrganization])
+  // Fetch on mount and when filters change
+  useEffect(() => {
+    fetchTemplates()
+  }, [fetchTemplates])
 
-  // Filter templates based on search, status, and category
+  // Filter templates locally by search query
   const filteredTemplates = useMemo(() => {
-    return filterMockEmailTemplates(statusFilter, categoryFilter, searchQuery)
-  }, [searchQuery, statusFilter, categoryFilter])
+    if (!searchQuery) return templates
+
+    const query = searchQuery.toLowerCase()
+    return templates.filter(
+      (template) =>
+        template.name.toLowerCase().includes(query) ||
+        template.subject.toLowerCase().includes(query)
+    )
+  }, [templates, searchQuery])
 
   // Sort filtered templates
   const sortedTemplates = useMemo(() => {
     if (!sortColumn) return filteredTemplates
 
     return [...filteredTemplates].sort((a, b) => {
-      let aVal: string | number | null | undefined = a[sortColumn]
-      let bVal: string | number | null | undefined = b[sortColumn]
+      const aRaw = a[sortColumn]
+      const bRaw = b[sortColumn]
 
       // Handle null/undefined (for lastSentAt)
-      if (aVal == null && bVal == null) return 0
-      if (aVal == null) return 1
-      if (bVal == null) return -1
+      if (aRaw == null && bRaw == null) return 0
+      if (aRaw == null) return 1
+      if (bRaw == null) return -1
+
+      // Convert dates/date strings to timestamps for comparison
+      let aVal: string | number
+      let bVal: string | number
+      if (aRaw instanceof Date) {
+        aVal = aRaw.getTime()
+      } else if (typeof aRaw === "string" && !isNaN(Date.parse(aRaw))) {
+        aVal = new Date(aRaw).getTime()
+      } else {
+        aVal = aRaw as string | number
+      }
+      if (bRaw instanceof Date) {
+        bVal = bRaw.getTime()
+      } else if (typeof bRaw === "string" && !isNaN(Date.parse(bRaw))) {
+        bVal = new Date(bRaw).getTime()
+      } else {
+        bVal = bRaw as string | number
+      }
 
       // String comparison (case-insensitive)
       if (typeof aVal === "string" && typeof bVal === "string") {
@@ -100,21 +140,21 @@ export default function EmailTemplatesPage() {
   }
 
   const handleConfirmDelete = async () => {
-    if (!templateToDelete) return
+    if (!templateToDelete || !currentOrganization) return
 
     setIsDeleting(true)
-    // Simulate API call delay
-    await new Promise((resolve) => setTimeout(resolve, 500))
-
-    // In a real implementation, this would call the API to delete the template
-    // and then refresh the data. For mock data, we just log and close.
-    console.log("Deleting template:", templateToDelete.id, templateToDelete.name)
-    setTemplateToDelete(null)
-    setIsDeleting(false)
-
-    // TODO: When backend is ready, implement actual deletion
-    // await apiClient.deleteEmailTemplate(templateToDelete.id)
-    // Refresh the data
+    try {
+      await apiClient.deleteEmailTemplate(currentOrganization.id, templateToDelete.id)
+      notify.success(t("emailTemplates.notifications.deleted"))
+      setTemplateToDelete(null)
+      // Refresh the list
+      await fetchTemplates()
+    } catch (error) {
+      console.error("Failed to delete template:", error)
+      notify.error(t("emailTemplates.notifications.deleteFailed"))
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   const handleCancelDelete = () => {

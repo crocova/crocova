@@ -32,6 +32,10 @@ export async function cleanDatabase(): Promise<void> {
   // Delete in order respecting foreign key constraints
   // Order matters: delete children before parents
   await prisma.$transaction([
+    // Email templates (must be before organization)
+    prisma.emailTemplateEvent.deleteMany(),
+    prisma.emailTemplateUsage.deleteMany(),
+    prisma.emailTemplate.deleteMany(),
     // Applications (must be before jobPosting and organization)
     prisma.applicationEvent.deleteMany(),
     prisma.application.deleteMany(),

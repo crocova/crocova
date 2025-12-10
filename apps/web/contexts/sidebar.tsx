@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
 
 interface SidebarContextValue {
   collapsed: boolean
@@ -35,13 +35,13 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  return (
-    <SidebarContext.Provider
-      value={{ collapsed, setCollapsed, collapseSidebar, expandSidebar, toggleSidebar }}
-    >
-      {children}
-    </SidebarContext.Provider>
+  // Memoize context value to prevent unnecessary re-renders of consumers
+  const value = useMemo(
+    () => ({ collapsed, setCollapsed, collapseSidebar, expandSidebar, toggleSidebar }),
+    [collapsed, setCollapsed, collapseSidebar, expandSidebar, toggleSidebar]
   )
+
+  return <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>
 }
 
 export function useSidebar() {

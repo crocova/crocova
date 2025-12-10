@@ -92,12 +92,16 @@ model User {
   sessions                Session[]
   teamMembers             TeamMember[]
   createdTeams            Team[]
-  createdJobPostings      JobPosting[]             @relation("job_postings_created_by")
-  updatedJobPostings      JobPosting[]             @relation("job_postings_updated_by")
-  jobPostingEvents        JobPostingEvent[]
-  applicationEvents       ApplicationEvent[]
-  currentOrganization     Organization?            @relation("users_current_organization_idToorganizations", fields: [currentOrganizationId], references: [id])
-  invitation              Invitation?              @relation(fields: [invitationId], references: [id])
+  createdJobPostings       JobPosting[]             @relation("job_postings_created_by")
+  updatedJobPostings       JobPosting[]             @relation("job_postings_updated_by")
+  jobPostingEvents         JobPostingEvent[]
+  applicationEvents        ApplicationEvent[]
+  createdEmailTemplates    EmailTemplate[]          @relation("email_templates_created_by")
+  updatedEmailTemplates    EmailTemplate[]          @relation("email_templates_updated_by")
+  sentEmailTemplateUsages  EmailTemplateUsage[]
+  emailTemplateEvents      EmailTemplateEvent[]
+  currentOrganization      Organization?            @relation("users_current_organization_idToorganizations", fields: [currentOrganizationId], references: [id])
+  invitation               Invitation?              @relation(fields: [invitationId], references: [id])
 
   @@index([deletedAt])
   @@map("users")
@@ -244,6 +248,9 @@ model Organization {
   departments         Department[]
   jobPostings         JobPosting[]
   applications        Application[]
+  emailTemplates      EmailTemplate[]
+  emailTemplateUsages EmailTemplateUsage[]
+  emailTemplateEvents EmailTemplateEvent[]
   usersWithCurrentOrg User[]                   @relation("users_current_organization_idToorganizations")
 
   @@index([deletedAt])
@@ -634,10 +641,11 @@ model Application {
   updatedAt      DateTime          @updatedAt @map("updated_at")
   deletedAt      DateTime?         @map("deleted_at")
 
-  applicant    Applicant          @relation(fields: [applicantId], references: [id])
-  jobPosting   JobPosting         @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  events       ApplicationEvent[]
+  applicant           Applicant            @relation(fields: [applicantId], references: [id])
+  jobPosting          JobPosting           @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  events              ApplicationEvent[]
+  emailTemplateUsages EmailTemplateUsage[]
 
   @@unique([applicantId, jobPostingId])
   @@index([applicantId])
@@ -675,4 +683,132 @@ model ApplicationEvent {
   @@index([createdAt])
   @@index([deletedAt])
   @@map("application_events")
+}
+
+// ============================================================================
+// EMAIL TEMPLATE ENUMS
+// ============================================================================
+
+enum EmailTemplateCategory {
+  WELCOME
+  FOLLOW_UP
+  REMINDER
+  CONFIRMATION
+  REJECTION
+  INTERVIEW_INVITATION
+  CUSTOM
+}
+
+enum EmailTemplateStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EmailTemplateEventAction {
+  CREATED
+  UPDATED
+  STATUS_CHANGED
+  PUBLISHED
+  ARCHIVED
+  RESTORED
+  DELETED
+  SENT
+}
+
+// ============================================================================
+// EMAIL TEMPLATE MODEL (Organization-scoped)
+// ============================================================================
+
+model EmailTemplate {
+  id             String                @id @default(uuid(7))
+  organizationId String                @map("organization_id")
+  name           String
+  subject        String
+  body           String                @db.Text
+  category       EmailTemplateCategory @default(CUSTOM)
+  status         EmailTemplateStatus   @default(PUBLISHED)
+  description    String?
+  variables      String[]              @default([])
+
+  createdById String    @map("created_by_id")
+  updatedById String?   @map("updated_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  // Relations
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User                   @relation("email_templates_created_by", fields: [createdById], references: [id])
+  updatedBy    User?                  @relation("email_templates_updated_by", fields: [updatedById], references: [id])
+  usages       EmailTemplateUsage[]
+  events       EmailTemplateEvent[]
+
+  @@unique([organizationId, name, deletedAt], name: "email_template_org_name_unique")
+  @@index([organizationId, status])
+  @@index([organizationId, category])
+  @@index([createdById])
+  @@index([deletedAt])
+  @@map("email_templates")
+}
+
+// ============================================================================
+// EMAIL TEMPLATE USAGE MODEL (Track sends)
+// ============================================================================
+
+model EmailTemplateUsage {
+  id              String    @id @default(uuid(7))
+  templateId      String    @map("template_id")
+  organizationId  String    @map("organization_id")
+  applicationId   String?   @map("application_id")
+  recipientEmail  String    @map("recipient_email")
+  recipientName   String?   @map("recipient_name")
+  renderedSubject String    @map("rendered_subject")
+  renderedBody    String    @db.Text @map("rendered_body")
+  sentById        String    @map("sent_by_id")
+  sentAt          DateTime  @default(now()) @map("sent_at")
+  metadata        Json?
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  // Relations
+  template     EmailTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  application  Application?  @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  sentBy       User          @relation(fields: [sentById], references: [id])
+
+  @@index([templateId])
+  @@index([organizationId, sentAt])
+  @@index([applicationId])
+  @@index([deletedAt])
+  @@map("email_template_usages")
+}
+
+// ============================================================================
+// EMAIL TEMPLATE EVENT MODEL (Audit trail)
+// ============================================================================
+
+model EmailTemplateEvent {
+  id             String                   @id @default(uuid(7))
+  action         EmailTemplateEventAction
+  templateId     String                   @map("template_id")
+  organizationId String                   @map("organization_id")
+  userId         String                   @map("user_id")
+  metadata       Json?
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  updatedAt      DateTime                 @updatedAt @map("updated_at")
+  deletedAt      DateTime?                @map("deleted_at")
+
+  // Relations
+  template     EmailTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id])
+
+  @@index([templateId])
+  @@index([organizationId, action])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@map("email_template_events")
 }

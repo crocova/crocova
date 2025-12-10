@@ -29,7 +29,7 @@ export enum VariableCategory {
 }
 
 // ==============================================
-// DTOs (matching future backend structure)
+// DTOs (matching backend structure)
 // ==============================================
 
 export interface EmailTemplateDto {
@@ -38,22 +38,31 @@ export interface EmailTemplateDto {
   name: string
   subject: string
   body: string
-  category: TemplateCategory
-  status: TemplateStatus
-  description?: string
+  category: TemplateCategory | string
+  status: TemplateStatus | string
+  description?: string | null
+  variables: string[]
   createdById: string
-  createdAt: string
-  updatedAt: string
+  updatedById?: string | null
+  createdAt: Date
+  updatedAt: Date
 }
 
 export interface EmailTemplateWithDetailsDto extends EmailTemplateDto {
-  createdBy: {
+  createdBy?: {
     id: string
     name: string | null
     email: string
+    image?: string | null
   }
-  usageCount: number
-  lastSentAt: string | null
+  updatedBy?: {
+    id: string
+    name: string | null
+    email: string
+    image?: string | null
+  } | null
+  usageCount?: number
+  lastSentAt?: Date | null
 }
 
 // ==============================================

@@ -13,6 +13,9 @@ export {
   PreviewLayout,
   JobPostingEventAction,
   ApplicationStatus,
+  EmailTemplateCategory,
+  EmailTemplateStatus,
+  EmailTemplateEventAction,
 } from "@prisma/client"
 
 // Common DTOs
@@ -142,3 +145,14 @@ export type { ApplicationEventDto } from "../applications/dtos"
 // Document DTOs
 export type { RequestUploadUrlDto } from "../documents/dtos"
 export type { UploadUrlResponseDto, DownloadUrlResponseDto } from "../documents/dtos"
+
+// Email Template DTOs
+export type {
+  EmailTemplateDto,
+  EmailTemplateWithDetailsDto,
+  EmailTemplateSummaryDto,
+} from "../email-templates/dtos"
+export type { CreateEmailTemplateDto } from "../email-templates/dtos"
+export type { UpdateEmailTemplateDto } from "../email-templates/dtos"
+export type { EmailTemplateQueryDto } from "../email-templates/dtos"
+export type { EmailTemplateEventDto } from "../email-templates/dtos"

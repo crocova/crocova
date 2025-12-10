@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext } from "react"
+import React, { createContext, useCallback, useContext } from "react"
 
 import en from "@/locales/en/messages.json"
 import es from "@/locales/es/messages.json"
@@ -40,36 +40,41 @@ export function useLocale(): Locale {
 export function useTranslations() {
   const context = useContext(I18nContext)
 
-  // Return a fallback function that returns the key when used outside I18nProvider
-  // This is necessary for components rendered in the root layout (like Toast)
-  // that may be rendered during static page generation for routes outside [locale]
-  if (!context) {
-    return (key: string, _params?: Record<string, string | number>): string => key
-  }
-
-  return (key: string, params?: Record<string, string | number>): string => {
-    const keys = key.split(".")
-    let value: unknown = context.messages
-
-    for (const k of keys) {
-      if (value && typeof value === "object" && k in value) {
-        value = (value as Record<string, unknown>)[k]
-      } else {
+  // Memoize the translation function to prevent infinite loops in useEffect dependencies
+  // This ensures the same function reference is returned unless context changes
+  return useCallback(
+    (key: string, params?: Record<string, string | number>): string => {
+      // Return the key when used outside I18nProvider
+      // This is necessary for components rendered in the root layout (like Toast)
+      // that may be rendered during static page generation for routes outside [locale]
+      if (!context) {
         return key
       }
-    }
 
-    if (typeof value !== "string") {
-      return key
-    }
+      const keys = key.split(".")
+      let value: unknown = context.messages
 
-    // Interpolate parameters like {name} with provided values
-    if (params) {
-      return value.replace(/\{(\w+)\}/g, (_, paramKey) => {
-        return params[paramKey]?.toString() ?? `{${paramKey}}`
-      })
-    }
+      for (const k of keys) {
+        if (value && typeof value === "object" && k in value) {
+          value = (value as Record<string, unknown>)[k]
+        } else {
+          return key
+        }
+      }
 
-    return value
-  }
+      if (typeof value !== "string") {
+        return key
+      }
+
+      // Interpolate parameters like {name} with provided values
+      if (params) {
+        return value.replace(/\{(\w+)\}/g, (_, paramKey) => {
+          return params[paramKey]?.toString() ?? `{${paramKey}}`
+        })
+      }
+
+      return value
+    },
+    [context]
+  )
 }

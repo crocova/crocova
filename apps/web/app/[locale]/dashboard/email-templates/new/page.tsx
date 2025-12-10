@@ -1,83 +1,70 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
-import { EmailTemplateFormTemplate } from "@/components/ui-v3/templates/email-template-form-template"
+import { EmailTemplatePickerTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
-import { useAutoCollapseSidebar } from "@/hooks/use-auto-collapse-sidebar"
+import { useEmailTemplatePickerPreference } from "@/hooks/use-email-template-picker-preference"
 import { useTranslations } from "@/lib/i18n"
-import type { EmailTemplateFormErrors, EmailTemplateFormState } from "@/types/email-template"
-import {
-  initialEmailTemplateFormState,
-  TemplateCategory,
-  TemplateStatus,
-} from "@/types/email-template"
+import { cn } from "@/lib/utils"
+import type { EmailTemplatePickerTemplate as PickerTemplate } from "@/types/email-template-picker"
 
-export default function NewEmailTemplatePage() {
+export default function NewEmailTemplatePickerPage() {
   const router = useRouter()
   const params = useParams()
   const locale = params.locale as string
   const { currentOrganization } = useOrganization()
   const t = useTranslations()
 
-  // Auto-collapse sidebar when editor is open
-  useAutoCollapseSidebar()
+  // Template picker preference (skip option)
+  const { shouldSkipPicker, setSkipPreference, setLastUsedTemplate, lastUsedTemplateId, isLoaded } =
+    useEmailTemplatePickerPreference()
 
-  // Form state
-  const [formState, setFormState] = useState<EmailTemplateFormState>(initialEmailTemplateFormState)
-  const [errors, setErrors] = useState<EmailTemplateFormErrors>({})
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  // Animation states
+  const [isExiting, setIsExiting] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
 
-  // Validation
-  const validateForm = (): boolean => {
-    const newErrors: EmailTemplateFormErrors = {}
-
-    if (!formState.name.trim()) {
-      newErrors.name = t("emailTemplates.form.validation.nameRequired")
+  // Redirect to editor if user has "skip picker" preference
+  useEffect(() => {
+    if (isLoaded && shouldSkipPicker) {
+      const templateParam = lastUsedTemplateId || "blank"
+      router.replace(`/${locale}/dashboard/email-templates/new/editor?template=${templateParam}`)
     }
+  }, [isLoaded, shouldSkipPicker, lastUsedTemplateId, router, locale])
 
-    if (!formState.subject.trim()) {
-      newErrors.subject = t("emailTemplates.form.validation.subjectRequired")
+  // Entry animation
+  useEffect(() => {
+    if (!shouldSkipPicker) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setIsVisible(true)
+        })
+      })
     }
+  }, [shouldSkipPicker])
 
-    if (!formState.body.trim() || formState.body === "<p></p>") {
-      newErrors.body = t("emailTemplates.form.validation.bodyRequired")
-    }
+  // Template selection handler
+  const handleTemplateSelect = useCallback(
+    (template: PickerTemplate | null) => {
+      // Start exit animation
+      setIsExiting(true)
 
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
+      // Save template preference
+      if (template) {
+        setLastUsedTemplate(template.id)
+      } else {
+        setLastUsedTemplate(null)
+      }
 
-  // Handlers
-  const handleSubmit = async () => {
-    if (!validateForm()) {
-      return
-    }
-
-    setIsSubmitting(true)
-
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    console.log("Creating email template:", {
-      ...formState,
-      organizationId: currentOrganization?.id,
-      createdAt: new Date().toISOString(),
-    })
-
-    // TODO: When backend is ready, implement actual creation
-    // const newTemplate = await apiClient.createEmailTemplate(currentOrganization.id, formState)
-
-    setIsSubmitting(false)
-
-    // Redirect to list
-    router.push(`/${locale}/dashboard/email-templates`)
-  }
-
-  const handleCancel = () => {
-    router.push(`/${locale}/dashboard/email-templates`)
-  }
+      // Navigate to editor after animation
+      const templateParam = template ? template.id : "blank"
+      setTimeout(() => {
+        router.push(`/${locale}/dashboard/email-templates/new/editor?template=${templateParam}`)
+      }, 300)
+    },
+    [setLastUsedTemplate, router, locale]
+  )
 
   // No organization state
   if (!currentOrganization) {
@@ -93,31 +80,24 @@ export default function NewEmailTemplatePage() {
     )
   }
 
+  // Don't render if we're redirecting due to skip preference
+  if (isLoaded && shouldSkipPicker) {
+    return null
+  }
+
   return (
-    <EmailTemplateFormTemplate
-      mode="create"
-      formState={formState}
-      errors={errors}
-      isSubmitting={isSubmitting}
-      onNameChange={(name) => {
-        setFormState({ ...formState, name })
-        if (errors.name) setErrors({ ...errors, name: undefined })
-      }}
-      onSubjectChange={(subject) => {
-        setFormState({ ...formState, subject })
-        if (errors.subject) setErrors({ ...errors, subject: undefined })
-      }}
-      onCategoryChange={(category) =>
-        setFormState({ ...formState, category: category as TemplateCategory })
-      }
-      onStatusChange={(status) => setFormState({ ...formState, status: status as TemplateStatus })}
-      onDescriptionChange={(description) => setFormState({ ...formState, description })}
-      onBodyChange={(body) => {
-        setFormState({ ...formState, body })
-        if (errors.body) setErrors({ ...errors, body: undefined })
-      }}
-      onSubmit={handleSubmit}
-      onCancel={handleCancel}
-    />
+    <div
+      className={cn(
+        "transition-all duration-300 ease-out",
+        isExiting && "pointer-events-none scale-[0.98] opacity-0",
+        !isExiting && (isVisible ? "scale-100 opacity-100" : "scale-[0.98] opacity-0")
+      )}
+    >
+      <EmailTemplatePickerTemplate
+        onSelect={handleTemplateSelect}
+        onSkipPreferenceChange={setSkipPreference}
+        skipPreference={shouldSkipPicker}
+      />
+    </div>
   )
 }

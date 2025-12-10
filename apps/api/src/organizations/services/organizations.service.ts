@@ -3,6 +3,7 @@ import { OrganizationRole } from "@prisma/client"
 
 import { DepartmentsRepository } from "../../departments/repositories/departments.repository"
 import { DEFAULT_DEPARTMENTS } from "../../departments/services/departments.service"
+import { EmailTemplatesService } from "../../email-templates/services/email-templates.service"
 import { S3Service } from "../../s3/services/s3.service"
 import { CreateOrganizationDto } from "../dtos/create-organization.dto"
 import {
@@ -21,6 +22,7 @@ export class OrganizationsService {
     private organizationsRepository: OrganizationsRepository,
     private organizationEventsService: OrganizationEventsService,
     private departmentsRepository: DepartmentsRepository,
+    private emailTemplatesService: EmailTemplatesService,
     private s3Service: S3Service
   ) {}
 
@@ -58,6 +60,9 @@ export class OrganizationsService {
 
     // Seed default departments
     await this.departmentsRepository.createMany(organization.id, DEFAULT_DEPARTMENTS)
+
+    // Seed default email templates
+    await this.emailTemplatesService.seedDefaultTemplates(organization.id, userId)
 
     return organization
   }

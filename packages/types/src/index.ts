@@ -5,6 +5,9 @@
 // Import for local use, then re-export
 import {
   ApplicationStatus,
+  EmailTemplateCategory,
+  EmailTemplateEventAction,
+  EmailTemplateStatus,
   JobPostingEventAction,
   JobPostingStatus,
   PreviewLayout,
@@ -82,7 +85,15 @@ export enum TeamRole {
   MEMBER = "MEMBER",
 }
 
-export { ApplicationStatus, JobPostingStatus, PreviewLayout, JobPostingEventAction }
+export {
+  ApplicationStatus,
+  JobPostingStatus,
+  PreviewLayout,
+  JobPostingEventAction,
+  EmailTemplateCategory,
+  EmailTemplateStatus,
+  EmailTemplateEventAction,
+}
 
 // CustomFieldType, CustomFieldOptionDto, and CustomFieldDto are re-exported below
 
@@ -225,6 +236,17 @@ export type {
   DownloadUrlResponseDto,
 } from "@crocova/api/types"
 
+// Email Template DTOs
+export type {
+  EmailTemplateDto,
+  EmailTemplateWithDetailsDto,
+  EmailTemplateSummaryDto,
+  CreateEmailTemplateDto,
+  UpdateEmailTemplateDto,
+  EmailTemplateQueryDto,
+  EmailTemplateEventDto,
+} from "@crocova/api/types"
+
 // ==============================================
 // Frontend-specific types
 // ==============================================
@@ -241,6 +263,19 @@ export interface GetJobPostingsQueryDto {
 export interface JobPostingsListResponseDto {
   data: JobPostingSummaryDto[]
   total: number
+}
+
+/** Response DTO for paginated email templates list */
+export interface EmailTemplatesListResponseDto {
+  data: import("@crocova/api/types").EmailTemplateWithDetailsDto[]
+  meta: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+    hasNextPage: boolean
+    hasPreviousPage: boolean
+  }
 }
 
 export interface ApiError {

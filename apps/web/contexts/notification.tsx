@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
 
 export type NotificationType = "success" | "error" | "warning" | "info"
 
@@ -64,13 +64,13 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     setNotifications([])
   }, [])
 
-  return (
-    <NotificationContext.Provider
-      value={{ notifications, showNotification, dismissNotification, clearAllNotifications }}
-    >
-      {children}
-    </NotificationContext.Provider>
+  // Memoize context value to prevent unnecessary re-renders of consumers
+  const value = useMemo(
+    () => ({ notifications, showNotification, dismissNotification, clearAllNotifications }),
+    [notifications, showNotification, dismissNotification, clearAllNotifications]
   )
+
+  return <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>
 }
 
 export function useNotificationContext() {

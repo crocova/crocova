@@ -768,7 +768,68 @@
     "duplicate": "Duplicar",
     "sendTest": "Enviar Prueba",
     "saving": "Guardando...",
-    "creating": "Creando..."
+    "creating": "Creando...",
+    "notifications": {
+      "created": "Plantilla de email creada exitosamente",
+      "createFailed": "Error al crear la plantilla de email",
+      "updated": "Plantilla de email actualizada exitosamente",
+      "updateFailed": "Error al actualizar la plantilla de email",
+      "deleted": "Plantilla de email eliminada exitosamente",
+      "deleteFailed": "Error al eliminar la plantilla de email",
+      "fetchFailed": "Error al cargar las plantillas de email",
+      "notFound": "Plantilla de email no encontrada",
+      "published": "Plantilla de email publicada",
+      "publishFailed": "Error al publicar la plantilla",
+      "archived": "Plantilla de email archivada",
+      "archiveFailed": "Error al archivar la plantilla"
+    },
+    "actions": {
+      "publish": "Publicar",
+      "publishing": "Publicando...",
+      "archive": "Archivar",
+      "archiving": "Archivando...",
+      "restore": "Restaurar",
+      "restoring": "Restaurando...",
+      "saveChanges": "Guardar Cambios",
+      "saveDraft": "Guardar Borrador"
+    },
+    "picker": {
+      "chooseTemplate": "Elige una plantilla",
+      "subtitle": "Selecciona una plantilla predefinida o empieza desde cero",
+      "startFromScratch": "Empezar desde cero",
+      "blankCanvas": "Comienza con una plantilla de email vacía",
+      "dontShowAgain": "No mostrar esto de nuevo",
+      "categories": {
+        "all": {
+          "name": "Todas",
+          "description": "Ver todas las plantillas"
+        },
+        "welcome": {
+          "name": "Bienvenida",
+          "description": "Emails de bienvenida y acuse de recibo"
+        },
+        "confirmation": {
+          "name": "Confirmación",
+          "description": "Emails de confirmación de aplicación"
+        },
+        "interview": {
+          "name": "Entrevista",
+          "description": "Emails de invitación a entrevista"
+        },
+        "follow_up": {
+          "name": "Seguimiento",
+          "description": "Emails de seguimiento durante el proceso"
+        },
+        "reminder": {
+          "name": "Recordatorio",
+          "description": "Emails de recordatorio para candidatos"
+        },
+        "rejection": {
+          "name": "Rechazo",
+          "description": "Emails de rechazo respetuosos"
+        }
+      }
+    }
   },
   "members": {
     "title": "Miembros",

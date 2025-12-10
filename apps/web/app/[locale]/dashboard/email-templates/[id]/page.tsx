@@ -6,8 +6,9 @@ import { useParams, useRouter } from "next/navigation"
 import { EmailTemplateFormTemplate } from "@/components/ui-v3/templates/email-template-form-template"
 import { useOrganization } from "@/contexts/organization"
 import { useAutoCollapseSidebar } from "@/hooks/use-auto-collapse-sidebar"
+import { useNotification } from "@/hooks/use-notification"
+import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
-import { getMockEmailTemplateById } from "@/lib/mock-data/email-templates"
 import type { EmailTemplateFormErrors, EmailTemplateFormState } from "@/types/email-template"
 import { TemplateCategory, TemplateStatus } from "@/types/email-template"
 
@@ -18,6 +19,7 @@ export default function EditEmailTemplatePage() {
   const templateId = params.id as string
   const { currentOrganization } = useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
 
   // Auto-collapse sidebar when editor is open
   useAutoCollapseSidebar()
@@ -26,6 +28,7 @@ export default function EditEmailTemplatePage() {
   const [formState, setFormState] = useState<EmailTemplateFormState | null>(null)
   const [errors, setErrors] = useState<EmailTemplateFormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isChangingStatus, setIsChangingStatus] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
   // Ref to track if component is still mounted
@@ -44,44 +47,47 @@ export default function EditEmailTemplatePage() {
     let cancelled = false
 
     const loadTemplate = async () => {
+      if (!currentOrganization) return
+
       setIsLoading(true)
 
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 300))
+      try {
+        const template = await apiClient.getEmailTemplate(currentOrganization.id, templateId)
 
-      // Check if cancelled or unmounted before setting state
-      if (cancelled || !isMountedRef.current) return
+        // Check if cancelled or unmounted before setting state
+        if (cancelled || !isMountedRef.current) return
 
-      // Get mock data
-      const template = getMockEmailTemplateById(templateId)
-
-      if (!template) {
-        console.error("Template not found:", templateId)
-        router.push(`/${locale}/dashboard/email-templates`)
-        return
+        // Convert to form state
+        setFormState({
+          name: template.name,
+          subject: template.subject,
+          body: template.body,
+          category: template.category as TemplateCategory,
+          status: template.status as TemplateStatus,
+          description: template.description || "",
+        })
+      } catch (error) {
+        console.error("Failed to load template:", error)
+        if (!cancelled && isMountedRef.current) {
+          notify.error(t("emailTemplates.notifications.notFound"))
+          router.push(`/${locale}/dashboard/email-templates`)
+        }
+      } finally {
+        if (!cancelled && isMountedRef.current) {
+          setIsLoading(false)
+        }
       }
-
-      // Convert to form state
-      setFormState({
-        name: template.name,
-        subject: template.subject,
-        body: template.body,
-        category: template.category,
-        status: template.status,
-        description: template.description || "",
-      })
-
-      setIsLoading(false)
     }
 
-    if (currentOrganization) {
-      loadTemplate()
-    }
+    loadTemplate()
 
     return () => {
       cancelled = true
     }
-  }, [templateId, currentOrganization, router, locale])
+    // Only re-run when the template ID, organization, or locale actually changes
+    // notify and t are intentionally excluded - they are used for side effects only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templateId, currentOrganization?.id, locale])
 
   // Validation
   const validateForm = (): boolean => {
@@ -107,32 +113,88 @@ export default function EditEmailTemplatePage() {
 
   // Handlers
   const handleSubmit = async () => {
-    if (!validateForm() || !formState) {
+    if (!validateForm() || !formState || !currentOrganization) {
       return
     }
 
     setIsSubmitting(true)
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    try {
+      await apiClient.updateEmailTemplate(currentOrganization.id, templateId, {
+        name: formState.name,
+        subject: formState.subject,
+        body: formState.body,
+        category: formState.category,
+        status: formState.status,
+        description: formState.description || undefined,
+      })
 
-    console.log("Updating email template:", {
-      id: templateId,
-      ...formState,
-      updatedAt: new Date().toISOString(),
-    })
+      notify.success(t("emailTemplates.notifications.updated"))
 
-    // TODO: When backend is ready, implement actual update
-    // const updatedTemplate = await apiClient.updateEmailTemplate(templateId, formState)
-
-    setIsSubmitting(false)
-
-    // Redirect to list
-    router.push(`/${locale}/dashboard/email-templates`)
+      // Redirect to list
+      router.push(`/${locale}/dashboard/email-templates`)
+    } catch (error) {
+      console.error("Failed to update template:", error)
+      notify.error(t("emailTemplates.notifications.updateFailed"))
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleCancel = () => {
     router.push(`/${locale}/dashboard/email-templates`)
+  }
+
+  // Publish handler
+  const handlePublish = async () => {
+    if (!formState || !currentOrganization) return
+
+    setIsChangingStatus(true)
+
+    try {
+      await apiClient.updateEmailTemplate(currentOrganization.id, templateId, {
+        name: formState.name,
+        subject: formState.subject,
+        body: formState.body,
+        category: formState.category,
+        status: TemplateStatus.PUBLISHED,
+        description: formState.description || undefined,
+      })
+
+      setFormState({ ...formState, status: TemplateStatus.PUBLISHED })
+      notify.success(t("emailTemplates.notifications.published"))
+    } catch (error) {
+      console.error("Failed to publish template:", error)
+      notify.error(t("emailTemplates.notifications.publishFailed"))
+    } finally {
+      setIsChangingStatus(false)
+    }
+  }
+
+  // Archive handler
+  const handleArchive = async () => {
+    if (!formState || !currentOrganization) return
+
+    setIsChangingStatus(true)
+
+    try {
+      await apiClient.updateEmailTemplate(currentOrganization.id, templateId, {
+        name: formState.name,
+        subject: formState.subject,
+        body: formState.body,
+        category: formState.category,
+        status: TemplateStatus.ARCHIVED,
+        description: formState.description || undefined,
+      })
+
+      setFormState({ ...formState, status: TemplateStatus.ARCHIVED })
+      notify.success(t("emailTemplates.notifications.archived"))
+    } catch (error) {
+      console.error("Failed to archive template:", error)
+      notify.error(t("emailTemplates.notifications.archiveFailed"))
+    } finally {
+      setIsChangingStatus(false)
+    }
   }
 
   // No organization state
@@ -168,6 +230,7 @@ export default function EditEmailTemplatePage() {
       formState={formState}
       errors={errors}
       isSubmitting={isSubmitting}
+      isChangingStatus={isChangingStatus}
       onNameChange={(name) => {
         setFormState({ ...formState, name })
         if (errors.name) setErrors({ ...errors, name: undefined })
@@ -187,6 +250,8 @@ export default function EditEmailTemplatePage() {
       }}
       onSubmit={handleSubmit}
       onCancel={handleCancel}
+      onPublish={handlePublish}
+      onArchive={handleArchive}
     />
   )
 }
