@@ -21,7 +21,7 @@ type TeamWithRelations = Team & {
 
 @Injectable()
 export class TeamsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(team: Team): TeamDto {
     return plainToInstance(TeamDto, team, { excludeExtraneousValues: true })

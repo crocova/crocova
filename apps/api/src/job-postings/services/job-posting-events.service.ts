@@ -6,7 +6,7 @@ import { JobPostingEventsRepository } from "../repositories/job-posting-events.r
 
 @Injectable()
 export class JobPostingEventsService {
-  constructor(private eventsRepository: JobPostingEventsRepository) {}
+  constructor(private readonly eventsRepository: JobPostingEventsRepository) {}
 
   async logCreated(
     jobPostingId: string,

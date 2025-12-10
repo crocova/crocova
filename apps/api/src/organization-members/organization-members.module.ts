@@ -9,6 +9,6 @@ import { OrganizationMembersService } from "./services/organization-members.serv
   imports: [OrganizationsModule],
   controllers: [OrganizationMembersController],
   providers: [OrganizationMembersService, OrganizationMembersRepository],
-  exports: [OrganizationMembersService],
+  exports: [OrganizationMembersService, OrganizationMembersRepository],
 })
 export class OrganizationMembersModule {}

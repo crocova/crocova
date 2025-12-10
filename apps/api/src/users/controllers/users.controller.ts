@@ -7,13 +7,23 @@ import {
   NotFoundException,
   Param,
   Patch,
+  Query,
   Request,
   UseGuards,
 } from "@nestjs/common"
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { MessageResponseDto } from "../../common/dtos/success-response.dto"
+import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { AccountPublicDto } from "../dtos/account.dto"
 import { UpdateUserDto } from "../dtos/update-user.dto"
 import { UserDto } from "../dtos/user.dto"
 import { UsersService } from "../services/users.service"
@@ -23,7 +33,10 @@ import { UsersService } from "../services/users.service"
 @UseGuards(JwtAuthGuard)
 @Controller("users")
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly organizationsService: OrganizationsService
+  ) {}
 
   @ApiOperation({ summary: "Get all users (admin only)" })
   @ApiResponse({ status: 200, type: [UserDto], description: "List of all users" })
@@ -35,6 +48,52 @@ export class UsersController {
       throw new ForbiddenException("Only administrators can view all users")
     }
     return this.usersService.findAll()
+  }
+
+  // NOTE: "me/*" routes must be defined BEFORE ":id" routes to avoid
+  // the parameterized route matching "me" as an ID value
+  @ApiOperation({ summary: "Get connected email accounts (user's or organization's)" })
+  @ApiQuery({
+    name: "organizationId",
+    required: false,
+    description: "Organization ID to get all members' connected accounts",
+  })
+  @ApiResponse({
+    status: 200,
+    type: [AccountPublicDto],
+    description: "List of connected email accounts",
+  })
+  @Get("me/connected-accounts")
+  async getConnectedEmailAccounts(
+    @Query("organizationId") organizationId: string | undefined,
+    @Request() req: { user: UserDto }
+  ): Promise<AccountPublicDto[]> {
+    if (organizationId) {
+      const isMember = await this.organizationsService.isMember(organizationId, req.user.id)
+      if (!isMember) {
+        throw new ForbiddenException("You don't have access to this organization's accounts")
+      }
+      return this.usersService.getConnectedEmailAccountsForOrganization(organizationId)
+    }
+    return this.usersService.getConnectedEmailAccounts(req.user.id)
+  }
+
+  @ApiOperation({ summary: "Disconnect an OAuth account" })
+  @ApiParam({ name: "accountId", description: "Account ID to disconnect" })
+  @ApiResponse({
+    status: 200,
+    type: MessageResponseDto,
+    description: "Account disconnected successfully",
+  })
+  @ApiResponse({ status: 403, description: "Forbidden - can only disconnect own accounts" })
+  @ApiResponse({ status: 404, description: "Account not found" })
+  @Delete("me/accounts/:accountId")
+  async disconnectAccount(
+    @Param("accountId") accountId: string,
+    @Request() req: { user: UserDto }
+  ): Promise<MessageResponseDto> {
+    await this.usersService.disconnectAccount(req.user.id, accountId)
+    return MessageResponseDto.create("Account disconnected successfully")
   }
 
   @ApiOperation({ summary: "Get user by ID" })

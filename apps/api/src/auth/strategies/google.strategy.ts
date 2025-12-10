@@ -5,14 +5,23 @@ import { Strategy, VerifyCallback } from "passport-google-oauth20"
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
-  constructor(private configService: ConfigService) {
+  constructor(configService: ConfigService) {
     super({
-      clientID: configService.get("GOOGLE_CLIENT_ID"),
-      clientSecret: configService.get("GOOGLE_CLIENT_SECRET"),
+      clientID: configService.getOrThrow<string>("GOOGLE_CLIENT_ID"),
+      clientSecret: configService.getOrThrow<string>("GOOGLE_CLIENT_SECRET"),
       callbackURL:
         configService.get("GOOGLE_CALLBACK_URL") || "http://localhost:4000/auth/google/callback",
-      scope: ["email", "profile"],
+      scope: ["email", "profile", "https://www.googleapis.com/auth/gmail.send"],
     })
+  }
+
+  // Override to add access_type and prompt to Google authorization URL
+  // This ensures we get a refresh token on every authorization
+  authorizationParams(): { [key: string]: string } {
+    return {
+      access_type: "offline",
+      prompt: "consent",
+    }
   }
 
   /* eslint-disable @typescript-eslint/no-explicit-any */

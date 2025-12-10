@@ -12,7 +12,7 @@ import { ApplicantsRepository } from "../repositories/applicants.repository"
 
 @Injectable()
 export class ApplicantsService {
-  constructor(private applicantsRepository: ApplicantsRepository) {}
+  constructor(private readonly applicantsRepository: ApplicantsRepository) {}
 
   async create(data: CreateApplicantDto): Promise<ApplicantDto> {
     // Check if applicant with email already exists

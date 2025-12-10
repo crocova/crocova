@@ -12,6 +12,7 @@ import { NOTIFICATION_CHANNEL_META, NOTIFICATION_TRIGGER_META } from "@/types/jo
 
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
+import { Dropdown } from "../atoms/dropdown"
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -21,7 +22,6 @@ import {
   TrashIcon,
 } from "../atoms/icons"
 import { Label } from "../atoms/label"
-import { Select } from "../atoms/select"
 import { Switch } from "../atoms/switch"
 import { NotificationConfigEmail } from "./notification-config-email"
 import { NotificationConfigLinear } from "./notification-config-linear"
@@ -151,13 +151,12 @@ export function NotificationCard({
           {/* Trigger selector */}
           <div className="mb-4">
             <Label className="mb-2 block">{t("journeys.actions.triggerWhen")}</Label>
-            <Select
+            <Dropdown
               options={triggerOptions}
               value={notification.triggerOn}
-              onChange={(e) =>
-                onUpdate({ triggerOn: e.target.value as "success" | "failure" | "both" })
-              }
+              onChange={(value) => onUpdate({ triggerOn: value as "success" | "failure" | "both" })}
               size="md"
+              fullWidth
             />
           </div>
 

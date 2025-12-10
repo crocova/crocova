@@ -25,7 +25,7 @@ const userSelect = {
 
 @Injectable()
 export class ApplicationEventsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(event: ApplicationEventWithUser): ApplicationEventDto {
     return plainToInstance(

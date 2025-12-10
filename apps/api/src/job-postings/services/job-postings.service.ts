@@ -22,8 +22,8 @@ import { JobPostingEventsService } from "./job-posting-events.service"
 @Injectable()
 export class JobPostingsService {
   constructor(
-    private jobPostingsRepository: JobPostingsRepository,
-    private eventsService: JobPostingEventsService
+    private readonly jobPostingsRepository: JobPostingsRepository,
+    private readonly eventsService: JobPostingEventsService
   ) {}
 
   async create(

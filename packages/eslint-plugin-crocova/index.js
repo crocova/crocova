@@ -12,6 +12,7 @@ const noDirectCompositionImports = require("./rules/no-direct-composition-import
 const requireTranslationKeysExist = require("./rules/require-translation-keys-exist")
 const requireApiErrorNotification = require("./rules/require-api-error-notification")
 const noInvalidIdGeneration = require("./rules/no-invalid-id-generation")
+const preferReadonlyConstructorParams = require("./rules/prefer-readonly-constructor-params")
 
 // Prisma rules
 const prismaModelPascalCaseWithMap = require("./rules/prisma/model-pascal-case-with-map")
@@ -26,7 +27,7 @@ const prismaParser = require("./parsers/prisma-parser")
 module.exports = {
   meta: {
     name: "eslint-plugin-crocova",
-    version: "1.8.0",
+    version: "1.9.0",
   },
   parsers: {
     prisma: prismaParser,
@@ -44,6 +45,7 @@ module.exports = {
     "require-translation-keys-exist": requireTranslationKeysExist,
     "require-api-error-notification": requireApiErrorNotification,
     "no-invalid-id-generation": noInvalidIdGeneration,
+    "prefer-readonly-constructor-params": preferReadonlyConstructorParams,
     // Prisma rules
     "prisma/model-pascal-case-with-map": prismaModelPascalCaseWithMap,
     "prisma/field-camel-case-with-map": prismaFieldCamelCaseWithMap,

@@ -37,6 +37,12 @@ export class EnvironmentVariables {
   @IsString()
   DATABASE_URL?: string
 
+  // Encryption Configuration
+  @ValidateIf((o) => o.NODE_ENV === "production")
+  @IsNotEmpty({ message: "ENCRYPTION_KEY is required in production (64-char hex string)" })
+  @IsString()
+  ENCRYPTION_KEY?: string
+
   // JWT Configuration
   @ValidateIf((o) => o.NODE_ENV === "production")
   @IsNotEmpty({ message: "JWT_SECRET is required in production" })

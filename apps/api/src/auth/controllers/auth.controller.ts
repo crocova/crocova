@@ -35,9 +35,9 @@ import { AuthService } from "../services/auth.service"
 @Controller("auth")
 export class AuthController {
   constructor(
-    private authService: AuthService,
-    private usersService: UsersService,
-    private configService: ConfigService
+    private readonly authService: AuthService,
+    private readonly usersService: UsersService,
+    private readonly configService: ConfigService
   ) {}
 
   @ApiOperation({ summary: "Google OAuth login" })

@@ -9,8 +9,8 @@ import { OrganizationMembersRepository } from "../repositories/organization-memb
 @Injectable()
 export class OrganizationMembersService {
   constructor(
-    private organizationMembersRepository: OrganizationMembersRepository,
-    private organizationEventsService: OrganizationEventsService
+    private readonly organizationMembersRepository: OrganizationMembersRepository,
+    private readonly organizationEventsService: OrganizationEventsService
   ) {}
 
   async findAll(organizationId: string): Promise<OrganizationMemberWithUserDto[]> {

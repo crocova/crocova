@@ -22,9 +22,9 @@ import { OrganizationInvitationsRepository } from "../repositories/organization-
 @Injectable()
 export class OrganizationInvitationsService {
   constructor(
-    private organizationInvitationsRepository: OrganizationInvitationsRepository,
-    private organizationEventsService: OrganizationEventsService,
-    private emailService: EmailService
+    private readonly organizationInvitationsRepository: OrganizationInvitationsRepository,
+    private readonly organizationEventsService: OrganizationEventsService,
+    private readonly emailService: EmailService
   ) {}
 
   async create(

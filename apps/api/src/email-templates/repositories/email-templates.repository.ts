@@ -26,7 +26,7 @@ export interface EmailTemplateListResult {
 
 @Injectable()
 export class EmailTemplatesRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(template: EmailTemplate): EmailTemplateDto {
     return plainToInstance(EmailTemplateDto, template, { excludeExtraneousValues: true })

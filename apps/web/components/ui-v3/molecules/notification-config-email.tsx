@@ -1,10 +1,19 @@
 "use client"
 
+import { useEffect, useState } from "react"
+
+import type { ConnectedEmailAccountDto } from "@crocova/types"
+
+import { useOrganization } from "@/contexts/organization"
+import { useNotification } from "@/hooks/use-notification"
+import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
+import type { EmailTemplateDto } from "@/types/email-template"
 import type { EmailNotificationConfig, JourneyNotificationRecipient } from "@/types/journey"
 
+import { Avatar } from "../atoms/avatar"
+import { Dropdown } from "../atoms/dropdown"
 import { Input } from "../atoms/input"
-import { Select } from "../atoms/select"
 import { FormField } from "./form-field"
 
 interface NotificationConfigEmailProps {
@@ -14,6 +23,50 @@ interface NotificationConfigEmailProps {
 
 export function NotificationConfigEmail({ config, onUpdate }: NotificationConfigEmailProps) {
   const t = useTranslations()
+  const notify = useNotification()
+  const { currentOrganization } = useOrganization()
+  const [templates, setTemplates] = useState<EmailTemplateDto[]>([])
+  const [isLoadingTemplates, setIsLoadingTemplates] = useState(false)
+  const [connectedAccounts, setConnectedAccounts] = useState<ConnectedEmailAccountDto[]>([])
+  const [isLoadingAccounts, setIsLoadingAccounts] = useState(false)
+
+  // Fetch email templates
+  useEffect(() => {
+    const fetchTemplates = async () => {
+      if (!currentOrganization?.id) return
+      setIsLoadingTemplates(true)
+      try {
+        const response = await apiClient.getEmailTemplates(currentOrganization.id, {
+          status: "PUBLISHED",
+          limit: 100,
+        })
+        setTemplates(response.data)
+      } catch (error) {
+        console.error("Failed to fetch email templates:", error)
+        notify.error(t("notifications.fetchFailed"))
+      } finally {
+        setIsLoadingTemplates(false)
+      }
+    }
+    fetchTemplates()
+  }, [currentOrganization?.id, notify, t])
+
+  // Fetch connected Gmail accounts for all organization members
+  useEffect(() => {
+    const fetchConnectedAccounts = async () => {
+      setIsLoadingAccounts(true)
+      try {
+        const accounts = await apiClient.getConnectedEmailAccounts(currentOrganization?.id)
+        setConnectedAccounts(accounts.filter((a) => a.hasValidTokens))
+      } catch (error) {
+        console.error("Failed to fetch connected accounts:", error)
+        notify.error(t("notifications.fetchFailed"))
+      } finally {
+        setIsLoadingAccounts(false)
+      }
+    }
+    fetchConnectedAccounts()
+  }, [currentOrganization?.id, notify, t])
 
   const recipientOptions = [
     { value: "APPLICANT", label: t("journeys.email.toApplicant") },
@@ -24,11 +77,30 @@ export function NotificationConfigEmail({ config, onUpdate }: NotificationConfig
 
   const templateOptions = [
     { value: "", label: t("journeys.email.templatePlaceholder") },
-    { value: "step-success", label: t("journeys.notifications.success") },
-    { value: "step-failure", label: t("journeys.notifications.failure") },
-    { value: "interview-scheduled", label: t("emailTemplates.categories.interviewInvitation") },
-    { value: "application-received", label: t("emailTemplates.categories.confirmation") },
+    ...templates.map((template) => ({
+      value: template.id,
+      label: template.name,
+    })),
   ]
+
+  // Build sender options from connected accounts with avatar
+  const senderOptions = [
+    { value: "", label: t("journeys.email.senderPlaceholder") },
+    ...connectedAccounts.map((account) => ({
+      value: account.id,
+      label: account.userName ? `${account.userName} <${account.email}>` : account.email,
+      icon: (
+        <Avatar
+          src={account.image}
+          alt={account.email}
+          fallback={(account.userName || account.email).charAt(0).toUpperCase()}
+          size="sm"
+          className="h-5 w-5 text-[10px]"
+        />
+      ),
+    })),
+  ]
+
   const recipient = config?.recipient || "APPLICANT"
 
   const handleUpdate = (updates: Partial<EmailNotificationConfig>) => {
@@ -41,14 +113,29 @@ export function NotificationConfigEmail({ config, onUpdate }: NotificationConfig
 
   return (
     <div className="space-y-4">
+      {/* Sender Account Selection */}
+      <FormField label={t("journeys.email.sender")}>
+        <Dropdown
+          options={senderOptions}
+          value={config?.senderAccountId || ""}
+          onChange={(value) => handleUpdate({ senderAccountId: value || undefined })}
+          placeholder={t("journeys.email.senderPlaceholder")}
+          size="md"
+          fullWidth
+          disabled={isLoadingAccounts}
+        />
+        {connectedAccounts.length === 0 && !isLoadingAccounts && (
+          <p className="mt-2 text-xs text-amber-600">{t("journeys.email.noConnectedAccounts")}</p>
+        )}
+      </FormField>
+
       <FormField label={t("journeys.email.recipientType")}>
-        <Select
+        <Dropdown
           options={recipientOptions}
           value={recipient}
-          onChange={(e) =>
-            handleUpdate({ recipient: e.target.value as JourneyNotificationRecipient })
-          }
+          onChange={(value) => handleUpdate({ recipient: value as JourneyNotificationRecipient })}
           size="md"
+          fullWidth
         />
       </FormField>
 
@@ -64,11 +151,14 @@ export function NotificationConfigEmail({ config, onUpdate }: NotificationConfig
       )}
 
       <FormField label={t("journeys.email.template")}>
-        <Select
+        <Dropdown
           options={templateOptions}
           value={config?.templateId || ""}
-          onChange={(e) => handleUpdate({ templateId: e.target.value })}
+          onChange={(value) => handleUpdate({ templateId: value })}
+          placeholder={t("journeys.email.templatePlaceholder")}
           size="md"
+          fullWidth
+          disabled={isLoadingTemplates}
         />
       </FormField>
 

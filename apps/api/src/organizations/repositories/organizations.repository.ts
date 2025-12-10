@@ -33,7 +33,7 @@ type MembershipWithOrganization = OrganizationMember & {
 
 @Injectable()
 export class OrganizationsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(org: Organization & { country?: { name: string } | null }): OrganizationDto {
     return plainToInstance(

@@ -14,7 +14,7 @@ type SessionWithUser = Session & {
 
 @Injectable()
 export class SessionsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(session: Session): SessionDto {
     return plainToInstance(SessionDto, session, { excludeExtraneousValues: true })

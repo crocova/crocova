@@ -11,7 +11,7 @@ type DepartmentWithCount = Department & {
 
 @Injectable()
 export class DepartmentsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(department: Department): DepartmentDto {
     return plainToInstance(DepartmentDto, department, { excludeExtraneousValues: true })

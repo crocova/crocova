@@ -8,7 +8,7 @@ import { EmailTemplateEventDto } from "../dtos/email-template-event.dto"
 
 @Injectable()
 export class EmailTemplateEventsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(event: {
     id: string

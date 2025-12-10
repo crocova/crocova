@@ -18,7 +18,7 @@ type OrgWithOwnerAndCount = Organization & {
 
 @Injectable()
 export class AdminRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toAdminOrgDto(org: OrgWithOwnerAndCount): AdminOrganizationDto {
     return plainToInstance(

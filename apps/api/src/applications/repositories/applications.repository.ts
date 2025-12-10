@@ -66,7 +66,7 @@ const jobPostingSelect = {
 
 @Injectable()
 export class ApplicationsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(application: Application): ApplicationDto {
     return plainToInstance(

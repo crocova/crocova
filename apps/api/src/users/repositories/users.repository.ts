@@ -24,7 +24,7 @@ export interface UserFindAllParams {
 
 @Injectable()
 export class UsersRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(user: User): UserDto {
     return plainToInstance(UserDto, user, { excludeExtraneousValues: true })
@@ -105,6 +105,10 @@ export class UsersRepository {
       provider: string
       providerAccountId: string
       type: string
+      accessToken?: string
+      refreshToken?: string
+      expiresAt?: number
+      scope?: string
     }
   }): Promise<UserDto> {
     const user = await this.prisma.user.create({

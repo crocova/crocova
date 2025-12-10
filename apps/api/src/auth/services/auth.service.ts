@@ -23,14 +23,14 @@ export interface JwtPayload {
 @Injectable()
 export class AuthService {
   constructor(
-    private usersService: UsersService,
-    private jwtService: JwtService,
-    private configService: ConfigService,
-    private sessionsService: SessionsService,
-    private authEventsService: AuthEventsService,
-    private invitationsService: InvitationsService,
-    private organizationInvitationsService: OrganizationInvitationsService,
-    private emailService: EmailService
+    private readonly usersService: UsersService,
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+    private readonly sessionsService: SessionsService,
+    private readonly authEventsService: AuthEventsService,
+    private readonly invitationsService: InvitationsService,
+    private readonly organizationInvitationsService: OrganizationInvitationsService,
+    private readonly emailService: EmailService
   ) {}
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -53,6 +53,9 @@ export class AuthService {
           image: googleUser.picture,
           provider: googleUser.provider,
           providerId: googleUser.providerId,
+          accessToken: googleUser.accessToken,
+          refreshToken: googleUser.refreshToken,
+          scope: "email profile https://www.googleapis.com/auth/gmail.send",
         })
 
         // Accept the invitation
@@ -80,6 +83,9 @@ export class AuthService {
           image: googleUser.picture,
           provider: googleUser.provider,
           providerId: googleUser.providerId,
+          accessToken: googleUser.accessToken,
+          refreshToken: googleUser.refreshToken,
+          scope: "email profile https://www.googleapis.com/auth/gmail.send",
         })
 
         if (isSuperadmin) {
@@ -117,15 +123,16 @@ export class AuthService {
       }
     } else {
       // Update existing user
-      console.log(`[AUTH] Existing user found: ${googleUser.email}, status: ${user.status}`)
       user = await this.usersService.createOrUpdateFromOAuth({
         email: googleUser.email,
         name: googleUser.name,
         image: googleUser.picture,
         provider: googleUser.provider,
         providerId: googleUser.providerId,
+        accessToken: googleUser.accessToken,
+        refreshToken: googleUser.refreshToken,
+        scope: "email profile https://www.googleapis.com/auth/gmail.send",
       })
-      console.log(`[AUTH] After OAuth update, user status: ${user.status}`)
 
       // Check whitelists for existing users too (allows role upgrades)
       const superadminWhitelist = this.configService.get<string[]>("app.superadminWhitelist") || []

@@ -5,7 +5,7 @@ import { PrismaService } from "../../prisma/prisma.service"
 
 @Injectable()
 export class OrganizationEventsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async create(data: {
     action: OrganizationEventAction

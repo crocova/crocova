@@ -15,7 +15,7 @@ type MemberWithUser = OrganizationMember & {
 
 @Injectable()
 export class OrganizationMembersRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(member: OrganizationMember): OrganizationMemberDto {
     return plainToInstance(OrganizationMemberDto, member, { excludeExtraneousValues: true })

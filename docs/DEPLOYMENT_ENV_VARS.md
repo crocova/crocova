@@ -48,6 +48,7 @@ The backend API now handles all authentication and sensitive operations.
 - `JWT_REFRESH_SECRET` - Secret key for JWT refresh tokens
 - `GOOGLE_CLIENT_SECRET` - Google OAuth client secret
 - `RESEND_API_KEY` - Resend API key for email
+- `ENCRYPTION_KEY` - 32-byte hex string for AES-256 encryption of OAuth tokens
 - `AWS_ACCESS_KEY_ID` - For ECR access
 - `AWS_SECRET_ACCESS_KEY` - For ECR access
 
@@ -104,6 +105,7 @@ JWT_SECRET="your-secure-jwt-secret"
 JWT_REFRESH_SECRET="your-secure-refresh-secret"
 GOOGLE_CLIENT_SECRET="your-google-client-secret"
 RESEND_API_KEY="re_xxxxxxxxxxxxx"
+ENCRYPTION_KEY="<64-char-hex>"  # Generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 AWS_ACCESS_KEY_ID="..."
 AWS_SECRET_ACCESS_KEY="..."
 ```

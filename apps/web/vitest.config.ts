@@ -13,7 +13,7 @@ export default defineConfig({
     exclude: ["node_modules", ".next", "e2e"],
     coverage: {
       provider: "v8",
-      reporter: ["text", "json", "html"],
+      reporter: ["text", "json", "html", "lcov"],
       exclude: ["node_modules", ".next", "test", "**/*.d.ts", "**/*.config.{ts,js}", "e2e"],
     },
     testTimeout: 10000,

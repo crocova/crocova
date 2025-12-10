@@ -6,7 +6,7 @@ import { CityDto, CountryDto } from "../dtos/location.dto"
 
 @Injectable()
 export class LocationsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async findAllCountries(): Promise<CountryDto[]> {
     const countries = await this.prisma.country.findMany({

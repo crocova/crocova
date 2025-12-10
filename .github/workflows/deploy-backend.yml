@@ -185,6 +185,7 @@ jobs:
             -e RECAPTCHA_SCORE_THRESHOLD="${{ vars.RECAPTCHA_SCORE_THRESHOLD }}" \
             -e DOCS_USERNAME="${{ vars.DOCS_USERNAME }}" \
             -e DOCS_PASSWORD="${{ secrets.DOCS_PASSWORD }}" \
+            -e ENCRYPTION_KEY="${{ secrets.ENCRYPTION_KEY }}" \
             -e NODE_ENV=production \
             -e PORT=4000 \
             ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest

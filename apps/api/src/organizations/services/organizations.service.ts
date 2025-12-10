@@ -19,11 +19,11 @@ import { OrganizationEventsService } from "./organization-events.service"
 @Injectable()
 export class OrganizationsService {
   constructor(
-    private organizationsRepository: OrganizationsRepository,
-    private organizationEventsService: OrganizationEventsService,
-    private departmentsRepository: DepartmentsRepository,
-    private emailTemplatesService: EmailTemplatesService,
-    private s3Service: S3Service
+    private readonly organizationsRepository: OrganizationsRepository,
+    private readonly organizationEventsService: OrganizationEventsService,
+    private readonly departmentsRepository: DepartmentsRepository,
+    private readonly emailTemplatesService: EmailTemplatesService,
+    private readonly s3Service: S3Service
   ) {}
 
   async create(userId: string, data: CreateOrganizationDto): Promise<OrganizationDto> {

@@ -105,6 +105,7 @@ export interface EmailNotificationConfig {
   customEmail?: string
   templateId?: string
   subject?: string
+  senderAccountId?: string // Connected Gmail account to send from
 }
 
 // Slack notification configuration
