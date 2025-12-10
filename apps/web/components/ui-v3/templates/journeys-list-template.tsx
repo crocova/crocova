@@ -1,0 +1,220 @@
+"use client"
+
+import { useTranslations } from "@/lib/i18n"
+import type { JourneyStatus } from "@/types/journey"
+import { JOURNEY_STATUS_META } from "@/types/journey"
+
+import { Button } from "../atoms/button"
+import { Dropdown } from "../atoms/dropdown"
+import { BuildingIcon, JourneyIcon, PlusIcon } from "../atoms/icons"
+import { Input } from "../atoms/input"
+import { EmptyState } from "../molecules/empty-state"
+import { AddJourneyCard, JourneyCard, type JourneySummary } from "../molecules/journey-card"
+import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
+import { Modal, ModalFooter } from "../molecules/modal"
+import { PageHeader } from "../molecules/page-header"
+import { ViewToggle, type ViewMode } from "../molecules/view-toggle"
+
+export type { ViewMode, JourneySummary }
+
+interface JourneysListTemplateProps {
+  // Data
+  journeys: JourneySummary[]
+  totalJourneysCount?: number // Unfiltered count for "no results" detection
+
+  // State
+  isLoading: boolean
+  canManageJourneys: boolean
+  hasOrganization?: boolean
+
+  // Filters
+  searchQuery: string
+  statusFilter: JourneyStatus | "ALL"
+  viewMode: ViewMode
+
+  // Delete modal state
+  journeyToDelete: JourneySummary | null
+  isDeleting: boolean
+
+  // Handlers
+  onSearchChange: (query: string) => void
+  onStatusFilterChange: (status: JourneyStatus | "ALL") => void
+  onViewModeChange: (mode: ViewMode) => void
+  onCreateJourney: () => void
+  onEditJourney: (journeyId: string) => void
+  onDeleteJourney: (journey: JourneySummary) => void
+  onConfirmDelete: () => void
+  onCancelDelete: () => void
+}
+
+export function JourneysListTemplate({
+  journeys,
+  totalJourneysCount,
+  isLoading,
+  canManageJourneys,
+  hasOrganization = true,
+  searchQuery,
+  statusFilter,
+  viewMode,
+  journeyToDelete,
+  isDeleting,
+  onSearchChange,
+  onStatusFilterChange,
+  onViewModeChange,
+  onCreateJourney,
+  onEditJourney,
+  onDeleteJourney,
+  onConfirmDelete,
+  onCancelDelete,
+}: JourneysListTemplateProps) {
+  const t = useTranslations()
+
+  const statusFilterOptions = [
+    { value: "ALL", label: t("common.all") },
+    { value: "DRAFT", label: JOURNEY_STATUS_META.DRAFT.label },
+    { value: "ACTIVE", label: JOURNEY_STATUS_META.ACTIVE.label },
+    { value: "PAUSED", label: JOURNEY_STATUS_META.PAUSED.label },
+    { value: "ARCHIVED", label: JOURNEY_STATUS_META.ARCHIVED.label },
+  ]
+
+  // No organization state
+  if (!hasOrganization) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center p-8">
+        <EmptyState
+          icon={<BuildingIcon size="lg" />}
+          title={t("journeys.noOrgSelected")}
+          description={t("journeys.selectOrCreateOrg")}
+        />
+      </div>
+    )
+  }
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="p-8">
+        <PageHeaderSkeleton />
+        <LoadingSkeleton variant={viewMode === "list" ? "table" : "card"} count={3} />
+      </div>
+    )
+  }
+
+  const hasAnyJourneys = (totalJourneysCount ?? journeys.length) > 0
+
+  return (
+    <div className="p-8">
+      {/* Header */}
+      <PageHeader
+        title={t("journeys.title")}
+        subtitle={t("journeys.subtitle")}
+        actions={
+          canManageJourneys && (
+            <Button onClick={onCreateJourney}>
+              <PlusIcon size="sm" className="mr-2" />
+              {t("journeys.create")}
+            </Button>
+          )
+        }
+      />
+
+      {/* Filters */}
+      {hasAnyJourneys && (
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <Input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={t("journeys.search")}
+              className="sm:w-96"
+            />
+            <Dropdown
+              options={statusFilterOptions}
+              value={statusFilter}
+              onChange={(value) => onStatusFilterChange(value as JourneyStatus | "ALL")}
+              size="md"
+              fullWidth
+              className="sm:w-40"
+            />
+          </div>
+          <ViewToggle value={viewMode} onChange={onViewModeChange} />
+        </div>
+      )}
+
+      {/* Content */}
+      {!hasAnyJourneys ? (
+        <EmptyState
+          icon={<JourneyIcon size="lg" />}
+          title={t("journeys.noJourneys")}
+          description={t("journeys.noJourneysDescription")}
+          action={
+            canManageJourneys
+              ? { label: t("journeys.create"), onClick: onCreateJourney }
+              : undefined
+          }
+        />
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Add Card */}
+          {canManageJourneys && <AddJourneyCard onClick={onCreateJourney} />}
+
+          {/* Journey Cards */}
+          {journeys.map((journey) => (
+            <JourneyCard
+              key={journey.id}
+              journey={journey}
+              onEdit={() => onEditJourney(journey.id)}
+              onDelete={() => onDeleteJourney(journey)}
+              canManage={canManageJourneys}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* No Results */}
+      {hasAnyJourneys && journeys.length === 0 && (searchQuery || statusFilter !== "ALL") && (
+        <div className="py-12 text-center">
+          <p className="text-gray-500">{t("journeys.noResults")}</p>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              onSearchChange("")
+              onStatusFilterChange("ALL")
+            }}
+            className="mt-2 text-purple-600"
+          >
+            {t("jobPostings.clearFilters")}
+          </Button>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        isOpen={!!journeyToDelete}
+        onClose={onCancelDelete}
+        title={t("journeys.deleteTitle")}
+        size="sm"
+      >
+        <p className="mb-4 text-gray-600">
+          {t("journeys.deleteConfirm")}{" "}
+          <span className="font-semibold">{journeyToDelete?.name}</span>?{" "}
+          {t("journeys.deleteWarning")}
+        </p>
+        <ModalFooter>
+          <Button variant="outline" onClick={onCancelDelete} disabled={isDeleting}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant="default"
+            onClick={onConfirmDelete}
+            disabled={isDeleting}
+            className="bg-red-600 hover:bg-red-700"
+          >
+            {isDeleting ? t("common.deleting") : t("common.delete")}
+          </Button>
+        </ModalFooter>
+      </Modal>
+    </div>
+  )
+}
