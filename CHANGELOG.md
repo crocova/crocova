@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.15.0 (2025-12-10)
+
+* Merge pull request #17 from Franciscuo/feature/journeys-ui-first-version ([6dea325](https://github.com/Franciscuo/crocova/commit/6dea325)), closes [#17](https://github.com/Franciscuo/crocova/issues/17)
+* feat: journeys UI first version ([ab5f2c6](https://github.com/Franciscuo/crocova/commit/ab5f2c6))
+
 ## 2.14.0 (2025-12-09)
 
 * fix: fix release workflow ([f807ed4](https://github.com/Franciscuo/crocova/commit/f807ed4))
