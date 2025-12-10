@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.16.0 (2025-12-10)
+
+* Merge pull request #18 from Franciscuo/feature/add-email-template-backend-and-connection ([cb4c7c5](https://github.com/Franciscuo/crocova/commit/cb4c7c5)), closes [#18](https://github.com/Franciscuo/crocova/issues/18)
+* feat: add email template backend ([71dff04](https://github.com/Franciscuo/crocova/commit/71dff04))
+
 ## 2.15.0 (2025-12-10)
 
 * Merge pull request #17 from Franciscuo/feature/journeys-ui-first-version ([6dea325](https://github.com/Franciscuo/crocova/commit/6dea325)), closes [#17](https://github.com/Franciscuo/crocova/issues/17)
