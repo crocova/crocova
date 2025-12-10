@@ -768,7 +768,68 @@
     "duplicate": "Duplicar",
     "sendTest": "Enviar Teste",
     "saving": "Salvando...",
-    "creating": "Criando..."
+    "creating": "Criando...",
+    "notifications": {
+      "created": "Modelo de email criado com sucesso",
+      "createFailed": "Falha ao criar modelo de email",
+      "updated": "Modelo de email atualizado com sucesso",
+      "updateFailed": "Falha ao atualizar modelo de email",
+      "deleted": "Modelo de email excluído com sucesso",
+      "deleteFailed": "Falha ao excluir modelo de email",
+      "fetchFailed": "Falha ao carregar modelos de email",
+      "notFound": "Modelo de email não encontrado",
+      "published": "Modelo de email publicado",
+      "publishFailed": "Falha ao publicar modelo",
+      "archived": "Modelo de email arquivado",
+      "archiveFailed": "Falha ao arquivar modelo"
+    },
+    "actions": {
+      "publish": "Publicar",
+      "publishing": "Publicando...",
+      "archive": "Arquivar",
+      "archiving": "Arquivando...",
+      "restore": "Restaurar",
+      "restoring": "Restaurando...",
+      "saveChanges": "Salvar Alterações",
+      "saveDraft": "Salvar Rascunho"
+    },
+    "picker": {
+      "chooseTemplate": "Escolha um modelo",
+      "subtitle": "Selecione um modelo pronto ou comece do zero",
+      "startFromScratch": "Começar do zero",
+      "blankCanvas": "Comece com um modelo de email vazio",
+      "dontShowAgain": "Não mostrar isso novamente",
+      "categories": {
+        "all": {
+          "name": "Todos",
+          "description": "Ver todos os modelos"
+        },
+        "welcome": {
+          "name": "Boas-vindas",
+          "description": "Emails de boas-vindas e confirmação de recebimento"
+        },
+        "confirmation": {
+          "name": "Confirmação",
+          "description": "Emails de confirmação de candidatura"
+        },
+        "interview": {
+          "name": "Entrevista",
+          "description": "Emails de convite para entrevista"
+        },
+        "follow_up": {
+          "name": "Acompanhamento",
+          "description": "Emails de acompanhamento durante o processo"
+        },
+        "reminder": {
+          "name": "Lembrete",
+          "description": "Emails de lembrete para candidatos"
+        },
+        "rejection": {
+          "name": "Recusa",
+          "description": "Emails de recusa respeitosos"
+        }
+      }
+    }
   },
   "members": {
     "title": "Membros",

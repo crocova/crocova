@@ -78,6 +78,15 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get applicationEvent() {
     return this.prismaClient.applicationEvent
   }
+  get emailTemplate() {
+    return this.prismaClient.emailTemplate
+  }
+  get emailTemplateUsage() {
+    return this.prismaClient.emailTemplateUsage
+  }
+  get emailTemplateEvent() {
+    return this.prismaClient.emailTemplateEvent
+  }
 
   // Prisma client methods
   get $connect() {

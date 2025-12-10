@@ -73,16 +73,17 @@ export function EmailTemplateCard({
     },
   }
 
-  const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString("en-US", {
+  const formatDate = (date: Date | string) => {
+    const d = date instanceof Date ? date : new Date(date)
+    return d.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
     })
   }
 
-  const status = statusConfig[template.status]
-  const category = categoryConfig[template.category]
+  const status = statusConfig[template.status as TemplateStatus]
+  const category = categoryConfig[template.category as TemplateCategory]
 
   return (
     <CardContainer

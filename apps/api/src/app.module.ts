@@ -11,6 +11,7 @@ import configuration from "./config/configuration"
 import { validate } from "./config/env.validation"
 import { DepartmentsModule } from "./departments/departments.module"
 import { DocumentsModule } from "./documents/documents.module"
+import { EmailTemplatesModule } from "./email-templates/email-templates.module"
 import { EmailModule } from "./email/email.module"
 import { HealthModule } from "./health/health.module"
 import { InvitationsModule } from "./invitations/invitations.module"
@@ -44,6 +45,7 @@ import { UsersModule } from "./users/users.module"
     DepartmentsModule,
     JobPostingsModule,
     LocationsModule,
+    EmailTemplatesModule,
     // Applicants and Applications
     ApplicantsModule,
     ApplicationsModule,

@@ -93,6 +93,15 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     get applicationEvent() {
       return prisma.applicationEvent
     },
+    get emailTemplate() {
+      return prisma.emailTemplate
+    },
+    get emailTemplateEvent() {
+      return prisma.emailTemplateEvent
+    },
+    get emailTemplateUsage() {
+      return prisma.emailTemplateUsage
+    },
     // Prisma client methods
     $connect: () => prisma.$connect(),
     $disconnect: () => prisma.$disconnect(),

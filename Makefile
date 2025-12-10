@@ -7,9 +7,17 @@
 API_DIR := apps/api
 WEB_DIR := apps/web
 
-# Load environment from .env.test
+# Test-specific targets that need .env.test
+TEST_TARGETS := test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean
+
+# Only load .env.test for test-related targets (prevents overwriting DATABASE_URL for non-test commands)
+ifneq ($(filter $(TEST_TARGETS),$(MAKECMDGOALS)),)
 include $(API_DIR)/.env.test
 export
+endif
+
+# Test database URL (explicit for safety)
+TEST_DATABASE_URL := postgresql://crocova_test:test_password@localhost:5433/crocova_test
 
 CONTAINER_NAME := crocova-postgres-test
 
@@ -36,20 +44,20 @@ db-generate:
 	@echo "Generating Prisma client..."
 	cd $(API_DIR) && npx prisma generate
 
-# Reset database schema
+# Reset database schema (explicitly uses test DATABASE_URL)
 test-db-push:
 	@echo "Resetting test database schema..."
-	cd $(API_DIR) && npx prisma db push --force-reset --accept-data-loss
+	cd $(API_DIR) && DATABASE_URL=$(TEST_DATABASE_URL) npx prisma db push --force-reset --accept-data-loss
 
-# Full E2E test flow
+# Full E2E test flow (explicitly uses test DATABASE_URL)
 test-e2e: test-db-up test-db-wait db-generate test-db-push
 	@echo "Running E2E tests..."
-	cd $(API_DIR) && npx jest --config ./test/jest-e2e.json
+	cd $(API_DIR) && DATABASE_URL=$(TEST_DATABASE_URL) npx jest --config ./test/jest-e2e.json
 
-# Full E2E test flow with coverage
+# Full E2E test flow with coverage (explicitly uses test DATABASE_URL)
 test-e2e-cov: test-db-up test-db-wait db-generate test-db-push
 	@echo "Running E2E tests with coverage..."
-	cd $(API_DIR) && npx jest --config ./test/jest-e2e.json --coverage
+	cd $(API_DIR) && DATABASE_URL=$(TEST_DATABASE_URL) npx jest --config ./test/jest-e2e.json --coverage
 
 # Clean up after tests
 test-e2e-clean: test-db-down

@@ -31,6 +31,9 @@ const ALLOWED_IMPORTS = [
   "PreviewLayout",
   "ApplicationStatus",
   "ApplicationEventAction",
+  "EmailTemplateCategory",
+  "EmailTemplateStatus",
+  "EmailTemplateEventAction",
 ]
 
 const BLOCKED_METHODS = ["$transaction", "$queryRaw", "$executeRaw", "$connect", "$disconnect"]

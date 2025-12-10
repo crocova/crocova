@@ -236,9 +236,9 @@ export function EmailTemplatesListTemplate({
           <span className="font-semibold">{templateToDelete?.name}</span>
           {t("emailTemplates.deleteConfirmEnd")}
         </p>
-        {templateToDelete && templateToDelete.usageCount > 0 && (
+        {templateToDelete && (templateToDelete.usageCount ?? 0) > 0 && (
           <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-            {t("emailTemplates.deleteWarningUsage", { count: templateToDelete.usageCount })}
+            {t("emailTemplates.deleteWarningUsage", { count: templateToDelete.usageCount ?? 0 })}
           </div>
         )}
         <ModalFooter>

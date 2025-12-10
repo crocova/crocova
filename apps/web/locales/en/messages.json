@@ -768,7 +768,68 @@
     "duplicate": "Duplicate",
     "sendTest": "Send Test",
     "saving": "Saving...",
-    "creating": "Creating..."
+    "creating": "Creating...",
+    "notifications": {
+      "created": "Email template created successfully",
+      "createFailed": "Failed to create email template",
+      "updated": "Email template updated successfully",
+      "updateFailed": "Failed to update email template",
+      "deleted": "Email template deleted successfully",
+      "deleteFailed": "Failed to delete email template",
+      "fetchFailed": "Failed to load email templates",
+      "notFound": "Email template not found",
+      "published": "Email template published",
+      "publishFailed": "Failed to publish template",
+      "archived": "Email template archived",
+      "archiveFailed": "Failed to archive template"
+    },
+    "actions": {
+      "publish": "Publish",
+      "publishing": "Publishing...",
+      "archive": "Archive",
+      "archiving": "Archiving...",
+      "restore": "Restore",
+      "restoring": "Restoring...",
+      "saveChanges": "Save Changes",
+      "saveDraft": "Save Draft"
+    },
+    "picker": {
+      "chooseTemplate": "Choose a template",
+      "subtitle": "Pick a pre-built email template or start from scratch",
+      "startFromScratch": "Start from scratch",
+      "blankCanvas": "Begin with an empty email template",
+      "dontShowAgain": "Don't show this again",
+      "categories": {
+        "all": {
+          "name": "All",
+          "description": "View all templates"
+        },
+        "welcome": {
+          "name": "Welcome",
+          "description": "Welcome and acknowledgment emails"
+        },
+        "confirmation": {
+          "name": "Confirmation",
+          "description": "Application confirmation emails"
+        },
+        "interview": {
+          "name": "Interview",
+          "description": "Interview invitation emails"
+        },
+        "follow_up": {
+          "name": "Follow-up",
+          "description": "Follow-up emails during the process"
+        },
+        "reminder": {
+          "name": "Reminder",
+          "description": "Reminder emails for candidates"
+        },
+        "rejection": {
+          "name": "Rejection",
+          "description": "Respectful rejection emails"
+        }
+      }
+    }
   },
   "members": {
     "title": "Members",

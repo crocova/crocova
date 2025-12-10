@@ -110,7 +110,7 @@ export function JobPostingsListTemplate({
           canManageJobPostings && (
             <Button onClick={onCreateJobPosting}>
               <PlusIcon size="sm" className="mr-2" />
-              {t("jobPostings.create")}
+              {t("jobPostings.createNew")}
             </Button>
           )
         }
@@ -148,7 +148,7 @@ export function JobPostingsListTemplate({
           description={t("jobPostings.noJobPostingsDescription")}
           action={
             canManageJobPostings
-              ? { label: t("jobPostings.create"), onClick: onCreateJobPosting }
+              ? { label: t("jobPostings.createNew"), onClick: onCreateJobPosting }
               : undefined
           }
         />

@@ -9,6 +9,7 @@ import type {
   CountryDto,
   CreateApplicationDto,
   CreateDepartmentDto,
+  CreateEmailTemplateDto,
   CreateInvitationDto,
   CreateJobPostingDto,
   CreateOrganizationDto,
@@ -18,6 +19,9 @@ import type {
   CreateTeamDto,
   DepartmentDto,
   DepartmentWithCountDto,
+  EmailTemplateDto,
+  EmailTemplatesListResponseDto,
+  EmailTemplateWithDetailsDto,
   GetJobPostingsQueryDto,
   InvitationDto,
   JobPostingDto,
@@ -40,6 +44,7 @@ import type {
   TeamWithDetailsDto,
   TeamWithMembersDto,
   UpdateDepartmentDto,
+  UpdateEmailTemplateDto,
   UpdateJobPostingDto,
   UpdateOrganizationDto,
   UpdateTeamDto,
@@ -830,6 +835,81 @@ class ApiClient {
     const params = new URLSearchParams({ q: query })
     if (countryId) params.append("countryId", countryId)
     return this.request<CityDto[]>(`/locations/cities/search?${params.toString()}`)
+  }
+
+  // ========================================
+  // Email Template endpoints
+  // ========================================
+
+  async getEmailTemplates(
+    organizationId: string,
+    options?: {
+      page?: number
+      limit?: number
+      search?: string
+      status?: string
+      category?: string
+      sortBy?: string
+      sortOrder?: "asc" | "desc"
+    }
+  ): Promise<EmailTemplatesListResponseDto> {
+    const params = new URLSearchParams()
+    if (options?.page) params.append("page", options.page.toString())
+    if (options?.limit) params.append("limit", options.limit.toString())
+    if (options?.search) params.append("search", options.search)
+    if (options?.status) params.append("status", options.status)
+    if (options?.category) params.append("category", options.category)
+    if (options?.sortBy) params.append("sortBy", options.sortBy)
+    if (options?.sortOrder) params.append("sortOrder", options.sortOrder)
+
+    const query = params.toString()
+    const path = `/organizations/${organizationId}/email-templates${query ? `?${query}` : ""}`
+    return this.request<EmailTemplatesListResponseDto>(path)
+  }
+
+  async getEmailTemplate(
+    organizationId: string,
+    templateId: string
+  ): Promise<EmailTemplateWithDetailsDto> {
+    return this.request<EmailTemplateWithDetailsDto>(
+      `/organizations/${organizationId}/email-templates/${templateId}`
+    )
+  }
+
+  async createEmailTemplate(
+    organizationId: string,
+    data: CreateEmailTemplateDto
+  ): Promise<EmailTemplateDto> {
+    return this.request<EmailTemplateDto>(`/organizations/${organizationId}/email-templates`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateEmailTemplate(
+    organizationId: string,
+    templateId: string,
+    data: UpdateEmailTemplateDto
+  ): Promise<EmailTemplateDto> {
+    return this.request<EmailTemplateDto>(
+      `/organizations/${organizationId}/email-templates/${templateId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async deleteEmailTemplate(
+    organizationId: string,
+    templateId: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/email-templates/${templateId}`,
+      {
+        method: "DELETE",
+      }
+    )
   }
 }
 
