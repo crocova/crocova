@@ -183,6 +183,7 @@ module.exports = [
       "crocova/no-repositories-in-controllers": "error",
       "crocova/no-hard-deletes": "error",
       "crocova/no-invalid-id-generation": "error",
+      "crocova/prefer-readonly-constructor-params": "error",
     },
   },
 

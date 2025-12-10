@@ -21,8 +21,8 @@ export class EmailTemplatesService {
   private readonly logger = new Logger(EmailTemplatesService.name)
 
   constructor(
-    private templatesRepository: EmailTemplatesRepository,
-    private eventsService: EmailTemplateEventsService
+    private readonly templatesRepository: EmailTemplatesRepository,
+    private readonly eventsService: EmailTemplateEventsService
   ) {}
 
   async create(

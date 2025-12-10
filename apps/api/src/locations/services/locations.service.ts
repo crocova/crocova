@@ -5,7 +5,7 @@ import { LocationsRepository } from "../repositories/locations.repository"
 
 @Injectable()
 export class LocationsService {
-  constructor(private locationsRepository: LocationsRepository) {}
+  constructor(private readonly locationsRepository: LocationsRepository) {}
 
   async getCountries(): Promise<CountryDto[]> {
     return this.locationsRepository.findAllCountries()

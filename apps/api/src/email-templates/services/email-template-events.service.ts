@@ -6,7 +6,7 @@ import { EmailTemplateEventsRepository } from "../repositories/email-template-ev
 
 @Injectable()
 export class EmailTemplateEventsService {
-  constructor(private eventsRepository: EmailTemplateEventsRepository) {}
+  constructor(private readonly eventsRepository: EmailTemplateEventsRepository) {}
 
   async logCreated(
     templateId: string,

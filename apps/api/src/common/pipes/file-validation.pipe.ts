@@ -7,7 +7,7 @@ export interface FileValidationOptions {
 
 @Injectable()
 export class FileValidationPipe implements PipeTransform {
-  constructor(private options: FileValidationOptions) {}
+  constructor(private readonly options: FileValidationOptions) {}
 
   transform(file: Express.Multer.File) {
     if (!file) {

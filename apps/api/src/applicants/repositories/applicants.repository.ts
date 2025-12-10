@@ -16,7 +16,7 @@ type ApplicantWithCount = Applicant & {
 
 @Injectable()
 export class ApplicantsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(applicant: Applicant): ApplicantDto {
     return plainToInstance(

@@ -18,9 +18,9 @@ import { InvitationsRepository } from "../repositories/invitations.repository"
 @Injectable()
 export class InvitationsService {
   constructor(
-    private invitationsRepository: InvitationsRepository,
+    private readonly invitationsRepository: InvitationsRepository,
     @Inject(forwardRef(() => UsersService))
-    private usersService: UsersService
+    private readonly usersService: UsersService
   ) {}
 
   async create(data: CreateInvitationDto & { invitedBy: string }): Promise<InvitationDto> {

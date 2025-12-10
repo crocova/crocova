@@ -22,7 +22,7 @@ type InvitationWithRelations = OrganizationInvitation & {
 
 @Injectable()
 export class OrganizationInvitationsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(invitation: OrganizationInvitation): OrganizationInvitationDto {
     return plainToInstance(OrganizationInvitationDto, invitation, { excludeExtraneousValues: true })

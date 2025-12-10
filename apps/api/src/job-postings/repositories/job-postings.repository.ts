@@ -42,7 +42,7 @@ const locationInclude = {
 
 @Injectable()
 export class JobPostingsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(jobPosting: JobPosting): JobPostingDto {
     return plainToInstance(

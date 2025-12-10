@@ -5,7 +5,7 @@ import { SessionsRepository } from "../repositories/sessions.repository"
 
 @Injectable()
 export class SessionsService {
-  constructor(private sessionsRepository: SessionsRepository) {}
+  constructor(private readonly sessionsRepository: SessionsRepository) {}
 
   async create(userId: string, expiresAt?: Date): Promise<SessionDto> {
     if (!expiresAt) {

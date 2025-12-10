@@ -1028,6 +1028,9 @@
       "failure": "Falha"
     },
     "email": {
+      "sender": "Enviar De",
+      "senderPlaceholder": "Selecione uma conta conectada",
+      "noConnectedAccounts": "Para enviar emails via Gmail, por favor saia e entre novamente.",
       "recipientType": "Tipo de Destinatário",
       "toApplicant": "Para o Candidato",
       "toHiringTeam": "Para o Gerente de Contratação",

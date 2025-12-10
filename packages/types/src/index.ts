@@ -302,3 +302,19 @@ export interface FixedFieldConfig {
 }
 
 export type FixedFieldKey = "name" | "email" | "cv" | "phone"
+
+/** Connected email account for Gmail sending */
+export interface ConnectedEmailAccountDto {
+  id: string
+  userId: string
+  type: string
+  provider: string
+  providerAccountId: string
+  email: string
+  userName: string | null
+  image: string | null
+  scope: string | null
+  hasValidTokens: boolean
+  createdAt: Date
+  updatedAt: Date
+}

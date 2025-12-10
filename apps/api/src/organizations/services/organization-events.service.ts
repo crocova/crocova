@@ -5,7 +5,7 @@ import { OrganizationEventsRepository } from "../repositories/organization-event
 
 @Injectable()
 export class OrganizationEventsService {
-  constructor(private organizationEventsRepository: OrganizationEventsRepository) {}
+  constructor(private readonly organizationEventsRepository: OrganizationEventsRepository) {}
 
   // Organization events
 

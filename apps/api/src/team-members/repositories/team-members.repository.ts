@@ -12,7 +12,7 @@ type MemberWithUser = TeamMember & {
 
 @Injectable()
 export class TeamMembersRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(member: TeamMember): TeamMemberDto {
     return plainToInstance(TeamMemberDto, member, { excludeExtraneousValues: true })

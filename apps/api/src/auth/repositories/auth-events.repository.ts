@@ -7,7 +7,7 @@ import { AuthEventDto } from "../dtos"
 
 @Injectable()
 export class AuthEventsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(event: AuthEvent): AuthEventDto {
     return plainToInstance(AuthEventDto, event, { excludeExtraneousValues: true })

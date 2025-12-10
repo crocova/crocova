@@ -6,7 +6,7 @@ import { ApplicationEventsRepository } from "../repositories/application-events.
 
 @Injectable()
 export class ApplicationEventsService {
-  constructor(private eventsRepository: ApplicationEventsRepository) {}
+  constructor(private readonly eventsRepository: ApplicationEventsRepository) {}
 
   async logCreated(
     applicationId: string,

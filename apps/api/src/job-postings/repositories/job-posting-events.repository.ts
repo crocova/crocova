@@ -8,7 +8,7 @@ import { JobPostingEventDto } from "../dtos/job-posting-event.dto"
 
 @Injectable()
 export class JobPostingEventsRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private toDto(event: {
     id: string

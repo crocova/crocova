@@ -20,7 +20,7 @@ export const DEFAULT_DEPARTMENTS = [
 
 @Injectable()
 export class DepartmentsService {
-  constructor(private departmentsRepository: DepartmentsRepository) {}
+  constructor(private readonly departmentsRepository: DepartmentsRepository) {}
 
   async create(organizationId: string, data: CreateDepartmentDto): Promise<DepartmentDto> {
     const existing = await this.departmentsRepository.findByName(organizationId, data.name)

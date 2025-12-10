@@ -10,8 +10,8 @@ import { TeamsRepository } from "../repositories/teams.repository"
 @Injectable()
 export class TeamsService {
   constructor(
-    private teamsRepository: TeamsRepository,
-    private organizationEventsService: OrganizationEventsService
+    private readonly teamsRepository: TeamsRepository,
+    private readonly organizationEventsService: OrganizationEventsService
   ) {}
 
   async create(

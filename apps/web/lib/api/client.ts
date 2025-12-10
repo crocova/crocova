@@ -6,6 +6,7 @@ import type {
   AuthLoginResponseDto,
   AuthTokensDto,
   CityDto,
+  ConnectedEmailAccountDto,
   CountryDto,
   CreateApplicationDto,
   CreateDepartmentDto,
@@ -228,6 +229,11 @@ class ApiClient {
     return this.request<MessageResponseDto>(`/users/${id}`, {
       method: "DELETE",
     })
+  }
+
+  async getConnectedEmailAccounts(organizationId?: string): Promise<ConnectedEmailAccountDto[]> {
+    const params = organizationId ? `?organizationId=${organizationId}` : ""
+    return this.request<ConnectedEmailAccountDto[]>(`/users/me/connected-accounts${params}`)
   }
 
   // Invitation endpoints

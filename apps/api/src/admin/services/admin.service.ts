@@ -12,8 +12,8 @@ import { AdminRepository } from "../repositories/admin.repository"
 @Injectable()
 export class AdminService {
   constructor(
-    private adminRepository: AdminRepository,
-    private organizationEventsService: OrganizationEventsService
+    private readonly adminRepository: AdminRepository,
+    private readonly organizationEventsService: OrganizationEventsService
   ) {}
 
   async getStats(): Promise<AdminStatsDto> {

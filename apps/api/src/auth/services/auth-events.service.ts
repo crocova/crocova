@@ -7,7 +7,7 @@ import { AuthEventsRepository } from "../repositories/auth-events.repository"
 
 @Injectable()
 export class AuthEventsService {
-  constructor(private authEventsRepository: AuthEventsRepository) {}
+  constructor(private readonly authEventsRepository: AuthEventsRepository) {}
 
   async logSignIn(data: {
     userId?: string

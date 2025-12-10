@@ -28,11 +28,11 @@ export class ApplicationsService {
   private readonly recaptchaScoreThreshold: number
 
   constructor(
-    private applicationsRepository: ApplicationsRepository,
-    private applicantsRepository: ApplicantsRepository,
-    private jobPostingsService: JobPostingsService,
-    private eventsService: ApplicationEventsService,
-    private configService: ConfigService
+    private readonly applicationsRepository: ApplicationsRepository,
+    private readonly applicantsRepository: ApplicantsRepository,
+    private readonly jobPostingsService: JobPostingsService,
+    private readonly eventsService: ApplicationEventsService,
+    private readonly configService: ConfigService
   ) {
     this.recaptchaSecretKey = this.configService.get<string>("RECAPTCHA_SECRET_KEY")
     this.recaptchaScoreThreshold =

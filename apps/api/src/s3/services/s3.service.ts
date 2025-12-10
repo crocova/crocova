@@ -29,7 +29,7 @@ export class S3Service {
   private bucket: string = ""
   private publicUrl: string = ""
 
-  constructor(private configService: ConfigService<Configuration>) {
+  constructor(private readonly configService: ConfigService<Configuration>) {
     const s3Config = this.configService.get("s3", { infer: true })
 
     if (s3Config) {

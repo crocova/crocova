@@ -1036,6 +1036,9 @@
       "failure": "Failure"
     },
     "email": {
+      "sender": "Send From",
+      "senderPlaceholder": "Select a connected account",
+      "noConnectedAccounts": "To send emails via Gmail, please sign out and sign in again.",
       "recipientType": "Recipient Type",
       "toApplicant": "To Applicant",
       "toHiringTeam": "To Hiring Manager",

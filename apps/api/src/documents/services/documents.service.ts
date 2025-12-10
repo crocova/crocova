@@ -45,7 +45,7 @@ export class DocumentsService {
   private bucket: string = ""
   private presignedUrlExpiration: number = 3600
 
-  constructor(private configService: ConfigService<Configuration>) {
+  constructor(private readonly configService: ConfigService<Configuration>) {
     const config = this.configService.get("privateS3", { infer: true })
 
     if (config) {

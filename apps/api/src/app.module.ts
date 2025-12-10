@@ -7,6 +7,7 @@ import { AppService } from "./app.service"
 import { ApplicantsModule } from "./applicants/applicants.module"
 import { ApplicationsModule } from "./applications/applications.module"
 import { AuthModule } from "./auth/auth.module"
+import { CommonModule } from "./common/common.module"
 import configuration from "./config/configuration"
 import { validate } from "./config/env.validation"
 import { DepartmentsModule } from "./departments/departments.module"
@@ -32,6 +33,7 @@ import { UsersModule } from "./users/users.module"
       load: [configuration],
       validate,
     }),
+    CommonModule,
     PrismaModule,
     EmailModule,
     AuthModule,
