@@ -27,6 +27,7 @@
     "actions": "Ações",
     "viewMode": "Modo de visualização",
     "close": "Fechar",
+    "done": "Concluído",
     "unknown": "Desconhecido",
     "add": "Adicionar",
     "remote": "Remoto",
@@ -40,7 +41,10 @@
     "email": "Email",
     "slack": "Slack",
     "linear": "Linear",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "incomplete": "Incompleto",
+    "duplicate": "Duplicado",
+    "help": "Ajuda"
   },
   "combobox": {
     "clearSelection": "Limpar seleção",
@@ -614,6 +618,37 @@
           "description": "Modelos flexíveis para qualquer função"
         }
       }
+    },
+    "help": {
+      "slides": {
+        "welcome": {
+          "title": "Crie Sua Vaga de Emprego",
+          "description": "Crie vagas de emprego profissionais em minutos. Preencha os detalhes, personalize seu formulário de candidatura e publique quando estiver pronto."
+        },
+        "preview": {
+          "title": "Veja o Que os Candidatos Veem",
+          "description": "Veja sua vaga ganhar vida enquanto edita. Alterne entre layouts Clássico e Moderno para encontrar seu estilo perfeito."
+        },
+        "applicationForm": {
+          "title": "Personalize Suas Perguntas",
+          "description": "Construa seu formulário de candidatura perfeito. Adicione perguntas personalizadas, reordene campos com arrastar e soltar, e marque o que é obrigatório."
+        },
+        "fastReview": {
+          "title": "Acelere Sua Triagem",
+          "description": "Ative o AI Fast Review para avaliar candidatos automaticamente. O telefone de contato se torna obrigatório para chamadas com IA."
+        },
+        "publish": {
+          "title": "Publique!",
+          "description": "Quando estiver pronto, publique sua vaga. Compartilhe o link e comece a receber candidaturas imediatamente.",
+          "published": "Publicado!"
+        }
+      },
+      "navigation": {
+        "skip": "Pular",
+        "back": "Voltar",
+        "next": "Próximo",
+        "getStarted": "Começar"
+      }
     }
   },
   "emailTemplates": {
@@ -829,6 +864,37 @@
           "description": "Emails de recusa respeitosos"
         }
       }
+    },
+    "help": {
+      "slides": {
+        "welcome": {
+          "title": "Criar Templates de Email",
+          "description": "Crie templates de email profissionais para seus fluxos de contratação. Use variáveis dinâmicas, formatação rica e visualize seus emails antes de enviar."
+        },
+        "variables": {
+          "title": "Conteúdo Dinâmico Fácil",
+          "description": "Insira variáveis dinâmicas arrastando da paleta ou digitando {{. As variáveis personalizam automaticamente cada email com os dados do candidato e da vaga."
+        },
+        "richEditor": {
+          "title": "Formatação de Email Elegante",
+          "description": "Formate seus emails com um poderoso editor de texto rico. Adicione negrito, cores, listas, links e muito mais para criar comunicações envolventes."
+        },
+        "preview": {
+          "title": "Veja o Que os Destinatários Veem",
+          "description": "Visualize seus emails em uma visualização realista estilo Gmail. Arraste o divisor para redimensionar os painéis e veja exatamente o que os destinatários receberão."
+        },
+        "publish": {
+          "title": "Pronto para Enviar",
+          "description": "Publique seu template para usá-lo em jornadas de contratação. Acompanhe quantos emails foram enviados e atualize os templates a qualquer momento.",
+          "published": "Publicado"
+        }
+      },
+      "navigation": {
+        "skip": "Pular",
+        "back": "Voltar",
+        "next": "Próximo",
+        "getStarted": "Começar"
+      }
     }
   },
   "members": {
@@ -1002,6 +1068,7 @@
     "subtitle": "Automatize seu fluxo de trabalho de contratação com sequências inteligentes",
     "createNew": "Criar Nova Jornada",
     "create": "Criar Jornada",
+    "edit": "Editar Jornada",
     "updated": "Atualizado",
     "step": "etapa",
     "steps": "etapas",
@@ -1021,9 +1088,16 @@
       "emptyHint": "Adicione ações para executar na conclusão do passo",
       "triggerWhen": "Executar quando",
       "configured": "{count} ação configurada",
-      "configuredPlural": "{count} ações configuradas"
+      "configuredPlural": "{count} ações configuradas",
+      "onSuccess": "Ao Completar",
+      "onFailure": "Ao Falhar",
+      "addSuccessAction": "Notificar quando este passo for concluído com sucesso",
+      "addFailureAction": "Notificar quando este passo falhar ou o candidato não passar",
+      "noActions": "0 ações"
     },
     "notifications": {
+      "title": "Notificações",
+      "notification": "notificação",
       "success": "Sucesso",
       "failure": "Falha"
     },
@@ -1063,6 +1137,7 @@
       "setupTrigger": "Configurar Gatilho",
       "addFirstStep": "Adicionar Primeira Etapa",
       "addNextStep": "Adicionar Próxima Etapa",
+      "addStep": "Adicionar Etapa",
       "stepName": "Nome da etapa",
       "expand": "Expandir",
       "collapse": "Recolher",
@@ -1073,7 +1148,12 @@
       "addFirstStepDesc": "Adicione sua primeira etapa para construir o fluxo de seleção de candidatos",
       "howJourneysWork": "Como funcionam as jornadas",
       "namePlaceholder": "Nome da jornada...",
-      "newJourney": "Nova Jornada"
+      "newJourney": "Nova Jornada",
+      "selectStageToEdit": "Selecione uma etapa para editar",
+      "clickStageAbove": "Clique em uma etapa no pipeline acima para configurá-la",
+      "stepNotFound": "Etapa não encontrada",
+      "configuration": "Configuração",
+      "actions": "Ações"
     },
     "help": {
       "title": "Como Funcionam as Jornadas",
@@ -1092,7 +1172,36 @@
       "hiringManagerScreenDesc": "Agendar uma entrevista ao vivo com a equipe de contratação",
       "endJourney": "Finalizar Jornada",
       "endJourneyDesc": "Marca a conclusão do processo de seleção",
-      "gotIt": "Entendido"
+      "gotIt": "Entendido",
+      "slides": {
+        "welcome": {
+          "title": "Automatize sua Contratação",
+          "description": "As jornadas automatizam a seleção de candidatos. Configure uma vez, deixe a IA cuidar do resto."
+        },
+        "trigger": {
+          "title": "Tudo Começa Aqui",
+          "description": "Quando um candidato se candidata às suas vagas selecionadas, a jornada começa automaticamente."
+        },
+        "steps": {
+          "title": "Construa seu Pipeline",
+          "description": "Adicione etapas de seleção como análise de CV, entrevistas telefônicas IA ou entrevistas em vídeo. Arraste para reordenar."
+        },
+        "notifications": {
+          "title": "Mantenha Todos Informados",
+          "description": "Configure notificações em cada etapa. Alerte candidatos, gestores ou sua equipe em caso de sucesso ou falha."
+        },
+        "activate": {
+          "title": "Lance sua Jornada",
+          "description": "Quando estiver pronto, ative sua jornada. Os candidatos fluirão automaticamente pelo seu pipeline.",
+          "activated": "Ativado!"
+        }
+      },
+      "navigation": {
+        "skip": "Pular",
+        "back": "Voltar",
+        "next": "Próximo",
+        "getStarted": "Começar"
+      }
     },
     "copilot": {
       "title": "Copilot de Jornadas",
@@ -1108,7 +1217,8 @@
       "typeDesc": "Ativado quando uma nova candidatura é enviada",
       "selectJobPostings": "Selecionar Vagas",
       "selectJobPostingsPlaceholder": "Selecionar vagas...",
-      "noJobPostings": "Nenhuma vaga encontrada. Crie uma vaga primeiro.",
+      "noJobPostings": "Nenhuma vaga encontrada",
+      "createJobPostingFirst": "Crie uma vaga primeiro para usar como gatilho",
       "selectAtLeastOne": "Selecione pelo menos uma vaga para ativar esta jornada",
       "applicationReceived": "Candidatura Recebida",
       "greenhouseComingSoon": "Candidatura Recebida do Greenhouse (Em breve)",
@@ -1118,7 +1228,19 @@
       "collapse": "Recolher",
       "jobPostingsSelected": "{count} vaga selecionada",
       "jobPostingsSelectedPlural": "{count} vagas selecionadas",
-      "noJobPostingsSelected": "Nenhuma vaga selecionada"
+      "noJobPostingsSelected": "Nenhuma vaga selecionada",
+      "jobsSelected": "vagas selecionadas",
+      "searchJobPostings": "Buscar vagas...",
+      "selectAllPublished": "Selecionar Todas Publicadas",
+      "clearSelection": "Limpar Seleção",
+      "selectedCount": "{count} de {total} selecionadas",
+      "noSearchResults": "Nenhum resultado encontrado",
+      "adjustSearch": "Tente ajustar sua busca",
+      "publishedGroup": "Publicadas",
+      "draftGroup": "Rascunhos",
+      "closedGroup": "Encerradas",
+      "noDepartment": "Sem departamento",
+      "setupNeeded": "Configuração necessária"
     },
     "stepTypes": {
       "selectTitle": "Adicionar Etapa",
@@ -1150,13 +1272,22 @@
       "pt": "Português"
     },
     "editor": {
+      "subtitle": "Construa seu fluxo de seleção de candidatos",
       "cancel": "Cancelar",
-      "pauseJourney": "Pausar Jornada"
+      "pauseJourney": "Pausar Jornada",
+      "saveAsDraft": "Salvar como Rascunho",
+      "saveChanges": "Salvar Alterações",
+      "addStepToActivate": "Adicione pelo menos uma etapa para ativar",
+      "activating": "Ativando...",
+      "activate": "Ativar"
     },
     "validation": {
       "nameRequired": "O nome da jornada é obrigatório",
       "fixErrors": "Por favor, corrija os erros de validação",
-      "addAtLeastOneStep": "Adicione pelo menos uma etapa para ativar a jornada"
+      "addAtLeastOneStep": "Adicione pelo menos uma etapa para ativar a jornada",
+      "noEndStep": "Adicione uma etapa Final para completar a jornada",
+      "incompleteNotifications": "Complete todas as configurações de notificação antes de ativar",
+      "duplicateNotifications": "Remova notificações duplicadas antes de ativar"
     },
     "toasts": {
       "savedAsDraft": "Jornada salva como rascunho",

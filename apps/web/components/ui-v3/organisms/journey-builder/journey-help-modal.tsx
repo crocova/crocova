@@ -1,133 +1,178 @@
 "use client"
 
+import { useState } from "react"
+
+import { AnimatePresence, motion } from "framer-motion"
+
 import { useTranslations } from "@/lib/i18n"
+import { cn } from "@/lib/utils"
 
 import { Button } from "../../atoms/button"
-import { Heading } from "../../atoms/heading"
+import { ChevronLeftIcon, ChevronRightIcon } from "../../atoms/icons"
+import { Modal } from "../../molecules/modal"
 import {
-  BrainIcon,
-  CheckCircleIcon,
-  PhoneIcon,
-  TriggerIcon,
-  UsersIcon,
-  VideoIcon,
-} from "../../atoms/icons"
-import { Modal, ModalBody } from "../../molecules/modal"
+  SlideActivate,
+  SlideNotifications,
+  SlideSteps,
+  SlideTrigger,
+  SlideWelcome,
+} from "./help-slides"
 
 interface JourneyHelpModalProps {
   isOpen: boolean
   onClose: () => void
 }
 
+// Slide components array
+const SLIDES = [SlideWelcome, SlideTrigger, SlideSteps, SlideNotifications, SlideActivate]
+
+// Slide transition variants
+const slideVariants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? 100 : -100,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+  },
+  exit: (direction: number) => ({
+    x: direction < 0 ? 100 : -100,
+    opacity: 0,
+  }),
+}
+
 export function JourneyHelpModal({ isOpen, onClose }: JourneyHelpModalProps) {
   const t = useTranslations()
+  const [currentSlide, setCurrentSlide] = useState(0)
+  const [direction, setDirection] = useState(0)
+
+  const totalSlides = SLIDES.length
+  const isFirstSlide = currentSlide === 0
+  const isLastSlide = currentSlide === totalSlides - 1
+
+  const goToSlide = (index: number) => {
+    setDirection(index > currentSlide ? 1 : -1)
+    setCurrentSlide(index)
+  }
+
+  const goNext = () => {
+    if (!isLastSlide) {
+      setDirection(1)
+      setCurrentSlide((prev) => prev + 1)
+    }
+  }
+
+  const goPrev = () => {
+    if (!isFirstSlide) {
+      setDirection(-1)
+      setCurrentSlide((prev) => prev - 1)
+    }
+  }
+
+  const handleClose = () => {
+    // Reset to first slide when closing
+    setCurrentSlide(0)
+    setDirection(0)
+    onClose()
+  }
+
+  const CurrentSlideComponent = SLIDES[currentSlide]
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t("journeys.help.title")} size="lg">
-      <ModalBody>
-        <div className="space-y-6">
-          {/* Introduction */}
-          <p className="text-gray-600">{t("journeys.help.description")}</p>
+    <Modal isOpen={isOpen} onClose={handleClose} size="lg">
+      <div className="flex flex-col">
+        {/* Progress Indicator */}
+        <div className="mb-6 flex justify-center gap-2">
+          {SLIDES.map((_, index) => (
+            <Button
+              key={index}
+              type="button"
+              variant="ghost"
+              onClick={() => goToSlide(index)}
+              className={cn(
+                "h-2 min-w-0 rounded-full p-0 transition-all duration-300",
+                index === currentSlide
+                  ? "w-8 bg-purple-600 hover:bg-purple-600"
+                  : "w-2 bg-gray-300 hover:bg-gray-400"
+              )}
+              aria-label={`Go to slide ${index + 1}`}
+            />
+          ))}
+        </div>
 
-          {/* Flow visualization */}
-          <div className="rounded-sm bg-gray-50 p-4">
-            <Heading level={4} size="sm" className="mb-3 text-gray-900">
-              {t("journeys.help.flowTitle")}
-            </Heading>
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <div className="flex items-center gap-1.5 rounded bg-purple-100 px-2 py-1 text-purple-700">
-                <TriggerIcon size="xs" />
-                <span>{t("journeys.trigger.type")}</span>
-              </div>
-              <span className="text-gray-400">→</span>
-              <div className="flex items-center gap-1.5 rounded bg-amber-100 px-2 py-1 text-amber-700">
-                <BrainIcon size="xs" />
-                <span>{t("journeys.help.step1")}</span>
-              </div>
-              <span className="text-gray-400">→</span>
-              <div className="flex items-center gap-1.5 rounded bg-blue-100 px-2 py-1 text-blue-700">
-                <PhoneIcon size="xs" />
-                <span>{t("journeys.help.step2")}</span>
-              </div>
-              <span className="text-gray-400">→</span>
-              <span className="text-gray-500">...</span>
-              <span className="text-gray-400">→</span>
-              <div className="flex items-center gap-1.5 rounded bg-gray-200 px-2 py-1 text-gray-700">
-                <CheckCircleIcon size="xs" />
-                <span>{t("journeys.help.endJourney")}</span>
-              </div>
-            </div>
-          </div>
+        {/* Slide Content */}
+        <div className="relative min-h-[340px] overflow-hidden">
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.div
+              key={currentSlide}
+              custom={direction}
+              variants={slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{
+                x: { type: "spring", stiffness: 300, damping: 30 },
+                opacity: { duration: 0.2 },
+              }}
+            >
+              <CurrentSlideComponent />
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
-          {/* Step explanations */}
-          <div className="space-y-3">
-            <Heading level={4} size="sm" className="text-gray-900">
-              {t("journeys.help.availableSteps")}
-            </Heading>
+        {/* Navigation */}
+        <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
+          {/* Skip button */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleClose}
+            className="text-gray-500 hover:text-gray-700"
+          >
+            {t("journeys.help.navigation.skip")}
+          </Button>
 
-            <div className="grid gap-2">
-              <div className="flex items-start gap-3 rounded-sm border border-gray-200 p-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-amber-100 text-amber-700">
-                  <BrainIcon size="sm" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900">{t("journeys.help.analyzeCV")}</p>
-                  <p className="text-sm text-gray-500">{t("journeys.help.analyzeCVDesc")}</p>
-                </div>
-              </div>
+          {/* Navigation buttons */}
+          <div className="flex items-center gap-2">
+            {/* Back button */}
+            {!isFirstSlide && (
+              <Button type="button" variant="outline" size="sm" onClick={goPrev} className="gap-1">
+                <ChevronLeftIcon size="xs" />
+                {t("journeys.help.navigation.back")}
+              </Button>
+            )}
 
-              <div className="flex items-start gap-3 rounded-sm border border-gray-200 p-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-blue-100 text-blue-700">
-                  <PhoneIcon size="sm" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900">{t("journeys.help.aiPhoneScreen")}</p>
-                  <p className="text-sm text-gray-500">{t("journeys.help.aiPhoneScreenDesc")}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-sm border border-gray-200 p-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-cyan-100 text-cyan-700">
-                  <VideoIcon size="sm" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900">{t("journeys.help.aiVideoScreen")}</p>
-                  <p className="text-sm text-gray-500">{t("journeys.help.aiVideoScreenDesc")}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-sm border border-gray-200 p-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-green-100 text-green-700">
-                  <UsersIcon size="sm" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900">
-                    {t("journeys.help.hiringManagerScreen")}
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    {t("journeys.help.hiringManagerScreenDesc")}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-sm border border-gray-200 p-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-gray-100 text-gray-700">
-                  <CheckCircleIcon size="sm" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900">{t("journeys.help.endJourney")}</p>
-                  <p className="text-sm text-gray-500">{t("journeys.help.endJourneyDesc")}</p>
-                </div>
-              </div>
-            </div>
+            {/* Next / Get Started button */}
+            {isLastSlide ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleClose}
+                className="gap-1 bg-purple-600 hover:bg-purple-700"
+              >
+                {t("journeys.help.navigation.getStarted")}
+                <ChevronRightIcon size="xs" />
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                onClick={goNext}
+                className="gap-1 bg-purple-600 hover:bg-purple-700"
+              >
+                {t("journeys.help.navigation.next")}
+                <ChevronRightIcon size="xs" />
+              </Button>
+            )}
           </div>
         </div>
-      </ModalBody>
 
-      <div className="mt-6 flex justify-end">
-        <Button variant="default" size="sm" onClick={onClose}>
-          {t("journeys.help.gotIt")}
-        </Button>
+        {/* Slide counter */}
+        <div className="mt-3 text-center text-xs text-gray-400">
+          {currentSlide + 1} / {totalSlides}
+        </div>
       </div>
     </Modal>
   )

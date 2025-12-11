@@ -1,7 +1,7 @@
 interface CardContainerProps {
   children: React.ReactNode
-  padding?: "sm" | "md" | "lg"
-  shadow?: "sm" | "md" | "lg" | "xl"
+  padding?: "none" | "sm" | "md" | "lg"
+  shadow?: "none" | "sm" | "md" | "lg" | "xl"
   border?: boolean
   className?: string
 }
@@ -14,12 +14,14 @@ export function CardContainer({
   className = "",
 }: CardContainerProps) {
   const paddingClass = {
+    none: "",
     sm: "p-4",
     md: "p-6",
     lg: "p-8",
   }[padding]
 
   const shadowClass = {
+    none: "",
     sm: "shadow-sm",
     md: "shadow-md",
     lg: "shadow-lg",
