@@ -10,10 +10,10 @@ import type { CustomFieldFormState, JobPageProps, JobPostingFormState } from "@/
 import { ClassicJobPage, ModernJobPage } from "../pages"
 
 interface ApplicationPreviewProps {
-  formState: JobPostingFormState
-  customFields: CustomFieldFormState[]
-  className?: string
-  scrollRef?: RefObject<HTMLDivElement | null>
+  readonly formState: JobPostingFormState
+  readonly customFields: CustomFieldFormState[]
+  readonly className?: string
+  readonly scrollRef?: RefObject<HTMLDivElement | null>
 }
 
 /**

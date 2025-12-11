@@ -62,33 +62,44 @@ export function SlideWelcome() {
   const fullText = "Senior Developer"
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+    let typingInterval: NodeJS.Timeout | null = null
+
     const runAnimation = () => {
       // Reset
       setDisplayText("")
       setShowBadges(false)
       setShowPulse(false)
 
+      // Clear any existing typing interval
+      if (typingInterval) {
+        clearInterval(typingInterval)
+      }
+
       // Typing animation
       let i = 0
-      const typingInterval = setInterval(() => {
+      typingInterval = setInterval(() => {
         setDisplayText(fullText.slice(0, i + 1))
         i++
         if (i >= fullText.length) {
-          clearInterval(typingInterval)
+          if (typingInterval) clearInterval(typingInterval)
+          typingInterval = null
           // Show badges after typing
-          setTimeout(() => setShowBadges(true), 300)
+          timeoutIds.push(setTimeout(() => setShowBadges(true), 300))
           // Start pulse after badges
-          setTimeout(() => setShowPulse(true), 1200)
+          timeoutIds.push(setTimeout(() => setShowPulse(true), 1200))
         }
       }, 80)
-
-      return () => clearInterval(typingInterval)
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 6000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      if (typingInterval) clearInterval(typingInterval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   return (

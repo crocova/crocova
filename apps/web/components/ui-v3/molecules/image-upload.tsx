@@ -10,15 +10,15 @@ import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 interface ImageUploadProps {
-  currentImageUrl?: string | null
-  placeholderText?: string
-  altText?: string
-  onUpload: (file: File) => Promise<void>
-  onDelete?: () => Promise<void>
-  disabled?: boolean
-  maxSizeMB?: number
-  acceptedTypes?: string[]
-  className?: string
+  readonly currentImageUrl?: string | null
+  readonly placeholderText?: string
+  readonly altText?: string
+  readonly onUpload: (file: File) => Promise<void>
+  readonly onDelete?: () => Promise<void>
+  readonly disabled?: boolean
+  readonly maxSizeMB?: number
+  readonly acceptedTypes?: string[]
+  readonly className?: string
 }
 
 export function ImageUpload({

@@ -5,9 +5,9 @@ import { RichTextEditor } from "@/components/ui-v3/atoms/rich-text-editor"
 import { useTranslations } from "@/lib/i18n"
 
 interface DescriptionSectionProps {
-  description: string
-  onDescriptionChange: (description: string) => void
-  errors?: {
+  readonly description: string
+  readonly onDescriptionChange: (description: string) => void
+  readonly errors?: {
     description?: string
   }
 }

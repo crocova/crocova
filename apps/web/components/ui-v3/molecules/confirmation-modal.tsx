@@ -10,15 +10,15 @@ import { CheckIcon, TrashIcon, WarningIcon } from "../atoms/icons"
 import { Modal } from "./modal"
 
 export interface ConfirmationModalProps {
-  isOpen: boolean
-  onClose: () => void
-  onConfirm: () => void | Promise<void>
-  title: string
-  message: string
-  confirmLabel?: string
-  cancelLabel?: string
-  variant?: "danger" | "warning" | "info"
-  isLoading?: boolean
+  readonly isOpen: boolean
+  readonly onClose: () => void
+  readonly onConfirm: () => void | Promise<void>
+  readonly title: string
+  readonly message: string
+  readonly confirmLabel?: string
+  readonly cancelLabel?: string
+  readonly variant?: "danger" | "warning" | "info"
+  readonly isLoading?: boolean
 }
 
 const variantConfig = {

@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils"
 // =========== List ===========
 export interface ListProps extends React.HTMLAttributes<HTMLUListElement | HTMLOListElement> {
   /** List type */
-  as?: "ul" | "ol"
+  readonly as?: "ul" | "ol"
   /** List style variant */
-  variant?: "none" | "disc" | "decimal"
+  readonly variant?: "none" | "disc" | "decimal"
   /** Spacing between items */
-  spacing?: "sm" | "md" | "lg"
+  readonly spacing?: "sm" | "md" | "lg"
 }
 
 const variantStyles = {
@@ -45,7 +45,7 @@ List.displayName = "List"
 // =========== ListItem ===========
 export interface ListItemProps extends React.LiHTMLAttributes<HTMLLIElement> {
   /** Custom marker/icon */
-  marker?: React.ReactNode
+  readonly marker?: React.ReactNode
 }
 
 const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(

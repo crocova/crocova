@@ -15,13 +15,13 @@ import { JobPostingHelpModal } from "@/components/ui-v3/organisms/job-posting-he
 import { useTranslations } from "@/lib/i18n"
 
 interface BasicInfoSectionProps {
-  title: string
-  departmentId: string | null
-  locations: JobPostingLocationDto[] | CreateJobPostingLocationDto[]
-  onTitleChange: (title: string) => void
-  onDepartmentChange: (departmentId: string | null, departmentName?: string) => void
-  onLocationsChange: (locations: CreateJobPostingLocationDto[]) => void
-  errors?: {
+  readonly title: string
+  readonly departmentId: string | null
+  readonly locations: JobPostingLocationDto[] | CreateJobPostingLocationDto[]
+  readonly onTitleChange: (title: string) => void
+  readonly onDepartmentChange: (departmentId: string | null, departmentName?: string) => void
+  readonly onLocationsChange: (locations: CreateJobPostingLocationDto[]) => void
+  readonly errors?: {
     title?: string
     department?: string
     locations?: string

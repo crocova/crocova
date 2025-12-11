@@ -19,13 +19,13 @@ export interface DashboardStats {
 }
 
 interface DashboardTemplateProps {
-  userName: string | undefined
-  locale: string
-  stats: DashboardStats
-  teams: TeamWithDetailsDto[]
-  isLoading: boolean
-  hasOrganization: boolean
-  canManageMembers: boolean
+  readonly userName: string | undefined
+  readonly locale: string
+  readonly stats: DashboardStats
+  readonly teams: TeamWithDetailsDto[]
+  readonly isLoading: boolean
+  readonly hasOrganization: boolean
+  readonly canManageMembers: boolean
 }
 
 export function DashboardTemplate({

@@ -20,26 +20,26 @@ import { PageHeader } from "../molecules/page-header"
 
 interface TeamsTemplateProps {
   // Data
-  teams: TeamWithDetailsDto[]
+  readonly teams: TeamWithDetailsDto[]
 
   // State
-  isLoading: boolean
-  canManageTeams: boolean
+  readonly isLoading: boolean
+  readonly canManageTeams: boolean
 
   // Create modal state
-  showCreateModal: boolean
-  newTeamName: string
-  newTeamDescription: string
-  isCreating: boolean
-  error: string | null
+  readonly showCreateModal: boolean
+  readonly newTeamName: string
+  readonly newTeamDescription: string
+  readonly isCreating: boolean
+  readonly error: string | null
 
   // Handlers
-  onOpenCreateModal: () => void
-  onCloseCreateModal: () => void
-  onTeamNameChange: (value: string) => void
-  onTeamDescriptionChange: (value: string) => void
-  onCreateTeam: (e: React.FormEvent) => void
-  onDeleteTeam: (teamId: string) => void
+  readonly onOpenCreateModal: () => void
+  readonly onCloseCreateModal: () => void
+  readonly onTeamNameChange: (value: string) => void
+  readonly onTeamDescriptionChange: (value: string) => void
+  readonly onCreateTeam: (e: React.FormEvent) => void
+  readonly onDeleteTeam: (teamId: string) => void
 }
 
 export function TeamsTemplate({

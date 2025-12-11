@@ -16,9 +16,9 @@ import { SearchableSelect, type SearchableSelectOption } from "../atoms/searchab
 import { Modal, ModalBody, ModalFooter } from "../molecules/modal"
 
 interface CreateOrganizationModalProps {
-  isOpen: boolean
-  onClose: () => void
-  onCreated?: (organization: OrganizationDto) => void
+  readonly isOpen: boolean
+  readonly onClose: () => void
+  readonly onCreated?: (organization: OrganizationDto) => void
 }
 
 interface FormErrors {

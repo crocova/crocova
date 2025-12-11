@@ -23,9 +23,9 @@ import {
 } from "../atoms/icons"
 
 interface TemplatePickerCardProps {
-  template: JobPostingTemplate | null
-  onClick: () => void
-  isBlank?: boolean
+  readonly template: JobPostingTemplate | null
+  readonly onClick: () => void
+  readonly isBlank?: boolean
 }
 
 // Map icon names to components

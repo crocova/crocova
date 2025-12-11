@@ -13,8 +13,6 @@ import {
 } from "@dnd-kit/core"
 import { horizontalListSortingStrategy, SortableContext } from "@dnd-kit/sortable"
 
-import type { JobPostingSummaryDto } from "@crocova/types"
-
 import type { JourneyBuilderReturn } from "@/hooks/use-journey-builder"
 import { useTranslations } from "@/lib/i18n"
 import type {
@@ -35,18 +33,16 @@ import { StepTypeSelector } from "./step-type-selector"
 const TRIGGER_ID = "__trigger__"
 
 interface HorizontalPipelineBarProps {
-  builder: JourneyBuilderReturn
-  selectedStageId: string | null // null = nothing selected, TRIGGER_ID = trigger, step.id = step
-  onSelectStage: (stageId: string | null) => void
-  jobPostings: JobPostingSummaryDto[]
-  errors: JourneyFormErrors
+  readonly builder: JourneyBuilderReturn
+  readonly selectedStageId: string | null // null = nothing selected, TRIGGER_ID = trigger, step.id = step
+  readonly onSelectStage: (stageId: string | null) => void
+  readonly errors: JourneyFormErrors
 }
 
 export function HorizontalPipelineBar({
   builder,
   selectedStageId,
   onSelectStage,
-  jobPostings: _jobPostings,
   errors,
 }: HorizontalPipelineBarProps) {
   const t = useTranslations()

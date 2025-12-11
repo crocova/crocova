@@ -17,20 +17,20 @@ import { CheckCircleIcon, CloseIcon, EmailIcon, LinearIcon, SlackIcon } from "..
 import { NotificationCard } from "./notification-card"
 
 interface ActionsPanelProps {
-  stepId: string
-  notifications: JourneyNotificationFormState[]
-  onAddNotification: (
+  readonly stepId: string
+  readonly notifications: JourneyNotificationFormState[]
+  readonly onAddNotification: (
     stepId: string,
     channel: JourneyNotificationChannel,
     triggerOn?: NotificationTriggerCondition
   ) => string
-  onUpdateNotification: (
+  readonly onUpdateNotification: (
     stepId: string,
     notificationId: string,
     updates: Partial<JourneyNotificationFormState>
   ) => void
-  onDeleteNotification: (stepId: string, notificationId: string) => void
-  onToggleNotificationEnabled: (stepId: string, notificationId: string) => void
+  readonly onDeleteNotification: (stepId: string, notificationId: string) => void
+  readonly onToggleNotificationEnabled: (stepId: string, notificationId: string) => void
 }
 
 const ChannelIcon = {
@@ -40,7 +40,7 @@ const ChannelIcon = {
 }
 
 interface AddNotificationButtonsProps {
-  onAdd: (channel: JourneyNotificationChannel) => void
+  readonly onAdd: (channel: JourneyNotificationChannel) => void
 }
 
 function AddNotificationButtons({ onAdd }: AddNotificationButtonsProps) {

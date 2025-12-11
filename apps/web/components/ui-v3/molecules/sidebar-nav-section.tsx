@@ -18,15 +18,15 @@ interface NavItem {
 }
 
 interface SidebarNavSectionProps {
-  id: string
-  icon: React.ReactNode
-  label: string
-  href?: string
-  items?: NavItem[]
-  sidebarCollapsed?: boolean
-  isExpanded?: boolean
-  onToggle?: () => void
-  className?: string
+  readonly id: string
+  readonly icon: React.ReactNode
+  readonly label: string
+  readonly href?: string
+  readonly items?: NavItem[]
+  readonly sidebarCollapsed?: boolean
+  readonly isExpanded?: boolean
+  readonly onToggle?: () => void
+  readonly className?: string
 }
 
 export function SidebarNavSection({

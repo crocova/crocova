@@ -14,29 +14,29 @@ export interface SearchableSelectOption {
 
 export interface SearchableSelectProps {
   /** Currently selected value */
-  value: string | number | null
+  readonly value: string | number | null
   /** Callback when selection changes */
-  onChange: (value: string | number | null) => void
+  readonly onChange: (value: string | number | null) => void
   /** Available options */
-  options: SearchableSelectOption[]
+  readonly options: SearchableSelectOption[]
   /** Placeholder text when nothing selected */
-  placeholder?: string
+  readonly placeholder?: string
   /** Placeholder for search input */
-  searchPlaceholder?: string
+  readonly searchPlaceholder?: string
   /** Message when no options match search */
-  emptyMessage?: string
+  readonly emptyMessage?: string
   /** Disabled state */
-  disabled?: boolean
+  readonly disabled?: boolean
   /** Error state */
-  error?: boolean
+  readonly error?: boolean
   /** Size variant */
-  size?: "sm" | "md"
+  readonly size?: "sm" | "md"
   /** Additional class names */
-  className?: string
+  readonly className?: string
   /** Loading state */
-  isLoading?: boolean
+  readonly isLoading?: boolean
   /** Full width */
-  fullWidth?: boolean
+  readonly fullWidth?: boolean
 }
 
 const sizeClasses = {

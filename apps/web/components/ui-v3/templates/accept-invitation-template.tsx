@@ -31,15 +31,15 @@ export interface InvitationData {
 }
 
 interface AcceptInvitationTemplateProps {
-  pageState: AcceptInvitationPageState
-  invitation: InvitationData | null
-  errorMessage: string
-  userEmail: string | undefined
-  locale: string
-  token: string | null
-  onSignOut: () => void
-  onRetry: () => void
-  onNavigateToSignIn: () => void
+  readonly pageState: AcceptInvitationPageState
+  readonly invitation: InvitationData | null
+  readonly errorMessage: string
+  readonly userEmail: string | undefined
+  readonly locale: string
+  readonly token: string | null
+  readonly onSignOut: () => void
+  readonly onRetry: () => void
+  readonly onNavigateToSignIn: () => void
 }
 
 export function AcceptInvitationTemplate({

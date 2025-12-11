@@ -9,8 +9,8 @@ export interface Problem {
 }
 
 interface ProblemsSectionProps {
-  title: string
-  problems: Problem[]
+  readonly title: string
+  readonly problems: Problem[]
 }
 
 export function ProblemsSection({ title, problems }: ProblemsSectionProps) {

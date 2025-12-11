@@ -39,6 +39,8 @@ export function SlideNotifications() {
   const [showBranches, setShowBranches] = useState(false)
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+
     const runAnimation = () => {
       // Reset
       setShowEmailBadge(false)
@@ -47,25 +49,28 @@ export function SlideNotifications() {
       setShowBranches(false)
 
       // Show branches first
-      setTimeout(() => setShowBranches(true), 400)
+      timeoutIds.push(setTimeout(() => setShowBranches(true), 400))
 
       // Show email badge
-      setTimeout(() => setShowEmailBadge(true), 1000)
+      timeoutIds.push(setTimeout(() => setShowEmailBadge(true), 1000))
 
       // Show slack badge
-      setTimeout(() => setShowSlackBadge(true), 1600)
+      timeoutIds.push(setTimeout(() => setShowSlackBadge(true), 1600))
 
       // Send email animation
-      setTimeout(() => setSendingEmail(true), 2400)
+      timeoutIds.push(setTimeout(() => setSendingEmail(true), 2400))
 
       // Reset sending
-      setTimeout(() => setSendingEmail(false), 3200)
+      timeoutIds.push(setTimeout(() => setSendingEmail(false), 3200))
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 5000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   return (

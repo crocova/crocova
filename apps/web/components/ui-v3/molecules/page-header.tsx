@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils"
 import { Heading } from "../atoms/heading"
 
 export interface PageHeaderProps {
-  title: string
-  subtitle?: string
-  actions?: React.ReactNode
-  className?: string
+  readonly title: string
+  readonly subtitle?: string
+  readonly actions?: React.ReactNode
+  readonly className?: string
 }
 
 export function PageHeader({ title, subtitle, actions, className }: PageHeaderProps) {

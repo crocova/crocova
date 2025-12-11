@@ -10,7 +10,7 @@ const MockI18nProvider = ({ children }: { children: ReactNode }) => {
 }
 
 interface AllProvidersProps {
-  children: ReactNode
+  readonly children: ReactNode
 }
 
 /**

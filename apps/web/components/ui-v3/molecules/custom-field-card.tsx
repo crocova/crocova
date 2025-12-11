@@ -90,15 +90,15 @@ const fieldTypeIcons: Record<CustomFieldType, React.ReactNode> = {
 }
 
 interface CustomFieldCardProps {
-  field: CustomFieldFormState
-  onUpdate: (updates: Partial<CustomFieldFormState>) => void
-  onDelete: () => void
-  onAddOption: () => void
-  onUpdateOption: (optionId: string, updates: Partial<CustomFieldOptionFormState>) => void
-  onDeleteOption: (optionId: string) => void
-  onReorderOptions: (activeId: string, overId: string) => void
-  errors?: CustomFieldErrors
-  isDraggable?: boolean
+  readonly field: CustomFieldFormState
+  readonly onUpdate: (updates: Partial<CustomFieldFormState>) => void
+  readonly onDelete: () => void
+  readonly onAddOption: () => void
+  readonly onUpdateOption: (optionId: string, updates: Partial<CustomFieldOptionFormState>) => void
+  readonly onDeleteOption: (optionId: string) => void
+  readonly onReorderOptions: (activeId: string, overId: string) => void
+  readonly errors?: CustomFieldErrors
+  readonly isDraggable?: boolean
 }
 
 export function CustomFieldCard({
@@ -271,15 +271,15 @@ export function CustomFieldCard({
 
 // Sortable version for fixed fields with drag & drop
 interface SortableFixedFieldCardProps {
-  id: string
-  label: string
-  type: string
-  enabled: boolean
-  required: boolean
-  onRequiredChange: (required: boolean) => void
-  canToggleEnabled?: boolean
-  lockedVisible?: boolean
-  onEnabledChange?: (enabled: boolean) => void
+  readonly id: string
+  readonly label: string
+  readonly type: string
+  readonly enabled: boolean
+  readonly required: boolean
+  readonly onRequiredChange: (required: boolean) => void
+  readonly canToggleEnabled?: boolean
+  readonly lockedVisible?: boolean
+  readonly onEnabledChange?: (enabled: boolean) => void
 }
 
 export function SortableFixedFieldCard({

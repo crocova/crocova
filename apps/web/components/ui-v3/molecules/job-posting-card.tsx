@@ -15,10 +15,10 @@ import { BriefcaseIcon, EditIcon, TrashIcon } from "../atoms/icons"
 import { CardContainer } from "./card-container"
 
 interface JobPostingCardProps {
-  jobPosting: JobPostingSummaryDto
-  onEdit: () => void
-  onDelete: () => void
-  canManage: boolean
+  readonly jobPosting: JobPostingSummaryDto
+  readonly onEdit: () => void
+  readonly onDelete: () => void
+  readonly canManage: boolean
 }
 
 export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobPostingCardProps) {
@@ -191,7 +191,7 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
 
 // Add New Job Posting Card (Dashed)
 interface AddJobPostingCardProps {
-  onClick: () => void
+  readonly onClick: () => void
 }
 
 export function AddJobPostingCard({ onClick }: AddJobPostingCardProps) {

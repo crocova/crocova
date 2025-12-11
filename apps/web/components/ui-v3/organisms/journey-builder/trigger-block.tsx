@@ -28,32 +28,32 @@ import { MultiSelectDropdown } from "../../atoms/multi-select-dropdown"
 import { NotificationList } from "../../molecules/notification-list"
 
 interface TriggerBlockProps {
-  triggerType: JourneyTriggerType
-  triggerConfig: TriggerConfig
-  onTriggerTypeChange: (type: JourneyTriggerType) => void
-  onTriggerConfigChange: (config: TriggerConfig) => void
-  jobPostings: JobPostingSummaryDto[]
-  isLoadingJobPostings?: boolean
-  isExpanded: boolean
-  onToggleExpand: () => void
-  onContinue?: () => void
-  error?: string
-  highlightMessage?: boolean
+  readonly triggerType: JourneyTriggerType
+  readonly triggerConfig: TriggerConfig
+  readonly onTriggerTypeChange: (type: JourneyTriggerType) => void
+  readonly onTriggerConfigChange: (config: TriggerConfig) => void
+  readonly jobPostings: JobPostingSummaryDto[]
+  readonly isLoadingJobPostings?: boolean
+  readonly isExpanded: boolean
+  readonly onToggleExpand: () => void
+  readonly onContinue?: () => void
+  readonly error?: string
+  readonly highlightMessage?: boolean
   // Notification props
-  notifications: JourneyNotificationFormState[]
-  onAddNotification: (channel: JourneyNotificationChannel) => void
-  onUpdateNotification: (
+  readonly notifications: JourneyNotificationFormState[]
+  readonly onAddNotification: (channel: JourneyNotificationChannel) => void
+  readonly onUpdateNotification: (
     notificationId: string,
     updates: Partial<JourneyNotificationFormState>
   ) => void
-  onDeleteNotification: (notificationId: string) => void
-  onToggleNotificationEnabled: (notificationId: string) => void
+  readonly onDeleteNotification: (notificationId: string) => void
+  readonly onToggleNotificationEnabled: (notificationId: string) => void
 }
 
 // Notification Preview Component (same style as step-card)
 interface TriggerNotificationPreviewProps {
-  notifications: JourneyNotificationFormState[]
-  t: ReturnType<typeof useTranslations>
+  readonly notifications: JourneyNotificationFormState[]
+  readonly t: ReturnType<typeof useTranslations>
 }
 
 function TriggerNotificationPreview({ notifications, t }: TriggerNotificationPreviewProps) {

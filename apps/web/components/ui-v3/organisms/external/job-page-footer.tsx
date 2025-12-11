@@ -9,13 +9,13 @@ import { Link } from "../../atoms/link"
 import { Footer } from "../../atoms/semantic"
 
 interface JobPageFooterProps {
-  className?: string
+  readonly className?: string
 }
 
 interface RecaptchaNoticeProps {
-  text: string
-  privacyLabel: string
-  termsLabel: string
+  readonly text: string
+  readonly privacyLabel: string
+  readonly termsLabel: string
 }
 
 function RecaptchaNotice({ text, privacyLabel, termsLabel }: RecaptchaNoticeProps) {

@@ -9,29 +9,29 @@ import { PreviewReopenButton } from "../molecules/preview-reopen-button"
 
 export interface PreviewWindowContainerProps {
   // Window state
-  windowState: PreviewWindowState
-  animationState: AnimationState
+  readonly windowState: PreviewWindowState
+  readonly animationState: AnimationState
 
   // Window controls
-  onClose: () => void
-  onMinimize: () => void
-  onMaximize: () => void
-  onRestore: () => void
+  readonly onClose: () => void
+  readonly onMinimize: () => void
+  readonly onMaximize: () => void
+  readonly onRestore: () => void
 
   // Content
-  children: React.ReactNode
-  title: string
-  url?: string
+  readonly children: React.ReactNode
+  readonly title: string
+  readonly url?: string
 
   // Styling
-  className?: string
-  backgroundGradientId?: string
+  readonly className?: string
+  readonly backgroundGradientId?: string
 
   // Labels
-  reopenLabel?: string
+  readonly reopenLabel?: string
 
   // Ref for Motion One animations
-  windowRef?: React.RefObject<HTMLDivElement | null>
+  readonly windowRef?: React.RefObject<HTMLDivElement | null>
 }
 
 /**

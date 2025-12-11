@@ -19,8 +19,8 @@ import {
 } from "./help-slides"
 
 interface JobPostingHelpModalProps {
-  isOpen: boolean
-  onClose: () => void
+  readonly isOpen: boolean
+  readonly onClose: () => void
 }
 
 // Slide components array

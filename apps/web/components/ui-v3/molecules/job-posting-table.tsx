@@ -17,13 +17,13 @@ export type SortColumn = "title" | "status" | "department" | "locations" | "crea
 export type SortDirection = "asc" | "desc"
 
 interface JobPostingTableProps {
-  jobPostings: JobPostingSummaryDto[]
-  onEdit: (jobPostingId: string) => void
-  onDelete: (jobPosting: JobPostingSummaryDto) => void
-  canManage: boolean
-  sortColumn: SortColumn | null
-  sortDirection: SortDirection
-  onSort: (column: SortColumn) => void
+  readonly jobPostings: JobPostingSummaryDto[]
+  readonly onEdit: (jobPostingId: string) => void
+  readonly onDelete: (jobPosting: JobPostingSummaryDto) => void
+  readonly canManage: boolean
+  readonly sortColumn: SortColumn | null
+  readonly sortDirection: SortDirection
+  readonly onSort: (column: SortColumn) => void
 }
 
 export function JobPostingTable({

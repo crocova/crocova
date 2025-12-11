@@ -16,11 +16,11 @@ import { SkeletonBox } from "./loading-skeleton"
 type JobPostingStatus = "PUBLISHED" | "DRAFT" | "CLOSED"
 
 interface JobPostingCheckboxListProps {
-  jobPostings: JobPostingSummaryDto[]
-  selectedIds: string[]
-  onChange: (ids: string[]) => void
-  isLoading?: boolean
-  error?: boolean
+  readonly jobPostings: JobPostingSummaryDto[]
+  readonly selectedIds: string[]
+  readonly onChange: (ids: string[]) => void
+  readonly isLoading?: boolean
+  readonly error?: boolean
 }
 
 interface GroupedJobPostings {
@@ -65,10 +65,10 @@ function JobPostingItemSkeleton() {
 
 // Individual job posting item
 interface JobPostingItemProps {
-  jobPosting: JobPostingSummaryDto
-  isSelected: boolean
-  onToggle: () => void
-  t: ReturnType<typeof useTranslations>
+  readonly jobPosting: JobPostingSummaryDto
+  readonly isSelected: boolean
+  readonly onToggle: () => void
+  readonly t: ReturnType<typeof useTranslations>
 }
 
 const JobPostingItem = React.memo(function JobPostingItem({
@@ -112,11 +112,11 @@ const JobPostingItem = React.memo(function JobPostingItem({
 
 // Collapsible group header
 interface GroupHeaderProps {
-  status: JobPostingStatus
-  count: number
-  isExpanded: boolean
-  onToggle: () => void
-  t: ReturnType<typeof useTranslations>
+  readonly status: JobPostingStatus
+  readonly count: number
+  readonly isExpanded: boolean
+  readonly onToggle: () => void
+  readonly t: ReturnType<typeof useTranslations>
 }
 
 function GroupHeader({ status, count, isExpanded, onToggle, t }: GroupHeaderProps) {

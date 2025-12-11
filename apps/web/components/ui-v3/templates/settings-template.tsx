@@ -17,38 +17,38 @@ import { PageHeader } from "../molecules/page-header"
 
 interface SettingsTemplateProps {
   // Data
-  organization: OrganizationDto
+  readonly organization: OrganizationDto
 
   // Form state
-  orgName: string
-  orgDescription: string
-  orgWebsite: string
-  orgBillingEmail: string
-  canEdit: boolean
-  isOwner: boolean
+  readonly orgName: string
+  readonly orgDescription: string
+  readonly orgWebsite: string
+  readonly orgBillingEmail: string
+  readonly canEdit: boolean
+  readonly isOwner: boolean
 
   // Save state
-  isSaving: boolean
-  successMessage: string | null
-  errorMessage: string | null
+  readonly isSaving: boolean
+  readonly successMessage: string | null
+  readonly errorMessage: string | null
 
   // Delete modal state
-  showDeleteModal: boolean
-  deleteConfirmText: string
-  isDeleting: boolean
+  readonly showDeleteModal: boolean
+  readonly deleteConfirmText: string
+  readonly isDeleting: boolean
 
   // Handlers
-  onOrgNameChange: (value: string) => void
-  onOrgDescriptionChange: (value: string) => void
-  onOrgWebsiteChange: (value: string) => void
-  onOrgBillingEmailChange: (value: string) => void
-  onSave: () => void
-  onOpenDeleteModal: () => void
-  onCloseDeleteModal: () => void
-  onDeleteConfirmTextChange: (value: string) => void
-  onDelete: () => void
-  onLogoUpload: (file: File) => Promise<void>
-  onLogoDelete: () => Promise<void>
+  readonly onOrgNameChange: (value: string) => void
+  readonly onOrgDescriptionChange: (value: string) => void
+  readonly onOrgWebsiteChange: (value: string) => void
+  readonly onOrgBillingEmailChange: (value: string) => void
+  readonly onSave: () => void
+  readonly onOpenDeleteModal: () => void
+  readonly onCloseDeleteModal: () => void
+  readonly onDeleteConfirmTextChange: (value: string) => void
+  readonly onDelete: () => void
+  readonly onLogoUpload: (file: File) => Promise<void>
+  readonly onLogoDelete: () => Promise<void>
 }
 
 export function SettingsTemplate({

@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils"
 // =========== Section ===========
 export interface SectionProps extends React.HTMLAttributes<HTMLElement> {
   /** Section padding variant */
-  padding?: "none" | "sm" | "md" | "lg" | "xl"
+  readonly padding?: "none" | "sm" | "md" | "lg" | "xl"
   /** Background color variant */
-  bg?: "white" | "gray" | "gradient"
+  readonly bg?: "white" | "gray" | "gradient"
 }
 
 const paddingStyles = {

@@ -20,31 +20,31 @@ import { PageHeader } from "../molecules/page-header"
 
 interface MembersTemplateProps {
   // Data
-  members: OrganizationMemberWithUserDto[]
-  filteredMembers: OrganizationMemberWithUserDto[]
-  currentUserId: string | undefined
+  readonly members: OrganizationMemberWithUserDto[]
+  readonly filteredMembers: OrganizationMemberWithUserDto[]
+  readonly currentUserId: string | undefined
 
   // State
-  isLoading: boolean
-  searchQuery: string
-  roleFilter: string
-  canManageMembers: boolean
-  isOwner: boolean
+  readonly isLoading: boolean
+  readonly searchQuery: string
+  readonly roleFilter: string
+  readonly canManageMembers: boolean
+  readonly isOwner: boolean
 
   // Edit modal state
-  editingMember: OrganizationMemberWithUserDto | null
-  newRole: OrganizationRole
-  isUpdating: boolean
+  readonly editingMember: OrganizationMemberWithUserDto | null
+  readonly newRole: OrganizationRole
+  readonly isUpdating: boolean
 
   // Handlers
-  onSearchChange: (value: string) => void
-  onRoleFilterChange: (value: string) => void
-  onInviteClick: () => void
-  onEditMember: (member: OrganizationMemberWithUserDto) => void
-  onCloseEditModal: () => void
-  onNewRoleChange: (role: OrganizationRole) => void
-  onUpdateRole: () => void
-  onRemoveMember: (userId: string) => void
+  readonly onSearchChange: (value: string) => void
+  readonly onRoleFilterChange: (value: string) => void
+  readonly onInviteClick: () => void
+  readonly onEditMember: (member: OrganizationMemberWithUserDto) => void
+  readonly onCloseEditModal: () => void
+  readonly onNewRoleChange: (role: OrganizationRole) => void
+  readonly onUpdateRole: () => void
+  readonly onRemoveMember: (userId: string) => void
 }
 
 export function MembersTemplate({

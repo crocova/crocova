@@ -13,20 +13,20 @@ import { useTranslations } from "@/lib/i18n"
 import { TemplateCategory } from "@/types/email-template"
 
 interface BasicInfoSectionProps {
-  name: string
-  subject: string
-  category: TemplateCategory
-  onNameChange: (name: string) => void
-  onSubjectChange: (subject: string) => void
-  onCategoryChange: (category: TemplateCategory) => void
-  errors?: {
+  readonly name: string
+  readonly subject: string
+  readonly category: TemplateCategory
+  readonly onNameChange: (name: string) => void
+  readonly onSubjectChange: (subject: string) => void
+  readonly onCategoryChange: (category: TemplateCategory) => void
+  readonly errors?: {
     name?: string
     subject?: string
     category?: string
   }
   // Focus handlers for tracking active field
-  onNameFocus?: () => void
-  onSubjectFocus?: () => void
+  readonly onNameFocus?: () => void
+  readonly onSubjectFocus?: () => void
 }
 
 export function BasicInfoSection({

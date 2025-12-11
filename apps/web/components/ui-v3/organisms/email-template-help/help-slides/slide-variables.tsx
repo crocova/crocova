@@ -50,6 +50,10 @@ export function SlideVariables() {
   const [showPreviewValue, setShowPreviewValue] = useState(false)
 
   useEffect(() => {
+    let outerTimeout: NodeJS.Timeout | null = null
+    let typingInterval: NodeJS.Timeout | null = null
+    const innerTimeouts: NodeJS.Timeout[] = []
+
     const runAnimation = () => {
       // Reset
       setSearchText("")
@@ -58,26 +62,34 @@ export function SlideVariables() {
       setLandedChip(false)
       setShowPreviewValue(false)
 
+      // Clear previous timers
+      if (typingInterval) clearInterval(typingInterval)
+      innerTimeouts.forEach(clearTimeout)
+      innerTimeouts.length = 0
+
       // Type search text
       const searchWord = "applicant"
       let i = 0
-      setTimeout(() => {
-        const typingInterval = setInterval(() => {
+      outerTimeout = setTimeout(() => {
+        typingInterval = setInterval(() => {
           setSearchText(searchWord.slice(0, i + 1))
           i++
           if (i >= searchWord.length) {
-            clearInterval(typingInterval)
+            if (typingInterval) clearInterval(typingInterval)
+            typingInterval = null
             // Highlight variable
-            setTimeout(() => setHighlightedVar(true), 400)
+            innerTimeouts.push(setTimeout(() => setHighlightedVar(true), 400))
             // Fly chip to editor
-            setTimeout(() => setFlyingChip(true), 1000)
+            innerTimeouts.push(setTimeout(() => setFlyingChip(true), 1000))
             // Land chip in editor
-            setTimeout(() => {
-              setFlyingChip(false)
-              setLandedChip(true)
-            }, 1800)
+            innerTimeouts.push(
+              setTimeout(() => {
+                setFlyingChip(false)
+                setLandedChip(true)
+              }, 1800)
+            )
             // Show preview value
-            setTimeout(() => setShowPreviewValue(true), 2400)
+            innerTimeouts.push(setTimeout(() => setShowPreviewValue(true), 2400))
           }
         }, 100)
       }, 800)
@@ -86,7 +98,12 @@ export function SlideVariables() {
     runAnimation()
     const interval = setInterval(runAnimation, 6000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      if (outerTimeout) clearTimeout(outerTimeout)
+      if (typingInterval) clearInterval(typingInterval)
+      innerTimeouts.forEach(clearTimeout)
+    }
   }, [])
 
   return (

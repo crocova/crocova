@@ -6,15 +6,15 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 interface NavLinkProps {
-  href: string
-  icon?: React.ReactNode
-  label: string
-  badge?: number
-  collapsed?: boolean
-  indented?: boolean
-  compact?: boolean
-  exactMatch?: boolean
-  className?: string
+  readonly href: string
+  readonly icon?: React.ReactNode
+  readonly label: string
+  readonly badge?: number
+  readonly collapsed?: boolean
+  readonly indented?: boolean
+  readonly compact?: boolean
+  readonly exactMatch?: boolean
+  readonly className?: string
 }
 
 export function NavLink({

@@ -34,28 +34,28 @@ import type {
 } from "@/types/job-posting"
 
 interface CustomFieldsSectionProps {
-  fixedFields: JobPostingFormState["fixedFields"]
-  fixedFieldsOrder: FixedFieldKey[]
-  customFields: CustomFieldFormState[]
-  fastTrack?: boolean
-  onFixedFieldChange: (
+  readonly fixedFields: JobPostingFormState["fixedFields"]
+  readonly fixedFieldsOrder: FixedFieldKey[]
+  readonly customFields: CustomFieldFormState[]
+  readonly fastTrack?: boolean
+  readonly onFixedFieldChange: (
     field: FixedFieldKey,
     updates: { enabled?: boolean; required?: boolean }
   ) => void
-  onReorderFixedFields: (activeId: string, overId: string) => void
-  onAddField: (fieldType: CustomFieldType) => void
-  onUpdateField: (id: string, updates: Partial<CustomFieldFormState>) => void
-  onDeleteField: (id: string) => void
-  onReorderFields: (activeId: string, overId: string) => void
-  onAddOption: (fieldId: string) => void
-  onUpdateOption: (
+  readonly onReorderFixedFields: (activeId: string, overId: string) => void
+  readonly onAddField: (fieldType: CustomFieldType) => void
+  readonly onUpdateField: (id: string, updates: Partial<CustomFieldFormState>) => void
+  readonly onDeleteField: (id: string) => void
+  readonly onReorderFields: (activeId: string, overId: string) => void
+  readonly onAddOption: (fieldId: string) => void
+  readonly onUpdateOption: (
     fieldId: string,
     optionId: string,
     updates: Partial<CustomFieldOptionFormState>
   ) => void
-  onDeleteOption: (fieldId: string, optionId: string) => void
-  onReorderOptions: (fieldId: string, activeId: string, overId: string) => void
-  errors?: Record<string, CustomFieldErrors>
+  readonly onDeleteOption: (fieldId: string, optionId: string) => void
+  readonly onReorderOptions: (fieldId: string, activeId: string, overId: string) => void
+  readonly errors?: Record<string, CustomFieldErrors>
 }
 
 export function CustomFieldsSection({

@@ -9,8 +9,8 @@ import { Select } from "../atoms/select"
 import { FormField } from "./form-field"
 
 interface NotificationConfigLinearProps {
-  config?: LinearNotificationConfig
-  onUpdate: (config: LinearNotificationConfig) => void
+  readonly config?: LinearNotificationConfig
+  readonly onUpdate: (config: LinearNotificationConfig) => void
 }
 
 export function NotificationConfigLinear({ config, onUpdate }: NotificationConfigLinearProps) {

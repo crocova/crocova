@@ -35,28 +35,28 @@ function BuildingIcon({ className }: { className?: string }) {
 }
 
 interface AdminTemplateProps {
-  stats: AdminStatsDto | null
-  organizations: AdminOrganizationDto[]
-  isLoading: boolean
-  showCreateModal: boolean
-  orgName: string
-  ownerEmail: string
-  ownerName: string
-  countryId: string | null
-  defaultLocale: string
-  countries: CountryDto[]
-  isLoadingCountries: boolean
-  isCreating: boolean
-  error: string | null
-  success: string | null
-  onOpenCreateModal: () => void
-  onCloseCreateModal: () => void
-  onOrgNameChange: (value: string) => void
-  onOwnerEmailChange: (value: string) => void
-  onOwnerNameChange: (value: string) => void
-  onCountryIdChange: (value: string | null) => void
-  onDefaultLocaleChange: (value: string) => void
-  onCreateOrganization: (e: React.FormEvent) => void
+  readonly stats: AdminStatsDto | null
+  readonly organizations: AdminOrganizationDto[]
+  readonly isLoading: boolean
+  readonly showCreateModal: boolean
+  readonly orgName: string
+  readonly ownerEmail: string
+  readonly ownerName: string
+  readonly countryId: string | null
+  readonly defaultLocale: string
+  readonly countries: CountryDto[]
+  readonly isLoadingCountries: boolean
+  readonly isCreating: boolean
+  readonly error: string | null
+  readonly success: string | null
+  readonly onOpenCreateModal: () => void
+  readonly onCloseCreateModal: () => void
+  readonly onOrgNameChange: (value: string) => void
+  readonly onOwnerEmailChange: (value: string) => void
+  readonly onOwnerNameChange: (value: string) => void
+  readonly onCountryIdChange: (value: string | null) => void
+  readonly onDefaultLocaleChange: (value: string) => void
+  readonly onCreateOrganization: (e: React.FormEvent) => void
 }
 
 export function AdminTemplate({

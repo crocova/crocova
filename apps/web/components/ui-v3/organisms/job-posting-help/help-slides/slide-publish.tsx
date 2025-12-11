@@ -85,6 +85,8 @@ export function SlidePublish() {
   const [linkCopied, setLinkCopied] = useState(false)
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+
     const runAnimation = () => {
       // Reset
       setIsPublishing(false)
@@ -94,29 +96,34 @@ export function SlidePublish() {
       setLinkCopied(false)
 
       // Start publishing
-      setTimeout(() => setIsPublishing(true), 1000)
+      timeoutIds.push(setTimeout(() => setIsPublishing(true), 1000))
 
       // Complete publishing
-      setTimeout(() => {
-        setIsPublishing(false)
-        setIsPublished(true)
-        setShowConfetti(true)
-      }, 2000)
+      timeoutIds.push(
+        setTimeout(() => {
+          setIsPublishing(false)
+          setIsPublished(true)
+          setShowConfetti(true)
+        }, 2000)
+      )
 
       // Show link
-      setTimeout(() => setShowLink(true), 2500)
+      timeoutIds.push(setTimeout(() => setShowLink(true), 2500))
 
       // Copy link
-      setTimeout(() => setLinkCopied(true), 3500)
+      timeoutIds.push(setTimeout(() => setLinkCopied(true), 3500))
 
       // Hide confetti
-      setTimeout(() => setShowConfetti(false), 3500)
+      timeoutIds.push(setTimeout(() => setShowConfetti(false), 3500))
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 6000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   return (

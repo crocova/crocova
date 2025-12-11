@@ -1,9 +1,9 @@
 interface CardContainerProps {
-  children: React.ReactNode
-  padding?: "none" | "sm" | "md" | "lg"
-  shadow?: "none" | "sm" | "md" | "lg" | "xl"
-  border?: boolean
-  className?: string
+  readonly children: React.ReactNode
+  readonly padding?: "none" | "sm" | "md" | "lg"
+  readonly shadow?: "none" | "sm" | "md" | "lg" | "xl"
+  readonly border?: boolean
+  readonly className?: string
 }
 
 export function CardContainer({

@@ -19,32 +19,32 @@ export type { ViewMode, JourneySummary }
 
 interface JourneysListTemplateProps {
   // Data
-  journeys: JourneySummary[]
-  totalJourneysCount?: number // Unfiltered count for "no results" detection
+  readonly journeys: JourneySummary[]
+  readonly totalJourneysCount?: number // Unfiltered count for "no results" detection
 
   // State
-  isLoading: boolean
-  canManageJourneys: boolean
-  hasOrganization?: boolean
+  readonly isLoading: boolean
+  readonly canManageJourneys: boolean
+  readonly hasOrganization?: boolean
 
   // Filters
-  searchQuery: string
-  statusFilter: JourneyStatus | "ALL"
-  viewMode: ViewMode
+  readonly searchQuery: string
+  readonly statusFilter: JourneyStatus | "ALL"
+  readonly viewMode: ViewMode
 
   // Delete modal state
-  journeyToDelete: JourneySummary | null
-  isDeleting: boolean
+  readonly journeyToDelete: JourneySummary | null
+  readonly isDeleting: boolean
 
   // Handlers
-  onSearchChange: (query: string) => void
-  onStatusFilterChange: (status: JourneyStatus | "ALL") => void
-  onViewModeChange: (mode: ViewMode) => void
-  onCreateJourney: () => void
-  onEditJourney: (journeyId: string) => void
-  onDeleteJourney: (journey: JourneySummary) => void
-  onConfirmDelete: () => void
-  onCancelDelete: () => void
+  readonly onSearchChange: (query: string) => void
+  readonly onStatusFilterChange: (status: JourneyStatus | "ALL") => void
+  readonly onViewModeChange: (mode: ViewMode) => void
+  readonly onCreateJourney: () => void
+  readonly onEditJourney: (journeyId: string) => void
+  readonly onDeleteJourney: (journey: JourneySummary) => void
+  readonly onConfirmDelete: () => void
+  readonly onCancelDelete: () => void
 }
 
 export function JourneysListTemplate({

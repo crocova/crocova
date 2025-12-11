@@ -161,11 +161,11 @@ const VariableMention = TiptapNode.create({
 // Toolbar Button Component
 // ============================================================================
 interface ToolbarButtonProps {
-  onClick: () => void
-  active?: boolean
-  disabled?: boolean
-  children: React.ReactNode
-  title?: string
+  readonly onClick: () => void
+  readonly active?: boolean
+  readonly disabled?: boolean
+  readonly children: React.ReactNode
+  readonly title?: string
 }
 
 function ToolbarButton({ onClick, active, disabled, children, title }: ToolbarButtonProps) {
@@ -196,11 +196,11 @@ interface DropdownOption {
 }
 
 interface ToolbarDropdownProps {
-  options: DropdownOption[]
-  value: string
-  onChange: (value: string) => void
-  title?: string
-  className?: string
+  readonly options: DropdownOption[]
+  readonly value: string
+  readonly onChange: (value: string) => void
+  readonly title?: string
+  readonly className?: string
 }
 
 function ToolbarDropdown({ options, value, onChange, title, className }: ToolbarDropdownProps) {
@@ -309,10 +309,10 @@ function ToolbarDropdown({ options, value, onChange, title, className }: Toolbar
 // Color Picker Button
 // ============================================================================
 interface ColorPickerProps {
-  color: string
-  onChange: (color: string) => void
-  title?: string
-  icon: React.ReactNode
+  readonly color: string
+  readonly onChange: (color: string) => void
+  readonly title?: string
+  readonly icon: React.ReactNode
 }
 
 const PRESET_COLORS = [
@@ -396,7 +396,7 @@ function ToolbarDivider() {
 // Editor Toolbar Component
 // ============================================================================
 interface EditorToolbarProps {
-  editor: Editor | null
+  readonly editor: Editor | null
 }
 
 function EditorToolbar({ editor }: EditorToolbarProps) {
@@ -736,15 +736,15 @@ export interface RichTextEditorRef {
 }
 
 export interface RichTextEditorProps {
-  value: string
-  onChange: (html: string) => void
-  placeholder?: string
-  error?: boolean
-  disabled?: boolean
-  className?: string
-  minHeight?: string
-  onFocus?: () => void
-  onVariableClick?: (variableKey: string) => void
+  readonly value: string
+  readonly onChange: (html: string) => void
+  readonly placeholder?: string
+  readonly error?: boolean
+  readonly disabled?: boolean
+  readonly className?: string
+  readonly minHeight?: string
+  readonly onFocus?: () => void
+  readonly onVariableClick?: (variableKey: string) => void
 }
 
 const RichTextEditor = React.forwardRef<RichTextEditorRef, RichTextEditorProps>(

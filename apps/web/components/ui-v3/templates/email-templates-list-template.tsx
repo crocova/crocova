@@ -24,37 +24,37 @@ export type { EmailTemplateSortColumn, SortDirection }
 
 interface EmailTemplatesListTemplateProps {
   // Data
-  templates: EmailTemplateWithDetailsDto[]
+  readonly templates: EmailTemplateWithDetailsDto[]
 
   // State
-  isLoading: boolean
-  canManageEmailTemplates: boolean
+  readonly isLoading: boolean
+  readonly canManageEmailTemplates: boolean
 
   // Filters
-  searchQuery: string
-  statusFilter: TemplateStatus | "ALL"
-  categoryFilter: TemplateCategory | "ALL"
-  viewMode: ViewMode
+  readonly searchQuery: string
+  readonly statusFilter: TemplateStatus | "ALL"
+  readonly categoryFilter: TemplateCategory | "ALL"
+  readonly viewMode: ViewMode
 
   // Sort
-  sortColumn: EmailTemplateSortColumn | null
-  sortDirection: SortDirection
-  onSort: (column: EmailTemplateSortColumn) => void
+  readonly sortColumn: EmailTemplateSortColumn | null
+  readonly sortDirection: SortDirection
+  readonly onSort: (column: EmailTemplateSortColumn) => void
 
   // Delete modal state
-  templateToDelete: EmailTemplateWithDetailsDto | null
-  isDeleting: boolean
+  readonly templateToDelete: EmailTemplateWithDetailsDto | null
+  readonly isDeleting: boolean
 
   // Handlers
-  onSearchChange: (query: string) => void
-  onStatusFilterChange: (status: TemplateStatus | "ALL") => void
-  onCategoryFilterChange: (category: TemplateCategory | "ALL") => void
-  onViewModeChange: (mode: ViewMode) => void
-  onCreateTemplate: () => void
-  onEditTemplate: (templateId: string) => void
-  onDeleteTemplate: (template: EmailTemplateWithDetailsDto) => void
-  onConfirmDelete: () => void
-  onCancelDelete: () => void
+  readonly onSearchChange: (query: string) => void
+  readonly onStatusFilterChange: (status: TemplateStatus | "ALL") => void
+  readonly onCategoryFilterChange: (category: TemplateCategory | "ALL") => void
+  readonly onViewModeChange: (mode: ViewMode) => void
+  readonly onCreateTemplate: () => void
+  readonly onEditTemplate: (templateId: string) => void
+  readonly onDeleteTemplate: (template: EmailTemplateWithDetailsDto) => void
+  readonly onConfirmDelete: () => void
+  readonly onCancelDelete: () => void
 }
 
 export function EmailTemplatesListTemplate({

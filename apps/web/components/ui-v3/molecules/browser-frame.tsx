@@ -8,14 +8,14 @@ import { Button } from "../atoms/button"
 export type PreviewWindowState = "normal" | "minimized" | "closed" | "fullscreen"
 
 interface BrowserFrameProps {
-  url?: string
-  title?: string
-  children: React.ReactNode
-  className?: string
-  windowState?: PreviewWindowState
-  onClose?: () => void
-  onMinimize?: () => void
-  onMaximize?: () => void
+  readonly url?: string
+  readonly title?: string
+  readonly children: React.ReactNode
+  readonly className?: string
+  readonly windowState?: PreviewWindowState
+  readonly onClose?: () => void
+  readonly onMinimize?: () => void
+  readonly onMaximize?: () => void
 }
 
 export function BrowserFrame({

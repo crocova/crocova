@@ -10,10 +10,10 @@ import { BrainIcon, CheckCircleIcon, PhoneIcon, UsersIcon, VideoIcon } from "../
 import { Modal } from "../../molecules/modal"
 
 interface StepTypeSelectorProps {
-  isOpen: boolean
-  onClose: () => void
-  onSelect: (type: JourneyStepType) => void
-  hasEndStep?: boolean
+  readonly isOpen: boolean
+  readonly onClose: () => void
+  readonly onSelect: (type: JourneyStepType) => void
+  readonly hasEndStep?: boolean
 }
 
 const STEP_TYPES: JourneyStepType[] = [

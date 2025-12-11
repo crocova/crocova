@@ -27,13 +27,13 @@ import { NotificationConfigLinear } from "./notification-config-linear"
 import { NotificationConfigSlack } from "./notification-config-slack"
 
 interface NotificationCardProps {
-  notification: JourneyNotificationFormState
-  isDuplicate?: boolean
-  isExpanded: boolean
-  onToggleExpand: () => void
-  onUpdate: (updates: Partial<JourneyNotificationFormState>) => void
-  onDelete: () => void
-  onToggleEnabled: () => void
+  readonly notification: JourneyNotificationFormState
+  readonly isDuplicate?: boolean
+  readonly isExpanded: boolean
+  readonly onToggleExpand: () => void
+  readonly onUpdate: (updates: Partial<JourneyNotificationFormState>) => void
+  readonly onDelete: () => void
+  readonly onToggleEnabled: () => void
 }
 
 const ChannelIcon = {

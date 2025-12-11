@@ -68,7 +68,12 @@ export function SlideFastReview() {
   const [showChecks, setShowChecks] = useState(false)
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+
     const runAnimation = () => {
+      // Clear old timeout IDs from previous cycles
+      timeoutIds.length = 0
+
       // Reset
       setIsEnabled(false)
       setShowPhoneLock(false)
@@ -76,22 +81,25 @@ export function SlideFastReview() {
       setShowChecks(false)
 
       // Enable toggle
-      setTimeout(() => setIsEnabled(true), 800)
+      timeoutIds.push(setTimeout(() => setIsEnabled(true), 800))
 
       // Show phone lock
-      setTimeout(() => setShowPhoneLock(true), 1200)
+      timeoutIds.push(setTimeout(() => setShowPhoneLock(true), 1200))
 
       // Show document flow
-      setTimeout(() => setShowFlow(true), 1800)
+      timeoutIds.push(setTimeout(() => setShowFlow(true), 1800))
 
       // Show checkmarks
-      setTimeout(() => setShowChecks(true), 3000)
+      timeoutIds.push(setTimeout(() => setShowChecks(true), 3000))
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 6000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   return (

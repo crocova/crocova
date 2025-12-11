@@ -19,8 +19,8 @@ import {
 } from "./help-slides"
 
 interface JourneyHelpModalProps {
-  isOpen: boolean
-  onClose: () => void
+  readonly isOpen: boolean
+  readonly onClose: () => void
 }
 
 // Slide components array

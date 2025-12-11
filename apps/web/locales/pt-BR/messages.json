@@ -1287,7 +1287,8 @@
       "addAtLeastOneStep": "Adicione pelo menos uma etapa para ativar a jornada",
       "noEndStep": "Adicione uma etapa Final para completar a jornada",
       "incompleteNotifications": "Complete todas as configurações de notificação antes de ativar",
-      "duplicateNotifications": "Remova notificações duplicadas antes de ativar"
+      "duplicateNotifications": "Remova notificações duplicadas antes de ativar",
+      "cannotActivate": "Não é possível ativar a jornada. Por favor, verifique todas as configurações."
     },
     "toasts": {
       "savedAsDraft": "Jornada salva como rascunho",

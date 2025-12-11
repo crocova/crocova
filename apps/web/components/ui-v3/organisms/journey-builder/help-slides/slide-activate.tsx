@@ -60,6 +60,8 @@ export function SlideActivate() {
   const [showConfetti, setShowConfetti] = useState(false)
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+
     const runAnimation = () => {
       // Reset
       setIsActivating(false)
@@ -67,23 +69,28 @@ export function SlideActivate() {
       setShowConfetti(false)
 
       // Start activation
-      setTimeout(() => setIsActivating(true), 1000)
+      timeoutIds.push(setTimeout(() => setIsActivating(true), 1000))
 
       // Complete activation
-      setTimeout(() => {
-        setIsActivating(false)
-        setIsActive(true)
-        setShowConfetti(true)
-      }, 2000)
+      timeoutIds.push(
+        setTimeout(() => {
+          setIsActivating(false)
+          setIsActive(true)
+          setShowConfetti(true)
+        }, 2000)
+      )
 
       // Hide confetti
-      setTimeout(() => setShowConfetti(false), 3500)
+      timeoutIds.push(setTimeout(() => setShowConfetti(false), 3500))
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 5500)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   return (

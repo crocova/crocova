@@ -13,10 +13,10 @@ import { EditIcon, MailIcon, TrashIcon } from "../atoms/icons"
 import { CardContainer } from "./card-container"
 
 interface EmailTemplateCardProps {
-  template: EmailTemplateWithDetailsDto
-  onEdit: () => void
-  onDelete: () => void
-  canManage: boolean
+  readonly template: EmailTemplateWithDetailsDto
+  readonly onEdit: () => void
+  readonly onDelete: () => void
+  readonly canManage: boolean
 }
 
 export function EmailTemplateCard({
@@ -183,7 +183,7 @@ export function EmailTemplateCard({
 
 // Add New Template Card (Dashed)
 interface AddEmailTemplateCardProps {
-  onClick: () => void
+  readonly onClick: () => void
 }
 
 export function AddEmailTemplateCard({ onClick }: AddEmailTemplateCardProps) {

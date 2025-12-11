@@ -1,6 +1,6 @@
 interface StatCardProps {
-  value: string
-  label: string
+  readonly value: string
+  readonly label: string
 }
 
 export function StatCard({ value, label }: StatCardProps) {

@@ -37,67 +37,67 @@ import { SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH } from "../organisms/sidebar"
 
 interface JobPostingFormTemplateProps {
   // Mode
-  mode: "create" | "edit"
-  jobPostingId?: string
+  readonly mode: "create" | "edit"
+  readonly jobPostingId?: string
 
   // Form state
-  formState: JobPostingFormState
-  customFields: CustomFieldFormState[]
+  readonly formState: JobPostingFormState
+  readonly customFields: CustomFieldFormState[]
 
   // Form errors
-  errors: JobPostingFormErrors
+  readonly errors: JobPostingFormErrors
 
   // Loading states
-  isSubmitting: boolean
+  readonly isSubmitting: boolean
 
   // Form handlers - Basic Info
-  onTitleChange: (title: string) => void
-  onDepartmentChange: (departmentId: string | null, departmentName?: string) => void
-  onLocationsChange: (locations: CreateJobPostingLocationDto[]) => void
+  readonly onTitleChange: (title: string) => void
+  readonly onDepartmentChange: (departmentId: string | null, departmentName?: string) => void
+  readonly onLocationsChange: (locations: CreateJobPostingLocationDto[]) => void
 
   // Form handlers - Description
-  onDescriptionChange: (description: string) => void
+  readonly onDescriptionChange: (description: string) => void
 
   // Form handlers - Internal Notes
-  onInternalNotesChange: (notes: string) => void
+  readonly onInternalNotesChange: (notes: string) => void
 
   // Form handlers - Fixed Fields
-  onFixedFieldChange: (
+  readonly onFixedFieldChange: (
     field: "name" | "email" | "cv" | "phone",
     updates: { enabled?: boolean; required?: boolean }
   ) => void
-  onReorderFixedFields: (activeId: string, overId: string) => void
+  readonly onReorderFixedFields: (activeId: string, overId: string) => void
 
   // Form handlers - Fast Track
-  onFastTrackChange: (enabled: boolean) => void
+  readonly onFastTrackChange: (enabled: boolean) => void
 
   // Form handlers - Custom Fields
-  onAddField: (fieldType: CustomFieldType) => void
-  onUpdateField: (id: string, updates: Partial<CustomFieldFormState>) => void
-  onDeleteField: (id: string) => void
-  onReorderFields: (activeId: string, overId: string) => void
-  onAddOption: (fieldId: string) => void
-  onUpdateOption: (
+  readonly onAddField: (fieldType: CustomFieldType) => void
+  readonly onUpdateField: (id: string, updates: Partial<CustomFieldFormState>) => void
+  readonly onDeleteField: (id: string) => void
+  readonly onReorderFields: (activeId: string, overId: string) => void
+  readonly onAddOption: (fieldId: string) => void
+  readonly onUpdateOption: (
     fieldId: string,
     optionId: string,
     updates: Partial<CustomFieldOptionFormState>
   ) => void
-  onDeleteOption: (fieldId: string, optionId: string) => void
-  onReorderOptions: (fieldId: string, activeId: string, overId: string) => void
+  readonly onDeleteOption: (fieldId: string, optionId: string) => void
+  readonly onReorderOptions: (fieldId: string, activeId: string, overId: string) => void
 
   // Form handlers - Preview Layout
-  onPreviewLayoutChange: (layout: PreviewLayout) => void
+  readonly onPreviewLayoutChange: (layout: PreviewLayout) => void
 
   // Actions
-  onSubmit: () => void
-  onCancel: () => void
-  onPublish?: () => void
-  isPublishing?: boolean
+  readonly onSubmit: () => void
+  readonly onCancel: () => void
+  readonly onPublish?: () => void
+  readonly isPublishing?: boolean
 
   // Status management (edit mode only)
-  status?: JobPostingStatus
-  onStatusChange?: (status: JobPostingStatus) => void
-  isChangingStatus?: boolean
+  readonly status?: JobPostingStatus
+  readonly onStatusChange?: (status: JobPostingStatus) => void
+  readonly isChangingStatus?: boolean
 }
 
 // Section divider component

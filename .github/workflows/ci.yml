@@ -215,6 +215,7 @@ jobs:
         run: pnpm --filter @crocova/web test:e2e
         env:
           CI: true
+          HOME: /root
 
       - name: Upload Playwright Report
         uses: actions/upload-artifact@v4
@@ -267,6 +268,9 @@ jobs:
         continue-on-error: true
 
       - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v6
+        with:
+          args: >
+            -Dsonar.javascript.node.maxspace=4096
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

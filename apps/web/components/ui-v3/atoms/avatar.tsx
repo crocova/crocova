@@ -3,11 +3,11 @@ import Image from "next/image"
 import { cn } from "@/lib/utils"
 
 interface AvatarProps {
-  src?: string | null
-  alt?: string
-  fallback?: string
-  size?: "sm" | "md" | "lg"
-  className?: string
+  readonly src?: string | null
+  readonly alt?: string
+  readonly fallback?: string
+  readonly size?: "sm" | "md" | "lg"
+  readonly className?: string
 }
 
 const sizeClasses = {

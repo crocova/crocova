@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 export interface FormProps extends React.FormHTMLAttributes<HTMLFormElement> {
   /** Optional spacing between form elements */
-  spacing?: "sm" | "md" | "lg"
+  readonly spacing?: "sm" | "md" | "lg"
 }
 
 const spacingStyles = {

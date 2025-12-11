@@ -15,41 +15,41 @@ export interface AsyncSearchableSelectOption {
 
 export interface AsyncSearchableSelectProps {
   /** Currently selected value */
-  value: string | number | null
+  readonly value: string | number | null
   /** Callback when selection changes */
-  onChange: (value: string | number | null) => void
+  readonly onChange: (value: string | number | null) => void
   /** Async search function - called with debounced query */
-  onSearch: (query: string) => Promise<AsyncSearchableSelectOption[]>
+  readonly onSearch: (query: string) => Promise<AsyncSearchableSelectOption[]>
   /** Optional function to load initial options when dropdown opens with no query */
-  loadInitialOptions?: () => Promise<AsyncSearchableSelectOption[]>
+  readonly loadInitialOptions?: () => Promise<AsyncSearchableSelectOption[]>
   /** Debounce delay in ms (default: 300) */
-  debounceMs?: number
+  readonly debounceMs?: number
   /** Minimum characters before searching (default: 0) */
-  minChars?: number
+  readonly minChars?: number
   /** Cache initial options to avoid refetching (default: true) */
-  cacheInitialOptions?: boolean
+  readonly cacheInitialOptions?: boolean
   /** Placeholder text when nothing selected */
-  placeholder?: string
+  readonly placeholder?: string
   /** Placeholder for search input */
-  searchPlaceholder?: string
+  readonly searchPlaceholder?: string
   /** Message when no options match search */
-  emptyMessage?: string
+  readonly emptyMessage?: string
   /** Message when query is too short */
-  minCharsMessage?: string
+  readonly minCharsMessage?: string
   /** Disabled state */
-  disabled?: boolean
+  readonly disabled?: boolean
   /** Error state */
-  error?: boolean
+  readonly error?: boolean
   /** Size variant */
-  size?: "sm" | "md"
+  readonly size?: "sm" | "md"
   /** Additional class names */
-  className?: string
+  readonly className?: string
   /** Full width */
-  fullWidth?: boolean
+  readonly fullWidth?: boolean
   /** Currently selected option label (for display when value is set but options haven't loaded) */
-  selectedLabel?: string
+  readonly selectedLabel?: string
   /** Optional callback when an option is selected (provides full option with value and label) */
-  onSelect?: (option: AsyncSearchableSelectOption) => void
+  readonly onSelect?: (option: AsyncSearchableSelectOption) => void
 }
 
 const sizeClasses = {

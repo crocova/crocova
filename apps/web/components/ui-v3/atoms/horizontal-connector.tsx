@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils"
 import { PlusIcon } from "./icons"
 
 interface HorizontalConnectorProps {
-  onInsert?: () => void
-  showInsertButton?: boolean
-  className?: string
+  readonly onInsert?: () => void
+  readonly showInsertButton?: boolean
+  readonly className?: string
 }
 
 export function HorizontalConnector({

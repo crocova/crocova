@@ -21,21 +21,21 @@ import { SearchableSelect, type SearchableSelectOption } from "../atoms/searchab
 
 interface LocationSelectorProps {
   /** Current locations (for edit mode) */
-  value: JobPostingLocationDto[] | CreateJobPostingLocationDto[]
+  readonly value: JobPostingLocationDto[] | CreateJobPostingLocationDto[]
   /** Callback when locations change */
-  onChange: (locations: CreateJobPostingLocationDto[]) => void
+  readonly onChange: (locations: CreateJobPostingLocationDto[]) => void
   /** Disabled state */
-  disabled?: boolean
+  readonly disabled?: boolean
   /** Error state */
-  error?: boolean
+  readonly error?: boolean
   /** Minimum locations required */
-  minLocations?: number
+  readonly minLocations?: number
   /** Show label */
-  showLabel?: boolean
+  readonly showLabel?: boolean
   /** Custom label */
-  label?: string
+  readonly label?: string
   /** Custom class */
-  className?: string
+  readonly className?: string
 }
 
 export function LocationSelector({

@@ -25,28 +25,28 @@ import { StepConfigurationPanel } from "../organisms/journey-builder/step-config
 
 interface JourneyEditorTemplateProps {
   // Mode
-  mode: "create" | "edit"
-  journeyId?: string
+  readonly mode: "create" | "edit"
+  readonly journeyId?: string
 
   // Journey builder hook return
-  builder: JourneyBuilderReturn
+  readonly builder: JourneyBuilderReturn
 
   // Form errors
-  errors: JourneyFormErrors
+  readonly errors: JourneyFormErrors
 
   // Job postings for trigger configuration
-  jobPostings: JobPostingSummaryDto[]
-  isLoadingJobPostings: boolean
+  readonly jobPostings: JobPostingSummaryDto[]
+  readonly isLoadingJobPostings: boolean
 
   // Loading states
-  isSubmitting: boolean
+  readonly isSubmitting: boolean
 
   // Actions
-  onSubmit: () => void
-  onCancel: () => void
-  onActivate?: () => void
-  onPause?: () => void
-  isChangingStatus?: boolean
+  readonly onSubmit: () => void
+  readonly onCancel: () => void
+  readonly onActivate?: () => void
+  readonly onPause?: () => void
+  readonly isChangingStatus?: boolean
 }
 
 export function JourneyEditorTemplate({
@@ -87,6 +87,8 @@ export function JourneyEditorTemplate({
       notify.warning(t("journeys.validation.incompleteNotifications"))
     } else if (validation.hasDuplicateNotifications) {
       notify.warning(t("journeys.validation.duplicateNotifications"))
+    } else {
+      notify.warning(t("journeys.validation.cannotActivate"))
     }
   }
 
@@ -275,7 +277,6 @@ export function JourneyEditorTemplate({
               builder={builder}
               selectedStageId={selectedStageId}
               onSelectStage={setSelectedStageId}
-              jobPostings={jobPostings}
               errors={errors}
             />
           </div>

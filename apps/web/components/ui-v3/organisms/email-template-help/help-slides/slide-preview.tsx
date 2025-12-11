@@ -37,6 +37,8 @@ export function SlidePreview() {
   const [showButtons, setShowButtons] = useState(false)
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+
     const runAnimation = () => {
       // Reset
       setShowPreview(false)
@@ -46,30 +48,35 @@ export function SlidePreview() {
       setShowButtons(false)
 
       // Show preview pane
-      setTimeout(() => setShowPreview(true), 500)
+      timeoutIds.push(setTimeout(() => setShowPreview(true), 500))
 
       // Pulse divider
-      setTimeout(() => setDividerPulse(true), 1200)
+      timeoutIds.push(setTimeout(() => setDividerPulse(true), 1200))
 
       // Move divider
-      setTimeout(() => {
-        setDividerPulse(false)
-        setDividerPosition(40)
-      }, 1800)
+      timeoutIds.push(
+        setTimeout(() => {
+          setDividerPulse(false)
+          setDividerPosition(40)
+        }, 1800)
+      )
 
-      setTimeout(() => setDividerPosition(55), 2400)
+      timeoutIds.push(setTimeout(() => setDividerPosition(55), 2400))
 
       // Show Gmail content
-      setTimeout(() => setShowGmailContent(true), 1000)
+      timeoutIds.push(setTimeout(() => setShowGmailContent(true), 1000))
 
       // Show buttons
-      setTimeout(() => setShowButtons(true), 3000)
+      timeoutIds.push(setTimeout(() => setShowButtons(true), 3000))
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 6000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   return (

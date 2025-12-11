@@ -22,11 +22,11 @@ interface CountryOption {
 }
 
 interface CountrySelectProps {
-  value?: string
-  onChange: (value?: string) => void
-  options: CountryOption[]
-  disabled?: boolean
-  iconComponent: React.ComponentType<{ country: string; label: string }>
+  readonly value?: string
+  readonly onChange: (value?: string) => void
+  readonly options: CountryOption[]
+  readonly disabled?: boolean
+  readonly iconComponent: React.ComponentType<{ country: string; label: string }>
 }
 
 function CountrySelect({
@@ -255,15 +255,15 @@ const PhoneInputField = React.forwardRef<
 // =============================================================================
 
 export interface PhoneInputProps {
-  value?: E164Number | undefined
-  onChange?: (value: E164Number | undefined) => void
-  defaultCountry?: CountryCode
-  placeholder?: string
-  required?: boolean
-  disabled?: boolean
-  className?: string
-  error?: boolean
-  name?: string
+  readonly value?: E164Number | undefined
+  readonly onChange?: (value: E164Number | undefined) => void
+  readonly defaultCountry?: CountryCode
+  readonly placeholder?: string
+  readonly required?: boolean
+  readonly disabled?: boolean
+  readonly className?: string
+  readonly error?: boolean
+  readonly name?: string
 }
 
 const PhoneInput = React.forwardRef<HTMLDivElement, PhoneInputProps>(

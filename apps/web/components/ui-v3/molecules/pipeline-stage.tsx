@@ -11,7 +11,7 @@ import type {
   JourneyStepType,
   JourneyTriggerType,
 } from "@/types/journey"
-import { STEP_TYPE_META, TRIGGER_TYPE_META } from "@/types/journey"
+import { isNotificationConfigured, STEP_TYPE_META, TRIGGER_TYPE_META } from "@/types/journey"
 
 import { Button } from "../atoms/button"
 import {
@@ -41,37 +41,18 @@ const STEP_ICONS: Record<
   END: CheckCircleIcon,
 }
 
-// Helper to check if a notification is properly configured
-function isNotificationConfigured(notification: JourneyNotificationFormState): boolean {
-  switch (notification.channel) {
-    case "EMAIL":
-      return !!(
-        notification.emailConfig?.senderAccountId &&
-        notification.emailConfig?.recipient &&
-        notification.emailConfig?.templateId &&
-        (notification.emailConfig?.recipient !== "CUSTOM_EMAIL" ||
-          notification.emailConfig?.customEmail)
-      )
-    case "SLACK":
-    case "LINEAR":
-      return true // Coming soon, always valid for now
-    default:
-      return true
-  }
-}
-
 // ============================================================================
 // Pipeline Stage - Step Variant
 // ============================================================================
 
 interface PipelineStepStageProps {
-  step: JourneyStepFormState
-  index: number
-  isSelected: boolean
-  onClick: () => void
-  hasError?: boolean
-  isDraggable?: boolean
-  onDelete?: () => void
+  readonly step: JourneyStepFormState
+  readonly index: number
+  readonly isSelected: boolean
+  readonly onClick: () => void
+  readonly hasError?: boolean
+  readonly isDraggable?: boolean
+  readonly onDelete?: () => void
 }
 
 export function PipelineStepStage({
@@ -197,24 +178,17 @@ export function PipelineStepStage({
 
       {/* Trash icon on hover (only when no error, deletable, and not END step) */}
       {onDelete && !hasError && step.type !== "END" && (
-        <div
-          role="button"
-          tabIndex={0}
+        <Button
+          type="button"
+          variant="ghost"
           onClick={(e) => {
             e.stopPropagation()
             onDelete()
           }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.stopPropagation()
-              e.preventDefault()
-              onDelete()
-            }
-          }}
-          className="absolute -top-1 -right-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-red-100 text-red-500 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-200"
+          className="absolute -top-1 -right-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-red-100 p-0 text-red-500 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-200"
         >
           <TrashIcon size="xs" />
-        </div>
+        </Button>
       )}
     </Button>
   )
@@ -225,12 +199,12 @@ export function PipelineStepStage({
 // ============================================================================
 
 interface PipelineTriggerStageProps {
-  triggerType: JourneyTriggerType
-  jobPostingsCount?: number
-  isSelected: boolean
-  onClick: () => void
-  hasError?: boolean
-  notifications?: JourneyNotificationFormState[]
+  readonly triggerType: JourneyTriggerType
+  readonly jobPostingsCount?: number
+  readonly isSelected: boolean
+  readonly onClick: () => void
+  readonly hasError?: boolean
+  readonly notifications?: JourneyNotificationFormState[]
 }
 
 export function PipelineTriggerStage({
@@ -287,7 +261,6 @@ export function PipelineTriggerStage({
         {triggerType === "APPLICATION_RECEIVED" && jobPostingsCount > 0 && (
           <p className="text-xs text-gray-400">
             {jobPostingsCount} {t("journeys.trigger.jobsSelected")}
-            {jobPostingsCount !== 1 ? "" : ""}
           </p>
         )}
       </div>
@@ -355,8 +328,8 @@ export function PipelineTriggerStage({
 // ============================================================================
 
 interface PipelineAddStageProps {
-  onClick: () => void
-  label?: string
+  readonly onClick: () => void
+  readonly label?: string
 }
 
 export function PipelineAddStage({ onClick, label }: PipelineAddStageProps) {

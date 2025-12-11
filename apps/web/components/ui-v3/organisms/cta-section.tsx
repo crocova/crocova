@@ -5,11 +5,11 @@ import { Heading } from "../atoms/heading"
 import { Section } from "../atoms/semantic"
 
 interface CTASectionProps {
-  title: string | React.ReactNode
-  description: string
-  buttonText: string
-  buttonLink: string
-  subtext?: string
+  readonly title: string | React.ReactNode
+  readonly description: string
+  readonly buttonText: string
+  readonly buttonLink: string
+  readonly subtext?: string
 }
 
 export function CTASection({

@@ -5,12 +5,12 @@ import { cn } from "@/lib/utils"
 
 export interface LinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
   /** Link destination */
-  href: string
+  readonly href: string
   /** Visual variant */
-  variant?: "default" | "muted" | "underline" | "nav"
+  readonly variant?: "default" | "muted" | "underline" | "nav"
   /** Whether link is external (opens in new tab) */
-  external?: boolean
-  children?: React.ReactNode
+  readonly external?: boolean
+  readonly children?: React.ReactNode
 }
 
 const variantStyles = {

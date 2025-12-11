@@ -11,14 +11,14 @@ import type { TemplatePreviewData } from "@/types/email-template"
 import { replaceVariables } from "@/types/email-template"
 
 interface EmailPreviewProps {
-  subject: string
-  body: string
-  previewData: TemplatePreviewData
-  className?: string
+  readonly subject: string
+  readonly body: string
+  readonly previewData: TemplatePreviewData
+  readonly className?: string
   // Sender info (current user)
-  senderName?: string
-  senderEmail?: string
-  senderImage?: string | null
+  readonly senderName?: string
+  readonly senderEmail?: string
+  readonly senderImage?: string | null
 }
 
 /* eslint-disable crocova/no-hardcoded-text -- Gmail UI mockup, not actual navigation */
@@ -632,10 +632,10 @@ function SidebarIcon({ name, active }: { name: string; active?: boolean }) {
 
 // Compact preview for cards/modals
 interface EmailPreviewCompactProps {
-  subject: string
-  body: string
-  previewData: TemplatePreviewData
-  className?: string
+  readonly subject: string
+  readonly body: string
+  readonly previewData: TemplatePreviewData
+  readonly className?: string
 }
 
 export function EmailPreviewCompact({

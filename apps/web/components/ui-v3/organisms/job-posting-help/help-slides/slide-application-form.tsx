@@ -92,6 +92,8 @@ export function SlideApplicationForm() {
   const [customRequired, setCustomRequired] = useState(false)
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+
     const runAnimation = () => {
       // Reset
       setVisibleFields([])
@@ -101,28 +103,31 @@ export function SlideApplicationForm() {
       setCustomRequired(false)
 
       // Show fields one by one
-      setTimeout(() => setVisibleFields(["name"]), 400)
-      setTimeout(() => setVisibleFields(["name", "email"]), 700)
-      setTimeout(() => setVisibleFields(["name", "email", "cv"]), 1000)
+      timeoutIds.push(setTimeout(() => setVisibleFields(["name"]), 400))
+      timeoutIds.push(setTimeout(() => setVisibleFields(["name", "email"]), 700))
+      timeoutIds.push(setTimeout(() => setVisibleFields(["name", "email", "cv"]), 1000))
 
       // Show phone field
-      setTimeout(() => setShowPhone(true), 1500)
+      timeoutIds.push(setTimeout(() => setShowPhone(true), 1500))
 
       // Show custom field
-      setTimeout(() => setShowCustom(true), 2200)
+      timeoutIds.push(setTimeout(() => setShowCustom(true), 2200))
 
       // Drag animation
-      setTimeout(() => setDragIndex(4), 2800)
-      setTimeout(() => setDragIndex(null), 3400)
+      timeoutIds.push(setTimeout(() => setDragIndex(4), 2800))
+      timeoutIds.push(setTimeout(() => setDragIndex(null), 3400))
 
       // Toggle required
-      setTimeout(() => setCustomRequired(true), 3800)
+      timeoutIds.push(setTimeout(() => setCustomRequired(true), 3800))
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 6000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   return (

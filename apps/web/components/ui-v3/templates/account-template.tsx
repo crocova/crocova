@@ -14,18 +14,18 @@ import { PageHeader } from "../molecules/page-header"
 
 interface AccountTemplateProps {
   // User data
-  userName: string | null
-  userEmail: string
-  userImage: string | null
+  readonly userName: string | null
+  readonly userEmail: string
+  readonly userImage: string | null
 
   // Locale state
-  currentLocale: Locale
+  readonly currentLocale: Locale
 
   // Loading state
-  isLoading?: boolean
+  readonly isLoading?: boolean
 
   // Handlers
-  onLocaleChange: (locale: string) => void
+  readonly onLocaleChange: (locale: string) => void
 }
 
 const localeFlags: Record<Locale, string> = {

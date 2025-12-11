@@ -47,12 +47,12 @@ const STEP_ICONS = {
 }
 
 interface StepConfigurationPanelProps {
-  builder: JourneyBuilderReturn
-  selectedStageId: string | null
-  jobPostings: JobPostingSummaryDto[]
-  isLoadingJobPostings?: boolean
-  errors: JourneyFormErrors
-  onClose: () => void
+  readonly builder: JourneyBuilderReturn
+  readonly selectedStageId: string | null
+  readonly jobPostings: JobPostingSummaryDto[]
+  readonly isLoadingJobPostings?: boolean
+  readonly errors: JourneyFormErrors
+  readonly onClose: () => void
 }
 
 export function StepConfigurationPanel({
@@ -122,11 +122,11 @@ export function StepConfigurationPanel({
 // ============================================================================
 
 interface TriggerConfigurationContentProps {
-  builder: JourneyBuilderReturn
-  jobPostings: JobPostingSummaryDto[]
-  isLoadingJobPostings?: boolean
-  error?: string
-  onClose: () => void
+  readonly builder: JourneyBuilderReturn
+  readonly jobPostings: JobPostingSummaryDto[]
+  readonly isLoadingJobPostings?: boolean
+  readonly error?: string
+  readonly onClose: () => void
 }
 
 function TriggerConfigurationContent({
@@ -264,10 +264,10 @@ function TriggerConfigurationContent({
 // ============================================================================
 
 interface StepConfigurationContentProps {
-  step: JourneyStepFormState
-  builder: JourneyBuilderReturn
-  error?: { name?: string; config?: string; notifications?: Record<string, string> }
-  onClose: () => void
+  readonly step: JourneyStepFormState
+  readonly builder: JourneyBuilderReturn
+  readonly error?: { name?: string; config?: string; notifications?: Record<string, string> }
+  readonly onClose: () => void
 }
 
 function StepConfigurationContent({
@@ -428,9 +428,9 @@ function StepConfigurationContent({
 // ============================================================================
 
 interface AnalyzeCVStepConfigProps {
-  config: AnalyzeCVConfig
-  onUpdate: (config: AnalyzeCVConfig) => void
-  error?: string
+  readonly config: AnalyzeCVConfig
+  readonly onUpdate: (config: AnalyzeCVConfig) => void
+  readonly error?: string
 }
 
 function AnalyzeCVStepConfig({ config, onUpdate }: AnalyzeCVStepConfigProps) {
@@ -462,9 +462,9 @@ function AnalyzeCVStepConfig({ config, onUpdate }: AnalyzeCVStepConfigProps) {
 }
 
 interface AIScreenCallStepConfigProps {
-  config: AIScreenCallConfig
-  onUpdate: (config: AIScreenCallConfig) => void
-  error?: string
+  readonly config: AIScreenCallConfig
+  readonly onUpdate: (config: AIScreenCallConfig) => void
+  readonly error?: string
 }
 
 function AIScreenCallStepConfig({ config, onUpdate }: AIScreenCallStepConfigProps) {
@@ -510,9 +510,9 @@ function AIScreenCallStepConfig({ config, onUpdate }: AIScreenCallStepConfigProp
 }
 
 interface AIScreenVideoStepConfigProps {
-  config: AIScreenVideoConfig
-  onUpdate: (config: AIScreenVideoConfig) => void
-  error?: string
+  readonly config: AIScreenVideoConfig
+  readonly onUpdate: (config: AIScreenVideoConfig) => void
+  readonly error?: string
 }
 
 function AIScreenVideoStepConfig({ config, onUpdate }: AIScreenVideoStepConfigProps) {
@@ -553,9 +553,9 @@ function AIScreenVideoStepConfig({ config, onUpdate }: AIScreenVideoStepConfigPr
 }
 
 interface HiringManagerScreenStepConfigProps {
-  config: HiringManagerScreenConfig
-  onUpdate: (config: HiringManagerScreenConfig) => void
-  error?: string
+  readonly config: HiringManagerScreenConfig
+  readonly onUpdate: (config: HiringManagerScreenConfig) => void
+  readonly error?: string
 }
 
 function HiringManagerScreenStepConfig({ config, onUpdate }: HiringManagerScreenStepConfigProps) {

@@ -34,32 +34,32 @@ type ActiveField = "name" | "subject" | "body"
 
 interface EmailTemplateFormTemplateProps {
   // Mode
-  mode: "create" | "edit"
-  templateId?: string
+  readonly mode: "create" | "edit"
+  readonly templateId?: string
 
   // Form state
-  formState: EmailTemplateFormState
+  readonly formState: EmailTemplateFormState
 
   // Form errors
-  errors: EmailTemplateFormErrors
+  readonly errors: EmailTemplateFormErrors
 
   // Loading states
-  isSubmitting: boolean
-  isChangingStatus?: boolean
+  readonly isSubmitting: boolean
+  readonly isChangingStatus?: boolean
 
   // Form handlers
-  onNameChange: (name: string) => void
-  onSubjectChange: (subject: string) => void
-  onCategoryChange: (category: string) => void
-  onStatusChange: (status: string) => void
-  onDescriptionChange: (description: string) => void
-  onBodyChange: (body: string) => void
+  readonly onNameChange: (name: string) => void
+  readonly onSubjectChange: (subject: string) => void
+  readonly onCategoryChange: (category: string) => void
+  readonly onStatusChange: (status: string) => void
+  readonly onDescriptionChange: (description: string) => void
+  readonly onBodyChange: (body: string) => void
 
   // Actions
-  onSubmit: () => void
-  onCancel: () => void
-  onPublish?: () => void
-  onArchive?: () => void
+  readonly onSubmit: () => void
+  readonly onCancel: () => void
+  readonly onPublish?: () => void
+  readonly onArchive?: () => void
 }
 
 // Resizable panel constants

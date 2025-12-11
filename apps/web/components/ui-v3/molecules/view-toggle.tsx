@@ -9,9 +9,9 @@ import { GridIcon, ListIcon } from "../atoms/icons"
 export type ViewMode = "list" | "cards"
 
 interface ViewToggleProps {
-  value: ViewMode
-  onChange: (view: ViewMode) => void
-  className?: string
+  readonly value: ViewMode
+  readonly onChange: (view: ViewMode) => void
+  readonly className?: string
 }
 
 export function ViewToggle({ value, onChange, className }: ViewToggleProps) {

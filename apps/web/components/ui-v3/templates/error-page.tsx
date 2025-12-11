@@ -9,14 +9,14 @@ import { CardContainer } from "../molecules/card-container"
 import { PageHeader } from "../organisms/page-header"
 
 interface ErrorPageProps {
-  errorType: string
-  errorMessages: Record<string, string>
-  translations: {
+  readonly errorType: string
+  readonly errorMessages: Record<string, string>
+  readonly translations: {
     title: string
     backToSignIn: string
     backToHome: string
   }
-  locale: string
+  readonly locale: string
 }
 
 export function ErrorPage({ errorType, errorMessages, translations, locale }: ErrorPageProps) {

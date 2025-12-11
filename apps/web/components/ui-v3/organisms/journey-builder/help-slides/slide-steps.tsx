@@ -1,5 +1,6 @@
 "use client"
 
+import type { ComponentType } from "react"
 import { useEffect, useState } from "react"
 
 import { AnimatePresence, motion, type Variants } from "framer-motion"
@@ -33,7 +34,7 @@ const connectorAnim: Variants = {
 
 interface StepConfig {
   id: string
-  icon: React.ComponentType<{ size?: "xs" | "sm" | "md" | "lg"; className?: string }>
+  icon: ComponentType<{ size?: "xs" | "sm" | "md" | "lg"; className?: string }>
   colorClass: string
 }
 
@@ -49,31 +50,38 @@ export function SlideSteps() {
 
   // Animate steps appearing one by one
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+
     const runAnimation = () => {
       // Reset
       setVisibleSteps([])
       setDragStep(null)
 
       // Add first step
-      setTimeout(() => setVisibleSteps(["cv"]), 800)
+      timeoutIds.push(setTimeout(() => setVisibleSteps(["cv"]), 800))
 
       // Add second step
-      setTimeout(() => setVisibleSteps(["cv", "phone"]), 1800)
+      timeoutIds.push(setTimeout(() => setVisibleSteps(["cv", "phone"]), 1800))
 
       // Show drag animation
-      setTimeout(() => setDragStep("phone"), 2800)
+      timeoutIds.push(setTimeout(() => setDragStep("phone"), 2800))
 
       // Complete drag
-      setTimeout(() => {
-        setDragStep(null)
-        setVisibleSteps(["phone", "cv"]) // Swapped order
-      }, 3600)
+      timeoutIds.push(
+        setTimeout(() => {
+          setDragStep(null)
+          setVisibleSteps(["phone", "cv"]) // Swapped order
+        }, 3600)
+      )
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 5500)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   const orderedSteps = visibleSteps.map((id) => STEPS.find((s) => s.id === id)!)

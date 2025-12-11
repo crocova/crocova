@@ -17,8 +17,8 @@ import { Input } from "../atoms/input"
 import { FormField } from "./form-field"
 
 interface NotificationConfigEmailProps {
-  config?: EmailNotificationConfig
-  onUpdate: (config: EmailNotificationConfig) => void
+  readonly config?: EmailNotificationConfig
+  readonly onUpdate: (config: EmailNotificationConfig) => void
 }
 
 export function NotificationConfigEmail({ config, onUpdate }: NotificationConfigEmailProps) {

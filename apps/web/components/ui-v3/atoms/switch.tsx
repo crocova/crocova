@@ -3,13 +3,13 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 export interface SwitchProps {
-  checked: boolean
-  onChange: (checked: boolean) => void
-  disabled?: boolean
-  size?: "sm" | "md"
-  className?: string
-  id?: string
-  "aria-label"?: string
+  readonly checked: boolean
+  readonly onChange: (checked: boolean) => void
+  readonly disabled?: boolean
+  readonly size?: "sm" | "md"
+  readonly className?: string
+  readonly id?: string
+  readonly "aria-label"?: string
 }
 
 const sizeMap = {

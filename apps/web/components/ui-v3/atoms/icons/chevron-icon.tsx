@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils"
 
 interface ChevronIconProps {
-  size?: "xs" | "sm" | "md" | "lg"
-  direction?: "up" | "down" | "left" | "right"
-  className?: string
+  readonly size?: "xs" | "sm" | "md" | "lg"
+  readonly direction?: "up" | "down" | "left" | "right"
+  readonly className?: string
 }
 
 const sizeMap = {

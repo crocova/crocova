@@ -11,8 +11,8 @@ import { Select } from "../atoms/select"
 import { FormField } from "./form-field"
 
 interface NotificationConfigSlackProps {
-  config?: SlackNotificationConfig
-  onUpdate: (config: SlackNotificationConfig) => void
+  readonly config?: SlackNotificationConfig
+  readonly onUpdate: (config: SlackNotificationConfig) => void
 }
 
 export function NotificationConfigSlack({ config, onUpdate }: NotificationConfigSlackProps) {

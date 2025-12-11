@@ -3,7 +3,7 @@
 import { useLocaleSync } from "@/hooks/use-locale-sync"
 
 interface LocaleSyncProviderProps {
-  children: React.ReactNode
+  readonly children: React.ReactNode
 }
 
 /**

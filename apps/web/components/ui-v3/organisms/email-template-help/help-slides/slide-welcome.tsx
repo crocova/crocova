@@ -62,6 +62,9 @@ export function SlideWelcome() {
   const fullText = "Welcome to {{organizationName}}!"
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+    let typingInterval: NodeJS.Timeout | null = null
+
     const runAnimation = () => {
       // Reset
       setDisplayText("")
@@ -70,25 +73,27 @@ export function SlideWelcome() {
 
       // Typing animation
       let i = 0
-      const typingInterval = setInterval(() => {
+      typingInterval = setInterval(() => {
         setDisplayText(fullText.slice(0, i + 1))
         i++
         if (i >= fullText.length) {
-          clearInterval(typingInterval)
+          if (typingInterval) clearInterval(typingInterval)
           // Show chips after typing
-          setTimeout(() => setShowChips(true), 300)
+          timeoutIds.push(setTimeout(() => setShowChips(true), 300))
           // Start pulse after chips
-          setTimeout(() => setShowPulse(true), 1200)
+          timeoutIds.push(setTimeout(() => setShowPulse(true), 1200))
         }
       }, 60)
-
-      return () => clearInterval(typingInterval)
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 6000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      if (typingInterval) clearInterval(typingInterval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   // Render the subject with variable highlighting

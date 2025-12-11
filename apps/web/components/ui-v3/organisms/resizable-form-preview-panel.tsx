@@ -7,35 +7,35 @@ import { ResizableDivider } from "../molecules/resizable-divider"
 
 export interface ResizableFormPreviewPanelProps {
   // Panel states from useResizablePanel
-  previewWidth: number
-  collapsedPanel: "none" | "preview" | "form"
-  isDragging: boolean
-  isInSnapZone: boolean
+  readonly previewWidth: number
+  readonly collapsedPanel: "none" | "preview" | "form"
+  readonly isDragging: boolean
+  readonly isInSnapZone: boolean
 
   // Panel content
-  formPanel: React.ReactNode
-  previewPanel: React.ReactNode
+  readonly formPanel: React.ReactNode
+  readonly previewPanel: React.ReactNode
 
   // Drag handlers from useResizablePanel
-  onMouseDown: (e: React.MouseEvent) => void
-  onSnapToRight: () => void
-  onExpandPreview: () => void
-  onExpandForm: () => void
+  readonly onMouseDown: (e: React.MouseEvent) => void
+  readonly onSnapToRight: () => void
+  readonly onExpandPreview: () => void
+  readonly onExpandForm: () => void
 
   // Optional sync scroll (journey-specific)
-  showSyncScroll?: boolean
-  syncScrollEnabled?: boolean
-  onToggleSyncScroll?: () => void
+  readonly showSyncScroll?: boolean
+  readonly syncScrollEnabled?: boolean
+  readonly onToggleSyncScroll?: () => void
 
   // Labels for accessibility and UI
-  formExpandLabel: string
-  previewExpandLabel: string
-  resizePanelLabel: string
-  enableSyncScrollLabel?: string
-  disableSyncScrollLabel?: string
+  readonly formExpandLabel: string
+  readonly previewExpandLabel: string
+  readonly resizePanelLabel: string
+  readonly enableSyncScrollLabel?: string
+  readonly disableSyncScrollLabel?: string
 
   // Refs (for scroll sync if used)
-  containerRef?: RefObject<HTMLDivElement>
+  readonly containerRef?: RefObject<HTMLDivElement>
 }
 
 /**

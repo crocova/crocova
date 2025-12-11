@@ -11,11 +11,11 @@ import { Input } from "../atoms/input"
 import { Label } from "../atoms/label"
 
 interface CVUploadFieldProps {
-  label: string
-  name?: string
-  required: boolean
-  disabled: boolean
-  onFileSelect?: (file: File | null) => void
+  readonly label: string
+  readonly name?: string
+  readonly required: boolean
+  readonly disabled: boolean
+  readonly onFileSelect?: (file: File | null) => void
 }
 
 // Map MIME types to display names
@@ -223,9 +223,11 @@ export function CVUploadField({
         </div>
       ) : (
         // Default upload state
-        <div
+        <Button
+          type="button"
+          variant="ghost"
           className={cn(
-            "w-full cursor-pointer rounded-lg border-2 border-dashed p-5 transition-colors md:p-4",
+            "h-auto w-full cursor-pointer rounded-lg border-2 border-dashed p-5 transition-colors md:p-4",
             dragOver
               ? "border-purple-500 bg-purple-50"
               : error
@@ -236,14 +238,6 @@ export function CVUploadField({
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              handleClick()
-            }
-          }}
           aria-label={t("jobPostings.application.dragDropCV")}
         >
           <div className="flex flex-col items-center justify-center text-center">
@@ -266,7 +260,7 @@ export function CVUploadField({
             </p>
             <p className="mt-1 text-xs text-gray-400">{t("jobPostings.preview.cvFormats")}</p>
           </div>
-        </div>
+        </Button>
       )}
 
       {/* Error message */}

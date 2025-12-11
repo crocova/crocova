@@ -46,6 +46,9 @@ export function SlidePreview() {
   const fullTitle = "Product Manager"
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+    const intervalIds: NodeJS.Timeout[] = []
+
     const runAnimation = () => {
       // Reset
       setTypedTitle("")
@@ -53,28 +56,35 @@ export function SlidePreview() {
       setLayoutMode("classic")
 
       // Show preview pane
-      setTimeout(() => setShowPreview(true), 500)
+      timeoutIds.push(setTimeout(() => setShowPreview(true), 500))
 
       // Type the title
       let i = 0
-      setTimeout(() => {
-        const typingInterval = setInterval(() => {
-          setTypedTitle(fullTitle.slice(0, i + 1))
-          i++
-          if (i >= fullTitle.length) {
-            clearInterval(typingInterval)
-            // Toggle layout after typing
-            setTimeout(() => setLayoutMode("modern"), 1500)
-            setTimeout(() => setLayoutMode("classic"), 3000)
-          }
-        }, 100)
-      }, 1000)
+      timeoutIds.push(
+        setTimeout(() => {
+          const typingInterval = setInterval(() => {
+            setTypedTitle(fullTitle.slice(0, i + 1))
+            i++
+            if (i >= fullTitle.length) {
+              clearInterval(typingInterval)
+              // Toggle layout after typing
+              timeoutIds.push(setTimeout(() => setLayoutMode("modern"), 1500))
+              timeoutIds.push(setTimeout(() => setLayoutMode("classic"), 3000))
+            }
+          }, 100)
+          intervalIds.push(typingInterval)
+        }, 1000)
+      )
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 6000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      timeoutIds.forEach(clearTimeout)
+      intervalIds.forEach(clearInterval)
+    }
   }, [])
 
   return (

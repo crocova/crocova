@@ -6,8 +6,8 @@ import { RichTextEditor } from "@/components/ui-v3/atoms/rich-text-editor"
 import { useTranslations } from "@/lib/i18n"
 
 interface InternalNotesSectionProps {
-  internalNotes: string
-  onInternalNotesChange: (notes: string) => void
+  readonly internalNotes: string
+  readonly onInternalNotesChange: (notes: string) => void
 }
 
 export function InternalNotesSection({

@@ -19,36 +19,36 @@ export type PreviewLayout = "classic" | "modern"
 
 export interface JobPageProps {
   // Job info
-  title: string
-  description: string
-  departmentName?: string
-  locations?: JobPostingLocationDto[]
+  readonly title: string
+  readonly description: string
+  readonly departmentName?: string
+  readonly locations?: JobPostingLocationDto[]
 
   // Organization info
-  organizationName?: string
-  organizationLogo?: string | null
+  readonly organizationName?: string
+  readonly organizationLogo?: string | null
 
   // Form fields
-  fixedFields: {
+  readonly fixedFields: {
     name: FixedFieldConfig
     email: FixedFieldConfig
     cv: FixedFieldConfig
     phone: FixedFieldConfig
   }
-  fixedFieldsOrder: FixedFieldKey[]
-  customFields: CustomFieldFormState[]
+  readonly fixedFieldsOrder: FixedFieldKey[]
+  readonly customFields: CustomFieldFormState[]
 
   // AI Fast Review mode
-  fastTrack: boolean
+  readonly fastTrack: boolean
 
   // Mode: preview (disabled interactions) vs live (functional form)
-  mode: "preview" | "live"
+  readonly mode: "preview" | "live"
 
   // Optional: for live mode form submission
-  onSubmit?: (data: Record<string, string>) => void
+  readonly onSubmit?: (data: Record<string, string>) => void
 
   // Optional: callback when CV file is selected
-  onFileSelect?: (file: File | null) => void
+  readonly onFileSelect?: (file: File | null) => void
 }
 
 // Form state for creating/editing job postings

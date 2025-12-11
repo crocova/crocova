@@ -8,12 +8,12 @@ import { Logo } from "../atoms/logo"
 import { CardContainer } from "../molecules/card-container"
 
 interface UnauthorizedPageProps {
-  translations: {
+  readonly translations: {
     title: string
     message: string
     backToHome: string
   }
-  locale: string
+  readonly locale: string
 }
 
 export function UnauthorizedPage({ translations, locale }: UnauthorizedPageProps) {

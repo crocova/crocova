@@ -13,17 +13,19 @@ import { ChevronRightIcon, EmailIcon, JourneyIcon } from "../../../atoms/icons"
 const confettiColors = ["#a855f7", "#22c55e", "#3b82f6", "#f59e0b", "#ec4899"]
 
 function ConfettiParticle({ delay, color }: { delay: number; color: string }) {
-  const randomX = Math.random() * 200 - 100
-  const randomRotate = Math.random() * 360
+  const [randomValues] = useState(() => ({
+    x: Math.random() * 200 - 100,
+    rotate: Math.random() * 360,
+  }))
 
   return (
     <motion.div
       initial={{ y: 0, x: 0, opacity: 0, rotate: 0, scale: 0 }}
       animate={{
         y: [0, -80, 40],
-        x: [0, randomX * 0.5, randomX],
+        x: [0, randomValues.x * 0.5, randomValues.x],
         opacity: [0, 1, 0],
-        rotate: [0, randomRotate],
+        rotate: [0, randomValues.rotate],
         scale: [0, 1, 0.5],
       }}
       transition={{
@@ -84,6 +86,8 @@ export function SlidePublish() {
   const [showCounter, setShowCounter] = useState(false)
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+
     const runAnimation = () => {
       // Reset
       setIsPublishing(false)
@@ -93,29 +97,34 @@ export function SlidePublish() {
       setShowCounter(false)
 
       // Start publishing
-      setTimeout(() => setIsPublishing(true), 1000)
+      timeoutIds.push(setTimeout(() => setIsPublishing(true), 1000))
 
       // Complete publishing
-      setTimeout(() => {
-        setIsPublishing(false)
-        setIsPublished(true)
-        setShowConfetti(true)
-      }, 2000)
+      timeoutIds.push(
+        setTimeout(() => {
+          setIsPublishing(false)
+          setIsPublished(true)
+          setShowConfetti(true)
+        }, 2000)
+      )
 
       // Show journey connection
-      setTimeout(() => setShowJourney(true), 2800)
+      timeoutIds.push(setTimeout(() => setShowJourney(true), 2800))
 
       // Show counter
-      setTimeout(() => setShowCounter(true), 3400)
+      timeoutIds.push(setTimeout(() => setShowCounter(true), 3400))
 
       // Hide confetti
-      setTimeout(() => setShowConfetti(false), 3500)
+      timeoutIds.push(setTimeout(() => setShowConfetti(false), 3500))
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 6000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   return (

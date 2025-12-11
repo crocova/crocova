@@ -8,10 +8,10 @@ import { CardContainer } from "../molecules/card-container"
 import { PageHeader } from "../organisms/page-header"
 
 interface SignInPageProps {
-  title: string
-  subtitle: string
-  callbackUrl?: string
-  locale?: string
+  readonly title: string
+  readonly subtitle: string
+  readonly callbackUrl?: string
+  readonly locale?: string
 }
 
 export function SignInPage({ title, subtitle, callbackUrl, locale }: SignInPageProps) {

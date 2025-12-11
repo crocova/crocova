@@ -5,9 +5,9 @@ import type { EmailTemplatePickerTemplate as EmailTemplatePickerTemplateType } f
 import { EmailTemplatePicker } from "../organisms/email-template-picker"
 
 interface EmailTemplatePickerTemplateProps {
-  onSelect: (template: EmailTemplatePickerTemplateType | null) => void
-  onSkipPreferenceChange?: (skip: boolean) => void
-  skipPreference?: boolean
+  readonly onSelect: (template: EmailTemplatePickerTemplateType | null) => void
+  readonly onSkipPreferenceChange?: (skip: boolean) => void
+  readonly skipPreference?: boolean
 }
 
 export function EmailTemplatePickerTemplate({

@@ -13,7 +13,7 @@ import { useTranslations } from "@/lib/i18n"
 export type { DemoFormData }
 
 interface DemoRequestPageProps {
-  onSubmit?: (data: DemoFormData) => Promise<void>
+  readonly onSubmit?: (data: DemoFormData) => Promise<void>
 }
 
 export function DemoRequestPage({ onSubmit }: DemoRequestPageProps) {

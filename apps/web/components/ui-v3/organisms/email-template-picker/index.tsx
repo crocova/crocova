@@ -19,9 +19,9 @@ import { EmailTemplateCategoryTabs } from "../../molecules/email-template-catego
 import { EmailTemplatePickerCard } from "../../molecules/email-template-picker-card"
 
 interface EmailTemplatePickerProps {
-  onSelect: (template: EmailTemplatePickerTemplate | null) => void
-  onSkipPreferenceChange?: (skip: boolean) => void
-  skipPreference?: boolean
+  readonly onSelect: (template: EmailTemplatePickerTemplate | null) => void
+  readonly onSkipPreferenceChange?: (skip: boolean) => void
+  readonly skipPreference?: boolean
 }
 
 export function EmailTemplatePicker({

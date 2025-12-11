@@ -20,16 +20,16 @@ import {
 import { NotificationCard } from "./notification-card"
 
 interface NotificationListProps {
-  stepId: string
-  notifications: JourneyNotificationFormState[]
-  onAddNotification: (stepId: string, channel: JourneyNotificationChannel) => void
-  onUpdateNotification: (
+  readonly stepId: string
+  readonly notifications: JourneyNotificationFormState[]
+  readonly onAddNotification: (stepId: string, channel: JourneyNotificationChannel) => void
+  readonly onUpdateNotification: (
     stepId: string,
     notificationId: string,
     updates: Partial<JourneyNotificationFormState>
   ) => void
-  onDeleteNotification: (stepId: string, notificationId: string) => void
-  onToggleNotificationEnabled: (stepId: string, notificationId: string) => void
+  readonly onDeleteNotification: (stepId: string, notificationId: string) => void
+  readonly onToggleNotificationEnabled: (stepId: string, notificationId: string) => void
 }
 
 const ChannelIcon = {

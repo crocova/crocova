@@ -17,9 +17,9 @@ import {
 } from "../atoms/icons"
 
 interface EmailTemplatePickerCardProps {
-  template: EmailTemplatePickerTemplate | null
-  onClick: () => void
-  isBlank?: boolean
+  readonly template: EmailTemplatePickerTemplate | null
+  readonly onClick: () => void
+  readonly isBlank?: boolean
 }
 
 // Map icon names to components

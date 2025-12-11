@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils"
 
 interface LinearIconProps {
-  size?: "xs" | "sm" | "md" | "lg"
-  className?: string
+  readonly size?: "xs" | "sm" | "md" | "lg"
+  readonly className?: string
 }
 
 const sizeMap = {

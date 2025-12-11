@@ -26,8 +26,8 @@ import {
 } from "../atoms/icons"
 
 interface SidebarUserSectionProps {
-  collapsed?: boolean
-  className?: string
+  readonly collapsed?: boolean
+  readonly className?: string
 }
 
 interface MenuItem {

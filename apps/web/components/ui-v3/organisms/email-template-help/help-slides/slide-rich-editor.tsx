@@ -51,6 +51,9 @@ export function SlideRichEditor() {
   const fullText = "Welcome to our team!"
 
   useEffect(() => {
+    const timeoutIds: NodeJS.Timeout[] = []
+    let typingInterval: NodeJS.Timeout | null = null
+
     const runAnimation = () => {
       // Reset
       setDisplayText("")
@@ -65,45 +68,53 @@ export function SlideRichEditor() {
 
       // Type text
       let i = 0
-      const typingInterval = setInterval(() => {
+      typingInterval = setInterval(() => {
         setDisplayText(fullText.slice(0, i + 1))
         i++
         if (i >= fullText.length) {
-          clearInterval(typingInterval)
+          if (typingInterval) clearInterval(typingInterval)
           // Show selection
-          setTimeout(() => setShowSelection(true), 400)
+          timeoutIds.push(setTimeout(() => setShowSelection(true), 400))
           // Click bold
-          setTimeout(() => setBoldClicked(true), 900)
-          setTimeout(() => {
-            setBoldClicked(false)
-            setIsBold(true)
-          }, 1100)
+          timeoutIds.push(setTimeout(() => setBoldClicked(true), 900))
+          timeoutIds.push(
+            setTimeout(() => {
+              setBoldClicked(false)
+              setIsBold(true)
+            }, 1100)
+          )
           // Click color
-          setTimeout(() => setColorClicked(true), 1600)
-          setTimeout(() => {
-            setColorClicked(false)
-            setIsPurple(true)
-          }, 1800)
+          timeoutIds.push(setTimeout(() => setColorClicked(true), 1600))
+          timeoutIds.push(
+            setTimeout(() => {
+              setColorClicked(false)
+              setIsPurple(true)
+            }, 1800)
+          )
           // Click list
-          setTimeout(() => setListClicked(true), 2300)
-          setTimeout(() => {
-            setListClicked(false)
-            setShowList(true)
-          }, 2500)
+          timeoutIds.push(setTimeout(() => setListClicked(true), 2300))
+          timeoutIds.push(
+            setTimeout(() => {
+              setListClicked(false)
+              setShowList(true)
+            }, 2500)
+          )
           // Show list items one by one
-          setTimeout(() => setVisibleListItems(1), 2800)
-          setTimeout(() => setVisibleListItems(2), 3100)
-          setTimeout(() => setVisibleListItems(3), 3400)
+          timeoutIds.push(setTimeout(() => setVisibleListItems(1), 2800))
+          timeoutIds.push(setTimeout(() => setVisibleListItems(2), 3100))
+          timeoutIds.push(setTimeout(() => setVisibleListItems(3), 3400))
         }
       }, 60)
-
-      return () => clearInterval(typingInterval)
     }
 
     runAnimation()
     const interval = setInterval(runAnimation, 6000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      if (typingInterval) clearInterval(typingInterval)
+      timeoutIds.forEach(clearTimeout)
+    }
   }, [])
 
   return (

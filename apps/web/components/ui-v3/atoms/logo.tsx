@@ -3,8 +3,8 @@ import Image from "next/image"
 import { useTranslations } from "@/lib/i18n"
 
 interface LogoProps {
-  size?: "sm" | "md" | "lg" | "xl"
-  className?: string
+  readonly size?: "sm" | "md" | "lg" | "xl"
+  readonly className?: string
 }
 
 const sizeMap = {

@@ -4,11 +4,11 @@ import { Label } from "@/components/ui-v3/atoms/label"
 import { cn } from "@/lib/utils"
 
 interface FormFieldProps {
-  label: string
-  error?: string
-  required?: boolean
-  children: React.ReactNode
-  className?: string
+  readonly label: string
+  readonly error?: string
+  readonly required?: boolean
+  readonly children: React.ReactNode
+  readonly className?: string
 }
 
 export function FormField({ label, error, required, children, className }: FormFieldProps) {

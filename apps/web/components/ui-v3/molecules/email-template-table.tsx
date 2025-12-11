@@ -22,13 +22,13 @@ export type EmailTemplateSortColumn =
 export type SortDirection = "asc" | "desc"
 
 interface EmailTemplateTableProps {
-  templates: EmailTemplateWithDetailsDto[]
-  onEdit: (templateId: string) => void
-  onDelete: (template: EmailTemplateWithDetailsDto) => void
-  canManage: boolean
-  sortColumn: EmailTemplateSortColumn | null
-  sortDirection: SortDirection
-  onSort: (column: EmailTemplateSortColumn) => void
+  readonly templates: EmailTemplateWithDetailsDto[]
+  readonly onEdit: (templateId: string) => void
+  readonly onDelete: (template: EmailTemplateWithDetailsDto) => void
+  readonly canManage: boolean
+  readonly sortColumn: EmailTemplateSortColumn | null
+  readonly sortDirection: SortDirection
+  readonly onSort: (column: EmailTemplateSortColumn) => void
 }
 
 export function EmailTemplateTable({

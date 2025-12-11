@@ -249,9 +249,9 @@ export function ModernJobPage({
 // =============================================================================
 
 interface MetadataItemProps {
-  label: string
-  value: string
-  icon?: React.ReactNode
+  readonly label: string
+  readonly value: string
+  readonly icon?: React.ReactNode
 }
 
 function MetadataItem({ label, value, icon }: MetadataItemProps) {
@@ -271,9 +271,9 @@ function MetadataItem({ label, value, icon }: MetadataItemProps) {
 // =============================================================================
 
 interface TabButtonProps {
-  active: boolean
-  onClick: () => void
-  children: React.ReactNode
+  readonly active: boolean
+  readonly onClick: () => void
+  readonly children: React.ReactNode
 }
 
 function TabButton({ active, onClick, children }: TabButtonProps) {
@@ -330,9 +330,9 @@ function FastTrackBadge() {
 // =============================================================================
 
 interface OverviewTabProps {
-  description: string
-  fastTrack: boolean
-  onApplyClick: () => void
+  readonly description: string
+  readonly fastTrack: boolean
+  readonly onApplyClick: () => void
 }
 
 function OverviewTab({ description, fastTrack, onApplyClick }: OverviewTabProps) {
@@ -376,12 +376,12 @@ function OverviewTab({ description, fastTrack, onApplyClick }: OverviewTabProps)
 // =============================================================================
 
 interface ApplicationTabProps {
-  fixedFields: JobPageProps["fixedFields"]
-  fixedFieldsOrder: FixedFieldKey[]
-  customFields: CustomFieldFormState[]
-  isPreview: boolean
-  onSubmit: (e: React.FormEvent<HTMLFormElement>) => void
-  onFileSelect?: (file: File | null) => void
+  readonly fixedFields: JobPageProps["fixedFields"]
+  readonly fixedFieldsOrder: FixedFieldKey[]
+  readonly customFields: CustomFieldFormState[]
+  readonly isPreview: boolean
+  readonly onSubmit: (e: React.FormEvent<HTMLFormElement>) => void
+  readonly onFileSelect?: (file: File | null) => void
 }
 
 function ApplicationTab({
@@ -485,12 +485,12 @@ function getPlaceholder(key: string): string {
 }
 
 interface FormFieldProps {
-  name: string
-  label: string
-  required: boolean
-  placeholder?: string
-  type?: "text" | "textarea"
-  disabled: boolean
+  readonly name: string
+  readonly label: string
+  readonly required: boolean
+  readonly placeholder?: string
+  readonly type?: "text" | "textarea"
+  readonly disabled: boolean
 }
 
 function FormField({
@@ -541,8 +541,8 @@ function FormField({
 }
 
 interface CustomFormFieldProps {
-  field: CustomFieldFormState
-  disabled: boolean
+  readonly field: CustomFieldFormState
+  readonly disabled: boolean
 }
 
 function CustomFormField({ field, disabled }: CustomFormFieldProps) {
