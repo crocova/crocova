@@ -34,6 +34,15 @@ const ALLOWED_IMPORTS = [
   "EmailTemplateCategory",
   "EmailTemplateStatus",
   "EmailTemplateEventAction",
+  // Journey enums
+  "JourneyStatus",
+  "JourneyTriggerType",
+  "JourneyStepType",
+  "JourneyNotificationChannel",
+  "NotificationTriggerCondition",
+  "JourneyExecutionStatus",
+  "JourneyStepExecutionStatus",
+  "JourneyEventAction",
 ]
 
 const BLOCKED_METHODS = ["$transaction", "$queryRaw", "$executeRaw", "$connect", "$disconnect"]

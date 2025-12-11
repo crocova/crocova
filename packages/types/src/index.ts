@@ -247,6 +247,42 @@ export type {
   EmailTemplateEventDto,
 } from "@crocova/api/types"
 
+// Journey DTOs
+export type {
+  JourneyDto,
+  JourneySummaryDto,
+  JourneyJobPostingListDto,
+  JourneyWithDetailsDto,
+  JourneyJobPostingSummaryDto,
+  JourneyStepDto,
+  JourneyStepWithNotificationsDto,
+  JourneyStepNotificationDto,
+  JourneyNotificationDto,
+  CreateJourneyDto,
+  CreateJourneyStepDto,
+  CreateJourneyNotificationDto,
+  UpdateJourneyDto,
+  UpdateJourneyStepDto,
+  UpdateJourneyNotificationDto,
+  AddJourneyStepDto,
+  ReorderJourneyStepsDto,
+  JourneyQueryDto,
+  JourneyEventDto,
+  JourneyEventsResponseDto,
+} from "@crocova/api/types"
+
+// Journey enums
+export {
+  JourneyStatus,
+  JourneyTriggerType,
+  JourneyStepType,
+  JourneyNotificationChannel,
+  NotificationTriggerCondition,
+  JourneyExecutionStatus,
+  JourneyStepExecutionStatus,
+  JourneyEventAction,
+} from "@crocova/api/types"
+
 // ==============================================
 // Frontend-specific types
 // ==============================================
@@ -268,6 +304,19 @@ export interface JobPostingsListResponseDto {
 /** Response DTO for paginated email templates list */
 export interface EmailTemplatesListResponseDto {
   data: import("@crocova/api/types").EmailTemplateWithDetailsDto[]
+  meta: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+    hasNextPage: boolean
+    hasPreviousPage: boolean
+  }
+}
+
+/** Response DTO for paginated journeys list */
+export interface JourneysListResponseDto {
+  data: import("@crocova/api/types").JourneySummaryDto[]
   meta: {
     page: number
     limit: number

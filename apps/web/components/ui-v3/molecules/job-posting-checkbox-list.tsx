@@ -11,6 +11,7 @@ import { Button } from "../atoms/button"
 import { Checkbox } from "../atoms/checkbox"
 import { ChevronDownIcon, ChevronUpIcon, CloseIcon, SearchIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
+import { Label } from "../atoms/label"
 import { SkeletonBox } from "./loading-skeleton"
 
 type JobPostingStatus = "PUBLISHED" | "DRAFT" | "CLOSED"
@@ -78,19 +79,24 @@ const JobPostingItem = React.memo(function JobPostingItem({
   t,
 }: JobPostingItemProps) {
   const styles = STATUS_STYLES[jobPosting.status as JobPostingStatus]
+  const checkboxId = `job-posting-${jobPosting.id}`
 
   return (
-    <Button
-      variant="ghost"
-      onClick={onToggle}
+    <Label
+      htmlFor={checkboxId}
       className={cn(
-        "flex h-auto w-full items-center justify-start gap-3 rounded-sm border border-transparent px-3 py-2.5 text-left font-normal",
+        "flex w-full cursor-pointer items-center justify-start gap-3 rounded-sm border border-transparent px-3 py-2.5 text-left transition-colors",
         "hover:bg-gray-50",
         isSelected &&
           "border-purple-200 bg-purple-50/70 ring-1 ring-purple-100 hover:bg-purple-50/70"
       )}
     >
-      <Checkbox checked={isSelected} onCheckedChange={onToggle} aria-label={jobPosting.title} />
+      <Checkbox
+        id={checkboxId}
+        checked={isSelected}
+        onCheckedChange={onToggle}
+        aria-label={jobPosting.title}
+      />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-gray-900">{jobPosting.title}</p>
         <p className="truncate text-xs text-gray-500">
@@ -106,7 +112,7 @@ const JobPostingItem = React.memo(function JobPostingItem({
         <span className={cn("h-1.5 w-1.5 rounded-full", styles.dot)} />
         {jobPosting.status.charAt(0) + jobPosting.status.slice(1).toLowerCase()}
       </span>
-    </Button>
+    </Label>
   )
 })
 

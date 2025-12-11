@@ -8,8 +8,25 @@ import { JOURNEY_STATUS_META, TRIGGER_TYPE_META } from "@/types/journey"
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
-import { EditIcon, JourneyIcon, TrashIcon, TriggerIcon } from "../atoms/icons"
+import {
+  BellIcon,
+  BriefcaseIcon,
+  CalendarIcon,
+  EditIcon,
+  ExecutionIcon,
+  JourneyIcon,
+  LayersIcon,
+  TrashIcon,
+  TriggerIcon,
+} from "../atoms/icons"
+import { TableCell, TableRow } from "../atoms/table"
 import { CardContainer } from "./card-container"
+
+// Job posting in journey summary
+export interface JourneyJobPosting {
+  id: string
+  title: string
+}
 
 // Journey summary for list display
 export interface JourneySummary {
@@ -19,6 +36,9 @@ export interface JourneySummary {
   status: JourneyStatus
   triggerType: JourneyTriggerType
   stepsCount: number
+  notificationCount: number
+  executionCount: number
+  jobPostings: JourneyJobPosting[]
   createdAt: string | Date
   updatedAt: string | Date
 }
@@ -107,31 +127,63 @@ export function JourneyCard({ journey, onEdit, onDelete, canManage }: JourneyCar
           )}
         </div>
 
-        {/* Trigger & Steps Info */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 text-sm text-gray-500">
+        {/* Stats Row */}
+        <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+          <div className="flex items-center gap-1.5">
             <TriggerIcon size="xs" className="text-purple-500" />
             <span>{triggerMeta.label}</span>
           </div>
           <span className="text-gray-300">•</span>
-          <div className="text-sm text-gray-500">
-            {journey.stepsCount}{" "}
-            {journey.stepsCount === 1 ? t("journeys.step") : t("journeys.steps")}
+          <div className="flex items-center gap-1.5">
+            <LayersIcon size="xs" className="text-blue-500" />
+            <span>
+              {journey.stepsCount}{" "}
+              {journey.stepsCount === 1 ? t("journeys.step") : t("journeys.steps")}
+            </span>
           </div>
+          {journey.notificationCount > 0 && (
+            <>
+              <span className="text-gray-300">•</span>
+              <div className="flex items-center gap-1.5">
+                <BellIcon size="xs" className="text-amber-500" />
+                <span>
+                  {journey.notificationCount}{" "}
+                  {journey.notificationCount === 1
+                    ? t("journeys.notification")
+                    : t("journeys.notificationsPlural")}
+                </span>
+              </div>
+            </>
+          )}
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-gray-100 pt-4" />
-
-        {/* Footer */}
-        <div className="text-xs text-gray-400">
-          {t("jobPostings.created")} {formatDate(journey.createdAt)}
-          {new Date(journey.updatedAt).getTime() !== new Date(journey.createdAt).getTime() && (
-            <span>
-              {" "}
-              • {t("journeys.updated")} {formatDate(journey.updatedAt)}
+        {/* Job Postings */}
+        {journey.jobPostings.length > 0 && (
+          <div className="flex items-start gap-2 text-sm text-gray-500">
+            <BriefcaseIcon size="xs" className="mt-0.5 shrink-0 text-green-500" />
+            <span className="line-clamp-1">
+              {journey.jobPostings.length === 1
+                ? journey.jobPostings[0].title
+                : `${journey.jobPostings.length} ${t("journeys.jobPositions")}`}
             </span>
-          )}
+          </div>
+        )}
+
+        {/* Divider */}
+        <div className="border-t border-gray-100 pt-3" />
+
+        {/* Footer - Dates */}
+        <div className="flex items-center gap-1.5 text-xs text-gray-400">
+          <CalendarIcon size="xs" />
+          <span>
+            {t("jobPostings.created")} {formatDate(journey.createdAt)}
+            {new Date(journey.updatedAt).getTime() !== new Date(journey.createdAt).getTime() && (
+              <span>
+                {" "}
+                • {t("journeys.updated")} {formatDate(journey.updatedAt)}
+              </span>
+            )}
+          </span>
         </div>
       </Button>
     </CardContainer>
@@ -161,5 +213,140 @@ export function AddJourneyCard({ onClick }: AddJourneyCardProps) {
       </div>
       <span className="text-sm font-medium">{t("journeys.createNew")}</span>
     </Button>
+  )
+}
+
+// Journey List Row (for table/list view)
+interface JourneyListRowProps {
+  readonly journey: JourneySummary
+  readonly onEdit: () => void
+  readonly onDelete: () => void
+  readonly canManage: boolean
+}
+
+export function JourneyListRow({ journey, onEdit, onDelete, canManage }: JourneyListRowProps) {
+  const t = useTranslations()
+  const statusMeta = JOURNEY_STATUS_META[journey.status]
+  const triggerMeta = TRIGGER_TYPE_META[journey.triggerType]
+
+  const formatDate = (date: string | Date) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    })
+  }
+
+  return (
+    <TableRow className="group">
+      {/* Name & Description */}
+      <TableCell className="py-3">
+        <Button
+          variant="ghost"
+          onClick={onEdit}
+          className="h-auto w-full justify-start p-0 text-left"
+        >
+          <div className="min-w-0">
+            <span className="block font-medium text-gray-900 transition-colors group-hover:text-purple-700">
+              {journey.name}
+            </span>
+            {journey.description && (
+              <span className="block truncate text-sm text-gray-500">{journey.description}</span>
+            )}
+          </div>
+        </Button>
+      </TableCell>
+
+      {/* Status */}
+      <TableCell className="py-3">
+        <Badge variant={statusVariantMap[journey.status]}>{statusMeta.label}</Badge>
+      </TableCell>
+
+      {/* Trigger */}
+      <TableCell className="py-3">
+        <div className="flex items-center gap-1.5 text-sm text-gray-600">
+          <TriggerIcon size="xs" className="text-purple-500" />
+          <span>{triggerMeta.label}</span>
+        </div>
+      </TableCell>
+
+      {/* Steps */}
+      <TableCell align="center" className="py-3">
+        <div className="flex items-center justify-center gap-1.5 text-sm text-gray-600">
+          <LayersIcon size="xs" className="text-blue-500" />
+          <span>{journey.stepsCount}</span>
+        </div>
+      </TableCell>
+
+      {/* Notifications */}
+      <TableCell align="center" className="py-3">
+        <div className="flex items-center justify-center gap-1.5 text-sm text-gray-600">
+          <BellIcon size="xs" className="text-amber-500" />
+          <span>{journey.notificationCount}</span>
+        </div>
+      </TableCell>
+
+      {/* Executions */}
+      <TableCell align="center" className="py-3">
+        <div className="flex items-center justify-center gap-1.5 text-sm text-gray-600">
+          <ExecutionIcon size="xs" className="text-cyan-500" />
+          <span>{journey.executionCount}</span>
+        </div>
+      </TableCell>
+
+      {/* Job Postings */}
+      <TableCell className="max-w-[200px] py-3">
+        {journey.jobPostings.length > 0 ? (
+          <div className="flex items-center gap-1.5 text-sm text-gray-600">
+            <BriefcaseIcon size="xs" className="shrink-0 text-green-500" />
+            <span className="truncate">
+              {journey.jobPostings.length === 1
+                ? journey.jobPostings[0].title
+                : `${journey.jobPostings.length} ${t("journeys.positions")}`}
+            </span>
+          </div>
+        ) : (
+          <span className="text-sm text-gray-400">—</span>
+        )}
+      </TableCell>
+
+      {/* Dates */}
+      <TableCell className="py-3">
+        <div className="text-sm text-gray-500">
+          <div>{formatDate(journey.createdAt)}</div>
+          {new Date(journey.updatedAt).getTime() !== new Date(journey.createdAt).getTime() && (
+            <div className="text-xs text-gray-400">
+              {t("journeys.updated")} {formatDate(journey.updatedAt)}
+            </div>
+          )}
+        </div>
+      </TableCell>
+
+      {/* Actions */}
+      {canManage && (
+        <TableCell align="right" className="py-3">
+          <div className="flex items-center justify-end gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onEdit}
+              className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              title={t("common.edit")}
+            >
+              <EditIcon size="sm" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onDelete}
+              className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+              title={t("common.delete")}
+            >
+              <TrashIcon size="sm" />
+            </Button>
+          </div>
+        </TableCell>
+      )}
+    </TableRow>
   )
 }

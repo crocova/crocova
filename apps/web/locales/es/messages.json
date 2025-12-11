@@ -44,7 +44,8 @@
     "continue": "Continuar",
     "incomplete": "Incompleto",
     "duplicate": "Duplicado",
-    "help": "Ayuda"
+    "help": "Ayuda",
+    "error": "Error"
   },
   "combobox": {
     "clearSelection": "Borrar selección",
@@ -1072,6 +1073,20 @@
     "updated": "Actualizado",
     "step": "paso",
     "steps": "pasos",
+    "notification": "notificación",
+    "notificationsPlural": "notificaciones",
+    "jobPositions": "posiciones",
+    "positions": "posiciones",
+    "columns": {
+      "name": "Nombre",
+      "status": "Estado",
+      "trigger": "Disparador",
+      "steps": "Pasos",
+      "notifications": "Notificaciones",
+      "executions": "Ejecuciones",
+      "jobPostings": "Ofertas de Empleo",
+      "created": "Creado"
+    },
     "search": "Buscar procesos...",
     "noJourneys": "Sin procesos aún",
     "noJourneysDescription": "Crea tu primer proceso para automatizar tu proceso de contratación con secuencias inteligentes",
@@ -1292,9 +1307,15 @@
     },
     "toasts": {
       "savedAsDraft": "Proceso guardado como borrador",
+      "saved": "Proceso guardado exitosamente",
       "saveFailed": "Error al guardar el proceso",
       "activated": "Proceso activado exitosamente",
-      "activateFailed": "Error al activar el proceso"
+      "activateFailed": "Error al activar el proceso",
+      "paused": "Proceso pausado",
+      "pauseFailed": "Error al pausar el proceso",
+      "deleted": "Proceso eliminado",
+      "deleteFailed": "Error al eliminar el proceso",
+      "loadFailed": "Error al cargar los procesos"
     },
     "slack": {
       "workspace": "Espacio de Trabajo de Slack",

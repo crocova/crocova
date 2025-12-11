@@ -17,6 +17,7 @@ import { EmailModule } from "./email/email.module"
 import { HealthModule } from "./health/health.module"
 import { InvitationsModule } from "./invitations/invitations.module"
 import { JobPostingsModule } from "./job-postings/job-postings.module"
+import { JourneysModule } from "./journeys/journeys.module"
 import { LocationsModule } from "./locations/locations.module"
 import { OrganizationInvitationsModule } from "./organization-invitations/organization-invitations.module"
 import { OrganizationMembersModule } from "./organization-members/organization-members.module"
@@ -48,6 +49,7 @@ import { UsersModule } from "./users/users.module"
     JobPostingsModule,
     LocationsModule,
     EmailTemplatesModule,
+    JourneysModule,
     // Applicants and Applications
     ApplicantsModule,
     ApplicationsModule,

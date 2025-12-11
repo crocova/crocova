@@ -16,6 +16,15 @@ export {
   EmailTemplateCategory,
   EmailTemplateStatus,
   EmailTemplateEventAction,
+  // Journey enums
+  JourneyStatus,
+  JourneyTriggerType,
+  JourneyStepType,
+  JourneyNotificationChannel,
+  NotificationTriggerCondition,
+  JourneyExecutionStatus,
+  JourneyStepExecutionStatus,
+  JourneyEventAction,
 } from "@prisma/client"
 
 // Common DTOs
@@ -156,3 +165,28 @@ export type { CreateEmailTemplateDto } from "../email-templates/dtos"
 export type { UpdateEmailTemplateDto } from "../email-templates/dtos"
 export type { EmailTemplateQueryDto } from "../email-templates/dtos"
 export type { EmailTemplateEventDto } from "../email-templates/dtos"
+
+// Journey DTOs
+export type {
+  JourneyDto,
+  JourneySummaryDto,
+  JourneyJobPostingListDto,
+  JourneyWithDetailsDto,
+  JourneyJobPostingSummaryDto,
+} from "../journeys/dtos"
+export type { JourneyStepDto, JourneyStepWithNotificationsDto } from "../journeys/dtos"
+export type { JourneyStepNotificationDto, JourneyNotificationDto } from "../journeys/dtos"
+export type {
+  CreateJourneyDto,
+  CreateJourneyStepDto,
+  CreateJourneyNotificationDto,
+} from "../journeys/dtos"
+export type {
+  UpdateJourneyDto,
+  UpdateJourneyStepDto,
+  UpdateJourneyNotificationDto,
+  AddJourneyStepDto,
+  ReorderJourneyStepsDto,
+} from "../journeys/dtos"
+export type { JourneyQueryDto } from "../journeys/dtos"
+export type { JourneyEventDto, JourneyEventsResponseDto } from "../journeys/dtos"

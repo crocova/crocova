@@ -8,8 +8,14 @@ import { Button } from "../atoms/button"
 import { Dropdown } from "../atoms/dropdown"
 import { BuildingIcon, JourneyIcon, PlusIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "../atoms/table"
 import { EmptyState } from "../molecules/empty-state"
-import { AddJourneyCard, JourneyCard, type JourneySummary } from "../molecules/journey-card"
+import {
+  AddJourneyCard,
+  JourneyCard,
+  JourneyListRow,
+  type JourneySummary,
+} from "../molecules/journey-card"
 import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
@@ -154,7 +160,7 @@ export function JourneysListTemplate({
               : undefined
           }
         />
-      ) : (
+      ) : viewMode === "cards" ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {/* Add Card */}
           {canManageJourneys && <AddJourneyCard onClick={onCreateJourney} />}
@@ -169,6 +175,56 @@ export function JourneysListTemplate({
               canManage={canManageJourneys}
             />
           ))}
+        </div>
+      ) : (
+        /* List View */
+        <div className="rounded-lg border border-gray-200 bg-white">
+          <Table className="min-w-[900px]">
+            <TableHeader className="bg-gray-50">
+              <TableRow hoverable={false} className="border-b border-gray-200">
+                <TableHead className="font-medium text-gray-600">
+                  {t("journeys.columns.name")}
+                </TableHead>
+                <TableHead className="font-medium text-gray-600">
+                  {t("journeys.columns.status")}
+                </TableHead>
+                <TableHead className="font-medium text-gray-600">
+                  {t("journeys.columns.trigger")}
+                </TableHead>
+                <TableHead align="center" className="font-medium text-gray-600">
+                  {t("journeys.columns.steps")}
+                </TableHead>
+                <TableHead align="center" className="font-medium text-gray-600">
+                  {t("journeys.columns.notifications")}
+                </TableHead>
+                <TableHead align="center" className="font-medium text-gray-600">
+                  {t("journeys.columns.executions")}
+                </TableHead>
+                <TableHead className="font-medium text-gray-600">
+                  {t("journeys.columns.jobPostings")}
+                </TableHead>
+                <TableHead className="font-medium text-gray-600">
+                  {t("journeys.columns.created")}
+                </TableHead>
+                {canManageJourneys && (
+                  <TableHead align="right" className="font-medium text-gray-600">
+                    {t("common.actions")}
+                  </TableHead>
+                )}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {journeys.map((journey) => (
+                <JourneyListRow
+                  key={journey.id}
+                  journey={journey}
+                  onEdit={() => onEditJourney(journey.id)}
+                  onDelete={() => onDeleteJourney(journey)}
+                  canManage={canManageJourneys}
+                />
+              ))}
+            </TableBody>
+          </Table>
         </div>
       )}
 

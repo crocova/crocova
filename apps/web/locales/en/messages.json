@@ -44,7 +44,8 @@
     "continue": "Continue",
     "incomplete": "Incomplete",
     "duplicate": "Duplicate",
-    "help": "Help"
+    "help": "Help",
+    "error": "Error"
   },
   "combobox": {
     "clearSelection": "Clear selection",
@@ -1072,6 +1073,20 @@
     "updated": "Updated",
     "step": "step",
     "steps": "steps",
+    "notification": "notification",
+    "notificationsPlural": "notifications",
+    "jobPositions": "job positions",
+    "positions": "positions",
+    "columns": {
+      "name": "Name",
+      "status": "Status",
+      "trigger": "Trigger",
+      "steps": "Steps",
+      "notifications": "Notifications",
+      "executions": "Executions",
+      "jobPostings": "Job Postings",
+      "created": "Created"
+    },
     "search": "Search journeys...",
     "noJourneys": "No journeys yet",
     "noJourneysDescription": "Create your first journey to automate your hiring process with intelligent sequences",
@@ -1292,9 +1307,15 @@
     },
     "toasts": {
       "savedAsDraft": "Journey saved as draft",
+      "saved": "Journey saved successfully",
       "saveFailed": "Failed to save journey",
       "activated": "Journey activated successfully",
-      "activateFailed": "Failed to activate journey"
+      "activateFailed": "Failed to activate journey",
+      "paused": "Journey paused",
+      "pauseFailed": "Failed to pause journey",
+      "deleted": "Journey deleted",
+      "deleteFailed": "Failed to delete journey",
+      "loadFailed": "Failed to load journeys"
     },
     "slack": {
       "workspace": "Slack Workspace",

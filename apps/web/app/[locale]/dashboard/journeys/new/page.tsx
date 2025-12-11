@@ -1,9 +1,18 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
-import type { JobPostingSummaryDto } from "@crocova/types"
+import type {
+  CreateJourneyDto,
+  CreateJourneyNotificationDto,
+  CreateJourneyStepDto,
+  JobPostingSummaryDto,
+  JourneyNotificationChannel,
+  JourneyStepType,
+  JourneyTriggerType,
+  NotificationTriggerCondition,
+} from "@crocova/types"
 
 import { JourneyEditorTemplate } from "@/components/ui-v3/templates/journey-editor-template"
 import { useOrganization } from "@/contexts/organization"
@@ -11,7 +20,72 @@ import { useJourneyBuilder } from "@/hooks/use-journey-builder"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
-import type { JourneyFormErrors } from "@/types/journey"
+import type {
+  JourneyFormErrors,
+  JourneyFormState,
+  JourneyNotificationFormState,
+  JourneyStepFormState,
+} from "@/types/journey"
+
+// Transform frontend notification to API format
+function transformNotification(notif: JourneyNotificationFormState): CreateJourneyNotificationDto {
+  // Map frontend triggerOn to backend NotificationTriggerCondition
+  const triggerOnMap: Record<string, NotificationTriggerCondition> = {
+    success: "ON_SUCCESS" as NotificationTriggerCondition,
+    failure: "ON_FAILURE" as NotificationTriggerCondition,
+    both: "ALWAYS" as NotificationTriggerCondition,
+  }
+
+  // Build config based on channel
+  let config: Record<string, unknown> = {}
+  if (notif.channel === "EMAIL" && notif.emailConfig) {
+    config = { ...notif.emailConfig }
+  } else if (notif.channel === "SLACK" && notif.slackConfig) {
+    config = { ...notif.slackConfig }
+  } else if (notif.channel === "LINEAR" && notif.linearConfig) {
+    config = { ...notif.linearConfig }
+  }
+
+  return {
+    channel: notif.channel as JourneyNotificationChannel,
+    triggerOn: triggerOnMap[notif.triggerOn] || ("ALWAYS" as NotificationTriggerCondition),
+    isEnabled: notif.isEnabled,
+    config,
+  }
+}
+
+// Transform frontend step to API format
+function transformStep(step: JourneyStepFormState): CreateJourneyStepDto {
+  return {
+    name: step.name,
+    type: step.type as JourneyStepType,
+    isEnabled: step.isEnabled,
+    config: step.config as Record<string, unknown>,
+    notifications: step.notifications.map(transformNotification),
+  }
+}
+
+// Transform frontend form state to API CreateJourneyDto
+function transformToCreateDto(formState: JourneyFormState): CreateJourneyDto {
+  // Extract job posting IDs from trigger config
+  const triggerConfig = formState.triggerConfig as Record<string, unknown>
+  const jobPostingIds =
+    formState.triggerType === "APPLICATION_RECEIVED"
+      ? (triggerConfig.jobPostingIds as string[] | undefined)
+      : undefined
+
+  return {
+    name: formState.name,
+    description: formState.description || undefined,
+    triggerType: formState.triggerType as JourneyTriggerType,
+    triggerConfig: formState.triggerConfig as Record<string, unknown>,
+    jobPostingIds,
+    steps: formState.steps
+      .filter((s) => s.type !== "END") // Don't send END steps to backend
+      .map(transformStep),
+    triggerNotifications: formState.triggerNotifications.map(transformNotification),
+  }
+}
 
 export default function NewJourneyPage() {
   const t = useTranslations()
@@ -23,6 +97,11 @@ export default function NewJourneyPage() {
 
   // Journey builder hook
   const builder = useJourneyBuilder()
+
+  // Refs for stable access in callbacks (avoids dependency issues)
+  const builderRef = useRef(builder)
+  builderRef.current = builder
+  const jobPostingsRef = useRef<JobPostingSummaryDto[]>([])
 
   // State
   const [errors, setErrors] = useState<JourneyFormErrors>({})
@@ -39,30 +118,35 @@ export default function NewJourneyPage() {
     setIsLoadingJobPostings(true)
     apiClient
       .getJobPostings(currentOrganization.id)
-      .then((response) => setJobPostings(response.data))
+      .then((response) => {
+        setJobPostings(response.data)
+        jobPostingsRef.current = response.data
+      })
       .catch((error) => console.error("Failed to fetch job postings:", error))
       .finally(() => setIsLoadingJobPostings(false))
   }, [currentOrganization])
 
-  // Validate form using effective name
+  // Validate form using effective name - uses refs for stable callback
   const validateForm = useCallback((): boolean => {
     const newErrors: JourneyFormErrors = {}
 
     // Use effective name (either explicit or computed default)
-    const effectiveName = builder.getEffectiveName(jobPostings)
+    const effectiveName = builderRef.current.getEffectiveName(jobPostingsRef.current)
     if (!effectiveName.trim()) {
       newErrors.name = t("journeys.validation.nameRequired")
     }
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }, [builder, jobPostings, t])
+  }, [t])
 
-  // Handle save
+  // Handle save (as draft) - uses refs for stable callback
   const handleSubmit = useCallback(async () => {
+    if (!currentOrganization) return
+
     // Persist effective name before validation
-    const effectiveName = builder.getEffectiveName(jobPostings)
-    builder.setNameIfEmpty(effectiveName)
+    const effectiveName = builderRef.current.getEffectiveName(jobPostingsRef.current)
+    builderRef.current.setNameIfEmpty(effectiveName)
 
     if (!validateForm()) {
       notify.error(t("journeys.validation.fixErrors"))
@@ -71,8 +155,8 @@ export default function NewJourneyPage() {
 
     setIsSubmitting(true)
     try {
-      // TODO: Replace with actual API call
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      const createDto = transformToCreateDto(builderRef.current.formState)
+      await apiClient.createJourney(currentOrganization.id, createDto)
 
       notify.success(t("journeys.toasts.savedAsDraft"))
       router.push(`/${locale}/dashboard/journeys`)
@@ -82,28 +166,36 @@ export default function NewJourneyPage() {
     } finally {
       setIsSubmitting(false)
     }
-  }, [validateForm, notify, router, locale, builder, jobPostings, t])
+  }, [currentOrganization, validateForm, notify, router, locale, t])
 
-  // Handle activate
+  // Handle activate (save and activate) - uses refs for stable callback
   const handleActivate = useCallback(async () => {
+    if (!currentOrganization) return
+
     // Persist effective name before validation
-    const effectiveName = builder.getEffectiveName(jobPostings)
-    builder.setNameIfEmpty(effectiveName)
+    const effectiveName = builderRef.current.getEffectiveName(jobPostingsRef.current)
+    builderRef.current.setNameIfEmpty(effectiveName)
 
     if (!validateForm()) {
       notify.error(t("journeys.validation.fixErrors"))
       return
     }
 
-    if (builder.formState.steps.length === 0) {
+    // Check for at least one non-END step
+    const hasSteps = builderRef.current.formState.steps.some((s) => s.type !== "END")
+    if (!hasSteps) {
       notify.error(t("journeys.validation.addAtLeastOneStep"))
       return
     }
 
     setIsSubmitting(true)
     try {
-      // TODO: Replace with actual API call
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      // First create the journey
+      const createDto = transformToCreateDto(builderRef.current.formState)
+      const journey = await apiClient.createJourney(currentOrganization.id, createDto)
+
+      // Then activate it
+      await apiClient.activateJourney(currentOrganization.id, journey.id)
 
       notify.success(t("journeys.toasts.activated"))
       router.push(`/${locale}/dashboard/journeys`)
@@ -113,7 +205,7 @@ export default function NewJourneyPage() {
     } finally {
       setIsSubmitting(false)
     }
-  }, [validateForm, notify, router, locale, builder, jobPostings, t])
+  }, [currentOrganization, validateForm, notify, router, locale, t])
 
   // Handle cancel
   const handleCancel = useCallback(() => {
