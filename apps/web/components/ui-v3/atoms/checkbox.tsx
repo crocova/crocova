@@ -3,12 +3,12 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 export interface CheckboxProps {
-  checked: boolean
-  onCheckedChange: (checked: boolean) => void
-  disabled?: boolean
-  className?: string
-  id?: string
-  "aria-label"?: string
+  readonly checked: boolean
+  readonly onCheckedChange: (checked: boolean) => void
+  readonly disabled?: boolean
+  readonly className?: string
+  readonly id?: string
+  readonly "aria-label"?: string
 }
 
 const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(

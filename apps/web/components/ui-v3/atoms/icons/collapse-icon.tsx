@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils"
 
 interface CollapseIconProps {
-  size?: "xs" | "sm" | "md" | "lg"
-  collapsed?: boolean
-  className?: string
+  readonly size?: "xs" | "sm" | "md" | "lg"
+  readonly collapsed?: boolean
+  readonly className?: string
 }
 
 const sizeMap = {

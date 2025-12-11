@@ -1,10 +1,10 @@
 import { Button } from "../atoms/button"
 
 export interface PreviewDockProps {
-  isVisible: boolean
-  onRestore: () => void
-  title: string
-  icon?: React.ReactNode
+  readonly isVisible: boolean
+  readonly onRestore: () => void
+  readonly title: string
+  readonly icon?: React.ReactNode
 }
 
 /**

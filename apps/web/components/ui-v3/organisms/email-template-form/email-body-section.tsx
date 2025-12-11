@@ -8,17 +8,17 @@ import { FormField } from "@/components/ui-v3/molecules/form-field"
 import { useTranslations } from "@/lib/i18n"
 
 interface EmailBodySectionProps {
-  body: string
-  onBodyChange: (body: string) => void
-  errors?: {
+  readonly body: string
+  readonly onBodyChange: (body: string) => void
+  readonly errors?: {
     body?: string
   }
   // Editor ref for variable insertion from parent
-  editorRef?: RefObject<RichTextEditorRef | null>
+  readonly editorRef?: RefObject<RichTextEditorRef | null>
   // Focus handler for tracking active field
-  onBodyFocus?: () => void
+  readonly onBodyFocus?: () => void
   // Handler for variable chip clicks in the editor
-  onVariableClick?: (variableKey: string) => void
+  readonly onVariableClick?: (variableKey: string) => void
 }
 
 export function EmailBodySection({

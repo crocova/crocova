@@ -107,6 +107,8 @@ module.exports = [
       "crocova/no-direct-composition-imports": "error",
       "crocova/require-translation-keys-exist": "error",
       "crocova/require-api-error-notification": "error",
+      "crocova/no-role-button-on-non-buttons": "error",
+      "crocova/require-readonly-props": "error",
     },
   },
 

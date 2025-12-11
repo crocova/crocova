@@ -104,6 +104,7 @@ export interface EmailNotificationConfig {
   recipient: JourneyNotificationRecipient
   customEmail?: string
   templateId?: string
+  templateName?: string
   subject?: string
   senderAccountId?: string // Connected Gmail account to send from
 }
@@ -407,7 +408,18 @@ export const initialJourneyFormState: JourneyFormState = {
   triggerType: "APPLICATION_RECEIVED",
   triggerConfig: { allJobPostings: false, jobPostingIds: [] },
   triggerNotifications: [],
-  steps: [],
+  steps: [
+    {
+      id: "step-end-default",
+      name: STEP_TYPE_META.END.label,
+      type: "END",
+      order: 0,
+      config: {},
+      isEnabled: true,
+      isExpanded: false,
+      notifications: [],
+    },
+  ],
 }
 
 export const createDefaultStepConfig = (type: JourneyStepType): StepConfig => {
@@ -453,12 +465,13 @@ export const createNewStep = (type: JourneyStepType, order: number): JourneyStep
 })
 
 export const createNewNotification = (
-  channel: JourneyNotificationChannel = "EMAIL"
+  channel: JourneyNotificationChannel = "EMAIL",
+  triggerOn: NotificationTriggerCondition = "success"
 ): JourneyNotificationFormState => {
   const base = {
     id: `notif-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
     channel,
-    triggerOn: "success" as NotificationTriggerCondition,
+    triggerOn,
     isEnabled: true,
   }
 
@@ -527,5 +540,101 @@ export const getStepSummary = (step: JourneyStepFormState): string => {
       return "Journey complete"
     default:
       return "Configure step"
+  }
+}
+
+/**
+ * Check if an email notification is a duplicate of another in the same list.
+ * Duplicates are defined as having the same templateId AND same recipient.
+ * For CUSTOM_EMAIL recipients, the customEmail must also match.
+ */
+export function isDuplicateEmailNotification(
+  notification: JourneyNotificationFormState,
+  allNotifications: JourneyNotificationFormState[]
+): boolean {
+  // Only check EMAIL notifications with a template configured
+  if (notification.channel !== "EMAIL" || !notification.emailConfig?.templateId) {
+    return false
+  }
+
+  const { templateId, recipient, customEmail } = notification.emailConfig
+
+  return allNotifications.some((other) => {
+    // Skip self and non-email notifications
+    if (other.id === notification.id || other.channel !== "EMAIL" || !other.emailConfig) {
+      return false
+    }
+
+    const sameTemplate = other.emailConfig.templateId === templateId
+    const sameRecipient = other.emailConfig.recipient === recipient
+    // For custom email, also check the email address matches
+    const sameCustomEmail =
+      recipient !== "CUSTOM_EMAIL" || other.emailConfig.customEmail === customEmail
+
+    return sameTemplate && sameRecipient && sameCustomEmail
+  })
+}
+
+/**
+ * Check if a notification is fully configured based on its channel type.
+ */
+export function isNotificationConfigured(notification: JourneyNotificationFormState): boolean {
+  switch (notification.channel) {
+    case "EMAIL":
+      return !!(
+        notification.emailConfig?.senderAccountId &&
+        notification.emailConfig?.recipient &&
+        notification.emailConfig?.templateId &&
+        (notification.emailConfig?.recipient !== "CUSTOM_EMAIL" ||
+          notification.emailConfig?.customEmail)
+      )
+    case "SLACK":
+    case "LINEAR":
+      return true // Coming soon, always valid for now
+    default:
+      return true
+  }
+}
+
+/**
+ * Validation result for journey activation readiness.
+ */
+export interface JourneyValidationResult {
+  isValid: boolean
+  hasEndStep: boolean
+  hasIncompleteNotifications: boolean
+  hasDuplicateNotifications: boolean
+}
+
+/**
+ * Validate if a journey is ready to be activated.
+ * Checks for: END step, incomplete notifications, duplicate notifications.
+ */
+export function validateJourneyForActivation(formState: JourneyFormState): JourneyValidationResult {
+  const hasEndStep = formState.steps.some((s) => s.type === "END")
+
+  let hasIncompleteNotifications = false
+  let hasDuplicateNotifications = false
+
+  // Check trigger notifications
+  for (const n of formState.triggerNotifications) {
+    if (!isNotificationConfigured(n)) hasIncompleteNotifications = true
+    if (isDuplicateEmailNotification(n, formState.triggerNotifications))
+      hasDuplicateNotifications = true
+  }
+
+  // Check step notifications
+  for (const step of formState.steps) {
+    for (const n of step.notifications) {
+      if (!isNotificationConfigured(n)) hasIncompleteNotifications = true
+      if (isDuplicateEmailNotification(n, step.notifications)) hasDuplicateNotifications = true
+    }
+  }
+
+  return {
+    isValid: hasEndStep && !hasIncompleteNotifications && !hasDuplicateNotifications,
+    hasEndStep,
+    hasIncompleteNotifications,
+    hasDuplicateNotifications,
   }
 }

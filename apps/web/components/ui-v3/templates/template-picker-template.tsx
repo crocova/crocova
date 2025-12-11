@@ -5,9 +5,9 @@ import type { JobPostingTemplate } from "@/types/job-posting-template"
 import { TemplatePicker } from "../organisms/template-picker"
 
 interface TemplatePickerTemplateProps {
-  onSelect: (template: JobPostingTemplate | null) => void
-  onSkipPreferenceChange?: (skip: boolean) => void
-  skipPreference?: boolean
+  readonly onSelect: (template: JobPostingTemplate | null) => void
+  readonly onSkipPreferenceChange?: (skip: boolean) => void
+  readonly skipPreference?: boolean
 }
 
 export function TemplatePickerTemplate({

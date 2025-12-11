@@ -3,8 +3,8 @@ import { ErrorPage } from "@/components/ui-v3/templates/error-page"
 type Locale = "en" | "es" | "pt-BR"
 
 interface PageProps {
-  params: { locale: Locale }
-  searchParams: { error?: string }
+  readonly params: { locale: Locale }
+  readonly searchParams: { error?: string }
 }
 
 export default async function AuthError({ params, searchParams }: PageProps) {

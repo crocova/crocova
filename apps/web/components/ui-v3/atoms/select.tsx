@@ -12,13 +12,13 @@ export interface SelectOption {
 
 export interface SelectProps
   extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "children" | "size"> {
-  options: SelectOption[]
-  placeholder?: string
+  readonly options: SelectOption[]
+  readonly placeholder?: string
   /** When true, placeholder can be selected and represents an empty value. Default: false */
-  placeholderSelectable?: boolean
-  error?: boolean
+  readonly placeholderSelectable?: boolean
+  readonly error?: boolean
   /** Customize the select size. Default: md */
-  size?: "sm" | "md"
+  readonly size?: "sm" | "md"
 }
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(

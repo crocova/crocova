@@ -5,10 +5,10 @@ import { useTranslations } from "@/lib/i18n"
 import { Logo } from "../atoms/logo"
 
 interface BrandIdentityProps {
-  size?: "sm" | "md" | "lg"
-  theme?: "light" | "dark"
-  className?: string
-  href?: string
+  readonly size?: "sm" | "md" | "lg"
+  readonly theme?: "light" | "dark"
+  readonly className?: string
+  readonly href?: string
 }
 
 export function BrandIdentity({

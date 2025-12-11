@@ -42,23 +42,23 @@ import { FormField } from "../../molecules/form-field"
 import { NotificationList } from "../../molecules/notification-list"
 
 interface JourneyStepCardProps {
-  step: JourneyStepFormState
-  index: number
-  isExpanded: boolean
-  onToggleExpand: () => void
-  onDelete: () => void
-  onUpdateConfig: (config: StepConfig) => void
-  onContinue?: () => void
-  error?: JourneyStepErrors
+  readonly step: JourneyStepFormState
+  readonly index: number
+  readonly isExpanded: boolean
+  readonly onToggleExpand: () => void
+  readonly onDelete: () => void
+  readonly onUpdateConfig: (config: StepConfig) => void
+  readonly onContinue?: () => void
+  readonly error?: JourneyStepErrors
   // Notification handlers
-  onAddNotification: (stepId: string, channel: JourneyNotificationChannel) => void
-  onUpdateNotification: (
+  readonly onAddNotification: (stepId: string, channel: JourneyNotificationChannel) => void
+  readonly onUpdateNotification: (
     stepId: string,
     notificationId: string,
     updates: Partial<JourneyNotificationFormState>
   ) => void
-  onDeleteNotification: (stepId: string, notificationId: string) => void
-  onToggleNotificationEnabled: (stepId: string, notificationId: string) => void
+  readonly onDeleteNotification: (stepId: string, notificationId: string) => void
+  readonly onToggleNotificationEnabled: (stepId: string, notificationId: string) => void
 }
 
 export function JourneyStepCard({
@@ -295,9 +295,9 @@ export function JourneyStepCard({
 // Step configuration components
 
 interface AnalyzeCVStepConfigProps {
-  config: AnalyzeCVConfig
-  onUpdate: (config: AnalyzeCVConfig) => void
-  error?: string
+  readonly config: AnalyzeCVConfig
+  readonly onUpdate: (config: AnalyzeCVConfig) => void
+  readonly error?: string
 }
 
 function AnalyzeCVStepConfig({ config, onUpdate }: AnalyzeCVStepConfigProps) {
@@ -329,9 +329,9 @@ function AnalyzeCVStepConfig({ config, onUpdate }: AnalyzeCVStepConfigProps) {
 }
 
 interface AIScreenCallStepConfigProps {
-  config: AIScreenCallConfig
-  onUpdate: (config: AIScreenCallConfig) => void
-  error?: string
+  readonly config: AIScreenCallConfig
+  readonly onUpdate: (config: AIScreenCallConfig) => void
+  readonly error?: string
 }
 
 function AIScreenCallStepConfig({ config, onUpdate }: AIScreenCallStepConfigProps) {
@@ -377,9 +377,9 @@ function AIScreenCallStepConfig({ config, onUpdate }: AIScreenCallStepConfigProp
 }
 
 interface AIScreenVideoStepConfigProps {
-  config: AIScreenVideoConfig
-  onUpdate: (config: AIScreenVideoConfig) => void
-  error?: string
+  readonly config: AIScreenVideoConfig
+  readonly onUpdate: (config: AIScreenVideoConfig) => void
+  readonly error?: string
 }
 
 function AIScreenVideoStepConfig({ config, onUpdate }: AIScreenVideoStepConfigProps) {
@@ -420,9 +420,9 @@ function AIScreenVideoStepConfig({ config, onUpdate }: AIScreenVideoStepConfigPr
 }
 
 interface HiringManagerScreenStepConfigProps {
-  config: HiringManagerScreenConfig
-  onUpdate: (config: HiringManagerScreenConfig) => void
-  error?: string
+  readonly config: HiringManagerScreenConfig
+  readonly onUpdate: (config: HiringManagerScreenConfig) => void
+  readonly error?: string
 }
 
 function HiringManagerScreenStepConfig({ config, onUpdate }: HiringManagerScreenStepConfigProps) {
@@ -473,8 +473,8 @@ function HiringManagerScreenStepConfig({ config, onUpdate }: HiringManagerScreen
 // Notification Preview Components (shown when step is collapsed)
 
 interface NotificationPreviewProps {
-  notifications: JourneyNotificationFormState[]
-  t: ReturnType<typeof useTranslations>
+  readonly notifications: JourneyNotificationFormState[]
+  readonly t: ReturnType<typeof useTranslations>
 }
 
 function NotificationPreview({ notifications, t }: NotificationPreviewProps) {

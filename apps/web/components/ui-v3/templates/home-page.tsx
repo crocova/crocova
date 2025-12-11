@@ -13,25 +13,25 @@ import { Stat, StatsSection } from "@/components/ui-v3/organisms/stats-section"
 export type { DemoFormData }
 
 interface HomePageProps {
-  heroTitle: React.ReactNode
-  heroDescription: string
-  heroBadges: string
-  heroFormTitle: string
-  heroFormSubtitle: string
-  problemsTitle: string
-  problems: Problem[]
-  solutionsTitle: string
-  solutionsSubtitle: string
-  solutions: Solution[]
-  statsTitle: string
-  stats: Stat[]
-  ctaTitle: React.ReactNode
-  ctaDescription: string
-  ctaButtonText: string
-  ctaButtonLink: string
-  ctaSubtext: string
-  onDemoSubmit: (data: DemoFormData) => void | Promise<void>
-  isLoading?: boolean
+  readonly heroTitle: React.ReactNode
+  readonly heroDescription: string
+  readonly heroBadges: string
+  readonly heroFormTitle: string
+  readonly heroFormSubtitle: string
+  readonly problemsTitle: string
+  readonly problems: Problem[]
+  readonly solutionsTitle: string
+  readonly solutionsSubtitle: string
+  readonly solutions: Solution[]
+  readonly statsTitle: string
+  readonly stats: Stat[]
+  readonly ctaTitle: React.ReactNode
+  readonly ctaDescription: string
+  readonly ctaButtonText: string
+  readonly ctaButtonLink: string
+  readonly ctaSubtext: string
+  readonly onDemoSubmit: (data: DemoFormData) => void | Promise<void>
+  readonly isLoading?: boolean
 }
 
 export function HomePage({

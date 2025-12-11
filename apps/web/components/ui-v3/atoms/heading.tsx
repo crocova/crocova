@@ -7,11 +7,11 @@ type HeadingAs = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 
 export interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
   /** Semantic heading level (1-6) - determines the HTML element */
-  level?: HeadingLevel
+  readonly level?: HeadingLevel
   /** Override rendered element (for visual hierarchy vs semantic) */
-  as?: HeadingAs
+  readonly as?: HeadingAs
   /** Visual size variant (defaults to matching level) */
-  size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
+  readonly size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
 }
 
 const sizeStyles = {

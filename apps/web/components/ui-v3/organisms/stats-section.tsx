@@ -8,8 +8,8 @@ export interface Stat {
 }
 
 interface StatsSectionProps {
-  title: string
-  stats: Stat[]
+  readonly title: string
+  readonly stats: Stat[]
 }
 
 export function StatsSection({ title, stats }: StatsSectionProps) {

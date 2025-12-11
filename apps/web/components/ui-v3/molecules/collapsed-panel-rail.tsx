@@ -4,10 +4,10 @@ import { Button } from "../atoms/button"
 import { ChevronLeftIcon, ChevronRightIcon } from "../atoms/icons"
 
 export interface CollapsedPanelRailProps {
-  side: "left" | "right"
-  label: string
-  onExpand: () => void
-  expandTooltip: string
+  readonly side: "left" | "right"
+  readonly label: string
+  readonly onExpand: () => void
+  readonly expandTooltip: string
 }
 
 /**

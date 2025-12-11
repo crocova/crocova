@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 // =========== Table ===========
 export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
   /** Enable striped rows */
-  striped?: boolean
+  readonly striped?: boolean
 }
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
@@ -59,7 +59,7 @@ TableFooter.displayName = "TableFooter"
 // =========== TableRow ===========
 export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
   /** Enable hover effect */
-  hoverable?: boolean
+  readonly hoverable?: boolean
 }
 
 const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
@@ -81,7 +81,7 @@ TableRow.displayName = "TableRow"
 // =========== TableHead (th) ===========
 export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {
   /** Text alignment */
-  align?: "left" | "center" | "right"
+  readonly align?: "left" | "center" | "right"
 }
 
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
@@ -105,7 +105,7 @@ TableHead.displayName = "TableHead"
 // =========== TableCell (td) ===========
 export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
   /** Text alignment */
-  align?: "left" | "center" | "right"
+  readonly align?: "left" | "center" | "right"
 }
 
 const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(

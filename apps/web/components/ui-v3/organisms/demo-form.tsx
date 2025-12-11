@@ -11,8 +11,8 @@ import { FormField } from "@/components/ui-v3/molecules/form-field"
 import { useTranslations } from "@/lib/i18n"
 
 interface DemoFormProps {
-  onSubmit?: (data: DemoFormData) => void
-  isLoading?: boolean
+  readonly onSubmit?: (data: DemoFormData) => void
+  readonly isLoading?: boolean
 }
 
 export interface DemoFormData {

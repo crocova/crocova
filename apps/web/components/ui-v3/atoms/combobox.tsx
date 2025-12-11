@@ -15,29 +15,29 @@ export interface ComboboxOption {
 
 export interface ComboboxProps {
   /** Currently selected option */
-  value: ComboboxOption | null
+  readonly value: ComboboxOption | null
   /** Callback when selection changes */
-  onChange: (option: ComboboxOption | null) => void
+  readonly onChange: (option: ComboboxOption | null) => void
   /** Available options to display */
-  options: ComboboxOption[]
+  readonly options: ComboboxOption[]
   /** Callback when search query changes */
-  onSearch: (query: string) => void
+  readonly onSearch: (query: string) => void
   /** Loading state - shows spinner */
-  isLoading?: boolean
+  readonly isLoading?: boolean
   /** Disabled state */
-  disabled?: boolean
+  readonly disabled?: boolean
   /** Error state */
-  error?: boolean
+  readonly error?: boolean
   /** Placeholder text for input */
-  placeholder?: string
+  readonly placeholder?: string
   /** Message when no options match */
-  emptyMessage?: string
+  readonly emptyMessage?: string
   /** Message when query is too short */
-  minCharsMessage?: string
+  readonly minCharsMessage?: string
   /** Minimum characters before showing results */
-  minChars?: number
+  readonly minChars?: number
   /** Additional class names */
-  className?: string
+  readonly className?: string
 }
 
 export function Combobox({

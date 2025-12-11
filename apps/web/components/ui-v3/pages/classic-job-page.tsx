@@ -108,11 +108,15 @@ export function ClassicJobPage({
 // =============================================================================
 
 interface JobHeaderProps {
-  title: string
-  departmentName?: string | null
-  locations?: { cityName?: string | null; countryName?: string | null; isRemote?: boolean }[]
-  organizationName?: string
-  organizationLogo?: string | null
+  readonly title: string
+  readonly departmentName?: string | null
+  readonly locations?: {
+    cityName?: string | null
+    countryName?: string | null
+    isRemote?: boolean
+  }[]
+  readonly organizationName?: string
+  readonly organizationLogo?: string | null
 }
 
 function JobHeader({
@@ -246,7 +250,7 @@ function FastTrackBadge() {
 // =============================================================================
 
 interface JobDescriptionProps {
-  description: string
+  readonly description: string
 }
 
 function JobDescription({ description }: JobDescriptionProps) {
@@ -265,12 +269,12 @@ function JobDescription({ description }: JobDescriptionProps) {
 // =============================================================================
 
 interface ApplicationFormProps {
-  fixedFields: JobPageProps["fixedFields"]
-  fixedFieldsOrder: FixedFieldKey[]
-  customFields: CustomFieldFormState[]
-  isPreview: boolean
-  onSubmit: (e: React.FormEvent<HTMLFormElement>) => void
-  onFileSelect?: (file: File | null) => void
+  readonly fixedFields: JobPageProps["fixedFields"]
+  readonly fixedFieldsOrder: FixedFieldKey[]
+  readonly customFields: CustomFieldFormState[]
+  readonly isPreview: boolean
+  readonly onSubmit: (e: React.FormEvent<HTMLFormElement>) => void
+  readonly onFileSelect?: (file: File | null) => void
 }
 
 function ApplicationForm({
@@ -390,12 +394,12 @@ function getPlaceholder(key: string): string {
 }
 
 interface FormFieldProps {
-  name: string
-  label: string
-  required: boolean
-  type: "text" | "textarea"
-  placeholder?: string
-  disabled: boolean
+  readonly name: string
+  readonly label: string
+  readonly required: boolean
+  readonly type: "text" | "textarea"
+  readonly placeholder?: string
+  readonly disabled: boolean
 }
 
 function FormField({ name, label, required, type, placeholder, disabled }: FormFieldProps) {
@@ -439,8 +443,8 @@ function FormField({ name, label, required, type, placeholder, disabled }: FormF
 }
 
 interface CustomFormFieldProps {
-  field: CustomFieldFormState
-  disabled: boolean
+  readonly field: CustomFieldFormState
+  readonly disabled: boolean
 }
 
 function CustomFormField({ field, disabled }: CustomFormFieldProps) {

@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils"
 
 export interface LoadingSkeletonProps {
-  variant?: "card" | "table" | "list" | "text" | "page-header"
-  count?: number
-  className?: string
+  readonly variant?: "card" | "table" | "list" | "text" | "page-header"
+  readonly count?: number
+  readonly className?: string
 }
 
 function SkeletonBox({ className }: { className?: string }) {

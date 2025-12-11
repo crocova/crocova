@@ -19,19 +19,19 @@ export interface MultiSelectOption {
 }
 
 export interface MultiSelectDropdownProps {
-  options: MultiSelectOption[]
-  values: string[]
-  onChange: (values: string[]) => void
-  placeholder?: string
-  size?: "sm" | "md"
-  error?: boolean
-  disabled?: boolean
-  fullWidth?: boolean
-  showSelectAll?: boolean
-  maxHeight?: string
-  isLoading?: boolean
-  emptyMessage?: string
-  maxVisibleChips?: number
+  readonly options: MultiSelectOption[]
+  readonly values: string[]
+  readonly onChange: (values: string[]) => void
+  readonly placeholder?: string
+  readonly size?: "sm" | "md"
+  readonly error?: boolean
+  readonly disabled?: boolean
+  readonly fullWidth?: boolean
+  readonly showSelectAll?: boolean
+  readonly maxHeight?: string
+  readonly isLoading?: boolean
+  readonly emptyMessage?: string
+  readonly maxVisibleChips?: number
 }
 
 export function MultiSelectDropdown({
@@ -119,24 +119,16 @@ export function MultiSelectDropdown({
                 className="inline-flex items-center gap-1 rounded bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700"
               >
                 <span className="max-w-[120px] truncate">{option.label}</span>
-                <span
-                  role="button"
-                  tabIndex={0}
+                <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation()
                     handleToggle(option.value)
                   }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.stopPropagation()
-                      e.preventDefault()
-                      handleToggle(option.value)
-                    }
-                  }}
                   className="cursor-pointer text-purple-500 hover:text-purple-700"
                 >
                   <CloseIcon size="xs" />
-                </span>
+                </button>
               </span>
             ))}
             {values.length > maxVisibleChips && (

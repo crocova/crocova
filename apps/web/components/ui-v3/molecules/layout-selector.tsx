@@ -9,8 +9,8 @@ import { CheckIcon } from "../atoms/icons"
 import { Label } from "../atoms/label"
 
 interface LayoutSelectorProps {
-  value: PreviewLayout
-  onChange: (layout: PreviewLayout) => void
+  readonly value: PreviewLayout
+  readonly onChange: (layout: PreviewLayout) => void
 }
 
 export function LayoutSelector({ value, onChange }: LayoutSelectorProps) {
@@ -55,12 +55,12 @@ export function LayoutSelector({ value, onChange }: LayoutSelectorProps) {
 }
 
 interface LayoutCardProps {
-  layout: PreviewLayout
-  selected: boolean
-  onClick: () => void
-  label: string
-  description: string
-  children: React.ReactNode
+  readonly layout: PreviewLayout
+  readonly selected: boolean
+  readonly onClick: () => void
+  readonly label: string
+  readonly description: string
+  readonly children: React.ReactNode
 }
 
 function LayoutCard({ selected, onClick, label, description, children }: LayoutCardProps) {

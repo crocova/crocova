@@ -5,13 +5,13 @@ import { useCallback, useState } from "react"
 import { cn } from "@/lib/utils"
 
 export interface VariableChipProps {
-  variableKey: string
-  syntax: string
-  onRemove: () => void
-  draggable?: boolean
-  onDragStart?: (e: React.DragEvent) => void
-  onDragEnd?: (e: React.DragEvent) => void
-  className?: string
+  readonly variableKey: string
+  readonly syntax: string
+  readonly onRemove: () => void
+  readonly draggable?: boolean
+  readonly onDragStart?: (e: React.DragEvent) => void
+  readonly onDragEnd?: (e: React.DragEvent) => void
+  readonly className?: string
 }
 
 export function VariableChip({

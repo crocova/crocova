@@ -1,8 +1,8 @@
 import { Button } from "../atoms/button"
 
 export interface PreviewReopenButtonProps {
-  onReopen: () => void
-  label: string
+  readonly onReopen: () => void
+  readonly label: string
 }
 
 /**

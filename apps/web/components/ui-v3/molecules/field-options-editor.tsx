@@ -25,11 +25,11 @@ import { cn } from "@/lib/utils"
 import type { CustomFieldOptionFormState } from "@/types/job-posting"
 
 interface SortableOptionProps {
-  option: CustomFieldOptionFormState
-  onUpdate: (updates: Partial<CustomFieldOptionFormState>) => void
-  onDelete: () => void
-  canDelete: boolean
-  placeholder: string
+  readonly option: CustomFieldOptionFormState
+  readonly onUpdate: (updates: Partial<CustomFieldOptionFormState>) => void
+  readonly onDelete: () => void
+  readonly canDelete: boolean
+  readonly placeholder: string
 }
 
 function SortableOption({
@@ -100,11 +100,11 @@ function SortableOption({
 }
 
 interface FieldOptionsEditorProps {
-  options: CustomFieldOptionFormState[]
-  onAddOption: () => void
-  onUpdateOption: (optionId: string, updates: Partial<CustomFieldOptionFormState>) => void
-  onDeleteOption: (optionId: string) => void
-  onReorderOptions: (activeId: string, overId: string) => void
+  readonly options: CustomFieldOptionFormState[]
+  readonly onAddOption: () => void
+  readonly onUpdateOption: (optionId: string, updates: Partial<CustomFieldOptionFormState>) => void
+  readonly onDeleteOption: (optionId: string) => void
+  readonly onReorderOptions: (activeId: string, overId: string) => void
 }
 
 export function FieldOptionsEditor({

@@ -13,6 +13,8 @@ const requireTranslationKeysExist = require("./rules/require-translation-keys-ex
 const requireApiErrorNotification = require("./rules/require-api-error-notification")
 const noInvalidIdGeneration = require("./rules/no-invalid-id-generation")
 const preferReadonlyConstructorParams = require("./rules/prefer-readonly-constructor-params")
+const noRoleButtonOnNonButtons = require("./rules/no-role-button-on-non-buttons")
+const requireReadonlyProps = require("./rules/require-readonly-props")
 
 // Prisma rules
 const prismaModelPascalCaseWithMap = require("./rules/prisma/model-pascal-case-with-map")
@@ -46,6 +48,8 @@ module.exports = {
     "require-api-error-notification": requireApiErrorNotification,
     "no-invalid-id-generation": noInvalidIdGeneration,
     "prefer-readonly-constructor-params": preferReadonlyConstructorParams,
+    "no-role-button-on-non-buttons": noRoleButtonOnNonButtons,
+    "require-readonly-props": requireReadonlyProps,
     // Prisma rules
     "prisma/model-pascal-case-with-map": prismaModelPascalCaseWithMap,
     "prisma/field-camel-case-with-map": prismaFieldCamelCaseWithMap,

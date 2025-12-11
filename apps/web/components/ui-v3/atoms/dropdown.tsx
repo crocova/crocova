@@ -10,15 +10,15 @@ export interface DropdownOption {
 }
 
 interface DropdownProps {
-  options: DropdownOption[]
-  value: string
-  onChange: (value: string) => void
-  placeholder?: string
-  className?: string
-  error?: boolean
-  disabled?: boolean
-  size?: "sm" | "md"
-  fullWidth?: boolean
+  readonly options: DropdownOption[]
+  readonly value: string
+  readonly onChange: (value: string) => void
+  readonly placeholder?: string
+  readonly className?: string
+  readonly error?: boolean
+  readonly disabled?: boolean
+  readonly size?: "sm" | "md"
+  readonly fullWidth?: boolean
 }
 
 const sizeClasses = {

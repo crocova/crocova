@@ -4,17 +4,17 @@ import { Button } from "../atoms/button"
 import { DragHandleIndicator } from "../atoms/drag-handle-indicator"
 
 export interface ResizableDividerProps {
-  isDragging: boolean
-  isInSnapZone: boolean
-  onMouseDown: (e: React.MouseEvent) => void
-  onSnapToRight: () => void
-  showSyncScroll?: boolean
-  syncScrollEnabled?: boolean
-  onToggleSyncScroll?: () => void
-  resizePanelLabel: string
-  toggleSyncScrollLabel?: string
-  enableSyncScrollLabel?: string
-  disableSyncScrollLabel?: string
+  readonly isDragging: boolean
+  readonly isInSnapZone: boolean
+  readonly onMouseDown: (e: React.MouseEvent) => void
+  readonly onSnapToRight: () => void
+  readonly showSyncScroll?: boolean
+  readonly syncScrollEnabled?: boolean
+  readonly onToggleSyncScroll?: () => void
+  readonly resizePanelLabel: string
+  readonly toggleSyncScrollLabel?: string
+  readonly enableSyncScrollLabel?: string
+  readonly disableSyncScrollLabel?: string
 }
 
 /**

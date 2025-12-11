@@ -11,10 +11,10 @@ import { setLocaleCookie } from "@/lib/cookies"
 import { setLocalePreference } from "@/lib/user-preferences"
 
 interface SignInButtonProps {
-  callbackUrl?: string
-  className?: string
-  size?: "sm" | "default" | "lg"
-  locale?: string
+  readonly callbackUrl?: string
+  readonly className?: string
+  readonly size?: "sm" | "default" | "lg"
+  readonly locale?: string
 }
 
 export function SignInButton({

@@ -10,6 +10,7 @@ import type {
   JourneyStepFormState,
   JourneyStepType,
   JourneyTriggerType,
+  NotificationTriggerCondition,
   StepConfig,
   TriggerConfig,
   TriggerConfigApplicationReceived,
@@ -30,8 +31,8 @@ type JourneyAction =
   | { type: "SET_FORM_STATE"; state: JourneyFormState }
   | { type: "RESET_FORM" }
   // Step actions
-  | { type: "ADD_STEP"; stepType: JourneyStepType }
-  | { type: "ADD_STEP_AT"; stepType: JourneyStepType; index: number }
+  | { type: "ADD_STEP"; step: JourneyStepFormState }
+  | { type: "ADD_STEP_AT"; step: JourneyStepFormState; index: number }
   | { type: "UPDATE_STEP"; id: string; updates: Partial<JourneyStepFormState> }
   | { type: "UPDATE_STEP_CONFIG"; id: string; config: StepConfig }
   | { type: "DELETE_STEP"; id: string }
@@ -39,7 +40,7 @@ type JourneyAction =
   | { type: "TOGGLE_STEP_EXPANDED"; id: string }
   | { type: "TOGGLE_STEP_ENABLED"; id: string }
   // Notification actions
-  | { type: "ADD_NOTIFICATION"; stepId: string; channel: JourneyNotificationChannel }
+  | { type: "ADD_NOTIFICATION"; stepId: string; notification: JourneyNotificationFormState }
   | {
       type: "UPDATE_NOTIFICATION"
       stepId: string
@@ -49,7 +50,7 @@ type JourneyAction =
   | { type: "DELETE_NOTIFICATION"; stepId: string; notificationId: string }
   | { type: "TOGGLE_NOTIFICATION_ENABLED"; stepId: string; notificationId: string }
   // Trigger notification actions
-  | { type: "ADD_TRIGGER_NOTIFICATION"; channel: JourneyNotificationChannel }
+  | { type: "ADD_TRIGGER_NOTIFICATION"; notification: JourneyNotificationFormState }
   | {
       type: "UPDATE_TRIGGER_NOTIFICATION"
       notificationId: string
@@ -103,15 +104,15 @@ function journeyReducer(state: JourneyFormState, action: JourneyAction): Journey
 
     // Step actions
     case "ADD_STEP": {
-      const newStep = createNewStep(action.stepType, state.steps.length)
-      return { ...state, steps: [...state.steps, newStep] }
+      // Set correct order based on current array length
+      const stepWithOrder = { ...action.step, order: state.steps.length }
+      return { ...state, steps: [...state.steps, stepWithOrder] }
     }
 
     case "ADD_STEP_AT": {
-      const newStep = createNewStep(action.stepType, action.index)
       const newSteps = [
         ...state.steps.slice(0, action.index),
-        newStep,
+        action.step,
         ...state.steps.slice(action.index),
       ]
       return { ...state, steps: updateStepOrders(newSteps) }
@@ -170,7 +171,7 @@ function journeyReducer(state: JourneyFormState, action: JourneyAction): Journey
           if (step.id !== action.stepId) return step
           return {
             ...step,
-            notifications: [...step.notifications, createNewNotification(action.channel)],
+            notifications: [...step.notifications, action.notification],
           }
         }),
       }
@@ -219,10 +220,7 @@ function journeyReducer(state: JourneyFormState, action: JourneyAction): Journey
     case "ADD_TRIGGER_NOTIFICATION":
       return {
         ...state,
-        triggerNotifications: [
-          ...state.triggerNotifications,
-          createNewNotification(action.channel),
-        ],
+        triggerNotifications: [...state.triggerNotifications, action.notification],
       }
 
     case "UPDATE_TRIGGER_NOTIFICATION":
@@ -291,12 +289,16 @@ export function useJourneyBuilder(initialState: JourneyFormState = initialJourne
   }, [])
 
   // Step actions
-  const addStep = useCallback((stepType: JourneyStepType) => {
-    dispatch({ type: "ADD_STEP", stepType })
+  const addStep = useCallback((stepType: JourneyStepType): string => {
+    const step = createNewStep(stepType, 0) // order will be set by reducer
+    dispatch({ type: "ADD_STEP", step })
+    return step.id
   }, [])
 
-  const addStepAt = useCallback((stepType: JourneyStepType, index: number) => {
-    dispatch({ type: "ADD_STEP_AT", stepType, index })
+  const addStepAt = useCallback((stepType: JourneyStepType, index: number): string => {
+    const step = createNewStep(stepType, index)
+    dispatch({ type: "ADD_STEP_AT", step, index })
+    return step.id
   }, [])
 
   const updateStep = useCallback((id: string, updates: Partial<JourneyStepFormState>) => {
@@ -325,8 +327,14 @@ export function useJourneyBuilder(initialState: JourneyFormState = initialJourne
 
   // Notification actions
   const addNotification = useCallback(
-    (stepId: string, channel: JourneyNotificationChannel = "EMAIL") => {
-      dispatch({ type: "ADD_NOTIFICATION", stepId, channel })
+    (
+      stepId: string,
+      channel: JourneyNotificationChannel = "EMAIL",
+      triggerOn?: NotificationTriggerCondition
+    ): string => {
+      const notification = createNewNotification(channel, triggerOn)
+      dispatch({ type: "ADD_NOTIFICATION", stepId, notification })
+      return notification.id
     },
     []
   )
@@ -347,9 +355,17 @@ export function useJourneyBuilder(initialState: JourneyFormState = initialJourne
   }, [])
 
   // Trigger notification actions
-  const addTriggerNotification = useCallback((channel: JourneyNotificationChannel = "EMAIL") => {
-    dispatch({ type: "ADD_TRIGGER_NOTIFICATION", channel })
-  }, [])
+  const addTriggerNotification = useCallback(
+    (
+      channel: JourneyNotificationChannel = "EMAIL",
+      triggerOn?: NotificationTriggerCondition
+    ): string => {
+      const notification = createNewNotification(channel, triggerOn)
+      dispatch({ type: "ADD_TRIGGER_NOTIFICATION", notification })
+      return notification.id
+    },
+    []
+  )
 
   const updateTriggerNotification = useCallback(
     (notificationId: string, updates: Partial<JourneyNotificationFormState>) => {

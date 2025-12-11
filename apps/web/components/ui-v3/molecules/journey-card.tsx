@@ -24,10 +24,10 @@ export interface JourneySummary {
 }
 
 interface JourneyCardProps {
-  journey: JourneySummary
-  onEdit: () => void
-  onDelete: () => void
-  canManage: boolean
+  readonly journey: JourneySummary
+  readonly onEdit: () => void
+  readonly onDelete: () => void
+  readonly canManage: boolean
 }
 
 const statusVariantMap: Record<JourneyStatus, "success" | "warning" | "error" | "neutral"> = {
@@ -56,17 +56,11 @@ export function JourneyCard({ journey, onEdit, onDelete, canManage }: JourneyCar
       shadow="sm"
       className="group cursor-pointer transition-all hover:shadow-md"
     >
-      <div
+      <Button
+        type="button"
+        variant="ghost"
         onClick={onEdit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault()
-            onEdit()
-          }
-        }}
-        role="button"
-        tabIndex={0}
-        className="space-y-4"
+        className="h-auto w-full flex-col items-stretch space-y-4 p-0 text-left"
       >
         {/* Header with Status */}
         <div className="flex items-start justify-between">
@@ -139,14 +133,14 @@ export function JourneyCard({ journey, onEdit, onDelete, canManage }: JourneyCar
             </span>
           )}
         </div>
-      </div>
+      </Button>
     </CardContainer>
   )
 }
 
 // Add New Journey Card (Dashed)
 interface AddJourneyCardProps {
-  onClick: () => void
+  readonly onClick: () => void
 }
 
 export function AddJourneyCard({ onClick }: AddJourneyCardProps) {

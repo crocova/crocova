@@ -15,7 +15,7 @@ import { OrganizationSwitcher } from "./organization-switcher"
 import { SidebarUserSection } from "./sidebar-user-section"
 
 interface SidebarProps {
-  className?: string
+  readonly className?: string
 }
 
 export function Sidebar({ className }: SidebarProps) {

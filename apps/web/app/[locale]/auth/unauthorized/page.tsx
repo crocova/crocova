@@ -3,7 +3,7 @@ import { UnauthorizedPage } from "@/components/ui-v3/templates/unauthorized-page
 type Locale = "en" | "es" | "pt-BR"
 
 interface PageProps {
-  params: { locale: Locale }
+  readonly params: { locale: Locale }
 }
 
 export default async function Unauthorized({ params }: PageProps) {

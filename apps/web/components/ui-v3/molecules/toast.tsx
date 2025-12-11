@@ -10,11 +10,11 @@ import { CloseButton } from "../atoms/close-button"
 import { CheckIcon, CloseIcon, InfoIcon, WarningIcon } from "../atoms/icons"
 
 interface ToastProps {
-  id: string
-  type: NotificationType
-  message: string
-  duration: number
-  onDismiss: (id: string) => void
+  readonly id: string
+  readonly type: NotificationType
+  readonly message: string
+  readonly duration: number
+  readonly onDismiss: (id: string) => void
 }
 
 const iconMap = {

@@ -9,9 +9,9 @@ export interface Solution {
 }
 
 interface SolutionsSectionProps {
-  title: string
-  subtitle?: string
-  solutions: Solution[]
+  readonly title: string
+  readonly subtitle?: string
+  readonly solutions: Solution[]
 }
 
 export function SolutionsSection({ title, subtitle, solutions }: SolutionsSectionProps) {

@@ -6,10 +6,10 @@ type MemberStatusVariant = "ACTIVE" | "SUSPENDED"
 type GenericVariant = "success" | "warning" | "error" | "info" | "neutral"
 
 export interface BadgeProps {
-  children: React.ReactNode
-  variant?: RoleVariant | InvitationStatusVariant | MemberStatusVariant | GenericVariant
-  size?: "sm" | "md"
-  className?: string
+  readonly children: React.ReactNode
+  readonly variant?: RoleVariant | InvitationStatusVariant | MemberStatusVariant | GenericVariant
+  readonly size?: "sm" | "md"
+  readonly className?: string
 }
 
 const variantStyles: Record<string, string> = {

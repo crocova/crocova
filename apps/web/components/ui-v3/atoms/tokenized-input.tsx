@@ -62,14 +62,14 @@ function serializeTokens(tokens: Token[]): string {
 }
 
 export interface TokenizedInputProps {
-  value: string
-  onChange: (value: string) => void
-  placeholder?: string
-  error?: boolean
-  disabled?: boolean
-  className?: string
-  onFocus?: () => void
-  onBlur?: () => void
+  readonly value: string
+  readonly onChange: (value: string) => void
+  readonly placeholder?: string
+  readonly error?: boolean
+  readonly disabled?: boolean
+  readonly className?: string
+  readonly onFocus?: () => void
+  readonly onBlur?: () => void
 }
 
 export function TokenizedInput({

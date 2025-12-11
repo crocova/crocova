@@ -12,8 +12,8 @@ import { Image } from "../atoms/image"
 import { CreateOrganizationModal } from "./create-organization-modal"
 
 interface OrganizationSwitcherProps {
-  collapsed?: boolean
-  className?: string
+  readonly collapsed?: boolean
+  readonly className?: string
 }
 
 export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitcherProps) {

@@ -1,10 +1,10 @@
 import { Heading } from "../atoms/heading"
 
 interface IconCardProps {
-  icon: React.ReactNode
-  title: string
-  description: string
-  theme?: "problem" | "solution"
+  readonly icon: React.ReactNode
+  readonly title: string
+  readonly description: string
+  readonly theme?: "problem" | "solution"
 }
 
 export function IconCard({ icon, title, description, theme = "solution" }: IconCardProps) {

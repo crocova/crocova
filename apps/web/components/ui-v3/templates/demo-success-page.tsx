@@ -17,12 +17,12 @@ interface NextStep {
 }
 
 interface DemoSuccessPageProps {
-  title?: string
-  subtitle?: string
-  message?: string
-  nextSteps?: NextStep[]
-  showNextSteps?: boolean
-  homeUrl?: string
+  readonly title?: string
+  readonly subtitle?: string
+  readonly message?: string
+  readonly nextSteps?: NextStep[]
+  readonly showNextSteps?: boolean
+  readonly homeUrl?: string
 }
 
 export function DemoSuccessPage({

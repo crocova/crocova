@@ -27,6 +27,7 @@
     "actions": "Acciones",
     "viewMode": "Modo de vista",
     "close": "Cerrar",
+    "done": "Listo",
     "unknown": "Desconocido",
     "add": "Agregar",
     "remote": "Remoto",
@@ -40,7 +41,10 @@
     "email": "Correo electrónico",
     "slack": "Slack",
     "linear": "Linear",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "incomplete": "Incompleto",
+    "duplicate": "Duplicado",
+    "help": "Ayuda"
   },
   "combobox": {
     "clearSelection": "Borrar selección",
@@ -614,6 +618,37 @@
           "description": "Plantillas flexibles para cualquier rol"
         }
       }
+    },
+    "help": {
+      "slides": {
+        "welcome": {
+          "title": "Crea Tu Oferta de Empleo",
+          "description": "Crea ofertas de empleo profesionales en minutos. Completa los detalles, personaliza tu formulario de solicitud y publica cuando estés listo."
+        },
+        "preview": {
+          "title": "Ve Lo Que Ven Los Candidatos",
+          "description": "Mira cómo cobra vida tu oferta mientras editas. Alterna entre los diseños Clásico y Moderno para encontrar tu estilo perfecto."
+        },
+        "applicationForm": {
+          "title": "Personaliza Tus Preguntas",
+          "description": "Construye tu formulario de solicitud perfecto. Añade preguntas personalizadas, reordena campos con arrastrar y soltar, y marca lo requerido."
+        },
+        "fastReview": {
+          "title": "Acelera Tu Selección",
+          "description": "Habilita AI Fast Review para evaluar candidatos automáticamente. El teléfono de contacto se vuelve requerido para llamadas con IA."
+        },
+        "publish": {
+          "title": "¡Publica!",
+          "description": "Cuando estés listo, publica tu oferta de empleo. Comparte el enlace y comienza a recibir solicitudes inmediatamente.",
+          "published": "¡Publicado!"
+        }
+      },
+      "navigation": {
+        "skip": "Omitir",
+        "back": "Atrás",
+        "next": "Siguiente",
+        "getStarted": "Comenzar"
+      }
     }
   },
   "emailTemplates": {
@@ -829,6 +864,37 @@
           "description": "Emails de rechazo respetuosos"
         }
       }
+    },
+    "help": {
+      "slides": {
+        "welcome": {
+          "title": "Crear Plantillas de Email",
+          "description": "Crea plantillas de email profesionales para tus flujos de contratación. Usa variables dinámicas, formato enriquecido y previsualiza tus emails antes de enviar."
+        },
+        "variables": {
+          "title": "Contenido Dinámico Fácil",
+          "description": "Inserta variables dinámicas arrastrando desde la paleta o escribiendo {{. Las variables personalizan automáticamente cada email con los datos del candidato y el puesto."
+        },
+        "richEditor": {
+          "title": "Formato de Email Elegante",
+          "description": "Formatea tus emails con un potente editor de texto enriquecido. Agrega negritas, colores, listas, enlaces y más para crear comunicaciones atractivas."
+        },
+        "preview": {
+          "title": "Ve Lo Que Ven Los Destinatarios",
+          "description": "Previsualiza tus emails en una vista estilo Gmail realista. Arrastra el divisor para redimensionar paneles y ver exactamente lo que recibirán los destinatarios."
+        },
+        "publish": {
+          "title": "Listo para Enviar",
+          "description": "Publica tu plantilla para usarla en journeys de contratación. Rastrea cuántos emails se han enviado y actualiza las plantillas en cualquier momento.",
+          "published": "Publicado"
+        }
+      },
+      "navigation": {
+        "skip": "Omitir",
+        "back": "Atrás",
+        "next": "Siguiente",
+        "getStarted": "Comenzar"
+      }
     }
   },
   "members": {
@@ -1002,6 +1068,7 @@
     "subtitle": "Automatiza tu flujo de trabajo de contratación con secuencias inteligentes",
     "createNew": "Crear Nuevo Proceso",
     "create": "Crear Proceso",
+    "edit": "Editar Proceso",
     "updated": "Actualizado",
     "step": "paso",
     "steps": "pasos",
@@ -1021,9 +1088,16 @@
       "emptyHint": "Agrega acciones para ejecutar al completar el paso",
       "triggerWhen": "Ejecutar cuando",
       "configured": "{count} acción configurada",
-      "configuredPlural": "{count} acciones configuradas"
+      "configuredPlural": "{count} acciones configuradas",
+      "onSuccess": "Al Completar",
+      "onFailure": "Al Fallar",
+      "addSuccessAction": "Notificar cuando este paso se complete exitosamente",
+      "addFailureAction": "Notificar cuando este paso falle o el candidato no pase",
+      "noActions": "0 acciones"
     },
     "notifications": {
+      "title": "Notificaciones",
+      "notification": "notificación",
       "success": "Éxito",
       "failure": "Falla"
     },
@@ -1063,6 +1137,7 @@
       "setupTrigger": "Configurar Disparador",
       "addFirstStep": "Agregar Primer Paso",
       "addNextStep": "Agregar Siguiente Paso",
+      "addStep": "Agregar Paso",
       "stepName": "Nombre del paso",
       "expand": "Expandir",
       "collapse": "Contraer",
@@ -1073,7 +1148,12 @@
       "addFirstStepDesc": "Agrega tu primer paso para construir el flujo de selección de candidatos",
       "howJourneysWork": "Cómo funcionan los procesos",
       "namePlaceholder": "Nombre del proceso...",
-      "newJourney": "Nuevo Proceso"
+      "newJourney": "Nuevo Proceso",
+      "selectStageToEdit": "Selecciona una etapa para editar",
+      "clickStageAbove": "Haz clic en una etapa del pipeline arriba para configurarla",
+      "stepNotFound": "Paso no encontrado",
+      "configuration": "Configuración",
+      "actions": "Acciones"
     },
     "help": {
       "title": "Cómo Funcionan los Procesos",
@@ -1092,7 +1172,36 @@
       "hiringManagerScreenDesc": "Programar una entrevista en vivo con el equipo de contratación",
       "endJourney": "Finalizar Proceso",
       "endJourneyDesc": "Marca la finalización del proceso de selección",
-      "gotIt": "Entendido"
+      "gotIt": "Entendido",
+      "slides": {
+        "welcome": {
+          "title": "Automatiza tu Contratación",
+          "description": "Los procesos automatizan la selección de candidatos. Configura una vez, deja que la IA se encargue del resto."
+        },
+        "trigger": {
+          "title": "Todo Comienza Aquí",
+          "description": "Cuando un candidato aplica a tus ofertas de empleo seleccionadas, el proceso comienza automáticamente."
+        },
+        "steps": {
+          "title": "Construye tu Pipeline",
+          "description": "Agrega pasos de selección como análisis de CV, entrevistas telefónicas IA o entrevistas en video. Arrastra para reordenar."
+        },
+        "notifications": {
+          "title": "Mantén a Todos Informados",
+          "description": "Configura notificaciones en cada paso. Alerta a candidatos, managers o tu equipo en caso de éxito o fallo."
+        },
+        "activate": {
+          "title": "Lanza tu Proceso",
+          "description": "Cuando esté listo, activa tu proceso. Los candidatos fluirán automáticamente por tu pipeline.",
+          "activated": "¡Activado!"
+        }
+      },
+      "navigation": {
+        "skip": "Omitir",
+        "back": "Atrás",
+        "next": "Siguiente",
+        "getStarted": "Comenzar"
+      }
     },
     "copilot": {
       "title": "Copilot de Procesos",
@@ -1108,7 +1217,8 @@
       "typeDesc": "Se activa cuando se envía una nueva solicitud de empleo",
       "selectJobPostings": "Seleccionar Ofertas de Trabajo",
       "selectJobPostingsPlaceholder": "Seleccionar ofertas...",
-      "noJobPostings": "No se encontraron ofertas. Crea una oferta primero.",
+      "noJobPostings": "No se encontraron ofertas",
+      "createJobPostingFirst": "Crea una oferta de trabajo primero para usarla como disparador",
       "selectAtLeastOne": "Selecciona al menos una oferta para activar este proceso",
       "applicationReceived": "Solicitud Recibida",
       "greenhouseComingSoon": "Solicitud Recibida de Greenhouse (Próximamente)",
@@ -1118,7 +1228,19 @@
       "collapse": "Contraer",
       "jobPostingsSelected": "{count} oferta seleccionada",
       "jobPostingsSelectedPlural": "{count} ofertas seleccionadas",
-      "noJobPostingsSelected": "Ninguna oferta seleccionada"
+      "noJobPostingsSelected": "Ninguna oferta seleccionada",
+      "jobsSelected": "trabajos seleccionados",
+      "searchJobPostings": "Buscar ofertas de trabajo...",
+      "selectAllPublished": "Seleccionar Todas las Publicadas",
+      "clearSelection": "Limpiar Selección",
+      "selectedCount": "{count} de {total} seleccionadas",
+      "noSearchResults": "No se encontraron resultados",
+      "adjustSearch": "Intenta ajustar tu búsqueda",
+      "publishedGroup": "Publicadas",
+      "draftGroup": "Borradores",
+      "closedGroup": "Cerradas",
+      "noDepartment": "Sin departamento",
+      "setupNeeded": "Configuración requerida"
     },
     "stepTypes": {
       "selectTitle": "Agregar Paso",
@@ -1150,13 +1272,23 @@
       "pt": "Portugués"
     },
     "editor": {
+      "subtitle": "Construye tu flujo de selección de candidatos",
       "cancel": "Cancelar",
-      "pauseJourney": "Pausar Proceso"
+      "pauseJourney": "Pausar Proceso",
+      "saveAsDraft": "Guardar como Borrador",
+      "saveChanges": "Guardar Cambios",
+      "addStepToActivate": "Agrega al menos un paso para activar",
+      "activating": "Activando...",
+      "activate": "Activar"
     },
     "validation": {
       "nameRequired": "El nombre del proceso es requerido",
       "fixErrors": "Por favor corrige los errores de validación",
-      "addAtLeastOneStep": "Agrega al menos un paso para activar el proceso"
+      "addAtLeastOneStep": "Agrega al menos un paso para activar el proceso",
+      "noEndStep": "Agrega un paso Final para completar el proceso",
+      "incompleteNotifications": "Completa todas las configuraciones de notificación antes de activar",
+      "duplicateNotifications": "Elimina las notificaciones duplicadas antes de activar",
+      "cannotActivate": "No se puede activar el proceso. Por favor verifica todas las configuraciones."
     },
     "toasts": {
       "savedAsDraft": "Proceso guardado como borrador",

@@ -4,10 +4,10 @@ import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "default" | "outline" | "ghost"
-  size?: "sm" | "default" | "lg"
-  isLoading?: boolean
-  loadingText?: string
+  readonly variant?: "default" | "outline" | "ghost"
+  readonly size?: "sm" | "default" | "lg"
+  readonly isLoading?: boolean
+  readonly loadingText?: string
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

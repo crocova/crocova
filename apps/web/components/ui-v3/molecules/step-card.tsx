@@ -1,10 +1,10 @@
 import { Heading } from "../atoms/heading"
 
 interface StepCardProps {
-  stepNumber: number
-  title: string
-  description: string
-  className?: string
+  readonly stepNumber: number
+  readonly title: string
+  readonly description: string
+  readonly className?: string
 }
 
 export function StepCard({ stepNumber, title, description, className = "" }: StepCardProps) {

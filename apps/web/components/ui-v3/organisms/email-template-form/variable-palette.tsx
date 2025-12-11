@@ -11,11 +11,11 @@ import type { EmailVariable, TemplatePreviewData } from "@/types/email-template"
 import { EMAIL_VARIABLES, getVariablesByCategory, VariableCategory } from "@/types/email-template"
 
 interface VariablePaletteProps {
-  onInsert: (variable: EmailVariable) => void
-  className?: string
-  previewValues: TemplatePreviewData
-  onPreviewValueChange: (key: keyof TemplatePreviewData, value: string) => void
-  highlightedVariableKey?: string | null
+  readonly onInsert: (variable: EmailVariable) => void
+  readonly className?: string
+  readonly previewValues: TemplatePreviewData
+  readonly onPreviewValueChange: (key: keyof TemplatePreviewData, value: string) => void
+  readonly highlightedVariableKey?: string | null
 }
 
 // Inline component for each variable row

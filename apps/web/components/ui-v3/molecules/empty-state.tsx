@@ -4,14 +4,14 @@ import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
 
 export interface EmptyStateProps {
-  icon: React.ReactNode
-  title: string
-  description?: string
-  action?: {
+  readonly icon: React.ReactNode
+  readonly title: string
+  readonly description?: string
+  readonly action?: {
     label: string
     onClick: () => void
   }
-  className?: string
+  readonly className?: string
 }
 
 export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {

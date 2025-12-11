@@ -15,9 +15,9 @@ import { Textarea } from "../atoms/textarea"
 import { Modal, ModalBody, ModalFooter } from "./modal"
 
 interface CreateDepartmentModalProps {
-  isOpen: boolean
-  onClose: () => void
-  onCreated: (department: DepartmentDto) => void
+  readonly isOpen: boolean
+  readonly onClose: () => void
+  readonly onCreated: (department: DepartmentDto) => void
 }
 
 interface FormErrors {

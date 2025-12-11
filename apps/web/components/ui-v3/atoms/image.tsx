@@ -3,15 +3,15 @@ import NextImage from "next/image"
 import { cn } from "@/lib/utils"
 
 interface ImageProps {
-  src: string
-  alt: string
-  width?: number
-  height?: number
-  fill?: boolean
-  className?: string
-  sizes?: string
-  priority?: boolean
-  quality?: number
+  readonly src: string
+  readonly alt: string
+  readonly width?: number
+  readonly height?: number
+  readonly fill?: boolean
+  readonly className?: string
+  readonly sizes?: string
+  readonly priority?: boolean
+  readonly quality?: number
 }
 
 export function Image({

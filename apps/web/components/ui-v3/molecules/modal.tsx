@@ -11,15 +11,15 @@ import { Heading } from "../atoms/heading"
 import { CardContainer } from "./card-container"
 
 export interface ModalProps {
-  isOpen: boolean
-  onClose: () => void
-  title?: string
-  size?: "sm" | "md" | "lg" | "xl"
-  children: React.ReactNode
-  className?: string
-  showCloseButton?: boolean
-  closeOnOverlayClick?: boolean
-  closeOnEscape?: boolean
+  readonly isOpen: boolean
+  readonly onClose: () => void
+  readonly title?: string
+  readonly size?: "sm" | "md" | "lg" | "xl"
+  readonly children: React.ReactNode
+  readonly className?: string
+  readonly showCloseButton?: boolean
+  readonly closeOnOverlayClick?: boolean
+  readonly closeOnEscape?: boolean
 }
 
 const sizeMap = {

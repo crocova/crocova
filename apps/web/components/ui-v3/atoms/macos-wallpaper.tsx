@@ -1,8 +1,8 @@
 "use client"
 
 interface MacOSWallpaperProps {
-  className?: string
-  gradientId?: string // Allow custom gradient IDs to avoid conflicts
+  readonly className?: string
+  readonly gradientId?: string // Allow custom gradient IDs to avoid conflicts
 }
 
 export function MacOSWallpaper({ className, gradientId = "sky-wallpaper" }: MacOSWallpaperProps) {

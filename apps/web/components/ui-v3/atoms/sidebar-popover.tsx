@@ -15,11 +15,11 @@ interface PopoverNavItem {
 }
 
 interface SidebarPopoverProps {
-  trigger: React.ReactNode
-  title: string
-  href?: string
-  items: PopoverNavItem[]
-  className?: string
+  readonly trigger: React.ReactNode
+  readonly title: string
+  readonly href?: string
+  readonly items: PopoverNavItem[]
+  readonly className?: string
 }
 
 export function SidebarPopover({ trigger, title, href, items, className }: SidebarPopoverProps) {

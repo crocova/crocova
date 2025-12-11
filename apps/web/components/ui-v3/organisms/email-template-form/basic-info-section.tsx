@@ -1,27 +1,32 @@
 "use client"
 
+import { useState } from "react"
+
+import { Button } from "@/components/ui-v3/atoms/button"
 import { Dropdown } from "@/components/ui-v3/atoms/dropdown"
 import { Heading } from "@/components/ui-v3/atoms/heading"
+import { HelpCircleIcon } from "@/components/ui-v3/atoms/icons"
 import { TokenizedInput } from "@/components/ui-v3/atoms/tokenized-input"
 import { FormField } from "@/components/ui-v3/molecules/form-field"
+import { EmailTemplateHelpModal } from "@/components/ui-v3/organisms/email-template-help/email-template-help-modal"
 import { useTranslations } from "@/lib/i18n"
 import { TemplateCategory } from "@/types/email-template"
 
 interface BasicInfoSectionProps {
-  name: string
-  subject: string
-  category: TemplateCategory
-  onNameChange: (name: string) => void
-  onSubjectChange: (subject: string) => void
-  onCategoryChange: (category: TemplateCategory) => void
-  errors?: {
+  readonly name: string
+  readonly subject: string
+  readonly category: TemplateCategory
+  readonly onNameChange: (name: string) => void
+  readonly onSubjectChange: (subject: string) => void
+  readonly onCategoryChange: (category: TemplateCategory) => void
+  readonly errors?: {
     name?: string
     subject?: string
     category?: string
   }
   // Focus handlers for tracking active field
-  onNameFocus?: () => void
-  onSubjectFocus?: () => void
+  readonly onNameFocus?: () => void
+  readonly onSubjectFocus?: () => void
 }
 
 export function BasicInfoSection({
@@ -36,6 +41,7 @@ export function BasicInfoSection({
   onSubjectFocus,
 }: BasicInfoSectionProps) {
   const t = useTranslations()
+  const [showHelpModal, setShowHelpModal] = useState(false)
 
   const categoryOptions = [
     { value: TemplateCategory.WELCOME, label: t("emailTemplates.categories.welcome") },
@@ -55,11 +61,23 @@ export function BasicInfoSection({
 
   return (
     <div className="space-y-5 px-6 py-6">
-      <div>
-        <Heading level={2} size="md" className="text-gray-900">
-          {t("emailTemplates.form.basicInfo")}
-        </Heading>
-        <p className="mt-1 text-sm text-gray-500">{t("emailTemplates.form.basicInfoSubtitle")}</p>
+      <div className="flex items-start justify-between">
+        <div>
+          <Heading level={2} size="md" className="text-gray-900">
+            {t("emailTemplates.form.basicInfo")}
+          </Heading>
+          <p className="mt-1 text-sm text-gray-500">{t("emailTemplates.form.basicInfoSubtitle")}</p>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => setShowHelpModal(true)}
+          className="gap-1.5 text-gray-400 hover:text-gray-600"
+        >
+          <HelpCircleIcon size="sm" />
+          <span>{t("common.help")}</span>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -113,6 +131,9 @@ export function BasicInfoSection({
           />
         </FormField>
       </div>
+
+      {/* Help Modal */}
+      <EmailTemplateHelpModal isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} />
     </div>
   )
 }

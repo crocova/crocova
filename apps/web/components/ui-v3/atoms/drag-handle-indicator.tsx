@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils"
 
 interface DragHandleIndicatorProps {
-  isInSnapZone: boolean
-  position: "top" | "bottom"
+  readonly isInSnapZone: boolean
+  readonly position: "top" | "bottom"
 }
 
 /**

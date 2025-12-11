@@ -20,7 +20,7 @@ interface Message {
 }
 
 interface CopilotPanelProps {
-  builder: JourneyBuilderReturn
+  readonly builder: JourneyBuilderReturn
 }
 
 export function CopilotPanel({ builder: _builder }: CopilotPanelProps) {

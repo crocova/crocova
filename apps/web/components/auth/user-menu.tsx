@@ -6,7 +6,7 @@ import { Avatar } from "@/components/ui-v3/atoms/avatar"
 import { useAuth } from "@/contexts/auth"
 
 interface UserMenuProps {
-  user: {
+  readonly user: {
     name?: string | null
     email: string
     image?: string | null

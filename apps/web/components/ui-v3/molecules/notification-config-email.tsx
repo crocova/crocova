@@ -17,8 +17,8 @@ import { Input } from "../atoms/input"
 import { FormField } from "./form-field"
 
 interface NotificationConfigEmailProps {
-  config?: EmailNotificationConfig
-  onUpdate: (config: EmailNotificationConfig) => void
+  readonly config?: EmailNotificationConfig
+  readonly onUpdate: (config: EmailNotificationConfig) => void
 }
 
 export function NotificationConfigEmail({ config, onUpdate }: NotificationConfigEmailProps) {
@@ -154,19 +154,14 @@ export function NotificationConfigEmail({ config, onUpdate }: NotificationConfig
         <Dropdown
           options={templateOptions}
           value={config?.templateId || ""}
-          onChange={(value) => handleUpdate({ templateId: value })}
+          onChange={(value) => {
+            const template = templates.find((t) => t.id === value)
+            handleUpdate({ templateId: value, templateName: template?.name })
+          }}
           placeholder={t("journeys.email.templatePlaceholder")}
           size="md"
           fullWidth
           disabled={isLoadingTemplates}
-        />
-      </FormField>
-
-      <FormField label={`${t("journeys.email.subject")} (${t("common.optional")})`}>
-        <Input
-          value={config?.subject || ""}
-          onChange={(e) => handleUpdate({ subject: e.target.value })}
-          placeholder={t("journeys.email.subjectPlaceholder")}
         />
       </FormField>
 

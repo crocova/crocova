@@ -9,13 +9,13 @@ import { Logo } from "../atoms/logo"
 import { CardContainer } from "../molecules/card-container"
 
 interface AcceptInvitationPageProps {
-  invitation: {
+  readonly invitation: {
     inviterName: string
     role: string
     message?: string | null
     expiresAt: Date
   }
-  translations: {
+  readonly translations: {
     title: string
     fromLabel: string
     roleLabel: string
@@ -23,7 +23,7 @@ interface AcceptInvitationPageProps {
     expiresLabel: string
     acceptButton: string
   }
-  locale?: string
+  readonly locale?: string
 }
 
 export function AcceptInvitationPage({

@@ -7,9 +7,9 @@ import type { EmailTemplatePickerCategory } from "@/types/email-template-picker"
 import { Button } from "../atoms/button"
 
 interface EmailTemplateCategoryTabsProps {
-  categoryIds: readonly (EmailTemplatePickerCategory | "all")[]
-  activeCategory: EmailTemplatePickerCategory | "all"
-  onCategoryChange: (category: EmailTemplatePickerCategory | "all") => void
+  readonly categoryIds: readonly (EmailTemplatePickerCategory | "all")[]
+  readonly activeCategory: EmailTemplatePickerCategory | "all"
+  readonly onCategoryChange: (category: EmailTemplatePickerCategory | "all") => void
 }
 
 export function EmailTemplateCategoryTabs({

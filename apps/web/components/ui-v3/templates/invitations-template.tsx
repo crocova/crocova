@@ -22,41 +22,41 @@ import { PageHeader } from "../molecules/page-header"
 
 interface InvitationsTemplateProps {
   // Data
-  invitations: OrganizationInvitationWithDetailsDto[]
-  filteredInvitations: OrganizationInvitationWithDetailsDto[]
-  pendingCount: number
-  expiringCount: number
+  readonly invitations: OrganizationInvitationWithDetailsDto[]
+  readonly filteredInvitations: OrganizationInvitationWithDetailsDto[]
+  readonly pendingCount: number
+  readonly expiringCount: number
 
   // State
-  isLoading: boolean
-  statusFilter: string
-  canManageMembers: boolean
+  readonly isLoading: boolean
+  readonly statusFilter: string
+  readonly canManageMembers: boolean
 
   // Invite modal state
-  showInviteModal: boolean
-  inviteEmail: string
-  inviteRole: OrganizationRole
-  inviteMessage: string
-  isSending: boolean
-  error: string | null
+  readonly showInviteModal: boolean
+  readonly inviteEmail: string
+  readonly inviteRole: OrganizationRole
+  readonly inviteMessage: string
+  readonly isSending: boolean
+  readonly error: string | null
 
   // Revoke modal state
-  showRevokeModal: boolean
-  revokingInvitation: OrganizationInvitationWithDetailsDto | null
-  isRevoking: boolean
+  readonly showRevokeModal: boolean
+  readonly revokingInvitation: OrganizationInvitationWithDetailsDto | null
+  readonly isRevoking: boolean
 
   // Handlers
-  onStatusFilterChange: (value: string) => void
-  onOpenInviteModal: () => void
-  onCloseInviteModal: () => void
-  onInviteEmailChange: (value: string) => void
-  onInviteRoleChange: (value: OrganizationRole) => void
-  onInviteMessageChange: (value: string) => void
-  onSendInvitation: (e: React.FormEvent) => void
-  onResend: (invitationId: string) => void
-  onOpenRevokeModal: (invitation: OrganizationInvitationWithDetailsDto) => void
-  onCloseRevokeModal: () => void
-  onRevoke: () => void
+  readonly onStatusFilterChange: (value: string) => void
+  readonly onOpenInviteModal: () => void
+  readonly onCloseInviteModal: () => void
+  readonly onInviteEmailChange: (value: string) => void
+  readonly onInviteRoleChange: (value: OrganizationRole) => void
+  readonly onInviteMessageChange: (value: string) => void
+  readonly onSendInvitation: (e: React.FormEvent) => void
+  readonly onResend: (invitationId: string) => void
+  readonly onOpenRevokeModal: (invitation: OrganizationInvitationWithDetailsDto) => void
+  readonly onCloseRevokeModal: () => void
+  readonly onRevoke: () => void
 }
 
 export function InvitationsTemplate({

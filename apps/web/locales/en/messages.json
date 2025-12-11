@@ -27,6 +27,7 @@
     "actions": "Actions",
     "viewMode": "View mode",
     "close": "Close",
+    "done": "Done",
     "unknown": "Unknown",
     "add": "Add",
     "remote": "Remote",
@@ -40,7 +41,10 @@
     "email": "Email",
     "slack": "Slack",
     "linear": "Linear",
-    "continue": "Continue"
+    "continue": "Continue",
+    "incomplete": "Incomplete",
+    "duplicate": "Duplicate",
+    "help": "Help"
   },
   "combobox": {
     "clearSelection": "Clear selection",
@@ -614,6 +618,37 @@
           "description": "Flexible templates for any role"
         }
       }
+    },
+    "help": {
+      "slides": {
+        "welcome": {
+          "title": "Create Your Job Posting",
+          "description": "Create professional job postings in minutes. Fill in the details, customize your application form, and publish when ready."
+        },
+        "preview": {
+          "title": "See What Applicants See",
+          "description": "Watch your job posting come to life as you edit. Toggle between Classic and Modern layouts to find your perfect style."
+        },
+        "applicationForm": {
+          "title": "Customize Your Questions",
+          "description": "Build your perfect application form. Add custom questions, reorder fields with drag-and-drop, and mark what's required."
+        },
+        "fastReview": {
+          "title": "Accelerate Your Screening",
+          "description": "Enable AI Fast Review to automatically screen candidates. Phone contact becomes required for AI-powered phone screenings."
+        },
+        "publish": {
+          "title": "Go Live!",
+          "description": "When you're ready, publish your job posting. Share the link and start receiving applications immediately.",
+          "published": "Published!"
+        }
+      },
+      "navigation": {
+        "skip": "Skip",
+        "back": "Back",
+        "next": "Next",
+        "getStarted": "Get Started"
+      }
     }
   },
   "emailTemplates": {
@@ -829,6 +864,37 @@
           "description": "Respectful rejection emails"
         }
       }
+    },
+    "help": {
+      "slides": {
+        "welcome": {
+          "title": "Create Email Templates",
+          "description": "Create professional email templates for your hiring workflows. Use dynamic variables, rich formatting, and preview your emails before sending."
+        },
+        "variables": {
+          "title": "Dynamic Content Made Easy",
+          "description": "Insert dynamic variables by dragging from the palette or typing {{. Variables automatically personalize each email with applicant and job details."
+        },
+        "richEditor": {
+          "title": "Beautiful Email Formatting",
+          "description": "Format your emails with a powerful rich text editor. Add bold, colors, lists, links, and more to create engaging communications."
+        },
+        "preview": {
+          "title": "See What Recipients See",
+          "description": "Preview your emails in a realistic Gmail-style view. Drag the divider to resize panels and see exactly what recipients will receive."
+        },
+        "publish": {
+          "title": "Ready to Send",
+          "description": "Publish your template to use it in hiring journeys. Track how many emails have been sent and update templates anytime.",
+          "published": "Published"
+        }
+      },
+      "navigation": {
+        "skip": "Skip",
+        "back": "Back",
+        "next": "Next",
+        "getStarted": "Get Started"
+      }
     }
   },
   "members": {
@@ -1002,6 +1068,7 @@
     "subtitle": "Automate your hiring workflow with intelligent sequences",
     "createNew": "Create New Journey",
     "create": "Create Journey",
+    "edit": "Edit Journey",
     "updated": "Updated",
     "step": "step",
     "steps": "steps",
@@ -1029,9 +1096,16 @@
       "emptyHint": "Add actions to trigger on step completion",
       "triggerWhen": "Trigger when",
       "configured": "{count} action configured",
-      "configuredPlural": "{count} actions configured"
+      "configuredPlural": "{count} actions configured",
+      "onSuccess": "On Success",
+      "onFailure": "On Failure",
+      "addSuccessAction": "Notify when this step completes successfully",
+      "addFailureAction": "Notify when this step fails or candidate doesn't pass",
+      "noActions": "0 actions"
     },
     "notifications": {
+      "title": "Notifications",
+      "notification": "notification",
       "success": "Success",
       "failure": "Failure"
     },
@@ -1063,6 +1137,7 @@
       "setupTrigger": "Setup Trigger",
       "addFirstStep": "Add First Step",
       "addNextStep": "Add Next Step",
+      "addStep": "Add Step",
       "stepName": "Step name",
       "expand": "Expand",
       "collapse": "Collapse",
@@ -1073,7 +1148,12 @@
       "addFirstStepDesc": "Add your first step to build the candidate screening flow",
       "howJourneysWork": "How journeys work",
       "namePlaceholder": "Journey name...",
-      "newJourney": "New Journey"
+      "newJourney": "New Journey",
+      "selectStageToEdit": "Select a stage to edit",
+      "clickStageAbove": "Click on a stage in the pipeline above to configure it",
+      "stepNotFound": "Step not found",
+      "configuration": "Configuration",
+      "actions": "Actions"
     },
     "help": {
       "title": "How Journeys Work",
@@ -1092,7 +1172,36 @@
       "hiringManagerScreenDesc": "Schedule a live interview with the hiring team",
       "endJourney": "End Journey",
       "endJourneyDesc": "Marks the completion of the screening process",
-      "gotIt": "Got it"
+      "gotIt": "Got it",
+      "slides": {
+        "welcome": {
+          "title": "Automate Your Hiring",
+          "description": "Journeys automate your candidate screening. Set up once, let AI handle the rest."
+        },
+        "trigger": {
+          "title": "Everything Starts Here",
+          "description": "When a candidate applies to your selected job postings, the journey begins automatically."
+        },
+        "steps": {
+          "title": "Build Your Pipeline",
+          "description": "Add screening steps like CV analysis, AI phone screens, or video interviews. Drag to reorder anytime."
+        },
+        "notifications": {
+          "title": "Keep Everyone Informed",
+          "description": "Configure notifications at each step. Alert candidates, hiring managers, or your team on success or failure."
+        },
+        "activate": {
+          "title": "Launch Your Journey",
+          "description": "When ready, activate your journey. Candidates will automatically flow through your pipeline.",
+          "activated": "Activated!"
+        }
+      },
+      "navigation": {
+        "skip": "Skip",
+        "back": "Back",
+        "next": "Next",
+        "getStarted": "Get Started"
+      }
     },
     "copilot": {
       "title": "Journey Copilot",
@@ -1108,7 +1217,8 @@
       "typeDesc": "Triggers when a new job application is submitted",
       "selectJobPostings": "Select Job Postings",
       "selectJobPostingsPlaceholder": "Select job postings...",
-      "noJobPostings": "No job postings found. Create a job posting first.",
+      "noJobPostings": "No job postings found",
+      "createJobPostingFirst": "Create a job posting first to use it as a journey trigger",
       "selectAtLeastOne": "Select at least one job posting to trigger this journey",
       "applicationReceived": "Application Received",
       "greenhouseComingSoon": "Application Received from Greenhouse (Coming soon)",
@@ -1118,7 +1228,19 @@
       "collapse": "Collapse",
       "jobPostingsSelected": "{count} job posting selected",
       "jobPostingsSelectedPlural": "{count} job postings selected",
-      "noJobPostingsSelected": "No job postings selected"
+      "noJobPostingsSelected": "No job postings selected",
+      "jobsSelected": "jobs selected",
+      "searchJobPostings": "Search job postings...",
+      "selectAllPublished": "Select All Published",
+      "clearSelection": "Clear Selection",
+      "selectedCount": "{count} of {total} selected",
+      "noSearchResults": "No results found",
+      "adjustSearch": "Try adjusting your search term",
+      "publishedGroup": "Published",
+      "draftGroup": "Draft",
+      "closedGroup": "Closed",
+      "noDepartment": "No department",
+      "setupNeeded": "Setup needed"
     },
     "stepTypes": {
       "selectTitle": "Add Step",
@@ -1150,13 +1272,23 @@
       "pt": "Portuguese"
     },
     "editor": {
+      "subtitle": "Build your candidate screening flow",
       "cancel": "Cancel",
-      "pauseJourney": "Pause Journey"
+      "pauseJourney": "Pause Journey",
+      "saveAsDraft": "Save as Draft",
+      "saveChanges": "Save Changes",
+      "addStepToActivate": "Add at least one step to activate",
+      "activating": "Activating...",
+      "activate": "Activate"
     },
     "validation": {
       "nameRequired": "Journey name is required",
       "fixErrors": "Please fix the validation errors",
-      "addAtLeastOneStep": "Add at least one step to activate the journey"
+      "addAtLeastOneStep": "Add at least one step to activate the journey",
+      "noEndStep": "Add an End step to complete the journey",
+      "incompleteNotifications": "Complete all notification configurations before activating",
+      "duplicateNotifications": "Remove duplicate notifications before activating",
+      "cannotActivate": "Cannot activate journey. Please check all configurations."
     },
     "toasts": {
       "savedAsDraft": "Journey saved as draft",

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { CloseIcon } from "./icons"
 
 export interface CloseButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  size?: "sm" | "md" | "lg"
+  readonly size?: "sm" | "md" | "lg"
 }
 
 const sizeMap = {

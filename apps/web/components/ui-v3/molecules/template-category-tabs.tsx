@@ -7,9 +7,9 @@ import type { JobPostingTemplateCategory } from "@/types/job-posting-template"
 import { Button } from "../atoms/button"
 
 interface TemplateCategoryTabsProps {
-  categoryIds: readonly (JobPostingTemplateCategory | "all")[]
-  activeCategory: JobPostingTemplateCategory | "all"
-  onCategoryChange: (category: JobPostingTemplateCategory | "all") => void
+  readonly categoryIds: readonly (JobPostingTemplateCategory | "all")[]
+  readonly activeCategory: JobPostingTemplateCategory | "all"
+  readonly onCategoryChange: (category: JobPostingTemplateCategory | "all") => void
 }
 
 export function TemplateCategoryTabs({

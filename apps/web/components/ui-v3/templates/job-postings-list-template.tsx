@@ -24,35 +24,35 @@ export type { SortColumn, SortDirection, ViewMode }
 
 interface JobPostingsListTemplateProps {
   // Data
-  jobPostings: JobPostingSummaryDto[]
+  readonly jobPostings: JobPostingSummaryDto[]
 
   // State
-  isLoading: boolean
-  canManageJobPostings: boolean
+  readonly isLoading: boolean
+  readonly canManageJobPostings: boolean
 
   // Filters
-  searchQuery: string
-  statusFilter: JobPostingStatus | "ALL"
-  viewMode: ViewMode
+  readonly searchQuery: string
+  readonly statusFilter: JobPostingStatus | "ALL"
+  readonly viewMode: ViewMode
 
   // Sort
-  sortColumn: SortColumn | null
-  sortDirection: SortDirection
-  onSort: (column: SortColumn) => void
+  readonly sortColumn: SortColumn | null
+  readonly sortDirection: SortDirection
+  readonly onSort: (column: SortColumn) => void
 
   // Delete modal state
-  jobPostingToDelete: JobPostingSummaryDto | null
-  isDeleting: boolean
+  readonly jobPostingToDelete: JobPostingSummaryDto | null
+  readonly isDeleting: boolean
 
   // Handlers
-  onSearchChange: (query: string) => void
-  onStatusFilterChange: (status: JobPostingStatus | "ALL") => void
-  onViewModeChange: (mode: ViewMode) => void
-  onCreateJobPosting: () => void
-  onEditJobPosting: (jobPostingId: string) => void
-  onDeleteJobPosting: (jobPosting: JobPostingSummaryDto) => void
-  onConfirmDelete: () => void
-  onCancelDelete: () => void
+  readonly onSearchChange: (query: string) => void
+  readonly onStatusFilterChange: (status: JobPostingStatus | "ALL") => void
+  readonly onViewModeChange: (mode: ViewMode) => void
+  readonly onCreateJobPosting: () => void
+  readonly onEditJobPosting: (jobPostingId: string) => void
+  readonly onDeleteJobPosting: (jobPosting: JobPostingSummaryDto) => void
+  readonly onConfirmDelete: () => void
+  readonly onCancelDelete: () => void
 }
 
 export function JobPostingsListTemplate({

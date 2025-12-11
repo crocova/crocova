@@ -18,16 +18,16 @@ import { CreateDepartmentModal } from "./create-department-modal"
 const ADD_NEW_DEPARTMENT_VALUE = "__add_new_department__"
 
 interface DepartmentSelectorProps {
-  value?: string | null
-  onChange: (departmentId: string | null, departmentName?: string) => void
-  disabled?: boolean
-  error?: boolean
-  label?: string
-  showLabel?: boolean
-  placeholder?: string
-  className?: string
+  readonly value?: string | null
+  readonly onChange: (departmentId: string | null, departmentName?: string) => void
+  readonly disabled?: boolean
+  readonly error?: boolean
+  readonly label?: string
+  readonly showLabel?: boolean
+  readonly placeholder?: string
+  readonly className?: string
   /** Called after a new department is created */
-  onDepartmentCreated?: (department: DepartmentDto) => void
+  readonly onDepartmentCreated?: (department: DepartmentDto) => void
 }
 
 export function DepartmentSelector({

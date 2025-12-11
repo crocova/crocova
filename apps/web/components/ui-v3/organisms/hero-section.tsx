@@ -6,13 +6,13 @@ import { CardContainer } from "../molecules/card-container"
 import { DemoForm, DemoFormData } from "./demo-form"
 
 interface HeroSectionProps {
-  title: string | React.ReactNode
-  description: string
-  badges: string
-  formTitle: string
-  formSubtitle: string
-  onSubmit: (data: DemoFormData) => void | Promise<void>
-  isLoading?: boolean
+  readonly title: string | React.ReactNode
+  readonly description: string
+  readonly badges: string
+  readonly formTitle: string
+  readonly formSubtitle: string
+  readonly onSubmit: (data: DemoFormData) => void | Promise<void>
+  readonly isLoading?: boolean
 }
 
 export function HeroSection({

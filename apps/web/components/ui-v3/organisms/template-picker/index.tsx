@@ -16,9 +16,9 @@ import { TemplateCategoryTabs } from "../../molecules/template-category-tabs"
 import { TemplatePickerCard } from "../../molecules/template-picker-card"
 
 interface TemplatePickerProps {
-  onSelect: (template: JobPostingTemplate | null) => void
-  onSkipPreferenceChange?: (skip: boolean) => void
-  skipPreference?: boolean
+  readonly onSelect: (template: JobPostingTemplate | null) => void
+  readonly onSkipPreferenceChange?: (skip: boolean) => void
+  readonly skipPreference?: boolean
 }
 
 export function TemplatePicker({

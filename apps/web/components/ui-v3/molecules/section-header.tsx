@@ -1,9 +1,9 @@
 import { Heading } from "../atoms/heading"
 
 interface SectionHeaderProps {
-  title: string | React.ReactNode
-  subtitle?: string
-  alignment?: "center" | "left"
+  readonly title: string | React.ReactNode
+  readonly subtitle?: string
+  readonly alignment?: "center" | "left"
 }
 
 export function SectionHeader({ title, subtitle, alignment = "center" }: SectionHeaderProps) {

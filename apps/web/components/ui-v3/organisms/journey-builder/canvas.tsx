@@ -38,10 +38,10 @@ import { StepTypeSelector } from "./step-type-selector"
 import { TriggerBlock } from "./trigger-block"
 
 interface JourneyBuilderCanvasProps {
-  builder: JourneyBuilderReturn
-  errors: JourneyFormErrors
-  jobPostings: JobPostingSummaryDto[]
-  isLoadingJobPostings?: boolean
+  readonly builder: JourneyBuilderReturn
+  readonly errors: JourneyFormErrors
+  readonly jobPostings: JobPostingSummaryDto[]
+  readonly isLoadingJobPostings?: boolean
 }
 
 // Flow Connector Component
