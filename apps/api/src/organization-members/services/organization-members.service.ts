@@ -2,7 +2,6 @@ import { BadRequestException, Injectable, NotFoundException } from "@nestjs/comm
 import { OrganizationRole } from "@prisma/client"
 
 import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
-import { AddMemberDto } from "../dtos/add-member.dto"
 import { OrganizationMemberWithUserDto } from "../dtos/organization-member.dto"
 import { OrganizationMembersRepository } from "../repositories/organization-members.repository"
 
@@ -15,52 +14,6 @@ export class OrganizationMembersService {
 
   async findAll(organizationId: string): Promise<OrganizationMemberWithUserDto[]> {
     return this.organizationMembersRepository.findAll(organizationId)
-  }
-
-  async findOne(organizationId: string, userId: string): Promise<OrganizationMemberWithUserDto> {
-    const member = await this.organizationMembersRepository.findOne(organizationId, userId)
-
-    if (!member) {
-      throw new NotFoundException("Member not found")
-    }
-
-    return member
-  }
-
-  async addMember(
-    organizationId: string,
-    addedByUserId: string,
-    data: AddMemberDto
-  ): Promise<OrganizationMemberWithUserDto> {
-    // Check if user is already a member
-    const existing = await this.organizationMembersRepository.findOne(organizationId, data.userId)
-
-    if (existing) {
-      throw new BadRequestException("User is already a member of this organization")
-    }
-
-    // Check that user exists
-    const user = await this.organizationMembersRepository.findUserById(data.userId)
-
-    if (!user) {
-      throw new NotFoundException("User not found")
-    }
-
-    const member = await this.organizationMembersRepository.create({
-      organizationId,
-      userId: data.userId,
-      role: data.role || OrganizationRole.MEMBER,
-      invitedBy: addedByUserId,
-    })
-
-    await this.organizationEventsService.logMemberAdded(
-      organizationId,
-      addedByUserId,
-      data.userId,
-      data.role || OrganizationRole.MEMBER
-    )
-
-    return member
   }
 
   async updateRole(
@@ -138,23 +91,4 @@ export class OrganizationMembersService {
     return { success: true }
   }
 
-  async leaveOrganization(organizationId: string, userId: string): Promise<{ success: boolean }> {
-    const member = await this.organizationMembersRepository.findOne(organizationId, userId)
-
-    if (!member) {
-      throw new NotFoundException("You are not a member of this organization")
-    }
-
-    // Owner cannot leave
-    if (member.role === OrganizationRole.OWNER) {
-      throw new BadRequestException("Owner cannot leave. Transfer ownership first.")
-    }
-
-    await this.organizationMembersRepository.softDelete(member.id)
-
-    // Clear current_organization_id
-    await this.organizationMembersRepository.clearUserCurrentOrg(userId)
-
-    return { success: true }
-  }
 }
