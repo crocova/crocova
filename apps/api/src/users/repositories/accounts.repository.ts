@@ -43,33 +43,6 @@ export class AccountsRepository {
     }
   }
 
-  async findByProviderAndId(
-    provider: string,
-    providerAccountId: string
-  ): Promise<AccountDto | null> {
-    const account = await this.prisma.account.findUnique({
-      where: {
-        provider_providerAccountId: {
-          provider,
-          providerAccountId,
-        },
-      },
-    })
-
-    return account ? this.toDto(account) : null
-  }
-
-  async findByUserId(userId: string): Promise<AccountDto[]> {
-    const accounts = await this.prisma.account.findMany({
-      where: {
-        userId,
-        deletedAt: null,
-      },
-    })
-
-    return accounts.map((account) => this.toDto(account))
-  }
-
   async findByUserIdAndProvider(userId: string, provider: string): Promise<AccountDto[]> {
     const accounts = await this.prisma.account.findMany({
       where: {
@@ -92,31 +65,6 @@ export class AccountsRepository {
     })
 
     return accounts.map((account) => this.toDto(account))
-  }
-
-  async create(data: {
-    provider: string
-    providerAccountId: string
-    type: string
-    userId: string
-    accessToken?: string
-    refreshToken?: string
-    expiresAt?: number
-    tokenType?: string
-    scope?: string
-  }): Promise<AccountDto> {
-    // Encrypt tokens before storage
-    const encryptedData = {
-      ...data,
-      accessToken: this.encryptionService.encryptOptional(data.accessToken),
-      refreshToken: this.encryptionService.encryptOptional(data.refreshToken),
-    }
-
-    const account = await this.prisma.account.create({
-      data: encryptedData,
-    })
-
-    return this.toDto(account)
   }
 
   async updateTokens(
