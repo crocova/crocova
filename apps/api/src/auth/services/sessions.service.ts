@@ -42,12 +42,4 @@ export class SessionsService {
   async delete(sessionToken: string): Promise<void> {
     await this.sessionsRepository.delete(sessionToken)
   }
-
-  async deleteAllForUser(userId: string): Promise<void> {
-    await this.sessionsRepository.deleteAllForUser(userId)
-  }
-
-  async cleanupExpired(): Promise<number> {
-    return this.sessionsRepository.cleanupExpired()
-  }
 }

@@ -17,13 +17,6 @@ export class EncryptionService {
   }
 
   /**
-   * Check if encryption is available (key is configured)
-   */
-  isEnabled(): boolean {
-    return this.key !== null && this.key.length === 32
-  }
-
-  /**
    * Encrypt plaintext using AES-256-GCM
    * Returns base64 encoded string: IV (16 bytes) + ciphertext + authTag (16 bytes)
    */
