@@ -1,7 +1,6 @@
 import { forwardRef, Module } from "@nestjs/common"
 
 import { OrganizationsModule } from "../organizations/organizations.module"
-import { JourneyExecutionsController } from "./controllers/journey-executions.controller"
 import { JourneysController } from "./controllers/journeys.controller"
 // Execution engine
 import { ExecutionModule } from "./execution/execution.module"
@@ -14,7 +13,7 @@ import { JourneysService } from "./services/journeys.service"
 
 @Module({
   imports: [forwardRef(() => OrganizationsModule), ExecutionModule],
-  controllers: [JourneysController, JourneyExecutionsController],
+  controllers: [JourneysController],
   providers: [
     JourneysService,
     JourneysRepository,

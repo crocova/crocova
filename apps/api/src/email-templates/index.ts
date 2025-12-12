@@ -1,5 +1,0 @@
-export * from "./controllers"
-export * from "./dtos"
-export * from "./email-templates.module"
-export * from "./repositories"
-export * from "./services"

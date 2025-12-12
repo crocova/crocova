@@ -19,15 +19,6 @@ export function generateFirstIndex(): string {
 }
 
 /**
- * Generate an index for the last position
- * @param lastIndex - The current last index, or null if list is empty
- * @returns New index that sorts after lastIndex
- */
-export function generateLastIndex(lastIndex: string | null): string {
-  return generateKeyBetween(lastIndex, null)
-}
-
-/**
  * Generate an index between two existing indices
  * @param before - Index to sort after, or null for first position
  * @param after - Index to sort before, or null for last position
@@ -35,24 +26,6 @@ export function generateLastIndex(lastIndex: string | null): string {
  */
 export function generateIndexBetween(before: string | null, after: string | null): string {
   return generateKeyBetween(before, after)
-}
-
-/**
- * Generate an index after a given index (append)
- * @param index - The index to sort after
- * @returns New index that sorts after the given index
- */
-export function generateIndexAfter(index: string): string {
-  return generateKeyBetween(index, null)
-}
-
-/**
- * Generate an index before a given index (prepend)
- * @param index - The index to sort before
- * @returns New index that sorts before the given index
- */
-export function generateIndexBefore(index: string): string {
-  return generateKeyBetween(null, index)
 }
 
 /**

@@ -24,11 +24,9 @@ import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
 import { OrganizationsService } from "../../organizations/services/organizations.service"
 import { UserDto } from "../../users/dtos/user.dto"
-import { AddLocationDto } from "../dtos/add-location.dto"
 import { CreateJobPostingDto } from "../dtos/create-job-posting.dto"
 import {
   JobPostingDto,
-  JobPostingLocationDto,
   JobPostingSummaryDto,
   JobPostingWithDetailsDto,
 } from "../dtos/job-posting.dto"
@@ -174,70 +172,5 @@ export class JobPostingsController {
     ])
 
     return this.jobPostingsService.delete(jobPostingId, organizationId, req.user.id)
-  }
-
-  @Post(":jobPostingId/locations")
-  @ApiOperation({ summary: "Add a location to job posting" })
-  @ApiParam({ name: "organizationId", description: "Organization ID" })
-  @ApiParam({ name: "jobPostingId", description: "Job Posting ID" })
-  @ApiResponse({
-    status: 201,
-    description: "Location added successfully",
-    type: JobPostingLocationDto,
-  })
-  @ApiResponse({ status: 403, description: "Insufficient permissions" })
-  @ApiResponse({ status: 404, description: "Job posting not found" })
-  @ApiResponse({ status: 409, description: "Duplicate location already exists" })
-  async addLocation(
-    @Param("organizationId") organizationId: string,
-    @Param("jobPostingId") jobPostingId: string,
-    @Request() req: { user: UserDto },
-    @Body() addLocationDto: AddLocationDto
-  ): Promise<JobPostingLocationDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
-    return this.jobPostingsService.addLocation(
-      jobPostingId,
-      organizationId,
-      req.user.id,
-      addLocationDto
-    )
-  }
-
-  @Delete(":jobPostingId/locations/:locationId")
-  @ApiOperation({ summary: "Remove a location from job posting" })
-  @ApiParam({ name: "organizationId", description: "Organization ID" })
-  @ApiParam({ name: "jobPostingId", description: "Job Posting ID" })
-  @ApiParam({ name: "locationId", description: "Location ID" })
-  @ApiResponse({
-    status: 200,
-    description: "Location removed successfully",
-    type: SuccessResponseDto,
-  })
-  @ApiResponse({ status: 400, description: "Cannot remove the last location" })
-  @ApiResponse({ status: 403, description: "Insufficient permissions" })
-  @ApiResponse({ status: 404, description: "Job posting or location not found" })
-  async removeLocation(
-    @Param("organizationId") organizationId: string,
-    @Param("jobPostingId") jobPostingId: string,
-    @Param("locationId") locationId: string,
-    @Request() req: { user: UserDto }
-  ): Promise<{ success: boolean }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
-    return this.jobPostingsService.removeLocation(
-      jobPostingId,
-      organizationId,
-      locationId,
-      req.user.id
-    )
   }
 }

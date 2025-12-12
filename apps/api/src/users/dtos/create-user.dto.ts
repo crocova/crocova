@@ -39,22 +39,3 @@ export class CreateUserDto {
   @IsEnum(UserStatus, { message: "Invalid user status" })
   status?: UserStatus
 }
-
-export class CreateAccountDto {
-  @ApiProperty({ example: "google", description: "OAuth provider name" })
-  @IsString()
-  provider: string
-
-  @ApiProperty({ description: "Provider-specific account ID" })
-  @IsString()
-  providerAccountId: string
-
-  @ApiProperty({ example: "oauth", description: "Account type" })
-  @IsString()
-  type: string
-}
-
-export class CreateUserWithAccountDto extends CreateUserDto {
-  @ApiProperty({ description: "OAuth account information" })
-  account: CreateAccountDto
-}

@@ -197,17 +197,3 @@ export class JourneyExecutionWithDetailsDto extends JourneyExecutionDto {
   })
   stepExecutions?: StepExecutionSummaryDto[]
 }
-
-/**
- * Response DTO for paginated execution list
- */
-export class JourneyExecutionListResponseDto {
-  @ApiProperty({
-    description: "List of executions",
-    type: [JourneyExecutionSummaryDto],
-  })
-  data: JourneyExecutionSummaryDto[]
-
-  @ApiProperty({ description: "Total count" })
-  total: number
-}

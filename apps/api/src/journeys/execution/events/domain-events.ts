@@ -39,11 +39,6 @@ export class ApplicationStatusChangedEvent {
 }
 
 /**
- * Union type of all domain events that can trigger journeys
- */
-export type DomainEvent = ApplicationCreatedEvent | ApplicationStatusChangedEvent
-
-/**
  * Event name constants for type-safe event registration
  */
 export const DomainEventNames = {

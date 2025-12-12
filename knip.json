@@ -1,0 +1,35 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    "apps/api": {
+      "entry": ["src/main.ts", "test/**/*.ts", "prisma/seed.ts", "prisma/scripts/*.ts"],
+      "project": ["src/**/*.ts", "prisma/**/*.ts", "test/**/*.ts"],
+      "ignore": ["dist/**"],
+      "ignoreDependencies": ["source-map-support", "ts-loader"],
+      "ignoreBinaries": ["docker-compose", "tsx"]
+    },
+    "apps/web": {
+      "entry": ["app/**/*.{ts,tsx}", "lib/**/*.ts", "components/**/*.{ts,tsx}", "hooks/**/*.ts", "contexts/**/*.tsx"],
+      "project": ["**/*.{ts,tsx}"],
+      "ignore": [".next/**", "node_modules/**", "e2e/**", "test/**"],
+      "ignoreDependencies": ["msw", "tailwindcss", "postcss"]
+    },
+    "packages/types": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.ts"]
+    }
+  },
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/e2e/**"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    "prettier-plugin-tailwindcss",
+    "@semantic-release/*",
+    "semantic-release-monorepo",
+    "eslint-plugin-crocova"
+  ],
+  "ignoreBinaries": ["prisma"],
+  "rules": {
+    "duplicates": "off",
+    "classMembers": "warn"
+  }
+}

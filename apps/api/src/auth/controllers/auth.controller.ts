@@ -1,5 +1,4 @@
 import {
-  Body,
   Controller,
   Get,
   Headers,
@@ -9,7 +8,6 @@ import {
   Req,
   Request,
   Res,
-  UnauthorizedException,
   UseGuards,
 } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
@@ -17,15 +15,7 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagg
 import { Response } from "express"
 
 import { UserDto } from "../../users/dtos/user.dto"
-import { UsersService } from "../../users/services/users.service"
-import {
-  AuthTokensDto,
-  LogoutResponseDto,
-  SessionUserResponseDto,
-  ValidateInvitationDto,
-  ValidateInvitationResponseDto,
-  ValidateSessionDto,
-} from "../dtos"
+import { AuthTokensDto, LogoutResponseDto } from "../dtos"
 import { GoogleOAuthGuard } from "../guards/google-oauth.guard"
 import { JwtAuthGuard } from "../guards/jwt-auth.guard"
 import { RefreshTokenGuard } from "../guards/refresh-token.guard"
@@ -36,7 +26,6 @@ import { AuthService } from "../services/auth.service"
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
-    private readonly usersService: UsersService,
     private readonly configService: ConfigService
   ) {}
 
@@ -102,24 +91,6 @@ export class AuthController {
     return { message: "Logged out successfully" }
   }
 
-  @ApiOperation({ summary: "Validate session" })
-  @ApiResponse({
-    status: 200,
-    description: "Session validated successfully",
-    type: SessionUserResponseDto,
-  })
-  @ApiResponse({ status: 401, description: "Invalid session" })
-  @Post("session")
-  async validateSession(@Body() body: ValidateSessionDto): Promise<SessionUserResponseDto> {
-    const user = await this.authService.validateSession(body.sessionToken)
-
-    if (!user) {
-      throw new UnauthorizedException("Invalid session")
-    }
-
-    return { user }
-  }
-
   @ApiOperation({ summary: "Get current user profile" })
   @ApiBearerAuth()
   @ApiResponse({
@@ -131,20 +102,5 @@ export class AuthController {
   @Get("profile")
   getProfile(@Request() req): UserDto {
     return req.user
-  }
-
-  @ApiOperation({ summary: "Validate invitation for registration" })
-  @ApiResponse({
-    status: 200,
-    description: "Invitation validation result",
-    type: ValidateInvitationResponseDto,
-  })
-  @Post("validate-invitation")
-  async validateInvitation(
-    @Body() body: ValidateInvitationDto
-  ): Promise<ValidateInvitationResponseDto> {
-    const isValid = await this.authService.validateInvitationAccess(body.token, body.email)
-
-    return { isValid }
   }
 }

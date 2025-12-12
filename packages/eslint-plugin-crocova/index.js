@@ -15,6 +15,10 @@ const noInvalidIdGeneration = require("./rules/no-invalid-id-generation")
 const preferReadonlyConstructorParams = require("./rules/prefer-readonly-constructor-params")
 const noRoleButtonOnNonButtons = require("./rules/no-role-button-on-non-buttons")
 const requireReadonlyProps = require("./rules/require-readonly-props")
+const noUnusedEndpoints = require("./rules/no-unused-endpoints")
+const noUnusedApiClientMethods = require("./rules/no-unused-api-client-methods")
+const noUnusedServiceMethods = require("./rules/no-unused-service-methods")
+const noUnusedRepositoryMethods = require("./rules/no-unused-repository-methods")
 
 // Prisma rules
 const prismaModelPascalCaseWithMap = require("./rules/prisma/model-pascal-case-with-map")
@@ -50,6 +54,10 @@ module.exports = {
     "prefer-readonly-constructor-params": preferReadonlyConstructorParams,
     "no-role-button-on-non-buttons": noRoleButtonOnNonButtons,
     "require-readonly-props": requireReadonlyProps,
+    "no-unused-endpoints": noUnusedEndpoints,
+    "no-unused-api-client-methods": noUnusedApiClientMethods,
+    "no-unused-service-methods": noUnusedServiceMethods,
+    "no-unused-repository-methods": noUnusedRepositoryMethods,
     // Prisma rules
     "prisma/model-pascal-case-with-map": prismaModelPascalCaseWithMap,
     "prisma/field-camel-case-with-map": prismaFieldCamelCaseWithMap,

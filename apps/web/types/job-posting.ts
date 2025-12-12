@@ -102,12 +102,6 @@ export interface CustomFieldErrors {
   options?: string
 }
 
-// Filter/sort state for job posting list
-export interface JobPostingListFilters {
-  status: JobPostingStatus | "ALL"
-  search: string
-}
-
 // Initial form state
 export const initialJobPostingFormState: JobPostingFormState = {
   title: "",

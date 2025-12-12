@@ -14,9 +14,6 @@ export enum StepErrorCode {
   // Non-retryable errors
   VALIDATION_ERROR = "VALIDATION_ERROR",
   CONFIGURATION_ERROR = "CONFIGURATION_ERROR",
-  PERMISSION_DENIED = "PERMISSION_DENIED",
-  RESOURCE_NOT_FOUND = "RESOURCE_NOT_FOUND",
-  BUSINESS_RULE_VIOLATION = "BUSINESS_RULE_VIOLATION",
   CANCELLED = "CANCELLED",
 
   // System errors
@@ -130,8 +127,3 @@ export interface IStepExecutor {
    */
   getDescription(): string
 }
-
-/**
- * Symbol for dependency injection
- */
-export const STEP_EXECUTOR = Symbol("STEP_EXECUTOR")

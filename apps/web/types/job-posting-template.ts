@@ -34,15 +34,6 @@ export interface JobPostingTemplate {
 }
 
 /**
- * Template category metadata for UI grouping
- */
-export interface TemplateCategory {
-  id: JobPostingTemplateCategory | "all"
-  name: string
-  description: string
-}
-
-/**
  * User preference for template picker (localStorage)
  */
 export interface TemplatePickerPreference {

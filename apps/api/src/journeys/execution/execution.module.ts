@@ -7,8 +7,6 @@ import { EmailTemplatesModule } from "../../email-templates/email-templates.modu
 import { EmailModule } from "../../email/email.module"
 import { OrganizationsModule } from "../../organizations/organizations.module"
 import { PrismaModule } from "../../prisma/prisma.module"
-// Controller
-import { JourneyExecutionsController } from "../controllers/journey-executions.controller"
 import { JourneyEventsRepository } from "../repositories/journey-events.repository"
 // Repositories
 import { JourneyExecutionsRepository } from "../repositories/journey-executions.repository"
@@ -67,7 +65,6 @@ import { StepExecutionService } from "./services/step-execution.service"
       verboseMemoryLeak: true,
     }),
   ],
-  controllers: [JourneyExecutionsController],
   providers: [
     // Repositories
     JourneyExecutionsRepository,
