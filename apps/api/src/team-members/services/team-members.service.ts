@@ -171,11 +171,6 @@ export class TeamMembersService {
     return { success: true }
   }
 
-  async isTeamMember(teamId: string, userId: string): Promise<boolean> {
-    const member = await this.teamMembersRepository.findOne(teamId, userId)
-    return !!member && !member.deletedAt
-  }
-
   async isTeamLead(teamId: string, userId: string): Promise<boolean> {
     const member = await this.teamMembersRepository.findOne(teamId, userId)
     return member?.role === TeamRole.LEAD && !member.deletedAt

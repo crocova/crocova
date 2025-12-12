@@ -150,8 +150,4 @@ export class InvitationsService {
       updatedAt: new Date(),
     })
   }
-
-  async deleteExpired(): Promise<number> {
-    return this.invitationsRepository.deleteExpired()
-  }
 }
