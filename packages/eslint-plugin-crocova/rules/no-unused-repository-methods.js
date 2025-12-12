@@ -2,20 +2,25 @@
 
 const {
   NESTJS_LIFECYCLE_HOOKS,
-  findWorkspaceRoot,
-  extractClassName,
-  classNameToPropertyName,
-  findRepositoryInvocations,
-} = require("../utils/nestjs-method-parser")
+  hasInjectableDecorator,
+  hasOnEventDecorator,
+  hasCronDecorator,
+  getMethodAccessibility,
+  findMethodReferences,
+  getMethodSymbol,
+} = require("../utils/typescript-reference-finder")
 
 /**
  * ESLint rule to detect repository methods that are never called by services.
  *
- * This rule:
- * 1. Only runs on repository files (*.repository.ts in /repositories/ directories)
- * 2. Extracts all public methods from the repository class
- * 3. Searches service files for invocations via this.repositoryName.methodName()
- * 4. Reports methods that are defined but never called
+ * This rule uses TypeScript's type checker to accurately find method references
+ * across the codebase, replacing the previous regex-based approach.
+ *
+ * Features:
+ * - Uses TypeScript symbol resolution for accurate reference finding
+ * - Respects TypeScript accessibility modifiers (public, protected, private)
+ * - Auto-whitelists NestJS lifecycle hooks
+ * - Configurable whitelist for additional methods
  *
  * Options:
  * - whitelist: Array of method names to ignore
@@ -50,40 +55,101 @@ module.exports = {
   create(context) {
     const filename = context.getFilename()
 
-    // Only apply to repository files in /repositories/ directories
-    if (!filename.includes("/repositories/") || !filename.endsWith(".repository.ts")) {
+    // Only apply to repository files
+    if (!filename.endsWith(".repository.ts")) {
       return {}
     }
 
-    // Get options
+    // Get parser services for TypeScript type information
+    // In @typescript-eslint v8+, use context.sourceCode.parserServices
+    const parserServices = context.sourceCode?.parserServices || context.parserServices
+
+    // Check if type information is available
+    if (!parserServices) {
+      return {}
+    }
+
+    // In @typescript-eslint v8+, program is accessed via getProgram()
+    const program =
+      typeof parserServices.program === "function"
+        ? parserServices.program()
+        : parserServices.program
+
+    // esTreeNodeToTSNodeMap is still available directly
+    const esTreeNodeToTSNodeMap = parserServices.esTreeNodeToTSNodeMap
+
+    if (!program || !esTreeNodeToTSNodeMap) {
+      // Type information not available, skip silently
+      // This can happen if parserOptions.project is not configured
+      return {}
+    }
+
+    const typeChecker = program.getTypeChecker()
+
+    // Get rule options
     const options = context.options[0] || {}
     const whitelist = new Set(options.whitelist || [])
 
-    // Find workspace root
-    const workspaceRoot = findWorkspaceRoot(filename)
-
-    // Get class name and corresponding property name
-    const className = extractClassName(filename)
-    const propertyName = classNameToPropertyName(className)
-
-    // Get all repository invocations from services
-    const allInvocations = findRepositoryInvocations(workspaceRoot)
-    const invokedMethods = propertyName ? allInvocations.get(propertyName) || new Set() : new Set()
+    // Track current class context
+    let currentClassName = null
+    let isRepositoryClass = false
 
     return {
-      // Check method definitions in the repository class
+      /**
+       * When entering a class declaration, check if it's an @Injectable() repository.
+       */
+      ClassDeclaration(node) {
+        const className = node.id && node.id.name
+        if (!className) {
+          isRepositoryClass = false
+          return
+        }
+
+        // Check if class name ends with "Repository"
+        if (!className.endsWith("Repository")) {
+          isRepositoryClass = false
+          return
+        }
+
+        // Check if class has @Injectable() decorator
+        if (!hasInjectableDecorator(node)) {
+          isRepositoryClass = false
+          return
+        }
+
+        currentClassName = className
+        isRepositoryClass = true
+      },
+
+      /**
+       * Reset class context when exiting a class declaration.
+       */
+      "ClassDeclaration:exit"() {
+        currentClassName = null
+        isRepositoryClass = false
+      },
+
+      /**
+       * Check each method definition in a repository class.
+       */
       MethodDefinition(node) {
+        // Only check methods in repository classes
+        if (!isRepositoryClass || !currentClassName) {
+          return
+        }
+
         // Skip constructor
         if (node.kind === "constructor") {
           return
         }
 
+        // Get method name
         const methodName = node.key && node.key.name
         if (!methodName) {
           return
         }
 
-        // Skip lifecycle hooks
+        // Skip NestJS lifecycle hooks (called by framework)
         if (NESTJS_LIFECYCLE_HOOKS.has(methodName)) {
           return
         }
@@ -93,32 +159,48 @@ module.exports = {
           return
         }
 
-        // Skip private methods (prefixed with underscore)
-        if (methodName.startsWith("_")) {
-          return
-        }
-
         // Skip getters and setters
         if (node.kind === "get" || node.kind === "set") {
           return
         }
 
-        // Skip toDto helper methods (common repository pattern)
-        if (
-          methodName.startsWith("to") &&
-          (methodName.endsWith("Dto") || methodName.endsWith("DTO"))
-        ) {
+        // Skip event handlers (decorated with @OnEvent)
+        if (hasOnEventDecorator(node)) {
           return
         }
 
-        // Check if method is invoked anywhere
-        if (!invokedMethods.has(methodName)) {
+        // Skip cron handlers (decorated with @Cron)
+        if (hasCronDecorator(node)) {
+          return
+        }
+
+        // Get TypeScript node for accessibility check
+        const tsNode = esTreeNodeToTSNodeMap.get(node)
+        const accessibility = getMethodAccessibility(node, tsNode)
+
+        // Skip private methods (only check public and protected)
+        if (accessibility === "private") {
+          return
+        }
+
+        // Get the method's TypeScript symbol
+        const methodSymbol = getMethodSymbol(node.key, esTreeNodeToTSNodeMap, typeChecker)
+        if (!methodSymbol) {
+          // Cannot resolve symbol, skip to avoid false positives
+          return
+        }
+
+        // Find all call-site references to this method
+        const referenceCount = findMethodReferences(methodSymbol, program, typeChecker, filename)
+
+        // If no references found, report as unused
+        if (referenceCount === 0) {
           context.report({
             node: node.key,
             messageId: "unusedMethod",
             data: {
               methodName,
-              className: className || "UnknownRepository",
+              className: currentClassName,
             },
           })
         }
