@@ -576,7 +576,8 @@
         "fileTooLarge": "File is too large. Maximum size is 10MB.",
         "uploadFailed": "Failed to upload your resume. Please try again.",
         "alreadyApplied": "You have already applied to this position.",
-        "positionClosed": "This position is no longer accepting applications."
+        "positionClosed": "This position is no longer accepting applications.",
+        "securityVerification": "Security verification failed. Please refresh the page and try again."
       },
       "removeFile": "Remove file",
       "fileSelected": "File selected",

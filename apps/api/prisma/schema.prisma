@@ -20,6 +20,22 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============================================================================
+// DATABASE-LEVEL CONSTRAINTS (Not expressible in Prisma schema)
+// ============================================================================
+// These constraints exist in the database but cannot be represented in Prisma's
+// schema language. They are managed via raw SQL migrations.
+//
+// 1. PARTIAL UNIQUE INDEX: unique_active_journey_execution
+//    Table: journey_executions
+//    Columns: (journey_id, application_id)
+//    WHERE: deleted_at IS NULL AND status IN ('PENDING', 'RUNNING', 'PAUSED')
+//    Purpose: Prevents race conditions (TOCTOU) - only one active execution allowed
+//    Migration: 20251211200000_add_active_execution_unique_constraint
+//
+// To verify these constraints exist, run: pnpm db:verify-constraints
+// ============================================================================
+
 model Account {
   id                String    @id @default(uuid(7))
   userId            String    @map("user_id")
@@ -1147,8 +1163,12 @@ model JourneyExecution {
   triggeredBy    User?                  @relation("journey_executions_triggered_by", fields: [triggeredById], references: [id])
   stepExecutions JourneyStepExecution[]
 
-  // One execution per journey/application
+  // One execution per journey/application (soft-delete aware)
   @@unique([journeyId, applicationId, deletedAt])
+  // NOTE: Also has partial unique index in DB (added via migration):
+  // unique_active_journey_execution ON (journey_id, application_id)
+  // WHERE deleted_at IS NULL AND status IN ('PENDING', 'RUNNING', 'PAUSED')
+  // This prevents race conditions when checking for duplicate active executions
   @@index([journeyId, status])
   @@index([applicationId])
   @@index([organizationId, status])

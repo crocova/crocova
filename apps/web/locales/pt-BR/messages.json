@@ -576,7 +576,8 @@
         "fileTooLarge": "O arquivo é muito grande. O tamanho máximo é 10MB.",
         "uploadFailed": "Falha ao enviar seu currículo. Por favor, tente novamente.",
         "alreadyApplied": "Você já se candidatou a esta posição.",
-        "positionClosed": "Esta posição não está mais aceitando candidaturas."
+        "positionClosed": "Esta posição não está mais aceitando candidaturas.",
+        "securityVerification": "A verificação de segurança falhou. Por favor, atualize a página e tente novamente."
       },
       "removeFile": "Remover arquivo",
       "fileSelected": "Arquivo selecionado",

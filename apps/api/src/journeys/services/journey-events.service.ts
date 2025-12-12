@@ -237,6 +237,140 @@ export class JourneyEventsService {
     })
   }
 
+  // Execution lifecycle events
+  async logExecutionStarted(
+    journeyId: string,
+    executionId: string,
+    organizationId: string,
+    triggeredById?: string
+  ): Promise<JourneyEventDto> {
+    return this.eventsRepository.create({
+      action: JourneyEventAction.EXECUTION_STARTED,
+      journeyId,
+      executionId,
+      organizationId,
+      userId: triggeredById,
+      metadata: { triggeredAt: new Date().toISOString() },
+    })
+  }
+
+  async logExecutionCompleted(
+    journeyId: string,
+    executionId: string,
+    organizationId: string
+  ): Promise<JourneyEventDto> {
+    return this.eventsRepository.create({
+      action: JourneyEventAction.EXECUTION_COMPLETED,
+      journeyId,
+      executionId,
+      organizationId,
+      metadata: { completedAt: new Date().toISOString() },
+    })
+  }
+
+  async logExecutionFailed(
+    journeyId: string,
+    executionId: string,
+    organizationId: string,
+    error: string,
+    errorCode: string
+  ): Promise<JourneyEventDto> {
+    return this.eventsRepository.create({
+      action: JourneyEventAction.EXECUTION_FAILED,
+      journeyId,
+      executionId,
+      organizationId,
+      metadata: { error, errorCode, failedAt: new Date().toISOString() },
+    })
+  }
+
+  async logExecutionCancelled(
+    journeyId: string,
+    executionId: string,
+    organizationId: string,
+    cancelledById?: string,
+    reason?: string
+  ): Promise<JourneyEventDto> {
+    return this.eventsRepository.create({
+      action: JourneyEventAction.EXECUTION_CANCELLED,
+      journeyId,
+      executionId,
+      organizationId,
+      userId: cancelledById,
+      metadata: { reason, cancelledAt: new Date().toISOString() },
+    })
+  }
+
+  // Step execution events
+  async logStepExecutionStarted(
+    journeyId: string,
+    executionId: string,
+    stepId: string,
+    organizationId: string
+  ): Promise<JourneyEventDto> {
+    return this.eventsRepository.create({
+      action: JourneyEventAction.STEP_EXECUTION_STARTED,
+      journeyId,
+      executionId,
+      stepId,
+      organizationId,
+      metadata: { startedAt: new Date().toISOString() },
+    })
+  }
+
+  async logStepExecutionCompleted(
+    journeyId: string,
+    executionId: string,
+    stepId: string,
+    organizationId: string,
+    durationMs: number
+  ): Promise<JourneyEventDto> {
+    return this.eventsRepository.create({
+      action: JourneyEventAction.STEP_EXECUTION_COMPLETED,
+      journeyId,
+      executionId,
+      stepId,
+      organizationId,
+      metadata: { durationMs, completedAt: new Date().toISOString() },
+    })
+  }
+
+  async logStepExecutionFailed(
+    journeyId: string,
+    executionId: string,
+    stepId: string,
+    organizationId: string,
+    error: string,
+    errorCode: string,
+    willRetry: boolean
+  ): Promise<JourneyEventDto> {
+    return this.eventsRepository.create({
+      action: JourneyEventAction.STEP_EXECUTION_FAILED,
+      journeyId,
+      executionId,
+      stepId,
+      organizationId,
+      metadata: { error, errorCode, willRetry, failedAt: new Date().toISOString() },
+    })
+  }
+
+  async logStepExecutionRetried(
+    journeyId: string,
+    executionId: string,
+    stepId: string,
+    organizationId: string,
+    retryAttempt: number
+  ): Promise<JourneyEventDto> {
+    return this.eventsRepository.create({
+      action: JourneyEventAction.STEP_EXECUTION_RETRIED,
+      journeyId,
+      executionId,
+      stepId,
+      organizationId,
+      metadata: { retryAttempt, retriedAt: new Date().toISOString() },
+    })
+  }
+
   // Query methods
   async getEvents(
     journeyId: string,

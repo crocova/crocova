@@ -6,10 +6,15 @@ import {
   NotFoundException,
 } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
+import { EventEmitter2 } from "@nestjs/event-emitter"
 import { ApplicationStatus } from "@prisma/client"
 
 import { ApplicantsRepository } from "../../applicants/repositories/applicants.repository"
 import { JobPostingsService } from "../../job-postings/services/job-postings.service"
+import {
+  ApplicationCreatedEvent,
+  ApplicationStatusChangedEvent,
+} from "../../journeys/execution/events/domain-events"
 import {
   ApplicationDto,
   ApplicationSummaryDto,
@@ -32,7 +37,8 @@ export class ApplicationsService {
     private readonly applicantsRepository: ApplicantsRepository,
     private readonly jobPostingsService: JobPostingsService,
     private readonly eventsService: ApplicationEventsService,
-    private readonly configService: ConfigService
+    private readonly configService: ConfigService,
+    private readonly eventEmitter: EventEmitter2
   ) {
     this.recaptchaSecretKey = this.configService.get<string>("RECAPTCHA_SECRET_KEY")
     this.recaptchaScoreThreshold =
@@ -100,9 +106,15 @@ export class ApplicationsService {
         throw new BadRequestException("reCAPTCHA verification failed. Please try again.")
       }
     } else if (this.recaptchaSecretKey) {
-      // Strict mode: require token when reCAPTCHA is configured
-      this.logger.warn("No reCAPTCHA token provided for application submission - rejecting")
-      throw new BadRequestException("Security verification required. Please refresh and try again.")
+      // Graceful degradation: accept submission but log warning
+      // This happens when: Google script slow to load, blocked by ad blocker, or network issue
+      // We prioritize UX over strict security - don't block legitimate users
+      this.logger.warn("Application submitted without reCAPTCHA token - accepting with warning", {
+        jobPostingId: data.jobPostingId,
+        applicantEmail: data.applicant?.email,
+        reason: "reCAPTCHA script may not have loaded in time, blocked, or unavailable",
+      })
+      // Continue with submission - don't reject legitimate users
     }
 
     // Get job posting to verify it exists and is published
@@ -154,6 +166,12 @@ export class ApplicationsService {
       applicantEmail: applicant.email,
       jobPostingTitle: jobPosting.title,
     })
+
+    // Emit domain event for journey triggering
+    this.eventEmitter.emit(
+      ApplicationCreatedEvent.eventName,
+      new ApplicationCreatedEvent(application.id, applicant.id, data.jobPostingId, organizationId)
+    )
 
     return application
   }
@@ -261,6 +279,19 @@ export class ApplicationsService {
         existing.status,
         data.status!
       )
+
+      // Emit domain event for journey triggering
+      this.eventEmitter.emit(
+        ApplicationStatusChangedEvent.eventName,
+        new ApplicationStatusChangedEvent(
+          applicationId,
+          organizationId,
+          existing.jobPostingId,
+          existing.status,
+          data.status!,
+          userId
+        )
+      )
     } else if (changedFields.length > 0) {
       await this.eventsService.logUpdated(applicationId, userId, changedFields)
     }
@@ -306,6 +337,19 @@ export class ApplicationsService {
     }
 
     await this.eventsService.logStatusChanged(applicationId, userId, existing.status, newStatus)
+
+    // Emit domain event for journey triggering
+    this.eventEmitter.emit(
+      ApplicationStatusChangedEvent.eventName,
+      new ApplicationStatusChangedEvent(
+        applicationId,
+        existing.organizationId,
+        existing.jobPostingId,
+        existing.status,
+        newStatus,
+        userId
+      )
+    )
 
     return application
   }
