@@ -10,10 +10,7 @@ import { EventEmitter2 } from "@nestjs/event-emitter"
 import { JourneyExecutionStatus, JourneyStepType } from "@prisma/client"
 
 import { ApplicationsService } from "../../../applications/services/applications.service"
-import {
-  JourneyExecutionDto,
-  JourneyExecutionWithDetailsDto,
-} from "../../dtos/journey-execution.dto"
+import { JourneyExecutionDto } from "../../dtos/journey-execution.dto"
 import { JourneyStepWithNotificationsDto } from "../../dtos/journey-step.dto"
 import {
   CreateExecutionData,
@@ -23,11 +20,8 @@ import { JourneysRepository } from "../../repositories/journeys.repository"
 import { StepExecutionsRepository } from "../../repositories/step-executions.repository"
 import { JourneyEventsService } from "../../services/journey-events.service"
 import {
-  JourneyExecutionCancelledEvent,
   JourneyExecutionCompletedEvent,
   JourneyExecutionFailedEvent,
-  JourneyExecutionPausedEvent,
-  JourneyExecutionResumedEvent,
   JourneyExecutionStartedEvent,
 } from "../events"
 import {
@@ -760,157 +754,6 @@ export class JourneyExecutionService {
       error,
       errorCode
     )
-  }
-
-  /**
-   * Pause a running execution
-   */
-  async pauseExecution(executionId: string, pausedBy?: string): Promise<JourneyExecutionDto> {
-    const execution = await this.executionsRepository.findById(executionId)
-    if (!execution) {
-      throw new NotFoundException(`Execution not found: ${executionId}`)
-    }
-
-    if (execution.status !== JourneyExecutionStatus.RUNNING) {
-      throw new ConflictException(`Cannot pause execution with status: ${execution.status}`)
-    }
-
-    const updated = await this.executionsRepository.updateStatus(
-      executionId,
-      JourneyExecutionStatus.PAUSED
-    )
-
-    // Emit pause event
-    this.eventEmitter.emit(
-      JourneyExecutionPausedEvent.eventName,
-      new JourneyExecutionPausedEvent(executionId, execution.journeyId, pausedBy)
-    )
-
-    return updated!
-  }
-
-  /**
-   * Resume a paused execution
-   */
-  async resumeExecution(executionId: string, resumedBy?: string): Promise<JourneyExecutionDto> {
-    const execution = await this.executionsRepository.findByIdWithDetails(executionId)
-    if (!execution) {
-      throw new NotFoundException(`Execution not found: ${executionId}`)
-    }
-
-    if (execution.status !== JourneyExecutionStatus.PAUSED) {
-      throw new ConflictException(`Cannot resume execution with status: ${execution.status}`)
-    }
-
-    const updated = await this.executionsRepository.updateStatus(
-      executionId,
-      JourneyExecutionStatus.RUNNING
-    )
-
-    // Emit resume event
-    this.eventEmitter.emit(
-      JourneyExecutionResumedEvent.eventName,
-      new JourneyExecutionResumedEvent(executionId, execution.journeyId, resumedBy)
-    )
-
-    // Get journey and continue processing using iterative approach
-    const journey = await this.journeysRepository.findById(execution.journeyId)
-    if (journey) {
-      this.processAllSteps(
-        executionId,
-        journey.steps,
-        execution.context,
-        execution.currentStepId
-      ).catch((error) => {
-        this.logger.error("Error resuming journey steps", {
-          executionId,
-          error: error instanceof Error ? error.message : String(error),
-        })
-      })
-    }
-
-    return updated!
-  }
-
-  /**
-   * Cancel an execution
-   */
-  async cancelExecution(
-    executionId: string,
-    reason?: string,
-    cancelledBy?: string
-  ): Promise<JourneyExecutionDto> {
-    const execution = await this.executionsRepository.findById(executionId)
-    if (!execution) {
-      throw new NotFoundException(`Execution not found: ${executionId}`)
-    }
-
-    const nonCancellableStatuses: JourneyExecutionStatus[] = [
-      JourneyExecutionStatus.COMPLETED,
-      JourneyExecutionStatus.FAILED,
-      JourneyExecutionStatus.CANCELLED,
-    ]
-
-    if (nonCancellableStatuses.includes(execution.status)) {
-      throw new ConflictException(`Cannot cancel execution with status: ${execution.status}`)
-    }
-
-    const updated = await this.executionsRepository.updateStatus(
-      executionId,
-      JourneyExecutionStatus.CANCELLED,
-      {
-        completedAt: new Date(),
-        error: reason || "Cancelled by user",
-        errorCode: "CANCELLED",
-      }
-    )
-
-    // Emit cancel event
-    this.eventEmitter.emit(
-      JourneyExecutionCancelledEvent.eventName,
-      new JourneyExecutionCancelledEvent(executionId, execution.journeyId, reason, cancelledBy)
-    )
-
-    // Log to audit trail
-    await this.eventsService.logExecutionCancelled(
-      execution.journeyId,
-      executionId,
-      execution.organizationId,
-      cancelledBy,
-      reason
-    )
-
-    return updated!
-  }
-
-  /**
-   * Get execution by ID
-   */
-  async getExecution(executionId: string): Promise<JourneyExecutionDto | null> {
-    return this.executionsRepository.findById(executionId)
-  }
-
-  /**
-   * Get execution with full details
-   */
-  async getExecutionWithDetails(
-    executionId: string
-  ): Promise<JourneyExecutionWithDetailsDto | null> {
-    return this.executionsRepository.findByIdWithDetails(executionId)
-  }
-
-  /**
-   * Get executions for an application
-   */
-  async getExecutionsByApplication(applicationId: string) {
-    return this.executionsRepository.findByApplicationId(applicationId)
-  }
-
-  /**
-   * Get executions for a journey
-   */
-  async getExecutionsByJourney(journeyId: string) {
-    return this.executionsRepository.findByJourneyId(journeyId)
   }
 
   /**

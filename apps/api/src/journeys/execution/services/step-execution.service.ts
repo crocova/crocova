@@ -2,14 +2,13 @@ import { Injectable, Logger } from "@nestjs/common"
 import { EventEmitter2 } from "@nestjs/event-emitter"
 import { JourneyStepType } from "@prisma/client"
 
-import { StepExecutionDto, StepExecutionWithDetailsDto } from "../../dtos/step-execution.dto"
+import { StepExecutionWithDetailsDto } from "../../dtos/step-execution.dto"
 import { StepExecutionsRepository } from "../../repositories/step-executions.repository"
 import {
   JourneyStepCompletedEvent,
   JourneyStepFailedEvent,
   JourneyStepRetryingEvent,
   JourneyStepStartedEvent,
-  JourneyStepTimedOutEvent,
 } from "../events"
 import { StepExecutorRegistry } from "../executors"
 import { StepError, StepErrorCode, StepExecutionContext, StepExecutionResult } from "../interfaces"
@@ -314,75 +313,6 @@ export class StepExecutionService {
     }
   }
 
-  /**
-   * Handle step timeout
-   */
-  async handleTimeout(stepExecutionId: string, timeoutSeconds: number): Promise<void> {
-    this.logger.warn("Step timed out", {
-      stepExecutionId,
-      timeoutSeconds,
-    })
-
-    const stepExecution = await this.stepExecutionsRepository.findByIdWithDetails(stepExecutionId)
-
-    if (!stepExecution) {
-      this.logger.error("Step execution not found for timeout handling", { stepExecutionId })
-      return
-    }
-
-    // Mark as timed out
-    await this.stepExecutionsRepository.markTimedOut(stepExecutionId, timeoutSeconds)
-
-    // Emit timeout event
-    this.eventEmitter.emit(
-      JourneyStepTimedOutEvent.eventName,
-      new JourneyStepTimedOutEvent(
-        stepExecutionId,
-        stepExecution.executionId,
-        stepExecution.stepId,
-        timeoutSeconds
-      )
-    )
-  }
-
-  /**
-   * Get step execution by ID
-   */
-  async getStepExecution(stepExecutionId: string): Promise<StepExecutionDto | null> {
-    return this.stepExecutionsRepository.findById(stepExecutionId)
-  }
-
-  /**
-   * Get step execution with details
-   */
-  async getStepExecutionWithDetails(
-    stepExecutionId: string
-  ): Promise<StepExecutionWithDetailsDto | null> {
-    return this.stepExecutionsRepository.findByIdWithDetails(stepExecutionId)
-  }
-
-  /**
-   * Get all step executions for a journey execution
-   */
-  async getStepExecutionsByExecutionId(
-    executionId: string
-  ): Promise<StepExecutionWithDetailsDto[]> {
-    return this.stepExecutionsRepository.findByExecutionId(executionId)
-  }
-
-  /**
-   * Skip a step
-   */
-  async skipStep(stepExecutionId: string, reason?: string): Promise<StepExecutionDto | null> {
-    return this.stepExecutionsRepository.markSkipped(stepExecutionId, reason)
-  }
-
-  /**
-   * Cancel a step
-   */
-  async cancelStep(stepExecutionId: string, reason?: string): Promise<StepExecutionDto | null> {
-    return this.stepExecutionsRepository.markCancelled(stepExecutionId, reason)
-  }
 }
 
 /**
