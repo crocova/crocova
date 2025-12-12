@@ -102,6 +102,11 @@ model User {
   emailTemplateEvents      EmailTemplateEvent[]
   currentOrganization      Organization?            @relation("users_current_organization_idToorganizations", fields: [currentOrganizationId], references: [id])
   invitation               Invitation?              @relation(fields: [invitationId], references: [id])
+  // Journey relations
+  createdJourneys          Journey[]                @relation("journeys_created_by")
+  updatedJourneys          Journey[]                @relation("journeys_updated_by")
+  journeyEvents            JourneyEvent[]           @relation("journey_events_user")
+  triggeredExecutions      JourneyExecution[]       @relation("journey_executions_triggered_by")
 
   @@index([deletedAt])
   @@map("users")
@@ -252,6 +257,10 @@ model Organization {
   emailTemplateUsages EmailTemplateUsage[]
   emailTemplateEvents EmailTemplateEvent[]
   usersWithCurrentOrg User[]                   @relation("users_current_organization_idToorganizations")
+  // Journey relations
+  journeys            Journey[]
+  journeyEvents       JourneyEvent[]
+  journeyExecutions   JourneyExecution[]
 
   @@index([deletedAt])
   @@index([ownerId])
@@ -523,6 +532,8 @@ model JobPosting {
   locations    JobPostingLocation[]
   events       JobPostingEvent[]
   applications Application[]
+  // Journey relations
+  journeyJobPostings JourneyJobPosting[]
 
   @@index([organizationId])
   @@index([departmentId])
@@ -646,6 +657,8 @@ model Application {
   organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   events              ApplicationEvent[]
   emailTemplateUsages EmailTemplateUsage[]
+  // Journey relations
+  journeyExecutions   JourneyExecution[]
 
   @@unique([applicantId, jobPostingId])
   @@index([applicantId])
@@ -714,6 +727,104 @@ enum EmailTemplateEventAction {
   RESTORED
   DELETED
   SENT
+}
+
+// ============================================================================
+// JOURNEY ENUMS
+// ============================================================================
+
+// Journey lifecycle status
+enum JourneyStatus {
+  DRAFT     // Being edited, not triggerable
+  ACTIVE    // Running, will trigger on events
+  PAUSED    // Temporarily stopped
+  ARCHIVED  // Soft-archived
+}
+
+// Trigger event types (extensible)
+enum JourneyTriggerType {
+  APPLICATION_RECEIVED        // New application submitted
+  APPLICATION_STATUS_CHANGED  // Application status changes
+  MANUAL                      // Manually triggered
+}
+
+// Step types (extensible via enum + Json config)
+enum JourneyStepType {
+  ANALYZE_CV              // AI resume analysis
+  AI_SCREEN_CALL          // AI voice screening
+  AI_SCREEN_VIDEO         // AI video interview
+  HIRING_MANAGER_SCREEN   // Human interview
+  END                     // Terminal step
+}
+
+// Notification channels
+enum JourneyNotificationChannel {
+  EMAIL
+  SLACK
+  LINEAR
+}
+
+// When to fire notifications
+enum NotificationTriggerCondition {
+  ON_SUCCESS
+  ON_FAILURE
+  ALWAYS
+}
+
+// Execution status
+enum JourneyExecutionStatus {
+  PENDING      // Queued
+  RUNNING      // In progress
+  PAUSED       // Manually paused
+  COMPLETED    // Success
+  FAILED       // Error
+  CANCELLED    // Manually cancelled
+  TIMED_OUT    // Exceeded time limit
+}
+
+// Step execution status
+enum JourneyStepExecutionStatus {
+  PENDING      // Not started
+  RUNNING      // In progress
+  WAITING      // Awaiting external action
+  COMPLETED    // Success
+  FAILED       // Error
+  SKIPPED      // Conditional skip
+  CANCELLED    // Cancelled
+  TIMED_OUT    // Exceeded time limit
+}
+
+// Audit event actions
+enum JourneyEventAction {
+  // Journey lifecycle
+  JOURNEY_CREATED
+  JOURNEY_UPDATED
+  JOURNEY_ACTIVATED
+  JOURNEY_PAUSED
+  JOURNEY_ARCHIVED
+  JOURNEY_DELETED
+  // Step management
+  STEP_ADDED
+  STEP_UPDATED
+  STEP_REMOVED
+  STEP_REORDERED
+  // Notification management
+  NOTIFICATION_ADDED
+  NOTIFICATION_UPDATED
+  NOTIFICATION_REMOVED
+  // Execution events
+  EXECUTION_STARTED
+  EXECUTION_COMPLETED
+  EXECUTION_FAILED
+  EXECUTION_CANCELLED
+  // Step execution events
+  STEP_EXECUTION_STARTED
+  STEP_EXECUTION_COMPLETED
+  STEP_EXECUTION_FAILED
+  STEP_EXECUTION_RETRIED
+  // Notification events
+  NOTIFICATION_SENT
+  NOTIFICATION_FAILED
 }
 
 // ============================================================================
@@ -811,4 +922,323 @@ model EmailTemplateEvent {
   @@index([createdAt])
   @@index([deletedAt])
   @@map("email_template_events")
+}
+
+// ============================================================================
+// JOURNEY MODELS
+// ============================================================================
+// Extensible workflow automation system for candidate screening.
+// See docs/architecture/journeys-database-design.md for full design documentation.
+// ============================================================================
+
+// ============================================================================
+// JOURNEY MODEL - Core workflow definition
+// ============================================================================
+
+model Journey {
+  id             String             @id @default(uuid(7))
+  organizationId String             @map("organization_id")
+
+  // Metadata
+  name           String
+  description    String?            @db.Text
+  status         JourneyStatus      @default(DRAFT)
+
+  // Trigger configuration (polymorphic via Json)
+  // APPLICATION_RECEIVED: { jobPostingIds?: string[], allJobPostings: boolean }
+  // APPLICATION_STATUS_CHANGED: { statusFrom?: string, statusTo?: string }
+  // MANUAL: {}
+  triggerType    JourneyTriggerType
+  triggerConfig  Json               @default("{}") @map("trigger_config")
+
+  // Versioning for safe updates while executions are running
+  version        Int                @default(1)
+
+  // Audit fields
+  createdById    String             @map("created_by_id")
+  updatedById    String?            @map("updated_by_id")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  deletedAt      DateTime?          @map("deleted_at")
+
+  // Relations
+  organization         Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy            User                         @relation("journeys_created_by", fields: [createdById], references: [id])
+  updatedBy            User?                        @relation("journeys_updated_by", fields: [updatedById], references: [id])
+  steps                JourneyStep[]
+  executions           JourneyExecution[]
+  events               JourneyEvent[]
+  jobPostings          JourneyJobPosting[]
+  triggerNotifications JourneyTriggerNotification[]
+
+  @@unique([organizationId, name, deletedAt])
+  @@index([organizationId, status])
+  @@index([organizationId, triggerType])
+  @@index([status, triggerType])
+  @@index([deletedAt])
+  @@map("journeys")
+}
+
+// ============================================================================
+// JOURNEY-JOB POSTING JUNCTION - Trigger scoping
+// ============================================================================
+
+model JourneyJobPosting {
+  id           String    @id @default(uuid(7))
+  journeyId    String    @map("journey_id")
+  jobPostingId String    @map("job_posting_id")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  journey    Journey    @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+
+  @@unique([journeyId, jobPostingId])
+  @@index([jobPostingId])
+  @@index([deletedAt])
+  @@map("journey_job_postings")
+}
+
+// ============================================================================
+// JOURNEY STEP MODEL - Individual workflow step
+// ============================================================================
+
+model JourneyStep {
+  id        String          @id @default(uuid(7))
+  journeyId String          @map("journey_id")
+
+  // Step metadata
+  name      String
+  type      JourneyStepType
+  isEnabled Boolean         @default(true) @map("is_enabled")
+
+  // Polymorphic configuration (Json)
+  // ANALYZE_CV: { scoreThreshold?: number, criteria?: string[] }
+  // AI_SCREEN_CALL: { duration?: number, questions?: string[], language?: string }
+  // AI_SCREEN_VIDEO: { duration?: number, questions?: string[], recordVideo?: boolean }
+  // HIRING_MANAGER_SCREEN: { hiringManagerId?: string, duration?: number, meetingType?: string }
+  // END: {}
+  config    Json            @default("{}")
+
+  // Fractional indexing for O(1) ordering
+  // Format: "a0", "a1", "aV" (lexicographic)
+  orderIndex String         @map("order_index")
+
+  // Execution configuration
+  timeoutSeconds Int?       @map("timeout_seconds")
+  maxRetries     Int        @default(0) @map("max_retries")
+  retryDelayMs   Int        @default(1000) @map("retry_delay_ms")
+
+  // Future branching support (basic structure)
+  nextStepId      String?   @map("next_step_id")
+  onFailureStepId String?   @map("on_failure_step_id")
+
+  // Audit fields
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+  deletedAt DateTime?       @map("deleted_at")
+
+  // Relations
+  journey       Journey                   @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  notifications JourneyStepNotification[]
+  executions    JourneyStepExecution[]
+
+  @@index([journeyId, orderIndex])
+  @@index([journeyId, deletedAt])
+  @@index([type])
+  @@map("journey_steps")
+}
+
+// ============================================================================
+// JOURNEY STEP NOTIFICATION MODEL - Step-level notifications
+// ============================================================================
+
+model JourneyStepNotification {
+  id        String                       @id @default(uuid(7))
+  stepId    String                       @map("step_id")
+
+  channel   JourneyNotificationChannel
+  triggerOn NotificationTriggerCondition @default(ALWAYS) @map("trigger_on")
+  isEnabled Boolean                      @default(true) @map("is_enabled")
+
+  // Channel-specific configuration (polymorphic)
+  // EMAIL: { recipient: string, templateId: string, customEmail?: string, senderAccountId: string }
+  // SLACK: { workspaceId: string, channelId: string, messageTemplate?: string }
+  // LINEAR: { teamId: string, projectId?: string, priority?: number }
+  config    Json                         @default("{}")
+
+  createdAt DateTime                     @default(now()) @map("created_at")
+  updatedAt DateTime                     @updatedAt @map("updated_at")
+  deletedAt DateTime?                    @map("deleted_at")
+
+  step JourneyStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+
+  @@index([stepId])
+  @@index([channel])
+  @@map("journey_step_notifications")
+}
+
+// ============================================================================
+// JOURNEY TRIGGER NOTIFICATION MODEL - Journey-level notifications
+// ============================================================================
+
+model JourneyTriggerNotification {
+  id        String                       @id @default(uuid(7))
+  journeyId String                       @map("journey_id")
+
+  channel   JourneyNotificationChannel
+  triggerOn NotificationTriggerCondition @default(ALWAYS) @map("trigger_on")
+  isEnabled Boolean                      @default(true) @map("is_enabled")
+  config    Json                         @default("{}")
+
+  createdAt DateTime                     @default(now()) @map("created_at")
+  updatedAt DateTime                     @updatedAt @map("updated_at")
+  deletedAt DateTime?                    @map("deleted_at")
+
+  journey Journey @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+
+  @@index([journeyId])
+  @@map("journey_trigger_notifications")
+}
+
+// ============================================================================
+// JOURNEY EXECUTION MODEL - Runtime instance for an application
+// ============================================================================
+
+model JourneyExecution {
+  id             String                 @id @default(uuid(7))
+  journeyId      String                 @map("journey_id")
+  applicationId  String                 @map("application_id")
+  organizationId String                 @map("organization_id")
+
+  status         JourneyExecutionStatus @default(PENDING)
+  currentStepId  String?                @map("current_step_id")
+
+  // Snapshot of journey version (for consistency)
+  journeyVersion Int                    @map("journey_version")
+
+  // Timing
+  startedAt      DateTime?              @map("started_at")
+  completedAt    DateTime?              @map("completed_at")
+
+  // Error tracking
+  error          String?                @db.Text
+  errorCode      String?                @map("error_code")
+
+  // Execution context
+  context        Json                   @default("{}") @map("context")
+
+  // Retry tracking
+  retryCount     Int                    @default(0) @map("retry_count")
+
+  // Who/what triggered
+  triggeredById  String?                @map("triggered_by_id")
+
+  // Audit fields
+  createdAt      DateTime               @default(now()) @map("created_at")
+  updatedAt      DateTime               @updatedAt @map("updated_at")
+  deletedAt      DateTime?              @map("deleted_at")
+
+  // Relations
+  journey        Journey                @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  application    Application            @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  triggeredBy    User?                  @relation("journey_executions_triggered_by", fields: [triggeredById], references: [id])
+  stepExecutions JourneyStepExecution[]
+
+  // One execution per journey/application
+  @@unique([journeyId, applicationId, deletedAt])
+  @@index([journeyId, status])
+  @@index([applicationId])
+  @@index([organizationId, status])
+  @@index([status, startedAt])
+  @@index([deletedAt])
+  @@map("journey_executions")
+}
+
+// ============================================================================
+// JOURNEY STEP EXECUTION MODEL - Individual step progress
+// ============================================================================
+
+model JourneyStepExecution {
+  id          String                     @id @default(uuid(7))
+  executionId String                     @map("execution_id")
+  stepId      String                     @map("step_id")
+
+  status      JourneyStepExecutionStatus @default(PENDING)
+
+  // Timing
+  startedAt   DateTime?                  @map("started_at")
+  completedAt DateTime?                  @map("completed_at")
+
+  // Input/Output (Json for flexibility)
+  // ANALYZE_CV output: { score: 85, matchedCriteria: [...], summary: "..." }
+  // AI_SCREEN_CALL output: { transcript: "...", sentiment: "positive" }
+  input       Json                       @default("{}") @map("input")
+  output      Json?                      @map("output")
+
+  // Error tracking
+  error       String?                    @db.Text
+  errorCode   String?                    @map("error_code")
+
+  // Retry tracking
+  retryCount  Int                        @default(0) @map("retry_count")
+  lastRetryAt DateTime?                  @map("last_retry_at")
+
+  // Duration (milliseconds, for analytics)
+  durationMs  Int?                       @map("duration_ms")
+
+  // Audit fields
+  createdAt   DateTime                   @default(now()) @map("created_at")
+  updatedAt   DateTime                   @updatedAt @map("updated_at")
+  deletedAt   DateTime?                  @map("deleted_at")
+
+  // Relations
+  execution JourneyExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  step      JourneyStep      @relation(fields: [stepId], references: [id], onDelete: Cascade)
+
+  @@unique([executionId, stepId])
+  @@index([executionId, status])
+  @@index([stepId])
+  @@index([status, startedAt])
+  @@index([deletedAt])
+  @@map("journey_step_executions")
+}
+
+// ============================================================================
+// JOURNEY EVENT MODEL - Complete audit trail
+// ============================================================================
+
+model JourneyEvent {
+  id             String             @id @default(uuid(7))
+  action         JourneyEventAction
+
+  // Target entities (only relevant ones populated)
+  journeyId      String?            @map("journey_id")
+  executionId    String?            @map("execution_id")
+  stepId         String?            @map("step_id")
+
+  organizationId String             @map("organization_id")
+  userId         String?            @map("user_id")
+
+  // Event details
+  metadata       Json?
+
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  deletedAt      DateTime?          @map("deleted_at")
+
+  // Relations
+  journey      Journey?     @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation("journey_events_user", fields: [userId], references: [id])
+
+  @@index([journeyId, action])
+  @@index([executionId])
+  @@index([organizationId, action])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@map("journey_events")
 }

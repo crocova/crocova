@@ -86,15 +86,22 @@ export function PipelineStepStage({
   const linearCount = step.notifications.filter((n) => n.channel === "LINEAR").length
   const unconfiguredCount = step.notifications.filter((n) => !isNotificationConfigured(n)).length
 
+  // Keyboard handler for accessibility (Enter/Space triggers click)
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault()
+      onClick()
+    }
+  }
+
   return (
-    <Button
+    <div
       ref={setNodeRef}
       style={style}
-      type="button"
-      variant="ghost"
       onClick={onClick}
+      onKeyDown={handleKeyDown}
       className={cn(
-        "group relative flex h-auto min-w-[130px] flex-col items-center gap-2 rounded-xl border px-4 py-3",
+        "group relative flex h-auto min-w-[130px] cursor-pointer flex-col items-center gap-2 rounded-xl border px-4 py-3",
         "overflow-visible",
         "transition-all duration-200 ease-out",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a800b7]/50 focus-visible:ring-offset-2",
@@ -114,7 +121,8 @@ export function PipelineStepStage({
         // Disabled state
         !step.isEnabled && "opacity-50"
       )}
-      {...(isDraggable ? { ...attributes, ...listeners } : {})}
+      // dnd-kit attributes includes tabIndex, spread first then override if needed
+      {...(isDraggable ? { ...attributes, ...listeners } : { tabIndex: 0 })}
     >
       {/* Step number badge */}
       <div className="absolute -top-2 -left-2 flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-semibold text-gray-500 shadow-sm ring-1 ring-gray-100">
@@ -190,7 +198,7 @@ export function PipelineStepStage({
           <TrashIcon size="xs" />
         </Button>
       )}
-    </Button>
+    </div>
   )
 }
 

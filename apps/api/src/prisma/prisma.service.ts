@@ -88,6 +88,32 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     return this.prismaClient.emailTemplateEvent
   }
 
+  // Journey models
+  get journey() {
+    return this.prismaClient.journey
+  }
+  get journeyJobPosting() {
+    return this.prismaClient.journeyJobPosting
+  }
+  get journeyStep() {
+    return this.prismaClient.journeyStep
+  }
+  get journeyStepNotification() {
+    return this.prismaClient.journeyStepNotification
+  }
+  get journeyTriggerNotification() {
+    return this.prismaClient.journeyTriggerNotification
+  }
+  get journeyExecution() {
+    return this.prismaClient.journeyExecution
+  }
+  get journeyStepExecution() {
+    return this.prismaClient.journeyStepExecution
+  }
+  get journeyEvent() {
+    return this.prismaClient.journeyEvent
+  }
+
   // Prisma client methods
   get $connect() {
     return this.prismaClient.$connect.bind(this.prismaClient)

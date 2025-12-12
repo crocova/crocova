@@ -1,0 +1,371 @@
+"use client"
+
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useParams, useRouter } from "next/navigation"
+
+import type {
+  JobPostingSummaryDto,
+  JourneyNotificationChannel,
+  JourneyTriggerType,
+  JourneyWithDetailsDto,
+  NotificationTriggerCondition,
+  UpdateJourneyDto,
+} from "@crocova/types"
+
+import { JourneyEditorTemplate } from "@/components/ui-v3/templates/journey-editor-template"
+import { useOrganization } from "@/contexts/organization"
+import { useJourneyBuilder } from "@/hooks/use-journey-builder"
+import { useNotification } from "@/hooks/use-notification"
+import { apiClient } from "@/lib/api/client"
+import { useTranslations } from "@/lib/i18n"
+import {
+  STEP_TYPE_META,
+  type NotificationTriggerCondition as FrontendTriggerCondition,
+  type JourneyFormErrors,
+  type JourneyFormState,
+  type JourneyNotificationFormState,
+  type JourneyStepFormState,
+} from "@/types/journey"
+
+// Map backend NotificationTriggerCondition to frontend format
+function mapTriggerCondition(condition: NotificationTriggerCondition): FrontendTriggerCondition {
+  const map: Record<NotificationTriggerCondition, FrontendTriggerCondition> = {
+    ON_SUCCESS: "success",
+    ON_FAILURE: "failure",
+    ALWAYS: "both",
+  }
+  return map[condition] || "both"
+}
+
+// Generic notification type for transformation
+interface NotificationLike {
+  id: string
+  channel: JourneyNotificationChannel
+  triggerOn: NotificationTriggerCondition
+  isEnabled: boolean
+  config: Record<string, unknown>
+}
+
+// Transform API journey to frontend form state
+function transformToFormState(journey: JourneyWithDetailsDto): JourneyFormState {
+  // Transform notifications (works for both step and trigger notifications)
+  const transformNotification = (notif: NotificationLike): JourneyNotificationFormState => {
+    const config = notif.config as Record<string, unknown>
+    const channel = notif.channel
+
+    const base: JourneyNotificationFormState = {
+      id: notif.id,
+      channel: channel as JourneyNotificationFormState["channel"],
+      triggerOn: mapTriggerCondition(notif.triggerOn),
+      isEnabled: notif.isEnabled,
+    }
+
+    // Add channel-specific config
+    if (channel === "EMAIL") {
+      base.emailConfig = config as unknown as JourneyNotificationFormState["emailConfig"]
+    } else if (channel === "SLACK") {
+      base.slackConfig = config as unknown as JourneyNotificationFormState["slackConfig"]
+    } else if (channel === "LINEAR") {
+      base.linearConfig = config as unknown as JourneyNotificationFormState["linearConfig"]
+    }
+
+    return base
+  }
+
+  // Transform steps
+  const transformStep = (
+    step: JourneyWithDetailsDto["steps"][0],
+    index: number
+  ): JourneyStepFormState => ({
+    id: step.id,
+    name: step.name,
+    type: step.type as JourneyStepFormState["type"],
+    order: index,
+    config: (step.config as Record<string, unknown>) || {},
+    isEnabled: step.isEnabled,
+    isExpanded: false,
+    notifications:
+      step.notifications?.map((n) => transformNotification(n as NotificationLike)) || [],
+  })
+
+  // Build trigger config
+  const triggerConfig: Record<string, unknown> = {
+    ...(journey.triggerConfig as Record<string, unknown>),
+  }
+
+  // Add job posting IDs to trigger config if applicable
+  if (journey.triggerType === "APPLICATION_RECEIVED" && journey.jobPostings?.length) {
+    triggerConfig.jobPostingIds = journey.jobPostings.map((jp) => jp.id)
+    triggerConfig.allJobPostings = false
+  }
+
+  // Transform steps from API and add END step at the end
+  // The END step is filtered out when creating/saving journeys but must be present
+  // in the UI for proper drag-drop protection and visual rendering
+  const transformedSteps: JourneyStepFormState[] = journey.steps?.map(transformStep) || []
+  transformedSteps.push({
+    id: "step-end-default",
+    name: STEP_TYPE_META.END.label,
+    type: "END",
+    order: transformedSteps.length,
+    config: {},
+    isEnabled: true,
+    isExpanded: false,
+    notifications: [],
+  })
+
+  return {
+    id: journey.id,
+    name: journey.name,
+    description: journey.description || "",
+    status: journey.status as JourneyFormState["status"],
+    triggerType: journey.triggerType as JourneyFormState["triggerType"],
+    triggerConfig,
+    triggerNotifications:
+      journey.triggerNotifications?.map((n) => transformNotification(n as NotificationLike)) || [],
+    steps: transformedSteps,
+  }
+}
+
+export default function EditJourneyPage() {
+  const t = useTranslations()
+  const router = useRouter()
+  const params = useParams()
+  const locale = params.locale as string
+  const journeyId = params.journeyId as string
+  const { currentOrganization } = useOrganization()
+  const notify = useNotification()
+
+  // Journey builder hook - will be initialized with loaded data
+  const builder = useJourneyBuilder()
+
+  // Ref for stable access to builder methods (avoids infinite loop in useEffect)
+  const builderRef = useRef(builder)
+  builderRef.current = builder
+
+  // State
+  const [errors, setErrors] = useState<JourneyFormErrors>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [hasLoaded, setHasLoaded] = useState(false)
+
+  // Job postings state
+  const [jobPostings, setJobPostings] = useState<JobPostingSummaryDto[]>([])
+  const [isLoadingJobPostings, setIsLoadingJobPostings] = useState(false)
+
+  // Load journey data - only once when org and journeyId are available
+  useEffect(() => {
+    if (!currentOrganization || !journeyId || hasLoaded) {
+      if (!currentOrganization || !journeyId) {
+        setIsLoading(false)
+      }
+      return
+    }
+
+    setIsLoading(true)
+    setLoadError(null)
+
+    apiClient
+      .getJourney(currentOrganization.id, journeyId)
+      .then((journey) => {
+        const formState = transformToFormState(journey)
+        builderRef.current.setFormState(formState)
+        setHasLoaded(true)
+      })
+      .catch((error) => {
+        console.error("Failed to load journey:", error)
+        setLoadError("Failed to load journey")
+      })
+      .finally(() => setIsLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentOrganization?.id, journeyId, hasLoaded])
+
+  // Fetch job postings for the organization
+  useEffect(() => {
+    if (!currentOrganization) return
+
+    setIsLoadingJobPostings(true)
+    apiClient
+      .getJobPostings(currentOrganization.id)
+      .then((response) => setJobPostings(response.data))
+      .catch((error) => console.error("Failed to fetch job postings:", error))
+      .finally(() => setIsLoadingJobPostings(false))
+  }, [currentOrganization])
+
+  // Validate form - uses ref to access current builder state
+  const validateForm = useCallback((): boolean => {
+    const newErrors: JourneyFormErrors = {}
+
+    if (!builderRef.current.formState.name.trim()) {
+      newErrors.name = "Journey name is required"
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }, [])
+
+  // Handle save - uses ref to access current builder state
+  const handleSubmit = useCallback(async () => {
+    if (!currentOrganization || !journeyId) return
+
+    if (!validateForm()) {
+      notify.error(t("journeys.validation.fixErrors"))
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      const formState = builderRef.current.formState
+      // Extract job posting IDs from trigger config
+      const triggerConfig = formState.triggerConfig as Record<string, unknown>
+      const jobPostingIds =
+        formState.triggerType === "APPLICATION_RECEIVED"
+          ? (triggerConfig.jobPostingIds as string[] | undefined)
+          : undefined
+
+      const updateDto: UpdateJourneyDto = {
+        name: formState.name,
+        description: formState.description || undefined,
+        triggerType: formState.triggerType as JourneyTriggerType,
+        triggerConfig: formState.triggerConfig as Record<string, unknown>,
+        jobPostingIds,
+      }
+
+      await apiClient.updateJourney(currentOrganization.id, journeyId, updateDto)
+
+      notify.success(t("journeys.toasts.saved"))
+      router.push(`/${locale}/dashboard/journeys`)
+    } catch (error) {
+      console.error("Failed to save journey:", error)
+      notify.error(t("journeys.toasts.saveFailed"))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }, [currentOrganization, journeyId, validateForm, notify, router, locale, t])
+
+  // Handle activate - uses ref to access current builder state
+  const handleActivate = useCallback(async () => {
+    if (!currentOrganization || !journeyId) return
+
+    if (!validateForm()) {
+      notify.error(t("journeys.validation.fixErrors"))
+      return
+    }
+
+    const formState = builderRef.current.formState
+
+    // Check for at least one non-END step
+    const hasSteps = formState.steps.some((s) => s.type !== "END")
+    if (!hasSteps) {
+      notify.error(t("journeys.validation.addAtLeastOneStep"))
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      // First save changes
+      const triggerConfig = formState.triggerConfig as Record<string, unknown>
+      const jobPostingIds =
+        formState.triggerType === "APPLICATION_RECEIVED"
+          ? (triggerConfig.jobPostingIds as string[] | undefined)
+          : undefined
+
+      const updateDto: UpdateJourneyDto = {
+        name: formState.name,
+        description: formState.description || undefined,
+        triggerType: formState.triggerType as JourneyTriggerType,
+        triggerConfig: formState.triggerConfig as Record<string, unknown>,
+        jobPostingIds,
+      }
+
+      await apiClient.updateJourney(currentOrganization.id, journeyId, updateDto)
+
+      // Then activate
+      await apiClient.activateJourney(currentOrganization.id, journeyId)
+
+      notify.success(t("journeys.toasts.activated"))
+      router.push(`/${locale}/dashboard/journeys`)
+    } catch (error) {
+      console.error("Failed to activate journey:", error)
+      notify.error(t("journeys.toasts.activateFailed"))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }, [currentOrganization, journeyId, validateForm, notify, router, locale, t])
+
+  // Handle pause - uses ref to access current builder
+  const handlePause = useCallback(async () => {
+    if (!currentOrganization || !journeyId) return
+
+    setIsSubmitting(true)
+    try {
+      await apiClient.pauseJourney(currentOrganization.id, journeyId)
+      builderRef.current.setStatus("PAUSED")
+      notify.success(t("journeys.toasts.paused"))
+    } catch (error) {
+      console.error("Failed to pause journey:", error)
+      notify.error(t("journeys.toasts.pauseFailed"))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }, [currentOrganization, journeyId, notify, t])
+
+  // Handle cancel
+  const handleCancel = useCallback(() => {
+    router.push(`/${locale}/dashboard/journeys`)
+  }, [router, locale])
+
+  // No organization state
+  if (!currentOrganization) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center p-8">
+        <div className="text-center">
+          <h2 className="mb-2 text-xl font-semibold text-gray-900">
+            {t("journeys.noOrgSelected")}
+          </h2>
+          <p className="text-gray-600">{t("journeys.selectOrCreateOrg")}</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center p-8">
+        <div className="text-center">
+          <div className="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600" />
+          <p className="text-gray-600">{t("common.loading")}</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Error state
+  if (loadError) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center p-8">
+        <div className="text-center">
+          <h2 className="mb-2 text-xl font-semibold text-red-600">{t("common.error")}</h2>
+          <p className="text-gray-600">{loadError}</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <JourneyEditorTemplate
+      mode="edit"
+      builder={builder}
+      errors={errors}
+      jobPostings={jobPostings}
+      isLoadingJobPostings={isLoadingJobPostings}
+      isSubmitting={isSubmitting}
+      onSubmit={handleSubmit}
+      onCancel={handleCancel}
+      onActivate={handleActivate}
+      onPause={handlePause}
+    />
+  )
+}

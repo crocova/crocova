@@ -1,4 +1,5 @@
 import type {
+  AddJourneyStepDto,
   AddLocationDto,
   AdminOrganizationDto,
   AdminStatsDto,
@@ -13,6 +14,7 @@ import type {
   CreateEmailTemplateDto,
   CreateInvitationDto,
   CreateJobPostingDto,
+  CreateJourneyDto,
   CreateOrganizationDto,
   CreateOrganizationInvitationDto,
   CreateOrganizationWithOwnerDto,
@@ -29,6 +31,13 @@ import type {
   JobPostingLocationDto,
   JobPostingsListResponseDto,
   JobPostingWithDetailsDto,
+  JourneyDto,
+  JourneyEventsResponseDto,
+  JourneyQueryDto,
+  JourneysListResponseDto,
+  JourneyStepDto,
+  JourneyStepWithNotificationsDto,
+  JourneyWithDetailsDto,
   MessageResponseDto,
   OrganizationDto,
   OrganizationInvitationWithDetailsDto,
@@ -47,6 +56,8 @@ import type {
   UpdateDepartmentDto,
   UpdateEmailTemplateDto,
   UpdateJobPostingDto,
+  UpdateJourneyDto,
+  UpdateJourneyStepDto,
   UpdateOrganizationDto,
   UpdateTeamDto,
   UpdateUserDto,
@@ -916,6 +927,176 @@ class ApiClient {
         method: "DELETE",
       }
     )
+  }
+
+  // ========================================
+  // Journey endpoints
+  // ========================================
+
+  async getJourneys(
+    organizationId: string,
+    options?: JourneyQueryDto
+  ): Promise<JourneysListResponseDto> {
+    const params = new URLSearchParams()
+    if (options?.page) params.append("page", options.page.toString())
+    if (options?.limit) params.append("limit", options.limit.toString())
+    if (options?.search) params.append("search", options.search)
+    if (options?.status) params.append("status", options.status)
+    if (options?.triggerType) params.append("triggerType", options.triggerType)
+    if (options?.sortBy) params.append("sortBy", options.sortBy)
+    if (options?.sortOrder) params.append("sortOrder", options.sortOrder)
+
+    const query = params.toString()
+    const path = `/organizations/${organizationId}/journeys${query ? `?${query}` : ""}`
+    return this.request<JourneysListResponseDto>(path)
+  }
+
+  async getJourney(organizationId: string, journeyId: string): Promise<JourneyWithDetailsDto> {
+    return this.request<JourneyWithDetailsDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}`
+    )
+  }
+
+  async createJourney(organizationId: string, data: CreateJourneyDto): Promise<JourneyDto> {
+    return this.request<JourneyDto>(`/organizations/${organizationId}/journeys`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateJourney(
+    organizationId: string,
+    journeyId: string,
+    data: UpdateJourneyDto
+  ): Promise<JourneyDto> {
+    return this.request<JourneyDto>(`/organizations/${organizationId}/journeys/${journeyId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async deleteJourney(organizationId: string, journeyId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  async activateJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
+    return this.request<JourneyDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/activate`,
+      {
+        method: "POST",
+      }
+    )
+  }
+
+  async pauseJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
+    return this.request<JourneyDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/pause`,
+      {
+        method: "POST",
+      }
+    )
+  }
+
+  async archiveJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
+    return this.request<JourneyDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/archive`,
+      {
+        method: "POST",
+      }
+    )
+  }
+
+  async restoreJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
+    return this.request<JourneyDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/restore`,
+      {
+        method: "POST",
+      }
+    )
+  }
+
+  async duplicateJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
+    return this.request<JourneyDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/duplicate`,
+      {
+        method: "POST",
+      }
+    )
+  }
+
+  async addJourneyStep(
+    organizationId: string,
+    journeyId: string,
+    data: AddJourneyStepDto
+  ): Promise<JourneyStepWithNotificationsDto> {
+    return this.request<JourneyStepWithNotificationsDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/steps`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async updateJourneyStep(
+    organizationId: string,
+    journeyId: string,
+    stepId: string,
+    data: UpdateJourneyStepDto
+  ): Promise<JourneyStepDto> {
+    return this.request<JourneyStepDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/steps/${stepId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async deleteJourneyStep(
+    organizationId: string,
+    journeyId: string,
+    stepId: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/steps/${stepId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  async reorderJourneySteps(
+    organizationId: string,
+    journeyId: string,
+    stepIds: string[]
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/steps/reorder`,
+      {
+        method: "POST",
+        body: JSON.stringify({ stepIds }),
+      }
+    )
+  }
+
+  async getJourneyEvents(
+    organizationId: string,
+    journeyId: string,
+    options?: { limit?: number; offset?: number }
+  ): Promise<JourneyEventsResponseDto> {
+    const params = new URLSearchParams()
+    if (options?.limit) params.append("limit", options.limit.toString())
+    if (options?.offset) params.append("offset", options.offset.toString())
+
+    const query = params.toString()
+    const path = `/organizations/${organizationId}/journeys/${journeyId}/events${query ? `?${query}` : ""}`
+    return this.request<JourneyEventsResponseDto>(path)
   }
 }
 

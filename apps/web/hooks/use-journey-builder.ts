@@ -1,4 +1,4 @@
-import { useCallback, useReducer } from "react"
+import { useCallback, useMemo, useReducer } from "react"
 
 import type { JobPostingSummaryDto } from "@crocova/types"
 
@@ -417,39 +417,70 @@ export function useJourneyBuilder(initialState: JourneyFormState = initialJourne
     [formState.name]
   )
 
-  return {
-    formState,
-    // Form actions
-    setName,
-    setDescription,
-    setStatus,
-    setTriggerType,
-    setTriggerConfig,
-    setFormState,
-    resetForm,
-    // Name helpers
-    getEffectiveName,
-    setNameIfEmpty,
-    // Step actions
-    addStep,
-    addStepAt,
-    updateStep,
-    updateStepConfig,
-    deleteStep,
-    reorderSteps,
-    toggleStepExpanded,
-    toggleStepEnabled,
-    // Notification actions
-    addNotification,
-    updateNotification,
-    deleteNotification,
-    toggleNotificationEnabled,
-    // Trigger notification actions
-    addTriggerNotification,
-    updateTriggerNotification,
-    deleteTriggerNotification,
-    toggleTriggerNotificationEnabled,
-  }
+  // Memoize the return object to prevent unnecessary re-renders in consumers
+  return useMemo(
+    () => ({
+      formState,
+      // Form actions
+      setName,
+      setDescription,
+      setStatus,
+      setTriggerType,
+      setTriggerConfig,
+      setFormState,
+      resetForm,
+      // Name helpers
+      getEffectiveName,
+      setNameIfEmpty,
+      // Step actions
+      addStep,
+      addStepAt,
+      updateStep,
+      updateStepConfig,
+      deleteStep,
+      reorderSteps,
+      toggleStepExpanded,
+      toggleStepEnabled,
+      // Notification actions
+      addNotification,
+      updateNotification,
+      deleteNotification,
+      toggleNotificationEnabled,
+      // Trigger notification actions
+      addTriggerNotification,
+      updateTriggerNotification,
+      deleteTriggerNotification,
+      toggleTriggerNotificationEnabled,
+    }),
+    [
+      formState,
+      setName,
+      setDescription,
+      setStatus,
+      setTriggerType,
+      setTriggerConfig,
+      setFormState,
+      resetForm,
+      getEffectiveName,
+      setNameIfEmpty,
+      addStep,
+      addStepAt,
+      updateStep,
+      updateStepConfig,
+      deleteStep,
+      reorderSteps,
+      toggleStepExpanded,
+      toggleStepEnabled,
+      addNotification,
+      updateNotification,
+      deleteNotification,
+      toggleNotificationEnabled,
+      addTriggerNotification,
+      updateTriggerNotification,
+      deleteTriggerNotification,
+      toggleTriggerNotificationEnabled,
+    ]
+  )
 }
 
 export type JourneyBuilderReturn = ReturnType<typeof useJourneyBuilder>

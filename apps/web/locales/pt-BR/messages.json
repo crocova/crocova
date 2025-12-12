@@ -44,7 +44,8 @@
     "continue": "Continuar",
     "incomplete": "Incompleto",
     "duplicate": "Duplicado",
-    "help": "Ajuda"
+    "help": "Ajuda",
+    "error": "Erro"
   },
   "combobox": {
     "clearSelection": "Limpar seleção",
@@ -1072,6 +1073,20 @@
     "updated": "Atualizado",
     "step": "etapa",
     "steps": "etapas",
+    "notification": "notificação",
+    "notificationsPlural": "notificações",
+    "jobPositions": "vagas",
+    "positions": "vagas",
+    "columns": {
+      "name": "Nome",
+      "status": "Status",
+      "trigger": "Gatilho",
+      "steps": "Etapas",
+      "notifications": "Notificações",
+      "executions": "Execuções",
+      "jobPostings": "Vagas",
+      "created": "Criado"
+    },
     "search": "Buscar jornadas...",
     "noJourneys": "Nenhuma jornada ainda",
     "noJourneysDescription": "Crie sua primeira jornada para automatizar seu processo de contratação com sequências inteligentes",
@@ -1292,9 +1307,15 @@
     },
     "toasts": {
       "savedAsDraft": "Jornada salva como rascunho",
+      "saved": "Jornada salva com sucesso",
       "saveFailed": "Falha ao salvar a jornada",
       "activated": "Jornada ativada com sucesso",
-      "activateFailed": "Falha ao ativar a jornada"
+      "activateFailed": "Falha ao ativar a jornada",
+      "paused": "Jornada pausada",
+      "pauseFailed": "Falha ao pausar a jornada",
+      "deleted": "Jornada excluída",
+      "deleteFailed": "Falha ao excluir a jornada",
+      "loadFailed": "Falha ao carregar as jornadas"
     },
     "slack": {
       "workspace": "Workspace do Slack",
