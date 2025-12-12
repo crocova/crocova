@@ -224,25 +224,6 @@ export class JourneyExecutionsRepository {
   }
 
   /**
-   * Find existing execution for journey + application
-   * Used to prevent duplicate executions
-   */
-  async findByJourneyAndApplication(
-    journeyId: string,
-    applicationId: string
-  ): Promise<JourneyExecutionDto | null> {
-    const execution = await this.prisma.journeyExecution.findFirst({
-      where: {
-        journeyId,
-        applicationId,
-        deletedAt: null,
-      },
-    })
-
-    return execution ? this.toDto(execution) : null
-  }
-
-  /**
    * Find executions for a journey
    */
   async findByJourneyId(
@@ -298,50 +279,6 @@ export class JourneyExecutionsRepository {
     const where: Prisma.JourneyExecutionWhereInput = {
       applicationId,
       deletedAt: null,
-      ...(options?.status && { status: options.status }),
-    }
-
-    const [executions, total] = await Promise.all([
-      this.prisma.journeyExecution.findMany({
-        where,
-        include: {
-          journey: { select: { id: true, name: true, status: true } },
-          application: {
-            select: {
-              id: true,
-              applicant: { select: { firstName: true, lastName: true, email: true } },
-            },
-          },
-        },
-        orderBy: { createdAt: "desc" },
-        take: options?.limit ?? 50,
-        skip: options?.offset ?? 0,
-      }),
-      this.prisma.journeyExecution.count({ where }),
-    ])
-
-    return {
-      data: executions.map((e) => this.toSummaryDto(e)),
-      total,
-    }
-  }
-
-  /**
-   * Find executions for an organization
-   */
-  async findByOrganizationId(
-    organizationId: string,
-    options?: {
-      journeyId?: string
-      status?: JourneyExecutionStatus
-      limit?: number
-      offset?: number
-    }
-  ): Promise<ExecutionListResult> {
-    const where: Prisma.JourneyExecutionWhereInput = {
-      organizationId,
-      deletedAt: null,
-      ...(options?.journeyId && { journeyId: options.journeyId }),
       ...(options?.status && { status: options.status }),
     }
 
@@ -432,44 +369,6 @@ export class JourneyExecutionsRepository {
     })
 
     return this.toDto(execution)
-  }
-
-  /**
-   * Increment retry count
-   */
-  async incrementRetryCount(executionId: string): Promise<JourneyExecutionDto | null> {
-    const execution = await this.prisma.journeyExecution.update({
-      where: { id: executionId },
-      data: {
-        retryCount: { increment: 1 },
-      },
-    })
-
-    return this.toDto(execution)
-  }
-
-  /**
-   * Soft delete execution
-   */
-  async softDelete(executionId: string): Promise<boolean> {
-    const result = await this.prisma.journeyExecution.update({
-      where: { id: executionId },
-      data: { deletedAt: new Date() },
-    })
-
-    return !!result
-  }
-
-  /**
-   * Get organization ID for an execution
-   */
-  async getOrganizationId(executionId: string): Promise<string | null> {
-    const execution = await this.prisma.journeyExecution.findFirst({
-      where: { id: executionId, deletedAt: null },
-      select: { organizationId: true },
-    })
-
-    return execution?.organizationId ?? null
   }
 
   /**

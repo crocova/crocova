@@ -185,32 +185,6 @@ export class StepExecutionsRepository {
   }
 
   /**
-   * Update step execution
-   */
-  async update(
-    stepExecutionId: string,
-    data: UpdateStepExecutionData
-  ): Promise<StepExecutionDto | null> {
-    const stepExecution = await this.prisma.journeyStepExecution.update({
-      where: { id: stepExecutionId },
-      data: {
-        ...(data.status !== undefined && { status: data.status }),
-        ...(data.startedAt !== undefined && { startedAt: data.startedAt }),
-        ...(data.completedAt !== undefined && { completedAt: data.completedAt }),
-        ...(data.input !== undefined && { input: data.input as Prisma.InputJsonValue }),
-        ...(data.output !== undefined && { output: data.output as Prisma.InputJsonValue }),
-        ...(data.error !== undefined && { error: data.error }),
-        ...(data.errorCode !== undefined && { errorCode: data.errorCode }),
-        ...(data.retryCount !== undefined && { retryCount: data.retryCount }),
-        ...(data.lastRetryAt !== undefined && { lastRetryAt: data.lastRetryAt }),
-        ...(data.durationMs !== undefined && { durationMs: data.durationMs }),
-      },
-    })
-
-    return this.toDto(stepExecution)
-  }
-
-  /**
    * Update step execution status
    */
   async updateStatus(
@@ -359,63 +333,4 @@ export class StepExecutionsRepository {
     return this.toDto(stepExecution)
   }
 
-  /**
-   * Soft delete step execution
-   */
-  async softDelete(stepExecutionId: string): Promise<boolean> {
-    const result = await this.prisma.journeyStepExecution.update({
-      where: { id: stepExecutionId },
-      data: { deletedAt: new Date() },
-    })
-
-    return !!result
-  }
-
-  /**
-   * Soft delete all step executions for a journey execution
-   */
-  async softDeleteByExecutionId(executionId: string): Promise<number> {
-    const result = await this.prisma.journeyStepExecution.updateMany({
-      where: {
-        executionId,
-        deletedAt: null,
-      },
-      data: { deletedAt: new Date() },
-    })
-
-    return result.count
-  }
-
-  /**
-   * Get count of step executions by status for an execution
-   */
-  async getCountByStatus(executionId: string): Promise<Record<JourneyStepExecutionStatus, number>> {
-    const counts = await this.prisma.journeyStepExecution.groupBy({
-      by: ["status"],
-      where: {
-        executionId,
-        deletedAt: null,
-      },
-      _count: true,
-    })
-
-    // Initialize all statuses to 0
-    const result: Record<JourneyStepExecutionStatus, number> = {
-      [JourneyStepExecutionStatus.PENDING]: 0,
-      [JourneyStepExecutionStatus.RUNNING]: 0,
-      [JourneyStepExecutionStatus.WAITING]: 0,
-      [JourneyStepExecutionStatus.COMPLETED]: 0,
-      [JourneyStepExecutionStatus.FAILED]: 0,
-      [JourneyStepExecutionStatus.SKIPPED]: 0,
-      [JourneyStepExecutionStatus.CANCELLED]: 0,
-      [JourneyStepExecutionStatus.TIMED_OUT]: 0,
-    }
-
-    // Fill in actual counts
-    for (const count of counts) {
-      result[count.status] = count._count
-    }
-
-    return result
-  }
 }

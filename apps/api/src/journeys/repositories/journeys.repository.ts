@@ -664,60 +664,6 @@ export class JourneysRepository {
     )
   }
 
-  // Add step notification
-  async addStepNotification(
-    stepId: string,
-    data: {
-      channel: JourneyNotificationChannel
-      triggerOn?: NotificationTriggerCondition
-      isEnabled?: boolean
-      config: Record<string, unknown>
-    }
-  ): Promise<JourneyStepNotificationDto> {
-    const notification = await this.prisma.journeyStepNotification.create({
-      data: {
-        stepId,
-        channel: data.channel,
-        triggerOn: data.triggerOn ?? NotificationTriggerCondition.ALWAYS,
-        isEnabled: data.isEnabled ?? true,
-        config: data.config as Prisma.InputJsonValue,
-      },
-    })
-
-    return this.toStepNotificationDto(notification)
-  }
-
-  // Update notification
-  async updateNotification(
-    notificationId: string,
-    data: {
-      channel?: JourneyNotificationChannel
-      triggerOn?: NotificationTriggerCondition
-      isEnabled?: boolean
-      config?: Record<string, unknown>
-    }
-  ): Promise<JourneyStepNotificationDto> {
-    const notification = await this.prisma.journeyStepNotification.update({
-      where: { id: notificationId },
-      data: {
-        ...(data.channel !== undefined && { channel: data.channel }),
-        ...(data.triggerOn !== undefined && { triggerOn: data.triggerOn }),
-        ...(data.isEnabled !== undefined && { isEnabled: data.isEnabled }),
-        ...(data.config !== undefined && { config: data.config as Prisma.InputJsonValue }),
-      },
-    })
-
-    return this.toStepNotificationDto(notification)
-  }
-
-  // Delete notification (soft delete)
-  async deleteNotification(notificationId: string): Promise<void> {
-    await this.prisma.journeyStepNotification.update({
-      where: { id: notificationId },
-      data: { deletedAt: new Date() },
-    })
-  }
-
   // Get organization ID for a journey
   async getOrganizationId(journeyId: string): Promise<string | null> {
     const journey = await this.prisma.journey.findUnique({
