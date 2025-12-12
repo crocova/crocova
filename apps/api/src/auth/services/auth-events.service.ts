@@ -48,14 +48,6 @@ export class AuthEventsService {
     })
   }
 
-  async findByUser(userId: string, limit?: number): Promise<AuthEventDto[]> {
-    return this.authEventsRepository.findByUser(userId, limit)
-  }
-
-  async findByEmail(email: string, limit?: number): Promise<AuthEventDto[]> {
-    return this.authEventsRepository.findByEmail(email, limit)
-  }
-
   getRequestInfo(request: Request): {
     ipAddress: string | null
     userAgent: string | null

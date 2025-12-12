@@ -94,11 +94,4 @@ export class JobPostingEventsService {
       metadata: locationData,
     })
   }
-
-  async getEvents(
-    jobPostingId: string,
-    options?: { limit?: number; offset?: number }
-  ): Promise<{ data: JobPostingEventDto[]; total: number }> {
-    return this.eventsRepository.findByJobPostingId(jobPostingId, options)
-  }
 }

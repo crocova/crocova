@@ -242,18 +242,4 @@ export class OrganizationEventsService {
       metadata: { oldRole, newRole, ...metadata },
     })
   }
-
-  // Query methods
-
-  async findByOrganization(organizationId: string, limit?: number) {
-    return this.organizationEventsRepository.findByOrganization(organizationId, limit)
-  }
-
-  async findByUser(userId: string, limit?: number) {
-    return this.organizationEventsRepository.findByUser(userId, limit)
-  }
-
-  async findByTeam(teamId: string, limit?: number) {
-    return this.organizationEventsRepository.findByTeam(teamId, limit)
-  }
 }
