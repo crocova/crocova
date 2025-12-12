@@ -123,55 +123,6 @@ export class ExecutionContextService {
   }
 
   /**
-   * Extract specific value from context using dot notation path
-   * Useful for conditional branching (future feature)
-   *
-   * @param context - Execution context
-   * @param path - Dot notation path (e.g., "steps.step1.output.score")
-   * @returns Value at the path, or undefined if not found
-   */
-  getValueByPath(context: Record<string, unknown>, path: string): unknown {
-    const parts = path.split(".")
-    let current: unknown = context
-
-    for (const part of parts) {
-      if (current === null || current === undefined) {
-        return undefined
-      }
-      if (typeof current !== "object") {
-        return undefined
-      }
-      current = (current as Record<string, unknown>)[part]
-    }
-
-    return current
-  }
-
-  /**
-   * Validate context structure
-   * Ensures required fields are present
-   *
-   * @param context - Context to validate
-   * @returns true if valid, throws if invalid
-   */
-  validateContext(context: Record<string, unknown>): boolean {
-    if (!context.trigger) {
-      throw new Error("Invalid context: missing trigger data")
-    }
-
-    if (!context.application) {
-      throw new Error("Invalid context: missing application data")
-    }
-
-    const application = context.application as Record<string, unknown>
-    if (!application.id || !application.organizationId) {
-      throw new Error("Invalid context: missing required application fields")
-    }
-
-    return true
-  }
-
-  /**
    * Serialize context for database storage
    * Ensures the context can be safely stored as JSON
    *
@@ -188,24 +139,4 @@ export class ExecutionContextService {
     }
   }
 
-  /**
-   * Create a snapshot of the current context for auditing
-   *
-   * @param context - Current context
-   * @param executionId - Execution ID
-   * @param stepId - Current step ID
-   * @returns Context snapshot with metadata
-   */
-  createSnapshot(
-    context: Record<string, unknown>,
-    executionId: string,
-    stepId: string
-  ): Record<string, unknown> {
-    return {
-      executionId,
-      stepId,
-      snapshotAt: new Date().toISOString(),
-      context: this.serializeForStorage(context),
-    }
-  }
 }

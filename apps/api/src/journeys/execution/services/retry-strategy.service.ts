@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 
-import { StepError, StepErrorCode } from "../interfaces"
+import { StepError } from "../interfaces"
 
 /**
  * Result of retry decision
@@ -89,64 +89,4 @@ export class RetryStrategyService {
     return Math.min(exponentialDelay + jitter, this.MAX_DELAY_MS)
   }
 
-  /**
-   * Check if an error code is inherently retryable
-   *
-   * @param errorCode - The error code to check
-   * @returns true if the error type is retryable
-   */
-  isRetryableErrorCode(errorCode: StepErrorCode): boolean {
-    const retryableErrors: StepErrorCode[] = [
-      StepErrorCode.TIMEOUT,
-      StepErrorCode.EXTERNAL_SERVICE_ERROR,
-      StepErrorCode.RATE_LIMITED,
-      StepErrorCode.NETWORK_ERROR,
-    ]
-
-    return retryableErrors.includes(errorCode)
-  }
-
-  /**
-   * Get recommended max retries for a given error code
-   * Some errors might need fewer retries than others
-   *
-   * @param errorCode - The error code
-   * @param defaultMaxRetries - Default max retries if not specified
-   * @returns Recommended max retries
-   */
-  getRecommendedMaxRetries(errorCode: StepErrorCode, defaultMaxRetries: number = 3): number {
-    switch (errorCode) {
-      case StepErrorCode.RATE_LIMITED:
-        // Rate limits might need more retries with longer delays
-        return Math.max(defaultMaxRetries, 5)
-      case StepErrorCode.TIMEOUT:
-        // Timeouts might indicate systemic issues, don't retry too many times
-        return Math.min(defaultMaxRetries, 2)
-      default:
-        return defaultMaxRetries
-    }
-  }
-
-  /**
-   * Get recommended base delay for a given error code
-   *
-   * @param errorCode - The error code
-   * @param defaultDelayMs - Default delay if not specified
-   * @returns Recommended base delay in milliseconds
-   */
-  getRecommendedBaseDelay(errorCode: StepErrorCode, defaultDelayMs: number = 1000): number {
-    switch (errorCode) {
-      case StepErrorCode.RATE_LIMITED:
-        // Rate limits often benefit from longer initial delays
-        return Math.max(defaultDelayMs, 5000)
-      case StepErrorCode.TIMEOUT:
-        // Timeouts might resolve quickly, use shorter delay
-        return Math.max(defaultDelayMs, 2000)
-      case StepErrorCode.NETWORK_ERROR:
-        // Network errors often resolve within seconds
-        return defaultDelayMs
-      default:
-        return defaultDelayMs
-    }
-  }
 }

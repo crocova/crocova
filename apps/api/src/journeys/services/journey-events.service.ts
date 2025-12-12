@@ -191,52 +191,6 @@ export class JourneyEventsService {
     })
   }
 
-  // Notification management events
-  async logNotificationAdded(
-    journeyId: string,
-    organizationId: string,
-    userId: string,
-    metadata?: { channel: string; stepId?: string }
-  ): Promise<JourneyEventDto> {
-    return this.eventsRepository.create({
-      action: JourneyEventAction.NOTIFICATION_ADDED,
-      journeyId,
-      organizationId,
-      userId,
-      metadata,
-    })
-  }
-
-  async logNotificationUpdated(
-    journeyId: string,
-    organizationId: string,
-    userId: string,
-    metadata?: { notificationId: string }
-  ): Promise<JourneyEventDto> {
-    return this.eventsRepository.create({
-      action: JourneyEventAction.NOTIFICATION_UPDATED,
-      journeyId,
-      organizationId,
-      userId,
-      metadata,
-    })
-  }
-
-  async logNotificationRemoved(
-    journeyId: string,
-    organizationId: string,
-    userId: string,
-    metadata?: { notificationId: string }
-  ): Promise<JourneyEventDto> {
-    return this.eventsRepository.create({
-      action: JourneyEventAction.NOTIFICATION_REMOVED,
-      journeyId,
-      organizationId,
-      userId,
-      metadata,
-    })
-  }
-
   // Execution lifecycle events
   async logExecutionStarted(
     journeyId: string,
@@ -302,22 +256,6 @@ export class JourneyEventsService {
   }
 
   // Step execution events
-  async logStepExecutionStarted(
-    journeyId: string,
-    executionId: string,
-    stepId: string,
-    organizationId: string
-  ): Promise<JourneyEventDto> {
-    return this.eventsRepository.create({
-      action: JourneyEventAction.STEP_EXECUTION_STARTED,
-      journeyId,
-      executionId,
-      stepId,
-      organizationId,
-      metadata: { startedAt: new Date().toISOString() },
-    })
-  }
-
   async logStepExecutionCompleted(
     journeyId: string,
     executionId: string,
@@ -379,17 +317,4 @@ export class JourneyEventsService {
     return this.eventsRepository.findByJourneyId(journeyId, options)
   }
 
-  async getOrganizationEvents(
-    organizationId: string,
-    options?: { limit?: number; offset?: number; action?: JourneyEventAction }
-  ): Promise<{ data: JourneyEventDto[]; total: number }> {
-    return this.eventsRepository.findByOrganizationId(organizationId, options)
-  }
-
-  async getExecutionEvents(
-    executionId: string,
-    options?: { limit?: number; offset?: number }
-  ): Promise<{ data: JourneyEventDto[]; total: number }> {
-    return this.eventsRepository.findByExecutionId(executionId, options)
-  }
 }

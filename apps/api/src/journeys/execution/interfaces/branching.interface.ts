@@ -28,32 +28,6 @@ export interface BranchResolutionResult {
 }
 
 /**
- * Types of DAG validation errors
- */
-export type DAGValidationErrorType =
-  | "CYCLE_DETECTED"
-  | "ORPHAN_STEP"
-  | "MISSING_REFERENCE"
-  | "UNREACHABLE_STEP"
-
-/**
- * DAG validation error details
- */
-export interface DAGValidationError {
-  type: DAGValidationErrorType
-  message: string
-  affectedStepIds: string[]
-}
-
-/**
- * DAG validation result
- */
-export interface DAGValidationResult {
-  valid: boolean
-  errors?: DAGValidationError[]
-}
-
-/**
  * Branching Resolver Interface
  * Determines next step based on current step result and journey definition
  */
@@ -74,15 +48,4 @@ export interface IBranchingResolver {
     allSteps: JourneyStepWithNotificationsDto[],
     stepResult: StepExecutionResult
   ): BranchResolutionResult
-
-  /**
-   * Validate journey DAG for cycles and unreachable steps
-   * Should be called before activating a journey
-   */
-  validateDAG(steps: JourneyStepWithNotificationsDto[]): DAGValidationResult
-
-  /**
-   * Get all possible paths through the journey (for visualization)
-   */
-  getJourneyPaths(steps: JourneyStepWithNotificationsDto[]): string[][]
 }
