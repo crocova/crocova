@@ -11,18 +11,9 @@ import { ApplicationStatus } from "@prisma/client"
 
 import { ApplicantsRepository } from "../../applicants/repositories/applicants.repository"
 import { JobPostingsService } from "../../job-postings/services/job-postings.service"
-import {
-  ApplicationCreatedEvent,
-  ApplicationStatusChangedEvent,
-} from "../../journeys/execution/events/domain-events"
-import {
-  ApplicationDto,
-  ApplicationSummaryDto,
-  ApplicationWithDetailsDto,
-  PublicApplicationStatusDto,
-} from "../dtos/application.dto"
+import { ApplicationCreatedEvent } from "../../journeys/execution/events/domain-events"
+import { ApplicationDto, ApplicationWithDetailsDto } from "../dtos/application.dto"
 import { CreateApplicationDto } from "../dtos/create-application.dto"
-import { UpdateApplicationDto } from "../dtos/update-application.dto"
 import { ApplicationsRepository } from "../repositories/applications.repository"
 import { ApplicationEventsService } from "./application-events.service"
 
@@ -176,32 +167,6 @@ export class ApplicationsService {
     return application
   }
 
-  async findAll(
-    organizationId: string,
-    options?: {
-      jobPostingId?: string
-      status?: ApplicationStatus
-      applicantId?: string
-      search?: string
-      limit?: number
-      offset?: number
-    }
-  ): Promise<{ data: ApplicationSummaryDto[]; total: number }> {
-    return this.applicationsRepository.findAll(organizationId, options)
-  }
-
-  async findByJobPosting(
-    jobPostingId: string,
-    options?: {
-      status?: ApplicationStatus
-      search?: string
-      limit?: number
-      offset?: number
-    }
-  ): Promise<{ data: ApplicationSummaryDto[]; total: number }> {
-    return this.applicationsRepository.findByJobPosting(jobPostingId, options)
-  }
-
   async findById(
     applicationId: string,
     organizationId: string
@@ -211,145 +176,6 @@ export class ApplicationsService {
     if (!application) {
       throw new NotFoundException("Application not found")
     }
-
-    return application
-  }
-
-  async findByApplicant(
-    applicantId: string,
-    options?: {
-      status?: ApplicationStatus
-      limit?: number
-      offset?: number
-    }
-  ): Promise<{ data: ApplicationSummaryDto[]; total: number }> {
-    return this.applicationsRepository.findByApplicant(applicantId, options)
-  }
-
-  async findPublicByEmail(email: string): Promise<PublicApplicationStatusDto[]> {
-    return this.applicationsRepository.findPublicByEmail(email)
-  }
-
-  async update(
-    applicationId: string,
-    organizationId: string,
-    userId: string,
-    data: UpdateApplicationDto
-  ): Promise<ApplicationDto> {
-    const existing = await this.applicationsRepository.findById(applicationId, organizationId)
-
-    if (!existing) {
-      throw new NotFoundException("Application not found")
-    }
-
-    const changedFields = Object.keys(data).filter(
-      (key) => data[key as keyof UpdateApplicationDto] !== undefined
-    )
-
-    // Check for status change
-    const statusChanged = data.status && data.status !== existing.status
-
-    // Handle status transitions
-    if (statusChanged) {
-      await this.handleStatusTransition(existing.status, data.status!, applicationId, userId)
-    }
-
-    const application = await this.applicationsRepository.update(applicationId, organizationId, {
-      status: data.status,
-      formResponses: data.formResponses,
-      resumeUrl: data.resumeUrl,
-      resumeFileName: data.resumeFileName,
-      coverLetter: data.coverLetter,
-      documents: data.documents,
-      internalNotes: data.internalNotes,
-      evaluationData: data.evaluationData,
-      referredBy: data.referredBy,
-      referralSource: data.referralSource,
-    })
-
-    if (!application) {
-      throw new NotFoundException("Application not found")
-    }
-
-    // Log events
-    if (statusChanged) {
-      await this.eventsService.logStatusChanged(
-        applicationId,
-        userId,
-        existing.status,
-        data.status!
-      )
-
-      // Emit domain event for journey triggering
-      this.eventEmitter.emit(
-        ApplicationStatusChangedEvent.eventName,
-        new ApplicationStatusChangedEvent(
-          applicationId,
-          organizationId,
-          existing.jobPostingId,
-          existing.status,
-          data.status!,
-          userId
-        )
-      )
-    } else if (changedFields.length > 0) {
-      await this.eventsService.logUpdated(applicationId, userId, changedFields)
-    }
-
-    // Log note added if internal notes changed
-    if (data.internalNotes !== undefined && data.internalNotes !== existing.internalNotes) {
-      await this.eventsService.logNoteAdded(
-        applicationId,
-        userId,
-        data.internalNotes?.substring(0, 100)
-      )
-    }
-
-    return application
-  }
-
-  async updateStatus(
-    applicationId: string,
-    organizationId: string,
-    userId: string,
-    newStatus: ApplicationStatus
-  ): Promise<ApplicationDto> {
-    const existing = await this.applicationsRepository.findById(applicationId, organizationId)
-
-    if (!existing) {
-      throw new NotFoundException("Application not found")
-    }
-
-    if (existing.status === newStatus) {
-      return existing
-    }
-
-    await this.handleStatusTransition(existing.status, newStatus, applicationId, userId)
-
-    const application = await this.applicationsRepository.updateStatus(
-      applicationId,
-      organizationId,
-      newStatus
-    )
-
-    if (!application) {
-      throw new NotFoundException("Application not found")
-    }
-
-    await this.eventsService.logStatusChanged(applicationId, userId, existing.status, newStatus)
-
-    // Emit domain event for journey triggering
-    this.eventEmitter.emit(
-      ApplicationStatusChangedEvent.eventName,
-      new ApplicationStatusChangedEvent(
-        applicationId,
-        existing.organizationId,
-        existing.jobPostingId,
-        existing.status,
-        newStatus,
-        userId
-      )
-    )
 
     return application
   }
@@ -394,78 +220,4 @@ export class ApplicationsService {
     }
   }
 
-  async delete(
-    applicationId: string,
-    organizationId: string,
-    _userId: string
-  ): Promise<{ success: boolean }> {
-    const deleted = await this.applicationsRepository.softDelete(applicationId, organizationId)
-
-    if (!deleted) {
-      throw new NotFoundException("Application not found")
-    }
-
-    return { success: true }
-  }
-
-  async withdraw(applicationId: string, reason?: string): Promise<ApplicationDto> {
-    const existing = await this.applicationsRepository.findByIdInternal(applicationId)
-
-    if (!existing) {
-      throw new NotFoundException("Application not found")
-    }
-
-    if (
-      existing.status === ApplicationStatus.HIRED ||
-      existing.status === ApplicationStatus.REJECTED ||
-      existing.status === ApplicationStatus.WITHDRAWN
-    ) {
-      throw new BadRequestException("Cannot withdraw application in current status")
-    }
-
-    const application = await this.applicationsRepository.updateStatusInternal(
-      applicationId,
-      ApplicationStatus.WITHDRAWN
-    )
-
-    if (!application) {
-      throw new NotFoundException("Application not found")
-    }
-
-    await this.eventsService.logWithdrawn(applicationId, reason)
-
-    return application
-  }
-
-  async getApplicationOrganizationId(applicationId: string): Promise<string> {
-    const organizationId = await this.applicationsRepository.getOrganizationId(applicationId)
-
-    if (!organizationId) {
-      throw new NotFoundException("Application not found")
-    }
-
-    return organizationId
-  }
-
-  async getCountByStatus(
-    organizationId: string,
-    jobPostingId?: string
-  ): Promise<Record<ApplicationStatus, number>> {
-    return this.applicationsRepository.getCountByStatus(organizationId, jobPostingId)
-  }
-
-  async getEvents(
-    applicationId: string,
-    organizationId: string,
-    options?: { limit?: number; offset?: number }
-  ) {
-    // Validate application belongs to organization
-    const application = await this.applicationsRepository.findById(applicationId, organizationId)
-
-    if (!application) {
-      throw new NotFoundException("Application not found")
-    }
-
-    return this.eventsService.getEvents(applicationId, options)
-  }
 }

@@ -59,84 +59,6 @@ export class ApplicationEventsService {
     })
   }
 
-  async logResumeUploaded(
-    applicationId: string,
-    userId: string,
-    fileName: string
-  ): Promise<ApplicationEventDto> {
-    return this.eventsRepository.create({
-      action: ApplicationEventAction.RESUME_UPLOADED,
-      applicationId,
-      userId,
-      metadata: { fileName },
-    })
-  }
-
-  async logDocumentAdded(
-    applicationId: string,
-    userId: string,
-    documentType: string,
-    fileName: string
-  ): Promise<ApplicationEventDto> {
-    return this.eventsRepository.create({
-      action: ApplicationEventAction.DOCUMENT_ADDED,
-      applicationId,
-      userId,
-      metadata: { documentType, fileName },
-    })
-  }
-
-  async logInterviewScheduled(
-    applicationId: string,
-    userId: string,
-    metadata: { scheduledAt: Date; interviewType?: string; interviewerIds?: string[] }
-  ): Promise<ApplicationEventDto> {
-    return this.eventsRepository.create({
-      action: ApplicationEventAction.INTERVIEW_SCHEDULED,
-      applicationId,
-      userId,
-      metadata: {
-        scheduledAt: metadata.scheduledAt.toISOString(),
-        interviewType: metadata.interviewType,
-        interviewerIds: metadata.interviewerIds,
-      },
-    })
-  }
-
-  async logOfferSent(
-    applicationId: string,
-    userId: string,
-    metadata?: { salary?: string; benefits?: string }
-  ): Promise<ApplicationEventDto> {
-    return this.eventsRepository.create({
-      action: ApplicationEventAction.OFFER_SENT,
-      applicationId,
-      userId,
-      metadata,
-    })
-  }
-
-  async logOfferAccepted(applicationId: string, userId: string): Promise<ApplicationEventDto> {
-    return this.eventsRepository.create({
-      action: ApplicationEventAction.OFFER_ACCEPTED,
-      applicationId,
-      userId,
-    })
-  }
-
-  async logOfferDeclined(
-    applicationId: string,
-    userId: string,
-    reason?: string
-  ): Promise<ApplicationEventDto> {
-    return this.eventsRepository.create({
-      action: ApplicationEventAction.OFFER_DECLINED,
-      applicationId,
-      userId,
-      metadata: reason ? { reason } : undefined,
-    })
-  }
-
   async logWithdrawn(applicationId: string, reason?: string): Promise<ApplicationEventDto> {
     return this.eventsRepository.create({
       action: ApplicationEventAction.APPLICATION_WITHDRAWN,
@@ -145,10 +67,4 @@ export class ApplicationEventsService {
     })
   }
 
-  async getEvents(
-    applicationId: string,
-    options?: { limit?: number; offset?: number }
-  ): Promise<{ data: ApplicationEventDto[]; total: number }> {
-    return this.eventsRepository.findByApplicationId(applicationId, options)
-  }
 }
