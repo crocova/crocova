@@ -1,14 +1,9 @@
 import { randomBytes } from "crypto"
 import { Readable } from "stream"
 
-import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
+import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
-import {
-  BadRequestException,
-  Injectable,
-  InternalServerErrorException,
-  NotFoundException,
-} from "@nestjs/common"
+import { Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 
 import { Configuration } from "../../config/configuration"
@@ -23,12 +18,6 @@ export interface UploadUrlRequest {
 export interface UploadUrlResponse {
   uploadUrl: string
   key: string
-  expiresIn: number
-}
-
-export interface DownloadUrlResponse {
-  downloadUrl: string
-  fileName: string
   expiresIn: number
 }
 
@@ -65,10 +54,6 @@ export class DocumentsService {
     }
   }
 
-  isConfigured(): boolean {
-    return this.s3Client !== null
-  }
-
   async generateUploadUrl(request: UploadUrlRequest): Promise<UploadUrlResponse> {
     if (!this.s3Client) {
       throw new InternalServerErrorException("Private S3 is not configured")
@@ -95,65 +80,6 @@ export class DocumentsService {
       key,
       expiresIn: this.presignedUrlExpiration,
     }
-  }
-
-  async generateDownloadUrl(key: string, fileName?: string): Promise<DownloadUrlResponse> {
-    if (!this.s3Client) {
-      throw new InternalServerErrorException("Private S3 is not configured")
-    }
-
-    // Verify file exists
-    try {
-      await this.s3Client.send(
-        new HeadObjectCommand({
-          Bucket: this.bucket,
-          Key: key,
-        })
-      )
-    } catch {
-      throw new BadRequestException("File not found")
-    }
-
-    const command = new GetObjectCommand({
-      Bucket: this.bucket,
-      Key: key,
-      ResponseContentDisposition: fileName
-        ? `attachment; filename="${fileName.replace(/["\\]/g, "_")}"`
-        : undefined,
-    })
-
-    const downloadUrl = await getSignedUrl(this.s3Client, command, {
-      expiresIn: this.presignedUrlExpiration,
-    })
-
-    return {
-      downloadUrl,
-      fileName: fileName || key.split("/").pop() || "document",
-      expiresIn: this.presignedUrlExpiration,
-    }
-  }
-
-  async verifyFileExists(key: string): Promise<boolean> {
-    if (!this.s3Client) {
-      return false
-    }
-
-    try {
-      await this.s3Client.send(
-        new HeadObjectCommand({
-          Bucket: this.bucket,
-          Key: key,
-        })
-      )
-      return true
-    } catch {
-      return false
-    }
-  }
-
-  extractKeyFromStoredValue(storedValue: string): string {
-    // For private bucket, we store only the key, not a URL
-    return storedValue
   }
 
   /**

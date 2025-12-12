@@ -252,23 +252,6 @@ export class AuthService {
     })
   }
 
-  async validateSession(sessionToken: string): Promise<UserDto | null> {
-    const session = await this.sessionsService.validate(sessionToken)
-
-    if (!session || !("user" in session)) {
-      return null
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const user = await this.usersService.findById((session as any).user.id)
-
-    if (!user || user.status !== "ACTIVE") {
-      return null
-    }
-
-    return user
-  }
-
   private async generateTokens(user: UserDto): Promise<AuthTokensDto> {
     const payload: JwtPayload = {
       sub: user.id,
@@ -294,12 +277,4 @@ export class AuthService {
     }
   }
 
-  async validateInvitationAccess(token: string, email: string): Promise<boolean> {
-    try {
-      const invitation = await this.invitationsService.validateInvitation(token, email)
-      return invitation !== null
-    } catch {
-      return false
-    }
-  }
 }
