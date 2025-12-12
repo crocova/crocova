@@ -257,9 +257,4 @@ export class EmailTemplatesRepository {
     return template?.organizationId ?? null
   }
 
-  async getUsageCount(templateId: string): Promise<number> {
-    return this.prisma.emailTemplateUsage.count({
-      where: { templateId },
-    })
-  }
 }
