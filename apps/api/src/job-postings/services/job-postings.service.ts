@@ -1,16 +1,9 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common"
+import { Injectable, NotFoundException } from "@nestjs/common"
 import { JobPostingStatus } from "@prisma/client"
 
-import { AddLocationDto } from "../dtos/add-location.dto"
 import { CreateJobPostingDto } from "../dtos/create-job-posting.dto"
 import {
   JobPostingDto,
-  JobPostingLocationDto,
   JobPostingSummaryDto,
   JobPostingWithDetailsDto,
   PublicJobPostingDto,
@@ -161,88 +154,6 @@ export class JobPostingsService {
     await this.eventsService.logDeleted(jobPostingId, deletedByUserId, {
       title: jobPosting.title,
     })
-
-    return { success: true }
-  }
-
-  async addLocation(
-    jobPostingId: string,
-    organizationId: string,
-    userId: string,
-    data: AddLocationDto
-  ): Promise<JobPostingLocationDto> {
-    const jobPosting = await this.jobPostingsRepository.findById(jobPostingId, organizationId)
-
-    if (!jobPosting) {
-      throw new NotFoundException("Job posting not found")
-    }
-
-    const existingLocation = await this.jobPostingsRepository.findLocation(jobPostingId, {
-      cityId: data.cityId,
-      countryId: data.countryId,
-      isRemote: data.isRemote ?? false,
-    })
-
-    if (existingLocation) {
-      throw new ConflictException(
-        "A location with the same country, city, and remote status already exists"
-      )
-    }
-
-    const location = await this.jobPostingsRepository.addLocation(jobPostingId, {
-      cityId: data.cityId,
-      countryId: data.countryId,
-      isRemote: data.isRemote,
-    })
-
-    await this.eventsService.logLocationAdded(jobPostingId, userId, {
-      cityName: location.cityName ?? undefined,
-      countryName: location.countryName ?? undefined,
-      isRemote: location.isRemote,
-    })
-
-    return location
-  }
-
-  async removeLocation(
-    jobPostingId: string,
-    organizationId: string,
-    locationId: string,
-    userId: string
-  ): Promise<{ success: boolean }> {
-    const jobPosting = await this.jobPostingsRepository.findById(jobPostingId, organizationId)
-
-    if (!jobPosting) {
-      throw new NotFoundException("Job posting not found")
-    }
-
-    const belongs = await this.jobPostingsRepository.locationBelongsToJobPosting(
-      locationId,
-      jobPostingId
-    )
-
-    if (!belongs) {
-      throw new NotFoundException("Location not found")
-    }
-
-    // Prevent removing the last location
-    const locationCount = await this.jobPostingsRepository.getLocationCount(jobPostingId)
-    if (locationCount <= 1) {
-      throw new BadRequestException(
-        "Cannot remove the last location. A job posting must have at least one location."
-      )
-    }
-
-    const locationToRemove = jobPosting.locations.find((l) => l.id === locationId)
-
-    await this.jobPostingsRepository.removeLocation(locationId)
-
-    if (locationToRemove) {
-      await this.eventsService.logLocationRemoved(jobPostingId, userId, {
-        cityName: locationToRemove.cityName ?? undefined,
-        countryName: locationToRemove.countryName ?? undefined,
-      })
-    }
 
     return { success: true }
   }
