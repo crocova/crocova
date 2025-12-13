@@ -98,9 +98,3 @@ export class ApplicantSummaryDto {
   @Expose()
   createdAt: Date
 }
-
-export class ApplicantWithApplicationCountDto extends ApplicantSummaryDto {
-  @ApiProperty({ description: "Total number of applications" })
-  @Expose()
-  applicationCount: number
-}

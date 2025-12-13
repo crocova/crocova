@@ -34,24 +34,4 @@ export class AuthEventsRepository {
 
     return this.toDto(event)
   }
-
-  async findByUser(userId: string, limit: number = 100): Promise<AuthEventDto[]> {
-    const events = await this.prisma.authEvent.findMany({
-      where: { userId },
-      take: limit,
-      orderBy: { createdAt: "desc" },
-    })
-
-    return events.map((e) => this.toDto(e))
-  }
-
-  async findByEmail(email: string, limit: number = 100): Promise<AuthEventDto[]> {
-    const events = await this.prisma.authEvent.findMany({
-      where: { email },
-      take: limit,
-      orderBy: { createdAt: "desc" },
-    })
-
-    return events.map((e) => this.toDto(e))
-  }
 }

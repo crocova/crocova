@@ -64,6 +64,10 @@ export class DocumentsService {
     const sanitizedFileName = request.fileName.replace(/[^a-zA-Z0-9.-]/g, "_")
     const key = `resumes/${request.jobPostingId}/${uniqueId}/${sanitizedFileName}`
 
+    // ContentLength is included in the signature to enforce exact file size.
+    // This works with browser uploads because the frontend passes file.size when
+    // requesting the presigned URL, then uploads the same file - the browser's
+    // auto-calculated Content-Length will match the signed value.
     const command = new PutObjectCommand({
       Bucket: this.bucket,
       Key: key,

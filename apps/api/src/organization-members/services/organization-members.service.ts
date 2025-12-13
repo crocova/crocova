@@ -90,5 +90,4 @@ export class OrganizationMembersService {
 
     return { success: true }
   }
-
 }

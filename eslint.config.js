@@ -183,6 +183,8 @@ module.exports = [
       "@typescript-eslint/no-explicit-any": "warn",
       "crocova/no-prisma-in-services": "error",
       "crocova/no-prisma-in-controllers": "error",
+      "crocova/no-prisma-in-listeners": "error",
+      "crocova/no-prisma-in-executors": "error",
       "crocova/no-repositories-in-controllers": "error",
       "crocova/no-hard-deletes": "error",
       "crocova/no-invalid-id-generation": "error",

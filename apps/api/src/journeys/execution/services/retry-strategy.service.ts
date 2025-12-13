@@ -88,5 +88,4 @@ export class RetryStrategyService {
     // Cap at maximum delay
     return Math.min(exponentialDelay + jitter, this.MAX_DELAY_MS)
   }
-
 }

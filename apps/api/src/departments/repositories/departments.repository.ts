@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { Department, Prisma } from "@prisma/client"
+import { Department } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { PrismaService } from "../../prisma/prisma.service"
@@ -26,14 +26,6 @@ export class DepartmentsRepository {
       },
       { excludeExtraneousValues: true }
     )
-  }
-
-  async findById(departmentId: string, organizationId: string): Promise<DepartmentDto | null> {
-    const department = await this.prisma.department.findFirst({
-      where: { id: departmentId, organizationId, deletedAt: null },
-    })
-
-    return department ? this.toDto(department) : null
   }
 
   async findByName(organizationId: string, name: string): Promise<DepartmentDto | null> {
@@ -91,44 +83,5 @@ export class DepartmentsRepository {
     })
 
     return { count: result.count }
-  }
-
-  async update(
-    departmentId: string,
-    organizationId: string,
-    data: Prisma.DepartmentUpdateInput
-  ): Promise<DepartmentDto | null> {
-    const result = await this.prisma.department.updateMany({
-      where: { id: departmentId, organizationId, deletedAt: null },
-      data,
-    })
-
-    if (result.count === 0) {
-      return null
-    }
-
-    const department = await this.prisma.department.findUnique({
-      where: { id: departmentId },
-    })
-
-    return department ? this.toDto(department) : null
-  }
-
-  async softDelete(departmentId: string, organizationId: string): Promise<boolean> {
-    const result = await this.prisma.department.updateMany({
-      where: { id: departmentId, organizationId, deletedAt: null },
-      data: { deletedAt: new Date() },
-    })
-
-    return result.count > 0
-  }
-
-  async getOrganizationId(departmentId: string): Promise<string | null> {
-    const department = await this.prisma.department.findUnique({
-      where: { id: departmentId },
-      select: { organizationId: true },
-    })
-
-    return department?.organizationId || null
   }
 }

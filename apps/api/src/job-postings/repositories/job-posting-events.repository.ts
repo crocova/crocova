@@ -49,39 +49,4 @@ export class JobPostingEventsRepository {
 
     return this.toDto(event)
   }
-
-  async findByJobPostingId(
-    jobPostingId: string,
-    options?: { limit?: number; offset?: number }
-  ): Promise<{ data: JobPostingEventDto[]; total: number }> {
-    const [events, total] = await Promise.all([
-      this.prisma.jobPostingEvent.findMany({
-        where: { jobPostingId },
-        include: {
-          user: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              image: true,
-            },
-          },
-        },
-        orderBy: { createdAt: "desc" },
-        take: options?.limit,
-        skip: options?.offset,
-      }),
-      this.prisma.jobPostingEvent.count({ where: { jobPostingId } }),
-    ])
-
-    return {
-      data: events.map((e) =>
-        this.toDto({
-          ...e,
-          user: e.user || null,
-        })
-      ),
-      total,
-    }
-  }
 }

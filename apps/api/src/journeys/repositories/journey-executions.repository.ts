@@ -2,11 +2,7 @@ import { ConflictException, Injectable } from "@nestjs/common"
 import { JourneyExecution, JourneyExecutionStatus, Prisma } from "@prisma/client"
 
 import { PrismaService } from "../../prisma/prisma.service"
-import {
-  JourneyExecutionDto,
-  JourneyExecutionSummaryDto,
-  JourneyExecutionWithDetailsDto,
-} from "../dtos/journey-execution.dto"
+import { JourneyExecutionDto, JourneyExecutionWithDetailsDto } from "../dtos/journey-execution.dto"
 
 // Types for Prisma queries with relations
 type ExecutionWithRelations = JourneyExecution & {
@@ -43,11 +39,6 @@ export interface UpdateExecutionData {
   retryCount?: number
 }
 
-export interface ExecutionListResult {
-  data: JourneyExecutionSummaryDto[]
-  total: number
-}
-
 @Injectable()
 export class JourneyExecutionsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -73,28 +64,6 @@ export class JourneyExecutionsRepository {
       triggeredById: execution.triggeredById,
       createdAt: execution.createdAt,
       updatedAt: execution.updatedAt,
-    }
-  }
-
-  /**
-   * Transform to summary DTO
-   */
-  private toSummaryDto(execution: ExecutionWithRelations): JourneyExecutionSummaryDto {
-    return {
-      id: execution.id,
-      journeyId: execution.journeyId,
-      applicationId: execution.applicationId,
-      status: execution.status,
-      journeyVersion: execution.journeyVersion,
-      startedAt: execution.startedAt,
-      completedAt: execution.completedAt,
-      error: execution.error,
-      errorCode: execution.errorCode,
-      createdAt: execution.createdAt,
-      journeyName: execution.journey?.name,
-      applicantName: execution.application?.applicant
-        ? `${execution.application.applicant.firstName} ${execution.application.applicant.lastName}`
-        : undefined,
     }
   }
 
@@ -224,90 +193,6 @@ export class JourneyExecutionsRepository {
   }
 
   /**
-   * Find executions for a journey
-   */
-  async findByJourneyId(
-    journeyId: string,
-    options?: {
-      status?: JourneyExecutionStatus
-      limit?: number
-      offset?: number
-    }
-  ): Promise<ExecutionListResult> {
-    const where: Prisma.JourneyExecutionWhereInput = {
-      journeyId,
-      deletedAt: null,
-      ...(options?.status && { status: options.status }),
-    }
-
-    const [executions, total] = await Promise.all([
-      this.prisma.journeyExecution.findMany({
-        where,
-        include: {
-          journey: { select: { id: true, name: true, status: true } },
-          application: {
-            select: {
-              id: true,
-              applicant: { select: { firstName: true, lastName: true, email: true } },
-            },
-          },
-        },
-        orderBy: { createdAt: "desc" },
-        take: options?.limit ?? 50,
-        skip: options?.offset ?? 0,
-      }),
-      this.prisma.journeyExecution.count({ where }),
-    ])
-
-    return {
-      data: executions.map((e) => this.toSummaryDto(e)),
-      total,
-    }
-  }
-
-  /**
-   * Find executions for an application
-   */
-  async findByApplicationId(
-    applicationId: string,
-    options?: {
-      status?: JourneyExecutionStatus
-      limit?: number
-      offset?: number
-    }
-  ): Promise<ExecutionListResult> {
-    const where: Prisma.JourneyExecutionWhereInput = {
-      applicationId,
-      deletedAt: null,
-      ...(options?.status && { status: options.status }),
-    }
-
-    const [executions, total] = await Promise.all([
-      this.prisma.journeyExecution.findMany({
-        where,
-        include: {
-          journey: { select: { id: true, name: true, status: true } },
-          application: {
-            select: {
-              id: true,
-              applicant: { select: { firstName: true, lastName: true, email: true } },
-            },
-          },
-        },
-        orderBy: { createdAt: "desc" },
-        take: options?.limit ?? 50,
-        skip: options?.offset ?? 0,
-      }),
-      this.prisma.journeyExecution.count({ where }),
-    ])
-
-    return {
-      data: executions.map((e) => this.toSummaryDto(e)),
-      total,
-    }
-  }
-
-  /**
    * Update execution
    */
   async update(
@@ -406,5 +291,58 @@ export class JourneyExecutionsRepository {
     })
 
     return executions.map((e) => this.toDto(e))
+  }
+
+  /**
+   * Find execution with all data needed for email template rendering
+   * Used by notification dispatch listener to populate template variables
+   */
+  async findExecutionWithTemplateData(executionId: string): Promise<{
+    organizationId: string
+    applicant: { firstName: string; lastName: string; email: string }
+    jobPosting: { title: string } | null
+    organization: { name: string } | null
+  } | null> {
+    const execution = await this.prisma.journeyExecution.findFirst({
+      where: { id: executionId, deletedAt: null },
+      include: {
+        application: {
+          include: {
+            applicant: {
+              select: {
+                firstName: true,
+                lastName: true,
+                email: true,
+              },
+            },
+            jobPosting: {
+              select: {
+                title: true,
+              },
+            },
+          },
+        },
+        journey: {
+          include: {
+            organization: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    })
+
+    if (!execution) {
+      return null
+    }
+
+    return {
+      organizationId: execution.organizationId,
+      applicant: execution.application.applicant,
+      jobPosting: execution.application.jobPosting,
+      organization: execution.journey.organization,
+    }
   }
 }

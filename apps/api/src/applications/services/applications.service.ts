@@ -219,5 +219,4 @@ export class ApplicationsService {
       throw new BadRequestException(`Cannot transition from ${currentStatus} to ${newStatus}`)
     }
   }
-
 }

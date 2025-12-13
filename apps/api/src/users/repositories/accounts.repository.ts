@@ -21,14 +21,6 @@ export class AccountsRepository {
     return dto
   }
 
-  async findById(id: string): Promise<AccountDto | null> {
-    const account = await this.prisma.account.findUnique({
-      where: { id },
-    })
-
-    return account ? this.toDto(account) : null
-  }
-
   async findByIdWithUser(id: string): Promise<(AccountDto & { userEmail: string }) | null> {
     const account = await this.prisma.account.findUnique({
       where: { id },
@@ -131,12 +123,5 @@ export class AccountsRepository {
     })
 
     return this.toDto(account)
-  }
-
-  async softDelete(id: string): Promise<void> {
-    await this.prisma.account.update({
-      where: { id },
-      data: { deletedAt: new Date() },
-    })
   }
 }

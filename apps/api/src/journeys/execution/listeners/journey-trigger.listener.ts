@@ -1,8 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common"
 import { OnEvent } from "@nestjs/event-emitter"
-import { JourneyStatus, JourneyTriggerType } from "@prisma/client"
+import { JourneyTriggerType } from "@prisma/client"
 
-import { PrismaService } from "../../../prisma/prisma.service"
+import { JourneysRepository } from "../../repositories/journeys.repository"
 import {
   ApplicationCreatedEvent,
   ApplicationStatusChangedEvent,
@@ -26,7 +26,7 @@ export class JourneyTriggerListener {
   private readonly logger = new Logger(JourneyTriggerListener.name)
 
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly journeysRepository: JourneysRepository,
     private readonly journeyExecutionService: JourneyExecutionService
   ) {}
 
@@ -178,40 +178,11 @@ export class JourneyTriggerListener {
     triggerType: JourneyTriggerType,
     jobPostingId?: string
   ): Promise<Array<{ id: string; name: string; triggerConfig: unknown }>> {
-    // Build query conditions
-    const whereConditions: {
-      organizationId: string
-      status: JourneyStatus
-      triggerType: JourneyTriggerType
-      deletedAt: null
-      OR?: Array<
-        | { jobPostings: { some: { jobPostingId: string } } }
-        | { jobPostings: { none: Record<string, never> } }
-      >
-    } = {
+    return this.journeysRepository.findTriggerableJourneys(
       organizationId,
-      status: JourneyStatus.ACTIVE,
       triggerType,
-      deletedAt: null,
-    }
-
-    // If job posting ID provided, filter by journeys linked to that posting
-    // or journeys with no job posting links (apply to all)
-    if (jobPostingId) {
-      whereConditions.OR = [
-        { jobPostings: { some: { jobPostingId } } },
-        { jobPostings: { none: {} } }, // No job posting links = applies to all
-      ]
-    }
-
-    return this.prisma.journey.findMany({
-      where: whereConditions,
-      select: {
-        id: true,
-        name: true,
-        triggerConfig: true,
-      },
-    })
+      jobPostingId
+    )
   }
 
   /**

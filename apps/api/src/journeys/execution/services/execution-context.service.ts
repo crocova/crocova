@@ -1,4 +1,4 @@
-import { Injectable, Logger } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 
 /**
  * Service for managing execution context throughout a journey
@@ -9,8 +9,6 @@ import { Injectable, Logger } from "@nestjs/common"
  */
 @Injectable()
 export class ExecutionContextService {
-  private readonly logger = new Logger(ExecutionContextService.name)
-
   /**
    * Create initial context from trigger event data
    *
@@ -121,22 +119,4 @@ export class ExecutionContextService {
       ...(typeof previousOutput === "object" && previousOutput !== null ? previousOutput : {}),
     }
   }
-
-  /**
-   * Serialize context for database storage
-   * Ensures the context can be safely stored as JSON
-   *
-   * @param context - Context to serialize
-   * @returns JSON-safe context object
-   */
-  serializeForStorage(context: Record<string, unknown>): Record<string, unknown> {
-    try {
-      // Round-trip through JSON to ensure serializability
-      return JSON.parse(JSON.stringify(context))
-    } catch (error) {
-      this.logger.error("Failed to serialize context", { error })
-      throw new Error("Context contains non-serializable data")
-    }
-  }
-
 }

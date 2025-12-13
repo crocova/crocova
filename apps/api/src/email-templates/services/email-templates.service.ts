@@ -5,6 +5,7 @@ import {
   Logger,
   NotFoundException,
 } from "@nestjs/common"
+
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { DEFAULT_EMAIL_TEMPLATES } from "../constants/default-templates"
 import { CreateEmailTemplateDto } from "../dtos/create-email-template.dto"

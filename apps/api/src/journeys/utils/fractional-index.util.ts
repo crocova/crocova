@@ -11,24 +11,6 @@ import { generateKeyBetween } from "fractional-indexing"
  */
 
 /**
- * Generate the first index for an empty list
- * @returns First fractional index (e.g., "a0")
- */
-export function generateFirstIndex(): string {
-  return generateKeyBetween(null, null)
-}
-
-/**
- * Generate an index between two existing indices
- * @param before - Index to sort after, or null for first position
- * @param after - Index to sort before, or null for last position
- * @returns New index that sorts between before and after
- */
-export function generateIndexBetween(before: string | null, after: string | null): string {
-  return generateKeyBetween(before, after)
-}
-
-/**
  * Generate multiple sequential indices starting from the last index
  * Useful for bulk step creation
  * @param count - Number of indices to generate

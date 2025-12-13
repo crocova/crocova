@@ -58,50 +58,6 @@ export class JourneyExecutionDto {
 }
 
 /**
- * Summary DTO for list views
- */
-export class JourneyExecutionSummaryDto {
-  @ApiProperty({ description: "Unique identifier" })
-  id: string
-
-  @ApiProperty({ description: "Journey ID" })
-  journeyId: string
-
-  @ApiProperty({ description: "Application ID" })
-  applicationId: string
-
-  @ApiProperty({
-    description: "Execution status",
-    enum: JourneyExecutionStatus,
-  })
-  status: JourneyExecutionStatus
-
-  @ApiProperty({ description: "Journey version" })
-  journeyVersion: number
-
-  @ApiPropertyOptional({ description: "When execution started" })
-  startedAt: Date | null
-
-  @ApiPropertyOptional({ description: "When execution completed" })
-  completedAt: Date | null
-
-  @ApiPropertyOptional({ description: "Error message if failed" })
-  error: string | null
-
-  @ApiPropertyOptional({ description: "Error code if failed" })
-  errorCode: string | null
-
-  @ApiProperty({ description: "Creation timestamp" })
-  createdAt: Date
-
-  @ApiPropertyOptional({ description: "Journey name" })
-  journeyName?: string
-
-  @ApiPropertyOptional({ description: "Applicant full name" })
-  applicantName?: string
-}
-
-/**
  * Step execution summary for inclusion in execution details
  */
 export class StepExecutionSummaryDto {

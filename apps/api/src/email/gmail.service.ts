@@ -153,5 +153,4 @@ export class GmailService {
 
     return expiresAt - bufferSeconds <= now
   }
-
 }

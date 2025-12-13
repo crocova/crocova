@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { Prisma, Team, TeamMember, TeamRole } from "@prisma/client"
+import { Team, TeamMember, TeamRole } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
@@ -168,15 +168,6 @@ export class TeamsRepository {
     })
   }
 
-  async update(teamId: string, data: Prisma.TeamUpdateInput): Promise<TeamDto> {
-    const team = await this.prisma.team.update({
-      where: { id: teamId },
-      data,
-    })
-
-    return this.toDto(team)
-  }
-
   async softDelete(teamId: string): Promise<void> {
     await this.prisma.team.update({
       where: { id: teamId },
@@ -188,17 +179,6 @@ export class TeamsRepository {
     await this.prisma.teamMember.updateMany({
       where: { teamId },
       data: { deletedAt: new Date() },
-    })
-  }
-
-  async findTeamMembership(teamId: string, userId: string) {
-    return this.prisma.teamMember.findUnique({
-      where: {
-        teamId_userId: {
-          teamId,
-          userId,
-        },
-      },
     })
   }
 

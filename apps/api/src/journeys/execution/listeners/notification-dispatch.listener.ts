@@ -1,10 +1,11 @@
 import { Injectable, Logger } from "@nestjs/common"
 import { OnEvent } from "@nestjs/event-emitter"
-import { NotificationTriggerCondition } from "@prisma/client"
+import { JourneyNotificationChannel, NotificationTriggerCondition } from "@prisma/client"
 
 import { EmailTemplatesService } from "../../../email-templates/services/email-templates.service"
 import { GmailService } from "../../../email/gmail.service"
-import { PrismaService } from "../../../prisma/prisma.service"
+import { JourneyExecutionsRepository } from "../../repositories/journey-executions.repository"
+import { StepExecutionsRepository } from "../../repositories/step-executions.repository"
 import {
   JourneyExecutionEventNames,
   JourneyStepCompletedEvent,
@@ -38,7 +39,8 @@ export class NotificationDispatchListener {
   private readonly logger = new Logger(NotificationDispatchListener.name)
 
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly stepExecutionsRepository: StepExecutionsRepository,
+    private readonly executionsRepository: JourneyExecutionsRepository,
     private readonly gmailService: GmailService,
     private readonly emailTemplatesService: EmailTemplatesService
   ) {}
@@ -113,14 +115,10 @@ export class NotificationDispatchListener {
     triggerCondition: NotificationTriggerCondition
   ): Promise<void> {
     // Find all notifications for this step that should trigger
-    const notifications = await this.prisma.journeyStepNotification.findMany({
-      where: {
-        stepId,
-        isEnabled: true,
-        deletedAt: null,
-        OR: [{ triggerOn: triggerCondition }, { triggerOn: NotificationTriggerCondition.ALWAYS }],
-      },
-    })
+    const notifications = await this.stepExecutionsRepository.findStepNotificationsForDispatch(
+      stepId,
+      triggerCondition
+    )
 
     if (notifications.length === 0) {
       this.logger.debug("No notifications configured for step", { stepId, triggerCondition })
@@ -135,12 +133,12 @@ export class NotificationDispatchListener {
     // Dispatch each notification
     for (const notification of notifications) {
       try {
-        if (notification.channel === "EMAIL") {
+        if (notification.channel === JourneyNotificationChannel.EMAIL) {
           await this.sendEmailNotification(notification.config, executionId)
-        } else if (notification.channel === "SLACK") {
+        } else if (notification.channel === JourneyNotificationChannel.SLACK) {
           // TODO: Implement Slack notifications
           this.logger.warn("Slack notifications not yet implemented")
-        } else if (notification.channel === "LINEAR") {
+        } else if (notification.channel === JourneyNotificationChannel.LINEAR) {
           // TODO: Implement Linear notifications
           this.logger.warn("Linear notifications not yet implemented")
         }
@@ -235,47 +233,7 @@ export class NotificationDispatchListener {
    * Get all data needed for email template rendering
    */
   private async getExecutionData(executionId: string) {
-    const execution = await this.prisma.journeyExecution.findFirst({
-      where: { id: executionId, deletedAt: null },
-      include: {
-        application: {
-          include: {
-            applicant: {
-              select: {
-                firstName: true,
-                lastName: true,
-                email: true,
-              },
-            },
-            jobPosting: {
-              select: {
-                title: true,
-              },
-            },
-          },
-        },
-        journey: {
-          include: {
-            organization: {
-              select: {
-                name: true,
-              },
-            },
-          },
-        },
-      },
-    })
-
-    if (!execution) {
-      return null
-    }
-
-    return {
-      organizationId: execution.organizationId,
-      applicant: execution.application.applicant,
-      jobPosting: execution.application.jobPosting,
-      organization: execution.journey.organization,
-    }
+    return this.executionsRepository.findExecutionWithTemplateData(executionId)
   }
 
   /**

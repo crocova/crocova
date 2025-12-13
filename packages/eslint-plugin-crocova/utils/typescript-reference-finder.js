@@ -254,7 +254,6 @@ module.exports = {
   hasOnEventDecorator,
   hasCronDecorator,
   getMethodAccessibility,
-  symbolsMatch,
   findMethodReferences,
   getMethodSymbol,
 }

@@ -247,14 +247,4 @@ export class EmailTemplatesRepository {
       data: { deletedAt: new Date() },
     })
   }
-
-  async getOrganizationId(templateId: string): Promise<string | null> {
-    const template = await this.prisma.emailTemplate.findUnique({
-      where: { id: templateId },
-      select: { organizationId: true },
-    })
-
-    return template?.organizationId ?? null
-  }
-
 }

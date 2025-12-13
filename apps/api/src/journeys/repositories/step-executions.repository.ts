@@ -1,5 +1,11 @@
 import { Injectable } from "@nestjs/common"
-import { JourneyStepExecution, JourneyStepExecutionStatus, Prisma } from "@prisma/client"
+import {
+  JourneyNotificationChannel,
+  JourneyStepExecution,
+  JourneyStepExecutionStatus,
+  NotificationTriggerCondition,
+  Prisma,
+} from "@prisma/client"
 
 import { PrismaService } from "../../prisma/prisma.service"
 import { StepExecutionDto, StepExecutionWithDetailsDto } from "../dtos/step-execution.dto"
@@ -25,19 +31,6 @@ export interface CreateStepExecutionData {
   executionId: string
   stepId: string
   input?: Record<string, unknown>
-}
-
-export interface UpdateStepExecutionData {
-  status?: JourneyStepExecutionStatus
-  startedAt?: Date
-  completedAt?: Date
-  input?: Record<string, unknown>
-  output?: Record<string, unknown> | null
-  error?: string | null
-  errorCode?: string | null
-  retryCount?: number
-  lastRetryAt?: Date | null
-  durationMs?: number | null
 }
 
 @Injectable()
@@ -102,20 +95,6 @@ export class StepExecutionsRepository {
   }
 
   /**
-   * Find step execution by ID
-   */
-  async findById(stepExecutionId: string): Promise<StepExecutionDto | null> {
-    const stepExecution = await this.prisma.journeyStepExecution.findFirst({
-      where: {
-        id: stepExecutionId,
-        deletedAt: null,
-      },
-    })
-
-    return stepExecution ? this.toDto(stepExecution) : null
-  }
-
-  /**
    * Find step execution by ID with step details
    */
   async findByIdWithDetails(stepExecutionId: string): Promise<StepExecutionWithDetailsDto | null> {
@@ -156,32 +135,6 @@ export class StepExecutionsRepository {
     })
 
     return stepExecution ? this.toDto(stepExecution) : null
-  }
-
-  /**
-   * Find all step executions for a journey execution
-   */
-  async findByExecutionId(executionId: string): Promise<StepExecutionWithDetailsDto[]> {
-    const stepExecutions = await this.prisma.journeyStepExecution.findMany({
-      where: {
-        executionId,
-        deletedAt: null,
-      },
-      include: {
-        step: {
-          select: {
-            id: true,
-            name: true,
-            type: true,
-            config: true,
-            orderIndex: true,
-          },
-        },
-      },
-      orderBy: { createdAt: "asc" },
-    })
-
-    return stepExecutions.map((se) => this.toWithDetailsDto(se))
   }
 
   /**
@@ -259,42 +212,6 @@ export class StepExecutionsRepository {
   }
 
   /**
-   * Mark step as timed out (TIMED_OUT)
-   */
-  async markTimedOut(
-    stepExecutionId: string,
-    timeoutSeconds: number
-  ): Promise<StepExecutionDto | null> {
-    return this.updateStatus(stepExecutionId, JourneyStepExecutionStatus.TIMED_OUT, {
-      completedAt: new Date(),
-      error: `Step timed out after ${timeoutSeconds} seconds`,
-      errorCode: "TIMEOUT",
-    })
-  }
-
-  /**
-   * Mark step as cancelled (CANCELLED)
-   */
-  async markCancelled(stepExecutionId: string, reason?: string): Promise<StepExecutionDto | null> {
-    return this.updateStatus(stepExecutionId, JourneyStepExecutionStatus.CANCELLED, {
-      completedAt: new Date(),
-      error: reason || "Step cancelled",
-      errorCode: "CANCELLED",
-    })
-  }
-
-  /**
-   * Mark step as skipped (SKIPPED)
-   */
-  async markSkipped(stepExecutionId: string, reason?: string): Promise<StepExecutionDto | null> {
-    return this.updateStatus(stepExecutionId, JourneyStepExecutionStatus.SKIPPED, {
-      completedAt: new Date(),
-      error: reason || "Step skipped",
-      errorCode: "SKIPPED",
-    })
-  }
-
-  /**
    * Mark step as waiting (WAITING) - for async steps
    */
   async markWaiting(
@@ -333,4 +250,34 @@ export class StepExecutionsRepository {
     return this.toDto(stepExecution)
   }
 
+  /**
+   * Find enabled notifications for a step that should be dispatched based on trigger condition
+   * Used by notification dispatch listener to find applicable notifications
+   */
+  async findStepNotificationsForDispatch(
+    stepId: string,
+    triggerCondition: NotificationTriggerCondition
+  ): Promise<
+    Array<{
+      id: string
+      channel: JourneyNotificationChannel
+      triggerOn: NotificationTriggerCondition
+      config: unknown
+    }>
+  > {
+    return this.prisma.journeyStepNotification.findMany({
+      where: {
+        stepId,
+        isEnabled: true,
+        deletedAt: null,
+        OR: [{ triggerOn: triggerCondition }, { triggerOn: NotificationTriggerCondition.ALWAYS }],
+      },
+      select: {
+        id: true,
+        channel: true,
+        triggerOn: true,
+        config: true,
+      },
+    })
+  }
 }

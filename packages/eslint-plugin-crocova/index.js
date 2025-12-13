@@ -3,6 +3,8 @@
 // Existing rules
 const noPrismaInServices = require("./rules/no-prisma-in-services")
 const noPrismaInControllers = require("./rules/no-prisma-in-controllers")
+const noPrismaInListeners = require("./rules/no-prisma-in-listeners")
+const noPrismaInExecutors = require("./rules/no-prisma-in-executors")
 const noRepositoriesInControllers = require("./rules/no-repositories-in-controllers")
 const noHardDeletes = require("./rules/no-hard-deletes")
 const requireDtoInApiClient = require("./rules/require-dto-in-api-client")
@@ -42,6 +44,8 @@ module.exports = {
     // Existing rules
     "no-prisma-in-services": noPrismaInServices,
     "no-prisma-in-controllers": noPrismaInControllers,
+    "no-prisma-in-listeners": noPrismaInListeners,
+    "no-prisma-in-executors": noPrismaInExecutors,
     "no-repositories-in-controllers": noRepositoriesInControllers,
     "no-hard-deletes": noHardDeletes,
     "require-dto-in-api-client": requireDtoInApiClient,

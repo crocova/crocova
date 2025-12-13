@@ -26,28 +26,4 @@ export class OrganizationEventsRepository {
       },
     })
   }
-
-  async findByOrganization(organizationId: string, limit: number = 100) {
-    return this.prisma.organizationEvent.findMany({
-      where: { organizationId },
-      take: limit,
-      orderBy: { createdAt: "desc" },
-    })
-  }
-
-  async findByUser(userId: string, limit: number = 100) {
-    return this.prisma.organizationEvent.findMany({
-      where: { userId },
-      take: limit,
-      orderBy: { createdAt: "desc" },
-    })
-  }
-
-  async findByTeam(teamId: string, limit: number = 100) {
-    return this.prisma.organizationEvent.findMany({
-      where: { targetTeamId: teamId },
-      take: limit,
-      orderBy: { createdAt: "desc" },
-    })
-  }
 }

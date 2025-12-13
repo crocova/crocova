@@ -43,22 +43,6 @@ export class OrganizationEventsService {
 
   // Member events
 
-  async logMemberAdded(
-    organizationId: string,
-    userId: string,
-    targetUserId: string,
-    role: string,
-    metadata?: Record<string, unknown>
-  ) {
-    return this.organizationEventsRepository.create({
-      action: OrganizationEventAction.ORGANIZATION_MEMBER_ADDED,
-      organizationId,
-      userId,
-      targetUserId,
-      metadata: { role, ...metadata },
-    })
-  }
-
   async logMemberRemoved(
     organizationId: string,
     userId: string,
@@ -153,22 +137,6 @@ export class OrganizationEventsService {
       userId,
       targetTeamId: teamId,
       metadata: { teamName, ...metadata },
-    })
-  }
-
-  async logTeamUpdated(
-    organizationId: string,
-    userId: string,
-    teamId: string,
-    changes: string[],
-    metadata?: Record<string, unknown>
-  ) {
-    return this.organizationEventsRepository.create({
-      action: OrganizationEventAction.TEAM_UPDATED,
-      organizationId,
-      userId,
-      targetTeamId: teamId,
-      metadata: { changes, ...metadata },
     })
   }
 
