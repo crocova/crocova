@@ -64,6 +64,9 @@ jobs:
       - name: Generate Prisma Client
         run: pnpm --filter @crocova/api db:generate
 
+      - name: Build logger package
+        run: pnpm --filter @crocova/logger build
+
       - name: Setup Test Database
         run: |
           cd apps/api

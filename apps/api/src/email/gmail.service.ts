@@ -1,6 +1,8 @@
-import { Injectable, Logger } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { google } from "googleapis"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { AccountsRepository } from "../users/repositories/accounts.repository"
 
@@ -20,9 +22,9 @@ interface SendEmailResult {
 
 @Injectable()
 export class GmailService {
-  private readonly logger = new Logger(GmailService.name)
-
   constructor(
+    @Inject(getLoggerToken(GmailService.name))
+    private readonly logger: CrocovaLogger,
     private readonly configService: ConfigService,
     private readonly accountsRepository: AccountsRepository
   ) {}

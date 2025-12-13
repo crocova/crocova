@@ -1,6 +1,8 @@
-import { Module } from "@nestjs/common"
+import { MiddlewareConsumer, Module, NestModule } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
 import { EventEmitterModule } from "@nestjs/event-emitter"
+
+import { CrocovaLoggerModule, LoggerMiddleware } from "@crocova/logger"
 
 import { AdminModule } from "./admin/admin.module"
 import { AppController } from "./app.controller"
@@ -35,6 +37,7 @@ import { UsersModule } from "./users/users.module"
       load: [configuration],
       validate,
     }),
+    CrocovaLoggerModule,
     EventEmitterModule.forRoot({
       // Use wildcards for flexibility
       wildcard: true,
@@ -72,4 +75,8 @@ import { UsersModule } from "./users/users.module"
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(LoggerMiddleware).forRoutes("*")
+  }
+}

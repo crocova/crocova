@@ -1,6 +1,8 @@
-import { Injectable, Logger } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { OnEvent } from "@nestjs/event-emitter"
 import { JourneyTriggerType } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { JourneysRepository } from "../../repositories/journeys.repository"
 import {
@@ -23,9 +25,9 @@ import { JourneyExecutionService } from "../services/journey-execution.service"
  */
 @Injectable()
 export class JourneyTriggerListener {
-  private readonly logger = new Logger(JourneyTriggerListener.name)
-
   constructor(
+    @Inject(getLoggerToken(JourneyTriggerListener.name))
+    private readonly logger: CrocovaLogger,
     private readonly journeysRepository: JourneysRepository,
     private readonly journeyExecutionService: JourneyExecutionService
   ) {}

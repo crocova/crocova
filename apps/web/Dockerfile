@@ -22,6 +22,7 @@ COPY package.json pnpm-workspace.yaml turbo.json pnpm-lock.yaml ./
 COPY apps/web/package.json ./apps/web/
 COPY apps/api/package.json ./apps/api/
 COPY packages/types/package.json ./packages/types/
+COPY packages/logger/package.json ./packages/logger/
 COPY packages/eslint-plugin-crocova/package.json ./packages/eslint-plugin-crocova/
 
 # Copy Prisma schema (needed for @prisma/client generation during install)

@@ -1,6 +1,8 @@
-import { Injectable, Logger } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { OnEvent } from "@nestjs/event-emitter"
 import { JourneyNotificationChannel, NotificationTriggerCondition } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { EmailTemplatesService } from "../../../email-templates/services/email-templates.service"
 import { GmailService } from "../../../email/gmail.service"
@@ -36,9 +38,9 @@ interface EmailNotificationConfig {
  */
 @Injectable()
 export class NotificationDispatchListener {
-  private readonly logger = new Logger(NotificationDispatchListener.name)
-
   constructor(
+    @Inject(getLoggerToken(NotificationDispatchListener.name))
+    private readonly logger: CrocovaLogger,
     private readonly stepExecutionsRepository: StepExecutionsRepository,
     private readonly executionsRepository: JourneyExecutionsRepository,
     private readonly gmailService: GmailService,

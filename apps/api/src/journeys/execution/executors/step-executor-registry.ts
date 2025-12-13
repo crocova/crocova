@@ -1,5 +1,7 @@
-import { Injectable, Logger, OnModuleInit } from "@nestjs/common"
+import { Inject, Injectable, OnModuleInit } from "@nestjs/common"
 import { JourneyStepType } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { IStepExecutor } from "../interfaces"
 import { AnalyzeCVExecutor } from "./analyze-cv.executor"
@@ -14,10 +16,11 @@ import { EndStepExecutor } from "./end-step.executor"
  */
 @Injectable()
 export class StepExecutorRegistry implements OnModuleInit {
-  private readonly logger = new Logger(StepExecutorRegistry.name)
   private readonly executors = new Map<JourneyStepType, IStepExecutor>()
 
   constructor(
+    @Inject(getLoggerToken(StepExecutorRegistry.name))
+    private readonly logger: CrocovaLogger,
     private readonly analyzeCVExecutor: AnalyzeCVExecutor,
     private readonly endStepExecutor: EndStepExecutor
   ) {}

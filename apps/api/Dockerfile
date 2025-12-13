@@ -13,6 +13,7 @@ COPY package.json pnpm-workspace.yaml turbo.json pnpm-lock.yaml ./
 # Copy package.json files for the API workspace and its dependencies
 COPY apps/api/package.json ./apps/api/
 COPY packages/types/package.json ./packages/types/
+COPY packages/logger/package.json ./packages/logger/
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile
@@ -44,6 +45,7 @@ RUN corepack enable && corepack prepare pnpm@9.14.1 --activate
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY --from=builder /app/apps/api/package.json ./apps/api/
 COPY --from=builder /app/packages/types/package.json ./packages/types/
+COPY --from=builder /app/packages/logger/package.json ./packages/logger/
 
 # Copy Prisma schema
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
@@ -53,6 +55,7 @@ RUN pnpm install --prod --frozen-lockfile --filter @crocova/api
 
 # Copy built application from builder
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/packages/logger/dist ./packages/logger/dist
 
 # Generate Prisma client (using npx with specific version)
 RUN cd apps/api && npx prisma@5.19.1 generate

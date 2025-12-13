@@ -1,13 +1,15 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
-  Logger,
   NotFoundException,
 } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { EventEmitter2 } from "@nestjs/event-emitter"
 import { ApplicationStatus } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { ApplicantsRepository } from "../../applicants/repositories/applicants.repository"
 import { JobPostingsService } from "../../job-postings/services/job-postings.service"
@@ -19,11 +21,12 @@ import { ApplicationEventsService } from "./application-events.service"
 
 @Injectable()
 export class ApplicationsService {
-  private readonly logger = new Logger(ApplicationsService.name)
   private readonly recaptchaSecretKey: string | undefined
   private readonly recaptchaScoreThreshold: number
 
   constructor(
+    @Inject(getLoggerToken(ApplicationsService.name))
+    private readonly logger: CrocovaLogger,
     private readonly applicationsRepository: ApplicationsRepository,
     private readonly applicantsRepository: ApplicantsRepository,
     private readonly jobPostingsService: JobPostingsService,

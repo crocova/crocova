@@ -1,5 +1,7 @@
-import { forwardRef, Logger, Module, OnModuleInit } from "@nestjs/common"
+import { forwardRef, Inject, Module, OnModuleInit } from "@nestjs/common"
 import { EventEmitterModule } from "@nestjs/event-emitter"
+
+import { CrocovaLogger, CrocovaLoggerModule, getLoggerToken } from "@crocova/logger"
 
 import { ApplicationsModule } from "../../applications/applications.module"
 import { DocumentsModule } from "../../documents/documents.module"
@@ -64,6 +66,18 @@ import { StepExecutionService } from "./services/step-execution.service"
       // Verbose mode for debugging
       verboseMemoryLeak: true,
     }),
+    CrocovaLoggerModule.forFeature([
+      "ExecutionModule",
+      "StepExecutorRegistry",
+      "StepExecutionService",
+      "BranchingResolverService",
+      "JourneyExecutionService",
+      "JourneyTriggerListener",
+      "StepProgressionListener",
+      "NotificationDispatchListener",
+      "AnalyzeCVExecutor",
+      "EndStepExecutor",
+    ]),
   ],
   providers: [
     // Repositories
@@ -100,9 +114,11 @@ import { StepExecutionService } from "./services/step-execution.service"
   ],
 })
 export class ExecutionModule implements OnModuleInit {
-  private readonly logger = new Logger(ExecutionModule.name)
-
-  constructor(private readonly journeyExecutionService: JourneyExecutionService) {}
+  constructor(
+    @Inject(getLoggerToken(ExecutionModule.name))
+    private readonly logger: CrocovaLogger,
+    private readonly journeyExecutionService: JourneyExecutionService
+  ) {}
 
   /**
    * Initialize module and recover any orphaned executions

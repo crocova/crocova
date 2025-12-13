@@ -1,4 +1,4 @@
-import { Logger } from "@nestjs/common"
+import { CrocovaLogger } from "@crocova/logger"
 
 import {
   ConfigValidationResult,
@@ -16,7 +16,7 @@ import {
  * Follows Template Method pattern - subclasses implement executeInternal()
  */
 export abstract class BaseStepExecutor implements IStepExecutor {
-  protected abstract readonly logger: Logger
+  protected abstract readonly logger: CrocovaLogger
 
   /**
    * Step type name for logging

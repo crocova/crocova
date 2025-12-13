@@ -3,11 +3,12 @@ import {
   forwardRef,
   Inject,
   Injectable,
-  Logger,
   NotFoundException,
 } from "@nestjs/common"
 import { EventEmitter2 } from "@nestjs/event-emitter"
 import { JourneyExecutionStatus, JourneyStepType } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { ApplicationsService } from "../../../applications/services/applications.service"
 import { JourneyExecutionDto } from "../../dtos/journey-execution.dto"
@@ -50,9 +51,9 @@ export interface StartExecutionOptions {
  */
 @Injectable()
 export class JourneyExecutionService {
-  private readonly logger = new Logger(JourneyExecutionService.name)
-
   constructor(
+    @Inject(getLoggerToken(JourneyExecutionService.name))
+    private readonly logger: CrocovaLogger,
     private readonly journeysRepository: JourneysRepository,
     private readonly executionsRepository: JourneyExecutionsRepository,
     private readonly stepExecutionsRepository: StepExecutionsRepository,

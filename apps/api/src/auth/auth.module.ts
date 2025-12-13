@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from "@nestjs/config"
 import { JwtModule } from "@nestjs/jwt"
 import { PassportModule } from "@nestjs/passport"
 
+import { CrocovaLoggerModule } from "@crocova/logger"
+
 import { EmailModule } from "../email/email.module"
 import { InvitationsModule } from "../invitations/invitations.module"
 import { OrganizationInvitationsModule } from "../organization-invitations/organization-invitations.module"
@@ -19,6 +21,7 @@ import { RefreshTokenStrategy } from "./strategies/refresh-token.strategy"
 
 @Module({
   imports: [
+    CrocovaLoggerModule.forFeature(["AuthService"]),
     ConfigModule,
     UsersModule,
     InvitationsModule,
