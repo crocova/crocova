@@ -61,27 +61,4 @@ export class ApplicationEventsRepository {
 
     return this.toDto(event)
   }
-
-  async findByApplicationId(
-    applicationId: string,
-    options?: { limit?: number; offset?: number }
-  ): Promise<{ data: ApplicationEventDto[]; total: number }> {
-    const [events, total] = await Promise.all([
-      this.prisma.applicationEvent.findMany({
-        where: { applicationId },
-        include: {
-          user: { select: userSelect },
-        },
-        orderBy: { createdAt: "desc" },
-        take: options?.limit,
-        skip: options?.offset,
-      }),
-      this.prisma.applicationEvent.count({ where: { applicationId } }),
-    ])
-
-    return {
-      data: events.map((e) => this.toDto(e)),
-      total,
-    }
-  }
 }

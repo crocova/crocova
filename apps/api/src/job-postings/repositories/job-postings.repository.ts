@@ -295,48 +295,6 @@ export class JobPostingsRepository {
     return result.count > 0
   }
 
-  async findLocation(
-    jobPostingId: string,
-    data: { cityId?: string; countryId: string; isRemote: boolean }
-  ): Promise<JobPostingLocationDto | null> {
-    const location = await this.prisma.jobPostingLocation.findFirst({
-      where: {
-        jobPostingId,
-        cityId: data.cityId ?? null,
-        countryId: data.countryId,
-        isRemote: data.isRemote,
-        deletedAt: null,
-      },
-      include: locationInclude,
-    })
-
-    return location ? this.toLocationDto(location) : null
-  }
-
-  async addLocation(
-    jobPostingId: string,
-    data: { cityId?: string; countryId: string; isRemote?: boolean }
-  ): Promise<JobPostingLocationDto> {
-    const location = await this.prisma.jobPostingLocation.create({
-      data: {
-        jobPostingId,
-        cityId: data.cityId,
-        countryId: data.countryId,
-        isRemote: data.isRemote || false,
-      },
-      include: locationInclude,
-    })
-
-    return this.toLocationDto(location)
-  }
-
-  async removeLocation(locationId: string): Promise<void> {
-    await this.prisma.jobPostingLocation.update({
-      where: { id: locationId },
-      data: { deletedAt: new Date() },
-    })
-  }
-
   async replaceLocations(
     jobPostingId: string,
     locations: { cityId?: string; countryId: string; isRemote?: boolean }[]
@@ -382,12 +340,6 @@ export class JobPostingsRepository {
     })
   }
 
-  async getLocationCount(jobPostingId: string): Promise<number> {
-    return this.prisma.jobPostingLocation.count({
-      where: { jobPostingId, deletedAt: null },
-    })
-  }
-
   async getOrganizationId(jobPostingId: string): Promise<string | null> {
     const jobPosting = await this.prisma.jobPosting.findUnique({
       where: { id: jobPostingId },
@@ -395,13 +347,5 @@ export class JobPostingsRepository {
     })
 
     return jobPosting?.organizationId || null
-  }
-
-  async locationBelongsToJobPosting(locationId: string, jobPostingId: string): Promise<boolean> {
-    const location = await this.prisma.jobPostingLocation.findFirst({
-      where: { id: locationId, jobPostingId, deletedAt: null },
-    })
-
-    return !!location
   }
 }

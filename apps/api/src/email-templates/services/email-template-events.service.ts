@@ -81,33 +81,4 @@ export class EmailTemplateEventsService {
       metadata,
     })
   }
-
-  async logSent(
-    templateId: string,
-    organizationId: string,
-    userId: string,
-    metadata?: { recipientEmail: string; applicationId?: string }
-  ): Promise<EmailTemplateEventDto> {
-    return this.eventsRepository.create({
-      action: EmailTemplateEventAction.SENT,
-      templateId,
-      organizationId,
-      userId,
-      metadata,
-    })
-  }
-
-  async getEvents(
-    templateId: string,
-    options?: { limit?: number; offset?: number }
-  ): Promise<{ data: EmailTemplateEventDto[]; total: number }> {
-    return this.eventsRepository.findByTemplateId(templateId, options)
-  }
-
-  async getOrganizationEvents(
-    organizationId: string,
-    options?: { limit?: number; offset?: number }
-  ): Promise<{ data: EmailTemplateEventDto[]; total: number }> {
-    return this.eventsRepository.findByOrganizationId(organizationId, options)
-  }
 }

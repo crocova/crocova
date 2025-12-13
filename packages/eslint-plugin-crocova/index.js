@@ -3,6 +3,8 @@
 // Existing rules
 const noPrismaInServices = require("./rules/no-prisma-in-services")
 const noPrismaInControllers = require("./rules/no-prisma-in-controllers")
+const noPrismaInListeners = require("./rules/no-prisma-in-listeners")
+const noPrismaInExecutors = require("./rules/no-prisma-in-executors")
 const noRepositoriesInControllers = require("./rules/no-repositories-in-controllers")
 const noHardDeletes = require("./rules/no-hard-deletes")
 const requireDtoInApiClient = require("./rules/require-dto-in-api-client")
@@ -15,6 +17,10 @@ const noInvalidIdGeneration = require("./rules/no-invalid-id-generation")
 const preferReadonlyConstructorParams = require("./rules/prefer-readonly-constructor-params")
 const noRoleButtonOnNonButtons = require("./rules/no-role-button-on-non-buttons")
 const requireReadonlyProps = require("./rules/require-readonly-props")
+const noUnusedEndpoints = require("./rules/no-unused-endpoints")
+const noUnusedApiClientMethods = require("./rules/no-unused-api-client-methods")
+const noUnusedServiceMethods = require("./rules/no-unused-service-methods")
+const noUnusedRepositoryMethods = require("./rules/no-unused-repository-methods")
 
 // Prisma rules
 const prismaModelPascalCaseWithMap = require("./rules/prisma/model-pascal-case-with-map")
@@ -38,6 +44,8 @@ module.exports = {
     // Existing rules
     "no-prisma-in-services": noPrismaInServices,
     "no-prisma-in-controllers": noPrismaInControllers,
+    "no-prisma-in-listeners": noPrismaInListeners,
+    "no-prisma-in-executors": noPrismaInExecutors,
     "no-repositories-in-controllers": noRepositoriesInControllers,
     "no-hard-deletes": noHardDeletes,
     "require-dto-in-api-client": requireDtoInApiClient,
@@ -50,6 +58,10 @@ module.exports = {
     "prefer-readonly-constructor-params": preferReadonlyConstructorParams,
     "no-role-button-on-non-buttons": noRoleButtonOnNonButtons,
     "require-readonly-props": requireReadonlyProps,
+    "no-unused-endpoints": noUnusedEndpoints,
+    "no-unused-api-client-methods": noUnusedApiClientMethods,
+    "no-unused-service-methods": noUnusedServiceMethods,
+    "no-unused-repository-methods": noUnusedRepositoryMethods,
     // Prisma rules
     "prisma/model-pascal-case-with-map": prismaModelPascalCaseWithMap,
     "prisma/field-camel-case-with-map": prismaFieldCamelCaseWithMap,

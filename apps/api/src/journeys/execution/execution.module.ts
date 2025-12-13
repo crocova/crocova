@@ -1,0 +1,122 @@
+import { forwardRef, Logger, Module, OnModuleInit } from "@nestjs/common"
+import { EventEmitterModule } from "@nestjs/event-emitter"
+
+import { ApplicationsModule } from "../../applications/applications.module"
+import { DocumentsModule } from "../../documents/documents.module"
+import { EmailTemplatesModule } from "../../email-templates/email-templates.module"
+import { EmailModule } from "../../email/email.module"
+import { OrganizationsModule } from "../../organizations/organizations.module"
+import { PrismaModule } from "../../prisma/prisma.module"
+import { JourneyEventsRepository } from "../repositories/journey-events.repository"
+// Repositories
+import { JourneyExecutionsRepository } from "../repositories/journey-executions.repository"
+import { JourneysRepository } from "../repositories/journeys.repository"
+import { StepExecutionsRepository } from "../repositories/step-executions.repository"
+import { JourneyEventsService } from "../services/journey-events.service"
+import { AnalyzeCVExecutor } from "./executors/analyze-cv.executor"
+import { EndStepExecutor } from "./executors/end-step.executor"
+// Executors
+import { StepExecutorRegistry } from "./executors/step-executor-registry"
+// Listeners
+import { JourneyTriggerListener } from "./listeners/journey-trigger.listener"
+import { NotificationDispatchListener } from "./listeners/notification-dispatch.listener"
+import { StepProgressionListener } from "./listeners/step-progression.listener"
+import { BranchingResolverService } from "./services/branching-resolver.service"
+import { ExecutionContextService } from "./services/execution-context.service"
+// Services
+import { JourneyExecutionService } from "./services/journey-execution.service"
+import { RetryStrategyService } from "./services/retry-strategy.service"
+import { StepExecutionService } from "./services/step-execution.service"
+
+/**
+ * Execution Module
+ *
+ * Provides the journey execution engine including:
+ * - Step execution with isolation and retry
+ * - Branching logic resolution
+ * - Event-driven triggers and progression
+ * - Executor registry for different step types
+ *
+ * Follows Dependency Inversion Principle - depends on abstractions (interfaces)
+ *
+ * !! MVP LIMITATIONS !!
+ * Uses NestJS EventEmitter with known limitations:
+ * - Single instance only (no horizontal scaling)
+ * - Events/retries lost on server restart (mitigated by orphan recovery)
+ * - No dead-letter queue for failed events
+ *
+ * Production scaling requires migration to Bull/Redis.
+ * See: docs/JOURNEY_EXECUTION_ENGINE_ISSUES.md (Issue #6)
+ */
+@Module({
+  imports: [
+    PrismaModule,
+    forwardRef(() => OrganizationsModule),
+    forwardRef(() => ApplicationsModule),
+    DocumentsModule,
+    EmailModule,
+    EmailTemplatesModule,
+    EventEmitterModule.forRoot({
+      // Use wildcards for flexibility
+      wildcard: true,
+      // Maximum listeners per event
+      maxListeners: 10,
+      // Verbose mode for debugging
+      verboseMemoryLeak: true,
+    }),
+  ],
+  providers: [
+    // Repositories
+    JourneyExecutionsRepository,
+    StepExecutionsRepository,
+    JourneysRepository,
+    JourneyEventsRepository,
+
+    // Core Services
+    JourneyExecutionService,
+    StepExecutionService,
+    BranchingResolverService,
+    ExecutionContextService,
+    RetryStrategyService,
+    JourneyEventsService,
+
+    // Executors
+    StepExecutorRegistry,
+    AnalyzeCVExecutor,
+    EndStepExecutor,
+
+    // Event Listeners
+    JourneyTriggerListener,
+    StepProgressionListener,
+    NotificationDispatchListener,
+  ],
+  exports: [
+    // Export services for use by other modules
+    JourneyExecutionService,
+    StepExecutionService,
+    StepExecutorRegistry,
+    JourneyExecutionsRepository,
+    StepExecutionsRepository,
+  ],
+})
+export class ExecutionModule implements OnModuleInit {
+  private readonly logger = new Logger(ExecutionModule.name)
+
+  constructor(private readonly journeyExecutionService: JourneyExecutionService) {}
+
+  /**
+   * Initialize module and recover any orphaned executions
+   * This is called after all modules are initialized
+   */
+  async onModuleInit(): Promise<void> {
+    // Delay recovery slightly to ensure all services are ready
+    setTimeout(() => {
+      this.logger.log("Triggering orphan execution recovery...")
+      this.journeyExecutionService.recoverOrphanedExecutions().catch((error) => {
+        this.logger.error("Failed to recover orphaned executions", {
+          error: error instanceof Error ? error.message : String(error),
+        })
+      })
+    }, 5000)
+  }
+}

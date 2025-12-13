@@ -3,7 +3,6 @@ import { Module } from "@nestjs/common"
 import { ApplicantsModule } from "../applicants/applicants.module"
 import { JobPostingsModule } from "../job-postings/job-postings.module"
 import { OrganizationsModule } from "../organizations/organizations.module"
-import { ApplicationsController } from "./controllers/applications.controller"
 import { PublicApplicationsController } from "./controllers/public-applications.controller"
 import { ApplicationEventsRepository } from "./repositories/application-events.repository"
 import { ApplicationsRepository } from "./repositories/applications.repository"
@@ -12,7 +11,7 @@ import { ApplicationsService } from "./services/applications.service"
 
 @Module({
   imports: [OrganizationsModule, ApplicantsModule, JobPostingsModule],
-  controllers: [ApplicationsController, PublicApplicationsController],
+  controllers: [PublicApplicationsController],
   providers: [
     ApplicationsService,
     ApplicationsRepository,

@@ -153,26 +153,4 @@ export class GmailService {
 
     return expiresAt - bufferSeconds <= now
   }
-
-  /**
-   * Verify that an account has valid Gmail credentials
-   */
-  async verifyAccount(accountId: string): Promise<boolean> {
-    try {
-      const account = await this.accountsRepository.findById(accountId)
-
-      if (!account || !account.refreshToken) {
-        return false
-      }
-
-      // Check if the scope includes gmail.send
-      if (account.scope && !account.scope.includes("gmail.send")) {
-        return false
-      }
-
-      return true
-    } catch {
-      return false
-    }
-  }
 }

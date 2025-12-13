@@ -33,7 +33,6 @@
     "@tiptap/extension-underline": "3.11.1",
     "@tiptap/react": "3.11.1",
     "@tiptap/starter-kit": "3.11.1",
-    "@tiptap/suggestion": "3.12.0",
     "boxen": "8.0.1",
     "chalk": "4.1.2",
     "clsx": "2.1.1",
@@ -47,9 +46,7 @@
     "react-google-recaptcha-v3": "1.11.0",
     "react-icons": "5.5.0",
     "react-phone-number-input": "3.4.14",
-    "tailwind-merge": "3.4.0",
-    "tippy.js": "6.3.7",
-    "zod": "4.1.12"
+    "tailwind-merge": "3.4.0"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0",
@@ -65,7 +62,6 @@
     "@vitest/coverage-v8": "4.0.15",
     "@vitest/ui": "4.0.15",
     "eslint": "^9",
-    "eslint-config-next": "16.0.3",
     "jsdom": "27.3.0",
     "msw": "2.12.4",
     "prettier-plugin-tailwindcss": "0.7.1",

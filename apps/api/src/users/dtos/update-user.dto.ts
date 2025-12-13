@@ -34,20 +34,3 @@ export class UpdateUserDto {
   @IsEnum(UserStatus, { message: "Invalid user status" })
   status?: UserStatus
 }
-
-export class UpdateUserProfileDto {
-  @ApiPropertyOptional({ example: "John Doe", description: "User display name" })
-  @IsOptional()
-  @IsString()
-  @MinLength(1, { message: "Name cannot be empty" })
-  name?: string
-
-  @ApiPropertyOptional({
-    example: "https://example.com/avatar.jpg",
-    description: "Profile image URL",
-  })
-  @IsOptional()
-  @IsString()
-  @IsUrl({}, { message: "Invalid image URL" })
-  image?: string
-}

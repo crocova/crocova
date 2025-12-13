@@ -43,22 +43,6 @@ export class OrganizationEventsService {
 
   // Member events
 
-  async logMemberAdded(
-    organizationId: string,
-    userId: string,
-    targetUserId: string,
-    role: string,
-    metadata?: Record<string, unknown>
-  ) {
-    return this.organizationEventsRepository.create({
-      action: OrganizationEventAction.ORGANIZATION_MEMBER_ADDED,
-      organizationId,
-      userId,
-      targetUserId,
-      metadata: { role, ...metadata },
-    })
-  }
-
   async logMemberRemoved(
     organizationId: string,
     userId: string,
@@ -156,22 +140,6 @@ export class OrganizationEventsService {
     })
   }
 
-  async logTeamUpdated(
-    organizationId: string,
-    userId: string,
-    teamId: string,
-    changes: string[],
-    metadata?: Record<string, unknown>
-  ) {
-    return this.organizationEventsRepository.create({
-      action: OrganizationEventAction.TEAM_UPDATED,
-      organizationId,
-      userId,
-      targetTeamId: teamId,
-      metadata: { changes, ...metadata },
-    })
-  }
-
   async logTeamDeleted(
     organizationId: string,
     userId: string,
@@ -241,19 +209,5 @@ export class OrganizationEventsService {
       targetUserId,
       metadata: { oldRole, newRole, ...metadata },
     })
-  }
-
-  // Query methods
-
-  async findByOrganization(organizationId: string, limit?: number) {
-    return this.organizationEventsRepository.findByOrganization(organizationId, limit)
-  }
-
-  async findByUser(userId: string, limit?: number) {
-    return this.organizationEventsRepository.findByUser(userId, limit)
-  }
-
-  async findByTeam(teamId: string, limit?: number) {
-    return this.organizationEventsRepository.findByTeam(teamId, limit)
   }
 }

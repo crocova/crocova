@@ -197,15 +197,6 @@ export interface JourneyFormErrors {
 }
 
 // =============================================================================
-// LIST FILTERS
-// =============================================================================
-
-export interface JourneyListFilters {
-  status: JourneyStatus | "ALL"
-  search: string
-}
-
-// =============================================================================
 // STEP TYPE METADATA (for UI)
 // =============================================================================
 
@@ -315,16 +306,6 @@ export const JOURNEY_STATUS_META: Record<JourneyStatus, StatusMeta> = {
     label: "Archived",
     colorClass: "bg-red-100 text-red-700",
   },
-}
-
-export const APPLICATION_STATUS_META: Record<ApplicationStatus, StatusMeta> = {
-  PENDING: { label: "Pending", colorClass: "bg-amber-100 text-amber-700" },
-  REVIEWING: { label: "Reviewing", colorClass: "bg-blue-100 text-blue-700" },
-  INTERVIEW: { label: "Interview", colorClass: "bg-purple-100 text-purple-700" },
-  OFFERED: { label: "Offered", colorClass: "bg-cyan-100 text-cyan-700" },
-  REJECTED: { label: "Rejected", colorClass: "bg-red-100 text-red-700" },
-  HIRED: { label: "Hired", colorClass: "bg-green-100 text-green-700" },
-  WITHDRAWN: { label: "Withdrawn", colorClass: "bg-gray-100 text-gray-700" },
 }
 
 // =============================================================================

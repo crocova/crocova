@@ -96,6 +96,8 @@ playwright-headed:
 check:
 	@echo "Running format..."
 	pnpm format
+	@echo "Running knip..."
+	pnpm knip
 	@echo "Running lint..."
 	pnpm lint
 	@echo "Running build..."

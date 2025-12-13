@@ -136,15 +136,41 @@ function JobPageContent() {
     setSubmitError(null)
 
     try {
-      // Get reCAPTCHA token if available
+      // Comprehensive reCAPTCHA debugging
+      const recaptchaState = {
+        hasExecuteRecaptcha: !!executeRecaptcha,
+        typeOfExecuteRecaptcha: typeof executeRecaptcha,
+        grecaptchaLoaded:
+          typeof window !== "undefined" &&
+          !!(window as unknown as { grecaptcha?: unknown }).grecaptcha,
+      }
+      console.log("[reCAPTCHA] State check:", recaptchaState)
+
+      // Get reCAPTCHA token with graceful degradation
       let recaptchaToken: string | undefined
       if (executeRecaptcha) {
         try {
+          console.log("[reCAPTCHA] Attempting to execute...")
           recaptchaToken = await executeRecaptcha("submit_application")
+          console.log("[reCAPTCHA] Token obtained successfully")
         } catch (recaptchaError) {
-          console.warn("reCAPTCHA token generation failed:", recaptchaError)
-          // Continue without token - server will decide if it's required
+          // Log detailed error info for debugging
+          console.error("[reCAPTCHA] Token generation failed:", {
+            error: recaptchaError,
+            errorMessage:
+              recaptchaError instanceof Error ? recaptchaError.message : String(recaptchaError),
+            errorName: recaptchaError instanceof Error ? recaptchaError.name : "unknown",
+            state: recaptchaState,
+          })
+          // Graceful degradation: proceed without token instead of blocking user
+          // Backend will log and can flag for review if needed
+          console.warn("[reCAPTCHA] Proceeding without token - graceful degradation")
         }
+      } else {
+        // reCAPTCHA not available - log for debugging but don't block
+        console.warn(
+          "[reCAPTCHA] executeRecaptcha is undefined - provider not ready or site key missing"
+        )
       }
 
       // Parse applicant info from form data

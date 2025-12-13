@@ -109,6 +109,7 @@ module.exports = [
       "crocova/require-api-error-notification": "error",
       "crocova/no-role-button-on-non-buttons": "error",
       "crocova/require-readonly-props": "error",
+      "crocova/no-unused-api-client-methods": "error",
     },
   },
 
@@ -182,10 +183,51 @@ module.exports = [
       "@typescript-eslint/no-explicit-any": "warn",
       "crocova/no-prisma-in-services": "error",
       "crocova/no-prisma-in-controllers": "error",
+      "crocova/no-prisma-in-listeners": "error",
+      "crocova/no-prisma-in-executors": "error",
       "crocova/no-repositories-in-controllers": "error",
       "crocova/no-hard-deletes": "error",
       "crocova/no-invalid-id-generation": "error",
       "crocova/prefer-readonly-constructor-params": "error",
+      "crocova/no-unused-endpoints": [
+        "error",
+        {
+          whitelist: [
+            // Auth endpoints (OAuth flows)
+            "GET /auth/google",
+            "GET /auth/google/callback",
+            "POST /auth/refresh",
+            // Invitations (legacy system - to be removed in future cleanup)
+            "POST /invitations",
+            "GET /invitations",
+            "POST /invitations/:token/accept",
+            "DELETE /invitations/:id",
+            "PATCH /invitations/:id/resend",
+            // Team members (to be removed in future cleanup)
+            "GET /teams/:teamId/members",
+            "POST /teams/:teamId/members",
+            "PATCH /teams/:teamId/members/:userId",
+            "DELETE /teams/:teamId/members/:userId",
+          ],
+        },
+      ],
+      "crocova/no-unused-service-methods": [
+        "warn",
+        {
+          whitelist: [
+            // Methods used via event emitters or special patterns
+            "seedDefaults",
+            "seedDefaultTemplates",
+            "check",
+          ],
+        },
+      ],
+      "crocova/no-unused-repository-methods": [
+        "warn",
+        {
+          whitelist: [],
+        },
+      ],
     },
   },
 

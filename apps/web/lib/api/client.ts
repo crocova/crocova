@@ -1,6 +1,4 @@
 import type {
-  AddJourneyStepDto,
-  AddLocationDto,
   AdminOrganizationDto,
   AdminStatsDto,
   ApplicationDto,
@@ -12,7 +10,6 @@ import type {
   CreateApplicationDto,
   CreateDepartmentDto,
   CreateEmailTemplateDto,
-  CreateInvitationDto,
   CreateJobPostingDto,
   CreateJourneyDto,
   CreateOrganizationDto,
@@ -26,46 +23,29 @@ import type {
   EmailTemplatesListResponseDto,
   EmailTemplateWithDetailsDto,
   GetJobPostingsQueryDto,
-  InvitationDto,
   JobPostingDto,
-  JobPostingLocationDto,
   JobPostingsListResponseDto,
   JobPostingWithDetailsDto,
   JourneyDto,
-  JourneyEventsResponseDto,
   JourneyQueryDto,
   JourneysListResponseDto,
-  JourneyStepDto,
-  JourneyStepWithNotificationsDto,
   JourneyWithDetailsDto,
-  MessageResponseDto,
   OrganizationDto,
   OrganizationInvitationWithDetailsDto,
   OrganizationMemberWithUserDto,
   OrganizationRole,
-  PublicApplicationStatusDto,
   PublicJobPostingDto,
   RequestUploadUrlDto,
-  SessionUserResponseDto,
   SuccessResponseDto,
   SwitchOrganizationResponseDto,
-  TeamMemberWithUserDto,
-  TeamRole,
   TeamWithDetailsDto,
-  TeamWithMembersDto,
-  UpdateDepartmentDto,
   UpdateEmailTemplateDto,
   UpdateJobPostingDto,
   UpdateJourneyDto,
-  UpdateJourneyStepDto,
   UpdateOrganizationDto,
-  UpdateTeamDto,
-  UpdateUserDto,
   UploadLogoResponseDto,
   UploadUrlResponseDto,
   UserDto,
-  ValidateInvitationDto,
-  ValidateInvitationResponseDto,
   ValidateTokenResponseDto,
 } from "@crocova/types"
 
@@ -206,75 +186,9 @@ class ApiClient {
     return this.request<UserDto>("/auth/profile")
   }
 
-  async validateSession(sessionToken: string): Promise<SessionUserResponseDto> {
-    return this.request<SessionUserResponseDto>("/auth/session", {
-      method: "POST",
-      body: JSON.stringify({ sessionToken }),
-    })
-  }
-
-  async validateInvitation(data: ValidateInvitationDto): Promise<ValidateInvitationResponseDto> {
-    return this.request<ValidateInvitationResponseDto>("/auth/validate-invitation", {
-      method: "POST",
-      body: JSON.stringify(data),
-    })
-  }
-
-  // User endpoints
-  async getUsers(): Promise<UserDto[]> {
-    return this.request<UserDto[]>("/users")
-  }
-
-  async getUser(id: string): Promise<UserDto> {
-    return this.request<UserDto>(`/users/${id}`)
-  }
-
-  async updateUser(id: string, data: UpdateUserDto): Promise<UserDto> {
-    return this.request<UserDto>(`/users/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(data),
-    })
-  }
-
-  async deleteUser(id: string): Promise<MessageResponseDto> {
-    return this.request<MessageResponseDto>(`/users/${id}`, {
-      method: "DELETE",
-    })
-  }
-
   async getConnectedEmailAccounts(organizationId?: string): Promise<ConnectedEmailAccountDto[]> {
     const params = organizationId ? `?organizationId=${organizationId}` : ""
     return this.request<ConnectedEmailAccountDto[]>(`/users/me/connected-accounts${params}`)
-  }
-
-  // Invitation endpoints
-  async createInvitation(data: CreateInvitationDto): Promise<InvitationDto> {
-    return this.request<InvitationDto>("/invitations", {
-      method: "POST",
-      body: JSON.stringify(data),
-    })
-  }
-
-  async getInvitations(): Promise<InvitationDto[]> {
-    return this.request<InvitationDto[]>("/invitations")
-  }
-
-  async acceptInvitation(token: string): Promise<InvitationDto> {
-    return this.request<InvitationDto>(`/invitations/${token}/accept`, {
-      method: "POST",
-    })
-  }
-
-  async revokeInvitation(id: string): Promise<MessageResponseDto> {
-    return this.request<MessageResponseDto>(`/invitations/${id}`, {
-      method: "DELETE",
-    })
-  }
-
-  async resendInvitation(id: string): Promise<InvitationDto> {
-    return this.request<InvitationDto>(`/invitations/${id}/resend`, {
-      method: "PATCH",
-    })
   }
 
   // Google OAuth
@@ -383,16 +297,6 @@ class ApiClient {
     return this.request<OrganizationMemberWithUserDto[]>(`/organizations/${organizationId}/members`)
   }
 
-  async addOrganizationMember(
-    organizationId: string,
-    data: { userId: string; role?: OrganizationRole }
-  ): Promise<OrganizationMemberWithUserDto> {
-    return this.request<OrganizationMemberWithUserDto>(`/organizations/${organizationId}/members`, {
-      method: "POST",
-      body: JSON.stringify(data),
-    })
-  }
-
   async updateOrganizationMember(
     organizationId: string,
     userId: string,
@@ -413,12 +317,6 @@ class ApiClient {
   ): Promise<SuccessResponseDto> {
     return this.request<SuccessResponseDto>(`/organizations/${organizationId}/members/${userId}`, {
       method: "DELETE",
-    })
-  }
-
-  async leaveOrganization(organizationId: string): Promise<SuccessResponseDto> {
-    return this.request<SuccessResponseDto>(`/organizations/${organizationId}/members/leave`, {
-      method: "POST",
     })
   }
 
@@ -492,10 +390,6 @@ class ApiClient {
     return this.request<TeamWithDetailsDto[]>(`/organizations/${organizationId}/teams`)
   }
 
-  async getTeam(organizationId: string, teamId: string): Promise<TeamWithMembersDto> {
-    return this.request<TeamWithMembersDto>(`/organizations/${organizationId}/teams/${teamId}`)
-  }
-
   async createTeam(organizationId: string, data: CreateTeamDto): Promise<TeamWithDetailsDto> {
     return this.request<TeamWithDetailsDto>(`/organizations/${organizationId}/teams`, {
       method: "POST",
@@ -503,54 +397,8 @@ class ApiClient {
     })
   }
 
-  async updateTeam(
-    organizationId: string,
-    teamId: string,
-    data: UpdateTeamDto
-  ): Promise<TeamWithDetailsDto> {
-    return this.request<TeamWithDetailsDto>(`/organizations/${organizationId}/teams/${teamId}`, {
-      method: "PATCH",
-      body: JSON.stringify(data),
-    })
-  }
-
   async deleteTeam(organizationId: string, teamId: string): Promise<SuccessResponseDto> {
     return this.request<SuccessResponseDto>(`/organizations/${organizationId}/teams/${teamId}`, {
-      method: "DELETE",
-    })
-  }
-
-  // ========================================
-  // Team Members endpoints
-  // ========================================
-
-  async getTeamMembers(teamId: string): Promise<TeamMemberWithUserDto[]> {
-    return this.request<TeamMemberWithUserDto[]>(`/teams/${teamId}/members`)
-  }
-
-  async addTeamMember(
-    teamId: string,
-    data: { userId: string; role?: TeamRole }
-  ): Promise<TeamMemberWithUserDto> {
-    return this.request<TeamMemberWithUserDto>(`/teams/${teamId}/members`, {
-      method: "POST",
-      body: JSON.stringify(data),
-    })
-  }
-
-  async updateTeamMember(
-    teamId: string,
-    userId: string,
-    data: { role?: TeamRole }
-  ): Promise<TeamMemberWithUserDto> {
-    return this.request<TeamMemberWithUserDto>(`/teams/${teamId}/members/${userId}`, {
-      method: "PATCH",
-      body: JSON.stringify(data),
-    })
-  }
-
-  async removeTeamMember(teamId: string, userId: string): Promise<SuccessResponseDto> {
-    return this.request<SuccessResponseDto>(`/teams/${teamId}/members/${userId}`, {
       method: "DELETE",
     })
   }
@@ -584,12 +432,6 @@ class ApiClient {
     return this.request<DepartmentWithCountDto[]>(`/organizations/${organizationId}/departments`)
   }
 
-  async getDepartment(organizationId: string, departmentId: string): Promise<DepartmentDto> {
-    return this.request<DepartmentDto>(
-      `/organizations/${organizationId}/departments/${departmentId}`
-    )
-  }
-
   async createDepartment(
     organizationId: string,
     data: CreateDepartmentDto
@@ -598,32 +440,6 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify(data),
     })
-  }
-
-  async updateDepartment(
-    organizationId: string,
-    departmentId: string,
-    data: UpdateDepartmentDto
-  ): Promise<DepartmentDto> {
-    return this.request<DepartmentDto>(
-      `/organizations/${organizationId}/departments/${departmentId}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify(data),
-      }
-    )
-  }
-
-  async deleteDepartment(
-    organizationId: string,
-    departmentId: string
-  ): Promise<SuccessResponseDto> {
-    return this.request<SuccessResponseDto>(
-      `/organizations/${organizationId}/departments/${departmentId}`,
-      {
-        method: "DELETE",
-      }
-    )
   }
 
   // ========================================
@@ -690,33 +506,6 @@ class ApiClient {
     )
   }
 
-  async addJobPostingLocation(
-    organizationId: string,
-    jobPostingId: string,
-    data: AddLocationDto
-  ): Promise<JobPostingLocationDto> {
-    return this.request<JobPostingLocationDto>(
-      `/organizations/${organizationId}/job-postings/${jobPostingId}/locations`,
-      {
-        method: "POST",
-        body: JSON.stringify(data),
-      }
-    )
-  }
-
-  async removeJobPostingLocation(
-    organizationId: string,
-    jobPostingId: string,
-    locationId: string
-  ): Promise<SuccessResponseDto> {
-    return this.request<SuccessResponseDto>(
-      `/organizations/${organizationId}/job-postings/${jobPostingId}/locations/${locationId}`,
-      {
-        method: "DELETE",
-      }
-    )
-  }
-
   // ========================================
   // Public Job Posting endpoints
   // ========================================
@@ -733,22 +522,6 @@ class ApiClient {
     return this.request<ApplicationDto>(`/public/applications`, {
       method: "POST",
       body: JSON.stringify(data),
-    })
-  }
-
-  async getPublicApplicationStatus(email: string): Promise<PublicApplicationStatusDto[]> {
-    return this.request<PublicApplicationStatusDto[]>(
-      `/public/applications/status?email=${encodeURIComponent(email)}`
-    )
-  }
-
-  async withdrawPublicApplication(
-    applicationId: string,
-    reason?: string
-  ): Promise<SuccessResponseDto> {
-    return this.request<SuccessResponseDto>(`/public/applications/${applicationId}/withdraw`, {
-      method: "POST",
-      body: JSON.stringify({ reason }),
     })
   }
 
@@ -1000,103 +773,6 @@ class ApiClient {
         method: "POST",
       }
     )
-  }
-
-  async archiveJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
-    return this.request<JourneyDto>(
-      `/organizations/${organizationId}/journeys/${journeyId}/archive`,
-      {
-        method: "POST",
-      }
-    )
-  }
-
-  async restoreJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
-    return this.request<JourneyDto>(
-      `/organizations/${organizationId}/journeys/${journeyId}/restore`,
-      {
-        method: "POST",
-      }
-    )
-  }
-
-  async duplicateJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
-    return this.request<JourneyDto>(
-      `/organizations/${organizationId}/journeys/${journeyId}/duplicate`,
-      {
-        method: "POST",
-      }
-    )
-  }
-
-  async addJourneyStep(
-    organizationId: string,
-    journeyId: string,
-    data: AddJourneyStepDto
-  ): Promise<JourneyStepWithNotificationsDto> {
-    return this.request<JourneyStepWithNotificationsDto>(
-      `/organizations/${organizationId}/journeys/${journeyId}/steps`,
-      {
-        method: "POST",
-        body: JSON.stringify(data),
-      }
-    )
-  }
-
-  async updateJourneyStep(
-    organizationId: string,
-    journeyId: string,
-    stepId: string,
-    data: UpdateJourneyStepDto
-  ): Promise<JourneyStepDto> {
-    return this.request<JourneyStepDto>(
-      `/organizations/${organizationId}/journeys/${journeyId}/steps/${stepId}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify(data),
-      }
-    )
-  }
-
-  async deleteJourneyStep(
-    organizationId: string,
-    journeyId: string,
-    stepId: string
-  ): Promise<SuccessResponseDto> {
-    return this.request<SuccessResponseDto>(
-      `/organizations/${organizationId}/journeys/${journeyId}/steps/${stepId}`,
-      {
-        method: "DELETE",
-      }
-    )
-  }
-
-  async reorderJourneySteps(
-    organizationId: string,
-    journeyId: string,
-    stepIds: string[]
-  ): Promise<SuccessResponseDto> {
-    return this.request<SuccessResponseDto>(
-      `/organizations/${organizationId}/journeys/${journeyId}/steps/reorder`,
-      {
-        method: "POST",
-        body: JSON.stringify({ stepIds }),
-      }
-    )
-  }
-
-  async getJourneyEvents(
-    organizationId: string,
-    journeyId: string,
-    options?: { limit?: number; offset?: number }
-  ): Promise<JourneyEventsResponseDto> {
-    const params = new URLSearchParams()
-    if (options?.limit) params.append("limit", options.limit.toString())
-    if (options?.offset) params.append("offset", options.offset.toString())
-
-    const query = params.toString()
-    const path = `/organizations/${organizationId}/journeys/${journeyId}/events${query ? `?${query}` : ""}`
-    return this.request<JourneyEventsResponseDto>(path)
   }
 }
 

@@ -17,12 +17,6 @@ export interface UploadResult {
   url: string
 }
 
-export interface ImageUploadOptions {
-  maxWidth?: number
-  maxHeight?: number
-  quality?: number
-}
-
 @Injectable()
 export class S3Service {
   private s3Client: S3Client | null = null
@@ -43,10 +37,6 @@ export class S3Service {
       this.bucket = s3Config.bucket
       this.publicUrl = s3Config.publicUrl
     }
-  }
-
-  isConfigured(): boolean {
-    return this.s3Client !== null
   }
 
   async uploadFile(
@@ -83,61 +73,6 @@ export class S3Service {
         Key: key,
         Body: finalBuffer,
         ContentType: finalMimeType,
-        CacheControl: "max-age=31536000",
-      })
-    )
-
-    return {
-      key,
-      url: `${this.publicUrl}/${key}`,
-    }
-  }
-
-  async uploadImage(
-    buffer: Buffer,
-    folder: string,
-    originalName: string,
-    options: ImageUploadOptions = {}
-  ): Promise<UploadResult> {
-    if (!this.s3Client) {
-      throw new InternalServerErrorException("S3 is not configured")
-    }
-
-    const { maxWidth = 400, maxHeight = 400, quality = 85 } = options
-
-    let processedBuffer = buffer
-    let outputMimeType = "image/jpeg"
-    let outputExtension = "jpg"
-
-    try {
-      const image = sharp(buffer)
-      const metadata = await image.metadata()
-
-      if (
-        (metadata.width && metadata.width > maxWidth) ||
-        (metadata.height && metadata.height > maxHeight)
-      ) {
-        processedBuffer = await image
-          .resize(maxWidth, maxHeight, { fit: "inside", withoutEnlargement: true })
-          .jpeg({ quality, progressive: true })
-          .toBuffer()
-      } else {
-        processedBuffer = await image.jpeg({ quality, progressive: true }).toBuffer()
-      }
-    } catch {
-      outputMimeType = `image/${originalName.split(".").pop()?.toLowerCase() || "jpeg"}`
-      outputExtension = originalName.split(".").pop()?.toLowerCase() || "jpg"
-    }
-
-    const uniqueId = randomBytes(16).toString("hex")
-    const key = `${folder}/${uniqueId}.${outputExtension}`
-
-    await this.s3Client.send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: key,
-        Body: processedBuffer,
-        ContentType: outputMimeType,
         CacheControl: "max-age=31536000",
       })
     )

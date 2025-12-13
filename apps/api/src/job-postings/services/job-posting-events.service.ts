@@ -68,37 +68,4 @@ export class JobPostingEventsService {
       metadata,
     })
   }
-
-  async logLocationAdded(
-    jobPostingId: string,
-    userId: string,
-    locationData: { cityName?: string; countryName?: string; isRemote?: boolean }
-  ): Promise<JobPostingEventDto> {
-    return this.eventsRepository.create({
-      action: JobPostingEventAction.LOCATION_ADDED,
-      jobPostingId,
-      userId,
-      metadata: locationData,
-    })
-  }
-
-  async logLocationRemoved(
-    jobPostingId: string,
-    userId: string,
-    locationData: { cityName?: string; countryName?: string }
-  ): Promise<JobPostingEventDto> {
-    return this.eventsRepository.create({
-      action: JobPostingEventAction.LOCATION_REMOVED,
-      jobPostingId,
-      userId,
-      metadata: locationData,
-    })
-  }
-
-  async getEvents(
-    jobPostingId: string,
-    options?: { limit?: number; offset?: number }
-  ): Promise<{ data: JobPostingEventDto[]; total: number }> {
-    return this.eventsRepository.findByJobPostingId(jobPostingId, options)
-  }
 }

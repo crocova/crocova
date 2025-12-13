@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
+import { EventEmitterModule } from "@nestjs/event-emitter"
 
 import { AdminModule } from "./admin/admin.module"
 import { AppController } from "./app.controller"
@@ -33,6 +34,14 @@ import { UsersModule } from "./users/users.module"
       isGlobal: true,
       load: [configuration],
       validate,
+    }),
+    EventEmitterModule.forRoot({
+      // Use wildcards for flexibility
+      wildcard: true,
+      // Maximum listeners per event
+      maxListeners: 10,
+      // Verbose mode for debugging
+      verboseMemoryLeak: true,
     }),
     CommonModule,
     PrismaModule,

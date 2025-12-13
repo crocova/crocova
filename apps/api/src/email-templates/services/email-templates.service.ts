@@ -5,7 +5,6 @@ import {
   Logger,
   NotFoundException,
 } from "@nestjs/common"
-import { EmailTemplateStatus } from "@prisma/client"
 
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { DEFAULT_EMAIL_TEMPLATES } from "../constants/default-templates"
@@ -175,42 +174,6 @@ export class EmailTemplatesService {
     })
 
     return { success: true }
-  }
-
-  async getTemplateOrganizationId(templateId: string): Promise<string> {
-    const organizationId = await this.templatesRepository.getOrganizationId(templateId)
-
-    if (!organizationId) {
-      throw new NotFoundException("Email template not found")
-    }
-
-    return organizationId
-  }
-
-  async publish(
-    templateId: string,
-    organizationId: string,
-    userId: string
-  ): Promise<EmailTemplateDto> {
-    return this.update(templateId, organizationId, userId, {
-      status: EmailTemplateStatus.PUBLISHED,
-    })
-  }
-
-  async archive(
-    templateId: string,
-    organizationId: string,
-    userId: string
-  ): Promise<EmailTemplateDto> {
-    return this.update(templateId, organizationId, userId, { status: EmailTemplateStatus.ARCHIVED })
-  }
-
-  async restore(
-    templateId: string,
-    organizationId: string,
-    userId: string
-  ): Promise<EmailTemplateDto> {
-    return this.update(templateId, organizationId, userId, { status: EmailTemplateStatus.DRAFT })
   }
 
   /**

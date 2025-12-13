@@ -87,40 +87,4 @@ export class EmailService {
       // Don't throw - welcome emails are non-critical
     }
   }
-
-  async sendPasswordReset(data: { to: string; name: string; resetToken: string }) {
-    if (!this.resend) {
-      console.warn("Email service not configured (missing RESEND_API_KEY)")
-      return
-    }
-
-    const appUrl = this.configService.get<string>("FRONTEND_URL") || "http://localhost:3003"
-    const resetUrl = `${appUrl}/auth/reset-password?token=${data.resetToken}`
-
-    try {
-      await this.resend.emails.send({
-        from: this.configService.get<string>("EMAIL_FROM") || "noreply@crocova.com",
-        to: data.to,
-        subject: "Reset Your Password",
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h1>Password Reset Request</h1>
-            <p>Hi ${data.name},</p>
-            <p>We received a request to reset your password. Click the link below to create a new password:</p>
-            <a href="${resetUrl}" style="display: inline-block; padding: 12px 24px; background-color: #8B5CF6; color: white; text-decoration: none; border-radius: 6px; margin: 16px 0;">
-              Reset Password
-            </a>
-            <p>Or copy and paste this URL into your browser:</p>
-            <p style="word-break: break-all; color: #666;">${resetUrl}</p>
-            <p style="color: #666; font-size: 14px; margin-top: 32px;">
-              This link will expire in 1 hour. If you didn't request a password reset, you can safely ignore this email.
-            </p>
-          </div>
-        `,
-      })
-    } catch (error) {
-      console.error("Failed to send password reset email:", error)
-      throw error
-    }
-  }
 }

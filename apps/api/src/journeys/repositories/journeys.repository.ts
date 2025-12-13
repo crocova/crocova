@@ -30,11 +30,7 @@ import {
   JourneySummaryDto,
   JourneyWithDetailsDto,
 } from "../dtos/journey.dto"
-import {
-  generateFirstIndex,
-  generateIndexBetween,
-  generateSequentialIndices,
-} from "../utils/fractional-index.util"
+import { generateSequentialIndices } from "../utils/fractional-index.util"
 
 // Types for Prisma queries with relations
 type JourneyWithRelations = Journey & {
@@ -110,23 +106,6 @@ export interface CreateJourneyData {
     config: Record<string, unknown>
   }>
   jobPostingIds?: string[]
-}
-
-export interface AddStepData {
-  name: string
-  type: JourneyStepType
-  isEnabled?: boolean
-  config?: Record<string, unknown>
-  timeoutSeconds?: number
-  maxRetries?: number
-  retryDelayMs?: number
-  afterStepId?: string | null
-  notifications?: Array<{
-    channel: JourneyNotificationChannel
-    triggerOn?: NotificationTriggerCondition
-    isEnabled?: boolean
-    config: Record<string, unknown>
-  }>
 }
 
 @Injectable()
@@ -530,214 +509,6 @@ export class JourneysRepository {
     })
   }
 
-  // Add a step to journey
-  async addStep(journeyId: string, data: AddStepData): Promise<JourneyStepWithNotificationsDto> {
-    return this.prisma.$transaction(async (tx) => {
-      // Determine order index
-      let orderIndex: string
-
-      if (data.afterStepId) {
-        // Insert after specific step
-        const afterStep = await tx.journeyStep.findUnique({
-          where: { id: data.afterStepId },
-          select: { orderIndex: true },
-        })
-
-        const nextStep = await tx.journeyStep.findFirst({
-          where: {
-            journeyId,
-            orderIndex: { gt: afterStep?.orderIndex },
-            deletedAt: null,
-          },
-          orderBy: { orderIndex: "asc" },
-          select: { orderIndex: true },
-        })
-
-        orderIndex = generateIndexBetween(
-          afterStep?.orderIndex ?? null,
-          nextStep?.orderIndex ?? null
-        )
-      } else {
-        // Add at end (or first if empty)
-        const lastStep = await tx.journeyStep.findFirst({
-          where: { journeyId, deletedAt: null },
-          orderBy: { orderIndex: "desc" },
-          select: { orderIndex: true },
-        })
-
-        orderIndex = lastStep
-          ? generateIndexBetween(lastStep.orderIndex, null)
-          : generateFirstIndex()
-      }
-
-      // Create the step
-      const step = await tx.journeyStep.create({
-        data: {
-          journeyId,
-          name: data.name,
-          type: data.type,
-          isEnabled: data.isEnabled ?? true,
-          config: (data.config ?? {}) as Prisma.InputJsonValue,
-          orderIndex,
-          timeoutSeconds: data.timeoutSeconds ?? null,
-          maxRetries: data.maxRetries ?? 0,
-          retryDelayMs: data.retryDelayMs ?? 1000,
-        },
-        include: {
-          notifications: true,
-        },
-      })
-
-      // Create step notifications
-      if (data.notifications && data.notifications.length > 0) {
-        await tx.journeyStepNotification.createMany({
-          data: data.notifications.map((n) => ({
-            stepId: step.id,
-            channel: n.channel,
-            triggerOn: n.triggerOn ?? NotificationTriggerCondition.ALWAYS,
-            isEnabled: n.isEnabled ?? true,
-            config: n.config as Prisma.InputJsonValue,
-          })),
-        })
-
-        // Refetch with notifications
-        const updated = await tx.journeyStep.findUnique({
-          where: { id: step.id },
-          include: { notifications: { where: { deletedAt: null } } },
-        })
-
-        return this.toStepWithNotificationsDto(updated!)
-      }
-
-      return this.toStepWithNotificationsDto(step)
-    })
-  }
-
-  // Update a step
-  async updateStep(
-    stepId: string,
-    data: {
-      name?: string
-      type?: JourneyStepType
-      isEnabled?: boolean
-      config?: Record<string, unknown>
-      timeoutSeconds?: number | null
-      maxRetries?: number
-      retryDelayMs?: number
-    }
-  ): Promise<JourneyStepDto> {
-    const step = await this.prisma.journeyStep.update({
-      where: { id: stepId },
-      data: {
-        ...(data.name !== undefined && { name: data.name }),
-        ...(data.type !== undefined && { type: data.type }),
-        ...(data.isEnabled !== undefined && { isEnabled: data.isEnabled }),
-        ...(data.config !== undefined && { config: data.config as Prisma.InputJsonValue }),
-        ...(data.timeoutSeconds !== undefined && { timeoutSeconds: data.timeoutSeconds }),
-        ...(data.maxRetries !== undefined && { maxRetries: data.maxRetries }),
-        ...(data.retryDelayMs !== undefined && { retryDelayMs: data.retryDelayMs }),
-      },
-    })
-
-    return this.toStepDto(step)
-  }
-
-  // Delete a step (soft delete)
-  async deleteStep(stepId: string): Promise<void> {
-    await this.prisma.journeyStep.update({
-      where: { id: stepId },
-      data: { deletedAt: new Date() },
-    })
-  }
-
-  // Reorder steps
-  async reorderSteps(journeyId: string, stepIds: string[]): Promise<void> {
-    const indices = generateSequentialIndices(stepIds.length)
-
-    await this.prisma.$transaction(
-      stepIds.map((stepId, index) =>
-        this.prisma.journeyStep.update({
-          where: { id: stepId },
-          data: { orderIndex: indices[index] },
-        })
-      )
-    )
-  }
-
-  // Add step notification
-  async addStepNotification(
-    stepId: string,
-    data: {
-      channel: JourneyNotificationChannel
-      triggerOn?: NotificationTriggerCondition
-      isEnabled?: boolean
-      config: Record<string, unknown>
-    }
-  ): Promise<JourneyStepNotificationDto> {
-    const notification = await this.prisma.journeyStepNotification.create({
-      data: {
-        stepId,
-        channel: data.channel,
-        triggerOn: data.triggerOn ?? NotificationTriggerCondition.ALWAYS,
-        isEnabled: data.isEnabled ?? true,
-        config: data.config as Prisma.InputJsonValue,
-      },
-    })
-
-    return this.toStepNotificationDto(notification)
-  }
-
-  // Update notification
-  async updateNotification(
-    notificationId: string,
-    data: {
-      channel?: JourneyNotificationChannel
-      triggerOn?: NotificationTriggerCondition
-      isEnabled?: boolean
-      config?: Record<string, unknown>
-    }
-  ): Promise<JourneyStepNotificationDto> {
-    const notification = await this.prisma.journeyStepNotification.update({
-      where: { id: notificationId },
-      data: {
-        ...(data.channel !== undefined && { channel: data.channel }),
-        ...(data.triggerOn !== undefined && { triggerOn: data.triggerOn }),
-        ...(data.isEnabled !== undefined && { isEnabled: data.isEnabled }),
-        ...(data.config !== undefined && { config: data.config as Prisma.InputJsonValue }),
-      },
-    })
-
-    return this.toStepNotificationDto(notification)
-  }
-
-  // Delete notification (soft delete)
-  async deleteNotification(notificationId: string): Promise<void> {
-    await this.prisma.journeyStepNotification.update({
-      where: { id: notificationId },
-      data: { deletedAt: new Date() },
-    })
-  }
-
-  // Get organization ID for a journey
-  async getOrganizationId(journeyId: string): Promise<string | null> {
-    const journey = await this.prisma.journey.findUnique({
-      where: { id: journeyId },
-      select: { organizationId: true },
-    })
-
-    return journey?.organizationId ?? null
-  }
-
-  // Get step's journey ID (for validation)
-  async getStepJourneyId(stepId: string): Promise<string | null> {
-    const step = await this.prisma.journeyStep.findUnique({
-      where: { id: stepId },
-      select: { journeyId: true },
-    })
-
-    return step?.journeyId ?? null
-  }
-
   // Check if journey has active executions
   async hasActiveExecutions(journeyId: string): Promise<boolean> {
     const count = await this.prisma.journeyExecution.count({
@@ -753,53 +524,39 @@ export class JourneysRepository {
     return count > 0
   }
 
-  // Duplicate a journey
-  async duplicate(journeyId: string, createdById: string): Promise<JourneyDto> {
-    const original = await this.findById(journeyId)
-    if (!original) {
-      throw new Error("Journey not found")
+  /**
+   * Find active journeys that can be triggered for a given organization, trigger type, and job posting
+   * Used by event listeners to determine which journeys should be executed
+   */
+  async findTriggerableJourneys(
+    organizationId: string,
+    triggerType: JourneyTriggerType,
+    jobPostingId?: string
+  ): Promise<Array<{ id: string; name: string; triggerConfig: unknown }>> {
+    // Build query conditions
+    const whereConditions: Prisma.JourneyWhereInput = {
+      organizationId,
+      status: JourneyStatus.ACTIVE,
+      triggerType,
+      deletedAt: null,
     }
 
-    // Generate unique name
-    let baseName = `${original.name} (Copy)`
-    let name = baseName
-    let counter = 1
-
-    while (await this.findByName(original.organizationId, name)) {
-      counter++
-      name = `${baseName} ${counter}`
+    // If job posting ID provided, filter by journeys linked to that posting
+    // or journeys with no job posting links (apply to all)
+    if (jobPostingId) {
+      whereConditions.OR = [
+        { jobPostings: { some: { jobPostingId } } },
+        { jobPostings: { none: {} } }, // No job posting links = applies to all
+      ]
     }
 
-    // Create duplicate with DRAFT status
-    return this.create({
-      organizationId: original.organizationId,
-      name,
-      description: original.description ?? undefined,
-      triggerType: original.triggerType,
-      triggerConfig: original.triggerConfig,
-      createdById,
-      steps: original.steps.map((step) => ({
-        name: step.name,
-        type: step.type,
-        isEnabled: step.isEnabled,
-        config: step.config as Record<string, unknown>,
-        timeoutSeconds: step.timeoutSeconds ?? undefined,
-        maxRetries: step.maxRetries,
-        retryDelayMs: step.retryDelayMs,
-        notifications: (step as JourneyStepWithNotificationsDto).notifications?.map((n) => ({
-          channel: n.channel,
-          triggerOn: n.triggerOn,
-          isEnabled: n.isEnabled,
-          config: n.config,
-        })),
-      })),
-      triggerNotifications: original.triggerNotifications.map((n) => ({
-        channel: n.channel,
-        triggerOn: n.triggerOn,
-        isEnabled: n.isEnabled,
-        config: n.config,
-      })),
-      jobPostingIds: original.jobPostings.map((jp) => jp.id),
+    return this.prisma.journey.findMany({
+      where: whereConditions,
+      select: {
+        id: true,
+        name: true,
+        triggerConfig: true,
+      },
     })
   }
 }

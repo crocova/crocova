@@ -1,18 +1,15 @@
-import { ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common"
+import { Injectable, NotFoundException } from "@nestjs/common"
 import { UserRole, UserStatus } from "@prisma/client"
 
 import { OrganizationMembersRepository } from "../../organization-members/repositories/organization-members.repository"
 import { AccountPublicDto } from "../dtos/account.dto"
-import { CreateUserDto } from "../dtos/create-user.dto"
 import { UpdateUserDto } from "../dtos/update-user.dto"
 import { UserDto } from "../dtos/user.dto"
 import { AccountsRepository } from "../repositories/accounts.repository"
-import { UserFindAllParams, UsersRepository } from "../repositories/users.repository"
+import { UsersRepository } from "../repositories/users.repository"
 
 @Injectable()
 export class UsersService {
-  private readonly logger = new Logger(UsersService.name)
-
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly accountsRepository: AccountsRepository,
@@ -27,10 +24,6 @@ export class UsersService {
     return this.usersRepository.findById(id)
   }
 
-  async create(data: CreateUserDto): Promise<UserDto> {
-    return this.usersRepository.create(data)
-  }
-
   async update(id: string, data: UpdateUserDto): Promise<UserDto> {
     const user = await this.usersRepository.findById(id)
     if (!user) {
@@ -38,19 +31,6 @@ export class UsersService {
     }
 
     return this.usersRepository.update(id, data)
-  }
-
-  async delete(id: string): Promise<UserDto> {
-    const user = await this.usersRepository.findById(id)
-    if (!user) {
-      throw new NotFoundException("User not found")
-    }
-
-    return this.usersRepository.delete(id)
-  }
-
-  async findAll(params?: UserFindAllParams): Promise<UserDto[]> {
-    return this.usersRepository.findAll(params)
   }
 
   async createOrUpdateFromOAuth(profile: {
@@ -171,50 +151,5 @@ export class UsersService {
           updatedAt: account.updatedAt,
         }
       })
-  }
-
-  /**
-   * Disconnect an OAuth account from a user
-   * Revokes the token with Google and soft-deletes the account
-   */
-  async disconnectAccount(userId: string, accountId: string): Promise<void> {
-    // Find the account
-    const account = await this.accountsRepository.findById(accountId)
-
-    if (!account) {
-      throw new NotFoundException("Account not found")
-    }
-
-    // Verify the account belongs to the user
-    if (account.userId !== userId) {
-      throw new ForbiddenException("You can only disconnect your own accounts")
-    }
-
-    // Revoke the token with Google (best effort - don't fail if revocation fails)
-    if (account.refreshToken) {
-      try {
-        const response = await fetch("https://oauth2.googleapis.com/revoke", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: new URLSearchParams({ token: account.refreshToken }),
-        })
-
-        if (!response.ok) {
-          this.logger.warn(
-            `Failed to revoke Google token for account ${accountId}: ${response.status}`
-          )
-        } else {
-          this.logger.log(`Successfully revoked Google token for account ${accountId}`)
-        }
-      } catch (error: unknown) {
-        const errorMessage = error instanceof Error ? error.message : String(error)
-        this.logger.warn(`Error revoking Google token for account ${accountId}: ${errorMessage}`)
-      }
-    }
-
-    // Soft-delete the account
-    await this.accountsRepository.softDelete(accountId)
   }
 }

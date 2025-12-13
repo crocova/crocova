@@ -792,6 +792,810 @@ async getExecutionWithProgress(executionId: string) {
 
 ---
 
+## Execution Engine Architecture
+
+> **Status:** Implementation Phase
+> **Date:** 2024-12-11
+
+### Overview
+
+The Execution Engine is responsible for orchestrating journey execution when triggers fire. It provides isolated step execution, branching logic, retry mechanisms, and event-driven progression.
+
+### Component Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           EXECUTION ENGINE                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌────────────────────────┐       ┌────────────────────────────────────┐    │
+│  │ JourneyTriggerListener │       │ JourneyExecutionService            │    │
+│  │ @OnEvent decorators    │──────▶│ - startExecution()                 │    │
+│  │                        │       │ - pauseExecution()                 │    │
+│  │ Listens for:           │       │ - resumeExecution()                │    │
+│  │ - application.created  │       │ - cancelExecution()                │    │
+│  │ - application.status   │       │ - processNextStep()                │    │
+│  │   _changed             │       └──────────────┬─────────────────────┘    │
+│  └────────────────────────┘                      │                          │
+│                                                  │                          │
+│  ┌────────────────────────┐       ┌──────────────▼─────────────────────┐    │
+│  │ ExecutionContext       │       │ JourneyStepExecutionService        │    │
+│  │ Manager                │◀─────▶│ - executeStep()                    │    │
+│  │                        │       │ - handleTimeout()                  │    │
+│  │ - getContext()         │       │ - retryStep()                      │    │
+│  │ - setContext()         │       │ - skipStep()                       │    │
+│  │ - mergeOutput()        │       └──────────────┬─────────────────────┘    │
+│  └────────────────────────┘                      │                          │
+│                                                  │                          │
+│  ┌────────────────────────┐       ┌──────────────▼─────────────────────┐    │
+│  │ BranchingResolver      │       │ StepExecutorRegistry               │    │
+│  │                        │◀─────▶│                                    │    │
+│  │ - resolveNextStep()    │       │ - getExecutor(type)                │    │
+│  │ - validateDAG()        │       │ - register(type, executor)         │    │
+│  └────────────────────────┘       └──────────────┬─────────────────────┘    │
+│                                                  │                          │
+│                          ┌───────────────────────┼───────────────────────┐  │
+│                          │                       │                       │  │
+│                          ▼                       ▼                       ▼  │
+│                 ┌─────────────────┐   ┌─────────────────┐   ┌─────────────┐ │
+│                 │ AnalyzeCVExec  │   │ AIScreenCall    │   │  EndStep    │ │
+│                 │    Executor    │   │   Executor      │   │  Executor   │ │
+│                 └─────────────────┘   └─────────────────┘   └─────────────┘ │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Service Responsibilities
+
+| Service                       | Single Responsibility                                                 |
+| ----------------------------- | --------------------------------------------------------------------- |
+| `JourneyTriggerListener`      | Listen for domain events, find matching journeys, initiate executions |
+| `JourneyExecutionService`     | Orchestrate full journey lifecycle (start, pause, resume, cancel)     |
+| `JourneyStepExecutionService` | Execute individual steps with isolation, timeouts, and retries        |
+| `BranchingResolver`           | Determine next step based on result and branching configuration       |
+| `ExecutionContextManager`     | Manage execution context, merge step outputs                          |
+| `StepExecutorRegistry`        | Registry of step type executors (Strategy pattern)                    |
+| `RetryStrategyService`        | Calculate retry delays with exponential backoff                       |
+
+---
+
+## Isolated Step Execution
+
+### Isolation Principles
+
+Each step executes in complete isolation to ensure:
+
+1. **Fault Isolation:** One step's failure doesn't crash the entire execution
+2. **Clean Boundaries:** Input/output are JSON objects with clear contracts
+3. **Timeout Protection:** Each step has enforced time limits
+4. **Retry Capability:** Failed steps can be retried with backoff
+
+### Execution Flow Per Step
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        STEP EXECUTION ISOLATION                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌─────────────┐                                                            │
+│  │   INPUT     │  ◀── Previous step output + Journey context                │
+│  │   (JSON)    │                                                            │
+│  └──────┬──────┘                                                            │
+│         │                                                                    │
+│         ▼                                                                    │
+│  ┌─────────────────────────────────────────────────────────────────────┐    │
+│  │                    TRY-CATCH ISOLATION BOUNDARY                      │    │
+│  │  ┌───────────────────────────────────────────────────────────────┐  │    │
+│  │  │                                                               │  │    │
+│  │  │  ┌─────────────┐     ┌─────────────────────────────────────┐  │  │    │
+│  │  │  │  TIMEOUT    │     │         EXECUTOR                    │  │  │    │
+│  │  │  │  TIMER      │────▶│                                     │  │  │    │
+│  │  │  │             │     │  1. Validate config                 │  │  │    │
+│  │  │  │ Enforced:   │     │  2. Execute business logic          │  │  │    │
+│  │  │  │ - Default   │     │  3. Return StepExecutionResult      │  │  │    │
+│  │  │  │ - Per-step  │     │                                     │  │  │    │
+│  │  │  └─────────────┘     └─────────────────────────────────────┘  │  │    │
+│  │  │                                                               │  │    │
+│  │  └───────────────────────────────────────────────────────────────┘  │    │
+│  └─────────────────────────────────────────────────────────────────────┘    │
+│         │                                                                    │
+│         ▼                                                                    │
+│  ┌─────────────┐                                                            │
+│  │   OUTPUT    │  ──▶ Merged into context for next step                     │
+│  │   (JSON)    │                                                            │
+│  └─────────────┘                                                            │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Step Execution Context
+
+```typescript
+interface StepExecutionContext {
+  // Identifiers
+  stepExecutionId: string
+  executionId: string
+
+  // Step definition
+  step: {
+    id: string
+    type: JourneyStepType
+    name: string
+    config: Record<string, unknown>
+    timeoutSeconds: number | null
+    maxRetries: number
+    retryDelayMs: number
+  }
+
+  // Data flow
+  input: Record<string, unknown> // From previous step or trigger
+  journeyContext: Record<string, unknown> // Accumulated context
+
+  // Application being processed
+  application: {
+    id: string
+    applicantId: string
+    jobPostingId: string
+    organizationId: string
+    status: string
+    resumeUrl?: string
+    formResponses: Record<string, unknown>
+  }
+
+  // Retry state
+  retryAttempt: number // 0-indexed
+}
+```
+
+### Step Execution Result
+
+```typescript
+interface StepExecutionResult {
+  success: boolean
+  output: Record<string, unknown>
+  error?: StepError
+  isAsync?: boolean // For long-running steps
+  callbackId?: string // For async step completion
+}
+```
+
+### Error Categorization
+
+| Error Code                | Retryable | Description                |
+| ------------------------- | --------- | -------------------------- |
+| `TIMEOUT`                 | Yes       | Step exceeded time limit   |
+| `EXTERNAL_SERVICE_ERROR`  | Yes       | External API failure       |
+| `RATE_LIMITED`            | Yes       | API rate limit hit         |
+| `NETWORK_ERROR`           | Yes       | Network connectivity issue |
+| `VALIDATION_ERROR`        | No        | Invalid input/config       |
+| `CONFIGURATION_ERROR`     | No        | Invalid step configuration |
+| `PERMISSION_DENIED`       | No        | Access denied              |
+| `RESOURCE_NOT_FOUND`      | No        | Required resource missing  |
+| `BUSINESS_RULE_VIOLATION` | No        | Business logic failure     |
+| `INTERNAL_ERROR`          | No        | Unexpected system error    |
+
+### Retry Strategy
+
+Retries use exponential backoff with jitter:
+
+```typescript
+calculateDelay(retryCount: number, baseDelayMs: number): number {
+  const exponential = baseDelayMs * Math.pow(2, retryCount)
+  const jitter = Math.random() * baseDelayMs * 0.5
+  return Math.min(exponential + jitter, 300000) // Max 5 minutes
+}
+```
+
+**Example progression (baseDelay = 1000ms):**
+
+| Retry | Base Delay | With Jitter (approx) |
+| ----- | ---------- | -------------------- |
+| 1     | 2000ms     | 2000-2500ms          |
+| 2     | 4000ms     | 4000-4500ms          |
+| 3     | 8000ms     | 8000-8500ms          |
+| 4     | 16000ms    | 16000-16500ms        |
+| 5     | 32000ms    | 32000-32500ms        |
+
+---
+
+## Branching Logic
+
+### Branching Algorithm
+
+The branching resolver determines the next step using this priority order:
+
+```
+resolveNextStep(currentStep, allSteps, stepResult):
+
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 1. END STEP CHECK                                                   │
+  │    IF currentStep.type === 'END'                                    │
+  │    RETURN null (END_OF_JOURNEY)                                     │
+  └──────────────────────────────────┬──────────────────────────────────┘
+                                     │ Not END step
+                                     ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 2. FAILURE HANDLING                                                 │
+  │    IF !stepResult.success                                           │
+  │      IF currentStep.onFailureStepId exists AND step is enabled      │
+  │        RETURN failureStep (FAILURE_BRANCH)                          │
+  │      ELSE                                                           │
+  │        RETURN null (execution fails)                                │
+  └──────────────────────────────────┬──────────────────────────────────┘
+                                     │ Step succeeded
+                                     ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 3. SUCCESS BRANCH CHECK                                             │
+  │    IF currentStep.nextStepId exists AND step is enabled             │
+  │    RETURN successStep (SUCCESS_BRANCH)                              │
+  └──────────────────────────────────┬──────────────────────────────────┘
+                                     │ No explicit branch
+                                     ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 4. LINEAR FLOW                                                      │
+  │    Sort steps by orderIndex                                         │
+  │    Find current step index                                          │
+  │    IF next step exists                                              │
+  │    RETURN nextStep (LINEAR_FLOW)                                    │
+  └──────────────────────────────────┬──────────────────────────────────┘
+                                     │ No more steps
+                                     ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 5. JOURNEY COMPLETE                                                 │
+  │    RETURN null (END_OF_JOURNEY)                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+```
+
+### Branch Reason Enum
+
+```typescript
+enum BranchReason {
+  LINEAR_FLOW = "LINEAR_FLOW" // Default: next by orderIndex
+  SUCCESS_BRANCH = "SUCCESS_BRANCH" // Explicit nextStepId
+  FAILURE_BRANCH = "FAILURE_BRANCH" // Explicit onFailureStepId
+  END_OF_JOURNEY = "END_OF_JOURNEY" // No more steps / END step
+}
+```
+
+### DAG Validation
+
+Before activating a journey, validate the step graph:
+
+1. **Cycle Detection:** Use DFS with coloring to detect cycles
+2. **Missing References:** Verify `nextStepId` and `onFailureStepId` point to existing steps
+3. **Unreachable Steps:** Warn about steps not reachable from the first step
+
+```typescript
+interface DAGValidationResult {
+  valid: boolean
+  errors?: DAGValidationError[]
+}
+
+interface DAGValidationError {
+  type: "CYCLE_DETECTED" | "MISSING_REFERENCE" | "UNREACHABLE_STEP"
+  message: string
+  affectedStepIds: string[]
+}
+```
+
+### Branching Examples
+
+**Example 1: Linear Flow**
+
+```
+[Step 1: ANALYZE_CV] ──orderIndex──▶ [Step 2: AI_SCREEN_CALL] ──orderIndex──▶ [Step 3: END]
+```
+
+**Example 2: Failure Branch**
+
+```
+[Step 1: ANALYZE_CV]
+    │
+    ├── SUCCESS ──orderIndex──▶ [Step 2: AI_SCREEN_CALL] ──▶ [END]
+    │
+    └── FAILURE ──onFailureStepId──▶ [Step 3: NOTIFY_REJECTION] ──▶ [END]
+```
+
+**Example 3: Success Branch (Skip)**
+
+```
+[Step 1: ANALYZE_CV]
+    │
+    └── SUCCESS + score > 90 ──nextStepId──▶ [Step 3: FINAL_REVIEW] (skips Step 2)
+                                                      │
+[Step 2: AI_SCREEN_CALL] ──────────────────────────────┘
+```
+
+---
+
+## Step Execution State Machine
+
+```
+                                    ┌─────────────┐
+                                    │   PENDING   │
+                                    └──────┬──────┘
+                                           │
+                                           │ executeStep()
+                                           ▼
+                                ┌──────────┴──────────┐
+                                │       RUNNING       │
+                                └──────────┬──────────┘
+                                           │
+         ┌─────────────┬───────────────────┼───────────────────┬─────────────┐
+         │             │                   │                   │             │
+         ▼             ▼                   ▼                   ▼             ▼
+┌─────────────┐ ┌─────────────┐   ┌─────────────┐   ┌─────────────┐ ┌─────────────┐
+│  COMPLETED  │ │   WAITING   │   │   FAILED    │   │  CANCELLED  │ │  TIMED_OUT  │
+└─────────────┘ └──────┬──────┘   └──────┬──────┘   └─────────────┘ └──────┬──────┘
+                       │                 │                                 │
+                       │                 │ retry()                         │
+                       │                 ▼                                 │
+                       │         ┌───────┴───────┐                        │
+                       │         │ Check retries │                        │
+                       │         └───────┬───────┘                        │
+                       │                 │                                 │
+                       │     ┌───────────┴───────────┐                    │
+                       │     │                       │                    │
+                       │     ▼                       ▼                    │
+                       │ retries left         no retries left            │
+                       │     │                       │                    │
+                       │     ▼                       ▼                    │
+                       │ ┌───────────┐       ┌──────────────┐            │
+                       │ │  RUNNING  │       │ Check failure│            │
+                       │ │  (retry)  │       │    branch?   │            │
+                       │ └───────────┘       └──────┬───────┘            │
+                       │                            │                    │
+                       │                ┌───────────┴───────────┐        │
+                       │                │                       │        │
+                       │                ▼                       ▼        │
+                       │          Has branch             No branch       │
+                       │                │                       │        │
+                       │                ▼                       ▼        │
+                       │      ┌─────────────────┐    ┌─────────────────┐ │
+                       │      │ Continue to     │    │ Execution FAILED│ │
+                       │      │ onFailureStepId │    └─────────────────┘ │
+                       │      └─────────────────┘                        │
+                       │                                                  │
+                       └──────────── receiveCallback() ───────────────────┘
+
+WAITING State:
+- Used for async/long-running steps (e.g., waiting for human action)
+- Step returns isAsync: true with callbackId
+- Execution pauses until callback received
+- On callback: transitions back to RUNNING to process result
+```
+
+---
+
+## Domain Events
+
+### Event-Driven Trigger Flow
+
+```
+┌─────────────────────┐
+│  External System    │
+│  (Application Form) │
+└──────────┬──────────┘
+           │
+           │ POST /applications
+           ▼
+┌─────────────────────┐
+│ ApplicationsService │
+│     .create()       │
+└──────────┬──────────┘
+           │
+           │ emit('application.created', ApplicationCreatedEvent)
+           ▼
+┌─────────────────────────────────────────────────────────────┐
+│                     EventEmitter2                            │
+│              (@nestjs/event-emitter)                         │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+                           │ @OnEvent('application.created')
+                           ▼
+┌─────────────────────────────────────────────────────────────┐
+│               JourneyTriggerListener                         │
+│                                                              │
+│  1. Find active journeys with trigger APPLICATION_RECEIVED   │
+│  2. Filter by job posting association                        │
+│  3. Check for existing executions (prevent duplicates)       │
+│  4. For each matching journey:                               │
+│     → JourneyExecutionService.startExecution()               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Domain Event Classes
+
+```typescript
+// Trigger Events (External → Journey System)
+class ApplicationCreatedEvent {
+  static readonly eventName = "application.created"
+
+  constructor(
+    public readonly applicationId: string,
+    public readonly applicantId: string,
+    public readonly jobPostingId: string,
+    public readonly organizationId: string,
+    public readonly timestamp: Date = new Date()
+  ) {}
+}
+
+class ApplicationStatusChangedEvent {
+  static readonly eventName = "application.status_changed"
+
+  constructor(
+    public readonly applicationId: string,
+    public readonly organizationId: string,
+    public readonly previousStatus: string,
+    public readonly newStatus: string,
+    public readonly changedBy?: string,
+    public readonly timestamp: Date = new Date()
+  ) {}
+}
+```
+
+### Internal Lifecycle Events
+
+```typescript
+// Execution Lifecycle Events (Internal tracking)
+class JourneyExecutionStartedEvent {
+  static readonly eventName = "journey.execution.started"
+
+  constructor(
+    public readonly executionId: string,
+    public readonly journeyId: string,
+    public readonly applicationId: string,
+    public readonly organizationId: string,
+    public readonly triggeredBy?: string
+  ) {}
+}
+
+class JourneyExecutionCompletedEvent {
+  static readonly eventName = "journey.execution.completed"
+
+  constructor(
+    public readonly executionId: string,
+    public readonly journeyId: string,
+    public readonly applicationId: string,
+    public readonly finalContext: Record<string, unknown>
+  ) {}
+}
+
+class JourneyExecutionFailedEvent {
+  static readonly eventName = "journey.execution.failed"
+
+  constructor(
+    public readonly executionId: string,
+    public readonly journeyId: string,
+    public readonly error: string,
+    public readonly errorCode: string,
+    public readonly failedStepId?: string
+  ) {}
+}
+
+// Step Lifecycle Events
+class JourneyStepStartedEvent {
+  static readonly eventName = "journey.step.started"
+
+  constructor(
+    public readonly stepExecutionId: string,
+    public readonly executionId: string,
+    public readonly stepId: string,
+    public readonly stepType: string
+  ) {}
+}
+
+class JourneyStepCompletedEvent {
+  static readonly eventName = "journey.step.completed"
+
+  constructor(
+    public readonly stepExecutionId: string,
+    public readonly executionId: string,
+    public readonly stepId: string,
+    public readonly output: Record<string, unknown>,
+    public readonly durationMs: number
+  ) {}
+}
+
+class JourneyStepFailedEvent {
+  static readonly eventName = "journey.step.failed"
+
+  constructor(
+    public readonly stepExecutionId: string,
+    public readonly executionId: string,
+    public readonly stepId: string,
+    public readonly error: string,
+    public readonly errorCode: string,
+    public readonly willRetry: boolean
+  ) {}
+}
+```
+
+---
+
+## Step Executor Interface
+
+### IStepExecutor Contract
+
+All step executors must implement this interface:
+
+```typescript
+interface IStepExecutor {
+  /**
+   * Execute the step logic
+   * MUST handle errors internally and return StepExecutionResult
+   * MUST NOT throw exceptions
+   */
+  execute(context: StepExecutionContext): Promise<StepExecutionResult>
+
+  /**
+   * Validate step configuration at journey design time
+   * Called when adding/updating a step
+   */
+  validateConfig(config: Record<string, unknown>): ConfigValidationResult
+
+  /**
+   * Determine if a failed step can be retried given the error
+   * Some errors (e.g., validation) should not trigger retries
+   */
+  canRetry(error: StepError): boolean
+
+  /**
+   * Default timeout for this step type (in seconds)
+   * Can be overridden per-step in configuration
+   */
+  getDefaultTimeout(): number
+
+  /**
+   * Human-readable description of what this step does
+   * Used in UI and logs
+   */
+  getDescription(): string
+}
+
+interface ConfigValidationResult {
+  valid: boolean
+  errors?: string[]
+}
+```
+
+### Adding a New Step Type
+
+To add a new step type (e.g., `SEND_EMAIL`):
+
+**1. Add enum value (Prisma migration):**
+
+```prisma
+enum JourneyStepType {
+  // ... existing
+  SEND_EMAIL
+}
+```
+
+**2. Define config interface:**
+
+```typescript
+interface SendEmailStepConfig {
+  templateId: string
+  recipient: "APPLICANT" | "HIRING_MANAGER" | "CUSTOM"
+  customEmail?: string
+  delayMinutes?: number
+}
+```
+
+**3. Create executor:**
+
+```typescript
+@Injectable()
+export class SendEmailExecutor implements IStepExecutor {
+  constructor(private readonly emailService: EmailService) {}
+
+  async execute(context: StepExecutionContext): Promise<StepExecutionResult> {
+    const config = context.step.config as SendEmailStepConfig
+
+    try {
+      const result = await this.emailService.send({
+        templateId: config.templateId,
+        to: this.resolveRecipient(config, context),
+        variables: this.buildVariables(context),
+      })
+
+      return {
+        success: true,
+        output: { messageId: result.id, sentAt: new Date().toISOString() },
+      }
+    } catch (error) {
+      return {
+        success: false,
+        output: {},
+        error: StepExecutionError.externalService("EmailService", error).toStepError(),
+      }
+    }
+  }
+
+  validateConfig(config: Record<string, unknown>): ConfigValidationResult {
+    const errors: string[] = []
+    if (!config.templateId) errors.push("templateId is required")
+    if (!config.recipient) errors.push("recipient is required")
+    return { valid: errors.length === 0, errors }
+  }
+
+  canRetry(error: StepError): boolean {
+    return error.retryable
+  }
+
+  getDefaultTimeout(): number {
+    return 30 // 30 seconds
+  }
+
+  getDescription(): string {
+    return "Send an email notification"
+  }
+}
+```
+
+**4. Register in StepExecutorRegistry:**
+
+```typescript
+@Injectable()
+export class StepExecutorRegistry {
+  private executors = new Map<JourneyStepType, IStepExecutor>()
+
+  constructor(
+    analyzeCVExecutor: AnalyzeCVExecutor,
+    sendEmailExecutor: SendEmailExecutor,
+    endStepExecutor: EndStepExecutor
+  ) {
+    this.register(JourneyStepType.ANALYZE_CV, analyzeCVExecutor)
+    this.register(JourneyStepType.SEND_EMAIL, sendEmailExecutor)
+    this.register(JourneyStepType.END, endStepExecutor)
+  }
+
+  register(type: JourneyStepType, executor: IStepExecutor): void {
+    this.executors.set(type, executor)
+  }
+
+  getExecutor(type: JourneyStepType): IStepExecutor {
+    const executor = this.executors.get(type)
+    if (!executor) {
+      throw new Error(`No executor registered for step type: ${type}`)
+    }
+    return executor
+  }
+}
+```
+
+**No database migration required for config changes!**
+
+---
+
+## File Structure
+
+```
+apps/api/src/journeys/
+├── journeys.module.ts                      # Updated: imports ExecutionModule
+├── controllers/
+│   ├── journeys.controller.ts              # Existing: CRUD
+│   └── journey-executions.controller.ts    # NEW: Execution management
+├── dtos/
+│   ├── ... (existing)
+│   ├── journey-execution.dto.ts            # NEW
+│   └── step-execution.dto.ts               # NEW
+├── repositories/
+│   ├── journeys.repository.ts              # Existing
+│   ├── journey-events.repository.ts        # Existing
+│   ├── journey-executions.repository.ts    # NEW
+│   └── step-executions.repository.ts       # NEW
+├── services/
+│   ├── journeys.service.ts                 # Existing
+│   └── journey-events.service.ts           # Existing
+├── execution/                              # NEW: Execution engine
+│   ├── execution.module.ts
+│   ├── interfaces/
+│   │   ├── index.ts
+│   │   ├── step-executor.interface.ts
+│   │   └── branching.interface.ts
+│   ├── services/
+│   │   ├── journey-execution.service.ts
+│   │   ├── step-execution.service.ts
+│   │   ├── branching-resolver.service.ts
+│   │   ├── execution-context.service.ts
+│   │   └── retry-strategy.service.ts
+│   ├── executors/
+│   │   ├── index.ts
+│   │   ├── step-executor-registry.ts
+│   │   ├── base-step-executor.ts
+│   │   ├── analyze-cv.executor.ts
+│   │   └── end-step.executor.ts
+│   ├── events/
+│   │   ├── index.ts
+│   │   ├── domain-events.ts
+│   │   └── journey-execution.events.ts
+│   ├── listeners/
+│   │   ├── journey-trigger.listener.ts
+│   │   └── step-progression.listener.ts
+│   └── errors/
+│       ├── index.ts
+│       └── step-errors.ts
+└── utils/
+    └── fractional-index.util.ts            # Existing
+```
+
+---
+
+## Sequence Diagram: Complete Journey Execution
+
+```
+┌─────────┐ ┌─────────────┐ ┌────────────┐ ┌─────────────────┐ ┌─────────────────┐ ┌──────────────┐
+│ Client  │ │Applications │ │EventEmitter│ │TriggerListener  │ │JourneyExecution │ │StepExecution │
+│         │ │  Service    │ │            │ │                 │ │    Service      │ │   Service    │
+└────┬────┘ └──────┬──────┘ └─────┬──────┘ └───────┬─────────┘ └───────┬─────────┘ └──────┬───────┘
+     │             │              │                │                   │                  │
+     │ POST /apply │              │                │                   │                  │
+     │────────────▶│              │                │                   │                  │
+     │             │              │                │                   │                  │
+     │             │ emit(app.    │                │                   │                  │
+     │             │ created)     │                │                   │                  │
+     │             │─────────────▶│                │                   │                  │
+     │             │              │                │                   │                  │
+     │             │              │ @OnEvent       │                   │                  │
+     │             │              │───────────────▶│                   │                  │
+     │             │              │                │                   │                  │
+     │             │              │                │ findMatching      │                  │
+     │             │              │                │ Journeys()        │                  │
+     │             │              │                │────┐              │                  │
+     │             │              │                │◀───┘              │                  │
+     │             │              │                │                   │                  │
+     │             │              │                │ startExecution()  │                  │
+     │             │              │                │──────────────────▶│                  │
+     │             │              │                │                   │                  │
+     │             │              │                │                   │ create           │
+     │             │              │                │                   │ Execution()      │
+     │             │              │                │                   │────┐             │
+     │             │              │                │                   │◀───┘             │
+     │             │              │                │                   │                  │
+     │             │              │                │                   │ processNextStep()│
+     │             │              │                │                   │────┐             │
+     │             │              │                │                   │    │ LOOP        │
+     │             │              │                │                   │    │             │
+     ┌─────────────────────────────────────────────────────────────────────────────────────────┐
+     │ STEP EXECUTION LOOP                                                                    │
+     │             │              │                │                   │    │             │   │
+     │             │              │                │                   │    │executeStep()│   │
+     │             │              │                │                   │────│────────────▶│   │
+     │             │              │                │                   │    │             │   │
+     │             │              │                │                   │    │ getExecutor()   │
+     │             │              │                │                   │    │     │       │   │
+     │             │              │                │                   │    │ execute()  │   │
+     │             │              │                │                   │    │     │       │   │
+     │             │              │                │                   │    │ update     │   │
+     │             │              │                │                   │    │ Result()   │   │
+     │             │              │                │                   │◀───│────────────│   │
+     │             │              │                │                   │    │             │   │
+     │             │              │                │                   │ resolve        │   │
+     │             │              │                │                   │ NextStep()     │   │
+     │             │              │                │                   │────┐             │   │
+     │             │              │                │                   │◀───┘             │   │
+     │             │              │                │                   │    │             │   │
+     │             │              │                │                   │ if hasNext      │   │
+     │             │              │                │                   │────┘             │   │
+     └─────────────────────────────────────────────────────────────────────────────────────────┘
+     │             │              │                │                   │                  │
+     │             │              │                │                   │ mark             │
+     │             │              │                │                   │ Completed()      │
+     │             │              │                │                   │────┐             │
+     │             │              │                │                   │◀───┘             │
+     │             │              │                │                   │                  │
+     │             │              │ emit(exec.     │                   │                  │
+     │             │              │ completed)     │                   │                  │
+     │             │              │◀───────────────│───────────────────│                  │
+     │             │              │                │                   │                  │
+     │◀────────────│ 201 Created  │                │                   │                  │
+     │             │              │                │                   │                  │
+```
+
+---
+
 ## References
 
 - [NestJS Events Documentation](https://docs.nestjs.com/techniques/events)

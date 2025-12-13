@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { MemberStatus, OrganizationMember, OrganizationRole } from "@prisma/client"
+import { OrganizationMember, OrganizationRole } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
@@ -82,36 +82,6 @@ export class OrganizationMembersRepository {
     return member ? this.toWithUserDto(member) : null
   }
 
-  async create(data: {
-    organizationId: string
-    userId: string
-    role: OrganizationRole
-    invitedBy?: string
-  }): Promise<OrganizationMemberWithUserDto> {
-    const member = await this.prisma.organizationMember.create({
-      data: {
-        organizationId: data.organizationId,
-        userId: data.userId,
-        role: data.role,
-        status: MemberStatus.ACTIVE,
-        permissions: {},
-        invitedBy: data.invitedBy,
-      },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true,
-          },
-        },
-      },
-    })
-
-    return this.toWithUserDto(member)
-  }
-
   async updateRole(
     memberId: string,
     role: OrganizationRole
@@ -151,12 +121,6 @@ export class OrganizationMembersRepository {
     })
   }
 
-  async findUserById(userId: string) {
-    return this.prisma.user.findUnique({
-      where: { id: userId },
-    })
-  }
-
   async updateOrganizationOwner(organizationId: string, newOwnerId: string): Promise<void> {
     await this.prisma.organization.update({
       where: { id: organizationId },
@@ -170,13 +134,6 @@ export class OrganizationMembersRepository {
         id: userId,
         currentOrganizationId: organizationId,
       },
-      data: { currentOrganizationId: null },
-    })
-  }
-
-  async clearUserCurrentOrg(userId: string): Promise<void> {
-    await this.prisma.user.update({
-      where: { id: userId },
       data: { currentOrganizationId: null },
     })
   }

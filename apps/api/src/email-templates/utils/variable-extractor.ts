@@ -43,13 +43,3 @@ export function extractVariables(subject: string, body: string): string[] {
 
   return Array.from(variables).sort()
 }
-
-/**
- * Checks if a variable key is valid.
- *
- * @param key - Variable key to check
- * @returns True if the key is a valid template variable
- */
-export function isValidVariable(key: string): key is ValidVariable {
-  return VALID_VARIABLES.includes(key as ValidVariable)
-}

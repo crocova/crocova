@@ -2,7 +2,6 @@ import { randomBytes } from "crypto"
 
 import {
   BadRequestException,
-  ForbiddenException,
   forwardRef,
   Inject,
   Injectable,
@@ -58,28 +57,6 @@ export class InvitationsService {
 
   async findById(id: string): Promise<InvitationWithInviterDto | null> {
     return this.invitationsRepository.findById(id)
-  }
-
-  async validateInvitation(token: string, email: string): Promise<InvitationWithInviterDto> {
-    const invitation = await this.findByToken(token)
-
-    if (!invitation) {
-      throw new NotFoundException("Invalid invitation token")
-    }
-
-    if (invitation.email !== email) {
-      throw new ForbiddenException("This invitation is for a different email")
-    }
-
-    if (invitation.status !== InvitationStatus.PENDING) {
-      throw new BadRequestException("This invitation has already been used")
-    }
-
-    if (invitation.expiresAt < new Date()) {
-      throw new BadRequestException("This invitation has expired")
-    }
-
-    return invitation
   }
 
   async accept(token: string, userId: string): Promise<InvitationDto> {
@@ -149,9 +126,5 @@ export class InvitationsService {
       expiresAt,
       updatedAt: new Date(),
     })
-  }
-
-  async deleteExpired(): Promise<number> {
-    return this.invitationsRepository.deleteExpired()
   }
 }
