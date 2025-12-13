@@ -1,10 +1,12 @@
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
-  Logger,
   NotFoundException,
 } from "@nestjs/common"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { DEFAULT_EMAIL_TEMPLATES } from "../constants/default-templates"
@@ -17,9 +19,9 @@ import { EmailTemplateEventsService } from "./email-template-events.service"
 
 @Injectable()
 export class EmailTemplatesService {
-  private readonly logger = new Logger(EmailTemplatesService.name)
-
   constructor(
+    @Inject(getLoggerToken(EmailTemplatesService.name))
+    private readonly logger: CrocovaLogger,
     private readonly templatesRepository: EmailTemplatesRepository,
     private readonly eventsService: EmailTemplateEventsService
   ) {}

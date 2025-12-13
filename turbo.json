@@ -59,6 +59,11 @@
     },
     "db:migrate": {
       "cache": false
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "cache": true,
+      "outputs": ["coverage/**"]
     }
   }
 }

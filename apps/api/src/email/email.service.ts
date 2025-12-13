@@ -1,12 +1,18 @@
-import { Injectable } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { Resend } from "resend"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 @Injectable()
 export class EmailService {
   private resend: Resend
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    @Inject(getLoggerToken(EmailService.name))
+    private readonly logger: CrocovaLogger,
+    private readonly configService: ConfigService
+  ) {
     const apiKey = this.configService.get<string>("RESEND_API_KEY")
     if (apiKey) {
       this.resend = new Resend(apiKey)
@@ -21,7 +27,7 @@ export class EmailService {
     role: string
   }) {
     if (!this.resend) {
-      console.warn("Email service not configured (missing RESEND_API_KEY)")
+      this.logger.warn("Email service not configured (missing RESEND_API_KEY)")
       return
     }
 
@@ -50,14 +56,14 @@ export class EmailService {
         `,
       })
     } catch (error) {
-      console.error("Failed to send invitation email:", error)
+      this.logger.error("Failed to send invitation email:", error)
       throw error
     }
   }
 
   async sendWelcome(data: { to: string; name: string }) {
     if (!this.resend) {
-      console.warn("Email service not configured (missing RESEND_API_KEY)")
+      this.logger.warn("Email service not configured (missing RESEND_API_KEY)")
       return
     }
 
@@ -83,7 +89,7 @@ export class EmailService {
         `,
       })
     } catch (error) {
-      console.error("Failed to send welcome email:", error)
+      this.logger.error("Failed to send welcome email:", error)
       // Don't throw - welcome emails are non-critical
     }
   }

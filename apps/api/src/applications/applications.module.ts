@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common"
 
+import { CrocovaLoggerModule } from "@crocova/logger"
+
 import { ApplicantsModule } from "../applicants/applicants.module"
 import { JobPostingsModule } from "../job-postings/job-postings.module"
 import { OrganizationsModule } from "../organizations/organizations.module"
@@ -10,7 +12,12 @@ import { ApplicationEventsService } from "./services/application-events.service"
 import { ApplicationsService } from "./services/applications.service"
 
 @Module({
-  imports: [OrganizationsModule, ApplicantsModule, JobPostingsModule],
+  imports: [
+    OrganizationsModule,
+    ApplicantsModule,
+    JobPostingsModule,
+    CrocovaLoggerModule.forFeature(["ApplicationsService"]),
+  ],
   controllers: [PublicApplicationsController],
   providers: [
     ApplicationsService,

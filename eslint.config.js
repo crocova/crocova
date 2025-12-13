@@ -188,6 +188,7 @@ module.exports = [
       "crocova/no-repositories-in-controllers": "error",
       "crocova/no-hard-deletes": "error",
       "crocova/no-invalid-id-generation": "error",
+      "crocova/no-console-or-nestjs-logger": "error",
       "crocova/prefer-readonly-constructor-params": "error",
       "crocova/no-unused-endpoints": [
         "error",
@@ -228,6 +229,54 @@ module.exports = [
           whitelist: [],
         },
       ],
+    },
+  },
+
+  // API bootstrap and test setup - allow Logger/console (DI not available in these contexts)
+  {
+    files: ["apps/api/src/main.ts", "apps/api/test/**/*.ts"],
+    rules: {
+      "crocova/no-console-or-nestjs-logger": "off",
+    },
+  },
+
+  // Logger package configuration
+  {
+    files: ["packages/logger/**/*.ts"],
+    languageOptions: {
+      parser: typescriptParser,
+      parserOptions: {
+        project: path.resolve(__dirname, "packages/logger/tsconfig.json"),
+        sourceType: "module",
+      },
+      globals: {
+        console: "readonly",
+        process: "readonly",
+        Buffer: "readonly",
+        __dirname: "readonly",
+        __filename: "readonly",
+        module: "writable",
+        require: "readonly",
+        global: "readonly",
+        jest: "readonly",
+        describe: "readonly",
+        it: "readonly",
+        expect: "readonly",
+        beforeEach: "readonly",
+        afterEach: "readonly",
+        beforeAll: "readonly",
+        afterAll: "readonly",
+      },
+    },
+    plugins: {
+      "@typescript-eslint": typescript,
+    },
+    rules: {
+      ...typescript.configs.recommended.rules,
+      "@typescript-eslint/interface-name-prefix": "off",
+      "@typescript-eslint/explicit-function-return-type": "off",
+      "@typescript-eslint/explicit-module-boundary-types": "off",
+      "@typescript-eslint/no-explicit-any": "warn",
     },
   },
 

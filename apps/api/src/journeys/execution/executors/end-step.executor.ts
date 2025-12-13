@@ -1,4 +1,6 @@
-import { Injectable, Logger } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { ConfigValidationResult, StepExecutionContext, StepExecutionResult } from "../interfaces"
 import { BaseStepExecutor } from "./base-step-executor"
@@ -10,8 +12,14 @@ import { BaseStepExecutor } from "./base-step-executor"
  */
 @Injectable()
 export class EndStepExecutor extends BaseStepExecutor {
-  protected readonly logger = new Logger(EndStepExecutor.name)
   protected readonly stepTypeName = "END"
+
+  constructor(
+    @Inject(getLoggerToken(EndStepExecutor.name))
+    protected readonly logger: CrocovaLogger
+  ) {
+    super()
+  }
 
   /**
    * Execute the END step

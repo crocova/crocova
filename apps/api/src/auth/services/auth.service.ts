@@ -1,6 +1,8 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common"
+import { Inject, Injectable, UnauthorizedException } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { JwtService } from "@nestjs/jwt"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { EmailService } from "../../email/email.service"
 import { InvitationsService } from "../../invitations/services/invitations.service"
@@ -23,6 +25,8 @@ export interface JwtPayload {
 @Injectable()
 export class AuthService {
   constructor(
+    @Inject(getLoggerToken(AuthService.name))
+    private readonly logger: CrocovaLogger,
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
@@ -153,24 +157,23 @@ export class AuthService {
         })
       } else if (user.status !== "ACTIVE") {
         // For existing users who are not active, check for pending org invitation
-        console.log(`[AUTH] User ${googleUser.email} is not active, checking for org invitation...`)
+        this.logger.log(`User ${googleUser.email} is not active, checking for org invitation...`)
         const orgInvitation = await this.organizationInvitationsService.findPendingByEmail(
           googleUser.email
         )
 
-        console.log(
-          `[AUTH] Org invitation found:`,
-          orgInvitation ? `Yes (token: ${orgInvitation.token.substring(0, 8)}...)` : "No"
+        this.logger.log(
+          `Org invitation found: ${orgInvitation ? `Yes (token: ${orgInvitation.token.substring(0, 8)}...)` : "No"}`
         )
 
         if (orgInvitation) {
           // Accept the org invitation (creates membership and activates user)
-          console.log(`[AUTH] Accepting org invitation for ${googleUser.email}...`)
+          this.logger.log(`Accepting org invitation for ${googleUser.email}...`)
           await this.organizationInvitationsService.accept(orgInvitation.token, user.id)
 
           // Refresh user to get updated status
           user = await this.usersService.findById(user.id)
-          console.log(`[AUTH] User status after accept: ${user.status}`)
+          this.logger.log(`User status after accept: ${user.status}`)
 
           // Send welcome email
           await this.emailService.sendWelcome({

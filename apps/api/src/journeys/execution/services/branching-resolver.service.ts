@@ -1,5 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { JourneyStepType } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { JourneyStepWithNotificationsDto } from "../../dtos/journey-step.dto"
 import {
@@ -17,7 +19,10 @@ import {
  */
 @Injectable()
 export class BranchingResolverService implements IBranchingResolver {
-  private readonly logger = new Logger(BranchingResolverService.name)
+  constructor(
+    @Inject(getLoggerToken(BranchingResolverService.name))
+    private readonly logger: CrocovaLogger
+  ) {}
 
   /**
    * Determine the next step based on current step result and journey definition

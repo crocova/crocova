@@ -1,9 +1,11 @@
 import { Readable } from "stream"
 
 import Anthropic from "@anthropic-ai/sdk"
-import { Injectable, Logger } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { PDFParse } from "pdf-parse"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { DocumentsService } from "../../../documents/services/documents.service"
 import {
@@ -54,11 +56,12 @@ export interface AnalyzeCVStepOutput {
  */
 @Injectable()
 export class AnalyzeCVExecutor extends BaseStepExecutor {
-  protected readonly logger = new Logger(AnalyzeCVExecutor.name)
   protected readonly stepTypeName = "ANALYZE_CV"
   private readonly anthropic: Anthropic | null = null
 
   constructor(
+    @Inject(getLoggerToken(AnalyzeCVExecutor.name))
+    protected readonly logger: CrocovaLogger,
     private readonly configService: ConfigService,
     private readonly documentsService: DocumentsService
   ) {

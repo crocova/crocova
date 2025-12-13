@@ -1,5 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { OnEvent } from "@nestjs/event-emitter"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { JourneyExecutionsRepository } from "../../repositories/journey-executions.repository"
 import { JourneyEventsService } from "../../services/journey-events.service"
@@ -25,9 +27,9 @@ import { JourneyExecutionService } from "../services/journey-execution.service"
  */
 @Injectable()
 export class StepProgressionListener {
-  private readonly logger = new Logger(StepProgressionListener.name)
-
   constructor(
+    @Inject(getLoggerToken(StepProgressionListener.name))
+    private readonly logger: CrocovaLogger,
     private readonly journeyExecutionService: JourneyExecutionService,
     private readonly journeyEventsService: JourneyEventsService,
     private readonly executionsRepository: JourneyExecutionsRepository

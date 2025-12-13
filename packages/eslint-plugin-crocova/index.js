@@ -21,6 +21,7 @@ const noUnusedEndpoints = require("./rules/no-unused-endpoints")
 const noUnusedApiClientMethods = require("./rules/no-unused-api-client-methods")
 const noUnusedServiceMethods = require("./rules/no-unused-service-methods")
 const noUnusedRepositoryMethods = require("./rules/no-unused-repository-methods")
+const noConsoleOrNestjsLogger = require("./rules/no-console-or-nestjs-logger")
 
 // Prisma rules
 const prismaModelPascalCaseWithMap = require("./rules/prisma/model-pascal-case-with-map")
@@ -62,6 +63,7 @@ module.exports = {
     "no-unused-api-client-methods": noUnusedApiClientMethods,
     "no-unused-service-methods": noUnusedServiceMethods,
     "no-unused-repository-methods": noUnusedRepositoryMethods,
+    "no-console-or-nestjs-logger": noConsoleOrNestjsLogger,
     // Prisma rules
     "prisma/model-pascal-case-with-map": prismaModelPascalCaseWithMap,
     "prisma/field-camel-case-with-map": prismaFieldCamelCaseWithMap,

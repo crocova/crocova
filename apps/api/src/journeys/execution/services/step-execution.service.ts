@@ -1,6 +1,8 @@
-import { Injectable, Logger } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { EventEmitter2 } from "@nestjs/event-emitter"
 import { JourneyStepType } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { StepExecutionWithDetailsDto } from "../../dtos/step-execution.dto"
 import { StepExecutionsRepository } from "../../repositories/step-executions.repository"
@@ -22,9 +24,9 @@ import { RetryDecision, RetryStrategyService } from "./retry-strategy.service"
  */
 @Injectable()
 export class StepExecutionService {
-  private readonly logger = new Logger(StepExecutionService.name)
-
   constructor(
+    @Inject(getLoggerToken(StepExecutionService.name))
+    private readonly logger: CrocovaLogger,
     private readonly stepExecutionsRepository: StepExecutionsRepository,
     private readonly stepExecutorRegistry: StepExecutorRegistry,
     private readonly retryStrategy: RetryStrategyService,
