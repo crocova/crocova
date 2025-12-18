@@ -1,7 +1,9 @@
 import * as os from "os"
 
-import { Injectable } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { HealthRepository } from "./repositories/health.repository"
 
@@ -39,6 +41,8 @@ export class HealthService {
   private readonly startTime: Date
 
   constructor(
+    @Inject(getLoggerToken(HealthService.name))
+    private readonly logger: CrocovaLogger,
     private readonly healthRepository: HealthRepository,
     private readonly configService: ConfigService
   ) {
@@ -113,8 +117,13 @@ export class HealthService {
     let overallStatus: "healthy" | "unhealthy" | "degraded" = "healthy"
     if (dbHealth.status === "error") {
       overallStatus = "unhealthy"
+      this.logger.error("Health check unhealthy", {
+        dbStatus: dbHealth.status,
+        error: dbHealth.error,
+      })
     } else if (dbHealth.responseTimeMs && dbHealth.responseTimeMs > 1000) {
       overallStatus = "degraded"
+      this.logger.warn("Health check degraded", { dbResponseTime: dbHealth.responseTimeMs })
     }
 
     return {

@@ -13,7 +13,6 @@ import { CardContainer } from "./card-container"
 
 export type EmailTemplateSortColumn =
   | "name"
-  | "subject"
   | "category"
   | "status"
   | "usageCount"
@@ -97,11 +96,6 @@ export function EmailTemplateTable({
     })
   }
 
-  const truncateText = (text: string, maxLength: number = 50) => {
-    if (text.length <= maxLength) return text
-    return text.slice(0, maxLength) + "..."
-  }
-
   return (
     <CardContainer padding="sm" shadow="sm">
       <div className="overflow-x-auto">
@@ -115,17 +109,6 @@ export function EmailTemplateTable({
                 <div className="flex items-center gap-1">
                   {t("emailTemplates.table.name")}
                   {sortColumn === "name" && (
-                    <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
-                  )}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer select-none hover:bg-gray-50"
-                onClick={() => onSort("subject")}
-              >
-                <div className="flex items-center gap-1">
-                  {t("emailTemplates.table.subject")}
-                  {sortColumn === "subject" && (
                     <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
                   )}
                 </div>
@@ -158,7 +141,7 @@ export function EmailTemplateTable({
                 onClick={() => onSort("usageCount")}
               >
                 <div className="flex items-center justify-center gap-1">
-                  {t("emailTemplates.stats.usageCount")}
+                  {t("emailTemplates.table.usage")}
                   {sortColumn === "usageCount" && (
                     <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
                   )}
@@ -169,7 +152,7 @@ export function EmailTemplateTable({
                 onClick={() => onSort("lastSentAt")}
               >
                 <div className="flex items-center gap-1">
-                  {t("emailTemplates.stats.lastSent")}
+                  {t("emailTemplates.table.lastSent")}
                   {sortColumn === "lastSentAt" && (
                     <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
                   )}
@@ -203,9 +186,6 @@ export function EmailTemplateTable({
                     <span className="font-medium text-gray-900 transition-colors group-hover:text-purple-700">
                       {template.name}
                     </span>
-                  </TableCell>
-                  <TableCell className="text-sm text-gray-500">
-                    {truncateText(template.subject, 40)}
                   </TableCell>
                   <TableCell>
                     <span

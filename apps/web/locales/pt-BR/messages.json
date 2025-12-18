@@ -334,6 +334,8 @@
       "pt-BR": "Português (BR)"
     },
     "label": "Organização",
+    "noOrganization": "Sem organização",
+    "contactAdmin": "Entre em contato com seu administrador para obter acesso",
     "creating": "Criando...",
     "createError": "Falha ao criar organização",
     "validation": {
@@ -380,6 +382,8 @@
       "status": "Status",
       "department": "Departamento",
       "location": "Localização",
+      "applications": "Candidaturas",
+      "journey": "Jornada",
       "created": "Criado"
     },
     "form": {
@@ -684,7 +688,7 @@
       "nameHint": "Um nome descritivo para referência interna",
       "subject": "Assunto do Email",
       "subjectPlaceholder": "ex. Bem-vindo à {{organizationName}}!",
-      "subjectHint": "Você pode usar variáveis como {{applicantName}} ou {{journeyTitle}}",
+      "subjectHint": "Você pode usar variáveis como {{applicantName}} ou {{jobTitle}}",
       "category": "Categoria",
       "categoryPlaceholder": "Selecione uma categoria",
       "status": "Status",
@@ -725,9 +729,9 @@
       "customizeData": "Personalizar Dados de Pré-visualização",
       "applicantName": "Nome do Candidato",
       "applicantEmail": "Email do Candidato",
-      "journeyTitle": "Título da Jornada",
-      "journeyDepartment": "Departamento",
-      "journeyLocation": "Localização",
+      "jobTitle": "Título da Vaga",
+      "jobDepartment": "Departamento",
+      "jobLocation": "Localização",
       "organizationName": "Nome da Organização",
       "from": "De",
       "to": "Para",
@@ -768,15 +772,15 @@
       "hint": "Clique em qualquer variável para inseri-la na posição do cursor",
       "categories": {
         "applicant": "Candidato",
-        "journey": "Jornada",
+        "job": "Vaga",
         "organization": "Organização",
         "system": "Sistema"
       },
       "applicantName": "Nome do Candidato",
       "applicantEmail": "Email do Candidato",
-      "journeyTitle": "Título da Jornada",
-      "journeyDepartment": "Departamento da Jornada",
-      "journeyLocation": "Localização da Jornada",
+      "jobTitle": "Título da Vaga",
+      "jobDepartment": "Departamento da Vaga",
+      "jobLocation": "Localização da Vaga",
       "organizationName": "Nome da Organização",
       "currentDate": "Data Atual"
     },
@@ -1309,6 +1313,7 @@
     "toasts": {
       "savedAsDraft": "Jornada salva como rascunho",
       "saved": "Jornada salva com sucesso",
+      "savedActiveWarning": "Jornada salva. As alterações se aplicarão apenas a execuções futuras.",
       "saveFailed": "Falha ao salvar a jornada",
       "activated": "Jornada ativada com sucesso",
       "activateFailed": "Falha ao ativar a jornada",

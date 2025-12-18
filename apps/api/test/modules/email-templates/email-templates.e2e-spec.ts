@@ -330,14 +330,14 @@ describe("Email Templates (e2e)", () => {
         .post(`/organizations/${org.id}/email-templates`)
         .send({
           name: "Variable Test",
-          subject: "Hello {{applicantName}}, welcome to {{journeyTitle}}",
-          body: "<p>Dear {{applicantName}}, you applied for {{journeyTitle}} at {{organizationName}}.</p>",
+          subject: "Hello {{applicantName}}, welcome to {{jobTitle}}",
+          body: "<p>Dear {{applicantName}}, you applied for {{jobTitle}} at {{organizationName}}.</p>",
         })
         .expect(201)
 
       // Should contain unique, valid variables only
       expect(response.body.variables).toEqual(
-        expect.arrayContaining(["applicantName", "journeyTitle", "organizationName"])
+        expect.arrayContaining(["applicantName", "jobTitle", "organizationName"])
       )
     })
 
@@ -1077,11 +1077,11 @@ describe("Email Templates (e2e)", () => {
 
       const response = await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/email-templates/${template.id}`)
-        .send({ body: "<p>Hello {{applicantName}}, your journey {{journeyTitle}}</p>" })
+        .send({ body: "<p>Hello {{applicantName}}, your job {{jobTitle}}</p>" })
         .expect(200)
 
       expect(response.body.variables).toContain("applicantName")
-      expect(response.body.variables).toContain("journeyTitle")
+      expect(response.body.variables).toContain("jobTitle")
     })
 
     it("should reject duplicate name", async () => {
@@ -1393,7 +1393,7 @@ describe("Email Templates (e2e)", () => {
       const htmlBody = `
         <div style="font-family: Arial, sans-serif;">
           <h1>Welcome {{applicantName}}!</h1>
-          <p>Thank you for applying to <strong>{{journeyTitle}}</strong>.</p>
+          <p>Thank you for applying to <strong>{{jobTitle}}</strong>.</p>
           <ul>
             <li>Item 1</li>
             <li>Item 2</li>

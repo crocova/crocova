@@ -16,7 +16,7 @@ import { ApplicationsService } from "./services/applications.service"
     OrganizationsModule,
     ApplicantsModule,
     JobPostingsModule,
-    CrocovaLoggerModule.forFeature(["ApplicationsService"]),
+    CrocovaLoggerModule.forFeature(["ApplicationsService", "ApplicationEventsService"]),
   ],
   controllers: [PublicApplicationsController],
   providers: [

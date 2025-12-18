@@ -12,9 +12,9 @@ const VARIABLE_REGEX = /\{\{(\w+)\}\}/g
 export const VALID_VARIABLES = [
   "applicantName",
   "applicantEmail",
-  "journeyTitle",
-  "journeyDepartment",
-  "journeyLocation",
+  "jobTitle",
+  "jobDepartment",
+  "jobLocation",
   "organizationName",
   "currentDate",
 ] as const

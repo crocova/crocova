@@ -1,12 +1,13 @@
+import { JourneyStepWithNotificationsDto } from "../../dtos/journey-step.dto"
+
 /**
  * Journey Execution Lifecycle Events
- * Internal events for tracking and auditing journey execution progress.
- * These events are emitted during execution and can be listened to
- * for notifications, analytics, or other side effects.
+ * Events for tracking journey and step execution progress.
  */
 
 /**
- * Emitted when a journey execution starts
+ * Emitted when a journey execution is started
+ * Used to dispatch trigger notifications
  */
 export class JourneyExecutionStartedEvent {
   static readonly eventName = "journey.execution.started" as const
@@ -15,105 +16,22 @@ export class JourneyExecutionStartedEvent {
     public readonly executionId: string,
     public readonly journeyId: string,
     public readonly applicationId: string,
-    public readonly organizationId: string,
-    public readonly triggeredBy?: string,
     public readonly timestamp: Date = new Date()
   ) {}
 }
 
 /**
- * Emitted when a journey execution completes successfully
+ * Emitted to trigger execution of a specific step.
+ * Used for both first step and subsequent steps.
  */
-export class JourneyExecutionCompletedEvent {
-  static readonly eventName = "journey.execution.completed" as const
+export class ExecuteStepEvent {
+  static readonly eventName = "journey.execution.execute_step" as const
 
   constructor(
-    public readonly executionId: string,
-    public readonly journeyId: string,
-    public readonly applicationId: string,
-    public readonly organizationId: string,
-    public readonly finalContext: Record<string, unknown>,
-    public readonly timestamp: Date = new Date()
-  ) {}
-}
-
-/**
- * Emitted when a journey execution fails
- */
-export class JourneyExecutionFailedEvent {
-  static readonly eventName = "journey.execution.failed" as const
-
-  constructor(
-    public readonly executionId: string,
-    public readonly journeyId: string,
-    public readonly applicationId: string,
-    public readonly organizationId: string,
-    public readonly error: string,
-    public readonly errorCode: string,
-    public readonly failedStepId?: string,
-    public readonly timestamp: Date = new Date()
-  ) {}
-}
-
-/**
- * Emitted when a journey execution is paused
- */
-export class JourneyExecutionPausedEvent {
-  static readonly eventName = "journey.execution.paused" as const
-
-  constructor(
-    public readonly executionId: string,
-    public readonly journeyId: string,
-    public readonly pausedBy?: string,
-    public readonly timestamp: Date = new Date()
-  ) {}
-}
-
-/**
- * Emitted when a journey execution is resumed
- */
-export class JourneyExecutionResumedEvent {
-  static readonly eventName = "journey.execution.resumed" as const
-
-  constructor(
-    public readonly executionId: string,
-    public readonly journeyId: string,
-    public readonly resumedBy?: string,
-    public readonly timestamp: Date = new Date()
-  ) {}
-}
-
-/**
- * Emitted when a journey execution is cancelled
- */
-export class JourneyExecutionCancelledEvent {
-  static readonly eventName = "journey.execution.cancelled" as const
-
-  constructor(
-    public readonly executionId: string,
-    public readonly journeyId: string,
-    public readonly reason?: string,
-    public readonly cancelledBy?: string,
-    public readonly timestamp: Date = new Date()
-  ) {}
-}
-
-/**
- * Step Lifecycle Events
- */
-
-/**
- * Emitted when a step execution starts
- */
-export class JourneyStepStartedEvent {
-  static readonly eventName = "journey.step.started" as const
-
-  constructor(
-    public readonly stepExecutionId: string,
     public readonly executionId: string,
     public readonly stepId: string,
-    public readonly stepType: string,
-    public readonly stepName: string,
+    public readonly steps: JourneyStepWithNotificationsDto[],
+    public readonly context: Record<string, unknown>,
     public readonly timestamp: Date = new Date()
   ) {}
 }
@@ -188,15 +106,10 @@ export class JourneyStepTimedOutEvent {
  * Event name constants for type-safe event registration
  */
 export const JourneyExecutionEventNames = {
-  // Execution lifecycle
+  // Execution events
   EXECUTION_STARTED: JourneyExecutionStartedEvent.eventName,
-  EXECUTION_COMPLETED: JourneyExecutionCompletedEvent.eventName,
-  EXECUTION_FAILED: JourneyExecutionFailedEvent.eventName,
-  EXECUTION_PAUSED: JourneyExecutionPausedEvent.eventName,
-  EXECUTION_RESUMED: JourneyExecutionResumedEvent.eventName,
-  EXECUTION_CANCELLED: JourneyExecutionCancelledEvent.eventName,
-  // Step lifecycle
-  STEP_STARTED: JourneyStepStartedEvent.eventName,
+  EXECUTE_STEP: ExecuteStepEvent.eventName,
+  // Step lifecycle events
   STEP_COMPLETED: JourneyStepCompletedEvent.eventName,
   STEP_FAILED: JourneyStepFailedEvent.eventName,
   STEP_RETRYING: JourneyStepRetryingEvent.eventName,

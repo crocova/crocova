@@ -176,6 +176,16 @@ export class JobPostingDto {
   updatedAt: Date
 }
 
+export class JobPostingJourneySummaryDto {
+  @ApiProperty({ description: "Journey ID" })
+  @Expose()
+  id: string
+
+  @ApiProperty({ description: "Journey name" })
+  @Expose()
+  name: string
+}
+
 export class JobPostingSummaryDto {
   @ApiProperty({ description: "Job posting unique identifier" })
   @Expose()
@@ -202,6 +212,19 @@ export class JobPostingSummaryDto {
   @Expose()
   @Type(() => JobPostingLocationDto)
   locations: JobPostingLocationDto[]
+
+  @ApiProperty({ description: "Number of applications for this job posting" })
+  @Expose()
+  applicationCount: number
+
+  @ApiPropertyOptional({
+    description: "Associated journey (max one per job posting)",
+    type: JobPostingJourneySummaryDto,
+    nullable: true,
+  })
+  @Expose()
+  @Type(() => JobPostingJourneySummaryDto)
+  journey?: JobPostingJourneySummaryDto | null
 
   @ApiProperty({ description: "Creation date" })
   @Expose()

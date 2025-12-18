@@ -3,10 +3,13 @@ import { randomBytes } from "crypto"
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common"
 import { InvitationStatus, OrganizationRole } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { EmailService } from "../../email/email.service"
 import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
@@ -22,6 +25,8 @@ import { OrganizationInvitationsRepository } from "../repositories/organization-
 @Injectable()
 export class OrganizationInvitationsService {
   constructor(
+    @Inject(getLoggerToken(OrganizationInvitationsService.name))
+    private readonly logger: CrocovaLogger,
     private readonly organizationInvitationsRepository: OrganizationInvitationsRepository,
     private readonly organizationEventsService: OrganizationEventsService,
     private readonly emailService: EmailService
@@ -60,6 +65,11 @@ export class OrganizationInvitationsService {
     const token = randomBytes(32).toString("hex")
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
 
+    this.logger.log("Organization invitation created", {
+      organizationId,
+      email: data.email,
+      role: data.role || OrganizationRole.MEMBER,
+    })
     const invitation = await this.organizationInvitationsRepository.create({
       organizationId,
       email: data.email,
@@ -205,6 +215,11 @@ export class OrganizationInvitationsService {
       invitation.role
     )
 
+    this.logger.log("Organization invitation accepted", {
+      organizationId: invitation.organizationId,
+      userId,
+      email: invitation.email,
+    })
     return { success: true, organizationId: invitation.organizationId }
   }
 
@@ -231,6 +246,10 @@ export class OrganizationInvitationsService {
       invitationId
     )
 
+    this.logger.log("Organization invitation revoked", {
+      invitationId,
+      organizationId: invitation.organizationId,
+    })
     return { success: true }
   }
 
@@ -268,6 +287,7 @@ export class OrganizationInvitationsService {
       role: invitation.role,
     })
 
+    this.logger.log("Organization invitation resent", { invitationId, email: invitation.email })
     return updated
   }
 }

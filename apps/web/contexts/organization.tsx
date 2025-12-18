@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react"
 
-import type { CreateOrganizationDto, OrganizationDto, OrganizationRole } from "@crocova/types"
+import type { OrganizationDto, OrganizationRole } from "@crocova/types"
 
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
@@ -24,7 +24,6 @@ interface OrganizationContextType {
   error: string | null
   // Actions
   switchOrganization: (organizationId: string) => Promise<void>
-  createOrganization: (data: CreateOrganizationDto) => Promise<OrganizationDto>
   refreshOrganization: () => Promise<void>
   refreshOrganizations: () => Promise<void>
   // Helpers
@@ -149,27 +148,6 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
     }
   }
 
-  // Create a new organization
-  const createOrganization = async (data: CreateOrganizationDto) => {
-    setError(null)
-
-    try {
-      const newOrg = await apiClient.createOrganization(data)
-
-      // Refresh organizations list
-      await fetchOrganizations()
-
-      // Switch to the new organization
-      setCurrentOrganization(newOrg)
-
-      return newOrg
-    } catch (err) {
-      console.error("Failed to create organization:", err)
-      setError("Failed to create organization")
-      throw err
-    }
-  }
-
   // Refresh current organization data
   const refreshOrganization = async () => {
     if (currentOrganization) {
@@ -191,7 +169,6 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
     isInitialized,
     error,
     switchOrganization,
-    createOrganization,
     refreshOrganization,
     refreshOrganizations,
     isOwner,

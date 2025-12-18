@@ -21,7 +21,7 @@ import { RefreshTokenStrategy } from "./strategies/refresh-token.strategy"
 
 @Module({
   imports: [
-    CrocovaLoggerModule.forFeature(["AuthService"]),
+    CrocovaLoggerModule.forFeature(["AuthService", "AuthEventsService", "SessionsService"]),
     ConfigModule,
     UsersModule,
     InvitationsModule,

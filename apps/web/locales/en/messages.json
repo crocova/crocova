@@ -334,6 +334,8 @@
       "pt-BR": "Português (BR)"
     },
     "label": "Organization",
+    "noOrganization": "No organization",
+    "contactAdmin": "Contact your administrator for access",
     "creating": "Creating...",
     "createError": "Failed to create organization",
     "validation": {
@@ -380,6 +382,8 @@
       "status": "Status",
       "department": "Department",
       "location": "Location",
+      "applications": "Applications",
+      "journey": "Journey",
       "created": "Created"
     },
     "form": {
@@ -684,7 +688,7 @@
       "nameHint": "A descriptive name for internal reference",
       "subject": "Email Subject",
       "subjectPlaceholder": "e.g. Welcome to {{organizationName}}!",
-      "subjectHint": "You can use variables like {{applicantName}} or {{journeyTitle}}",
+      "subjectHint": "You can use variables like {{applicantName}} or {{jobTitle}}",
       "category": "Category",
       "categoryPlaceholder": "Select a category",
       "status": "Status",
@@ -725,9 +729,9 @@
       "customizeData": "Customize Preview Data",
       "applicantName": "Applicant Name",
       "applicantEmail": "Applicant Email",
-      "journeyTitle": "Journey Title",
-      "journeyDepartment": "Department",
-      "journeyLocation": "Location",
+      "jobTitle": "Job Title",
+      "jobDepartment": "Department",
+      "jobLocation": "Location",
       "organizationName": "Organization Name",
       "from": "From",
       "to": "To",
@@ -768,15 +772,15 @@
       "hint": "Click any variable to insert it at the cursor position",
       "categories": {
         "applicant": "Applicant",
-        "journey": "Journey",
+        "job": "Job",
         "organization": "Organization",
         "system": "System"
       },
       "applicantName": "Applicant Name",
       "applicantEmail": "Applicant Email",
-      "journeyTitle": "Journey Title",
-      "journeyDepartment": "Journey Department",
-      "journeyLocation": "Journey Location",
+      "jobTitle": "Job Title",
+      "jobDepartment": "Job Department",
+      "jobLocation": "Job Location",
       "organizationName": "Organization Name",
       "currentDate": "Current Date"
     },
@@ -1309,6 +1313,7 @@
     "toasts": {
       "savedAsDraft": "Journey saved as draft",
       "saved": "Journey saved successfully",
+      "savedActiveWarning": "Journey saved. Changes will apply to future executions only.",
       "saveFailed": "Failed to save journey",
       "activated": "Journey activated successfully",
       "activateFailed": "Failed to activate journey",

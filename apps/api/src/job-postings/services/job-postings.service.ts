@@ -1,5 +1,7 @@
-import { Injectable, NotFoundException } from "@nestjs/common"
+import { Inject, Injectable, NotFoundException } from "@nestjs/common"
 import { JobPostingStatus } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { CreateJobPostingDto } from "../dtos/create-job-posting.dto"
 import {
@@ -15,6 +17,8 @@ import { JobPostingEventsService } from "./job-posting-events.service"
 @Injectable()
 export class JobPostingsService {
   constructor(
+    @Inject(getLoggerToken(JobPostingsService.name))
+    private readonly logger: CrocovaLogger,
     private readonly jobPostingsRepository: JobPostingsRepository,
     private readonly eventsService: JobPostingEventsService
   ) {}
@@ -43,6 +47,11 @@ export class JobPostingsService {
       title: jobPosting.title,
     })
 
+    this.logger.log("Job posting created", {
+      jobPostingId: jobPosting.id,
+      organizationId,
+      title: jobPosting.title,
+    })
     return jobPosting
   }
 
@@ -127,8 +136,14 @@ export class JobPostingsService {
         existing.status,
         data.status!
       )
+      this.logger.log("Job posting status changed", {
+        jobPostingId,
+        oldStatus: existing.status,
+        newStatus: data.status,
+      })
     } else if (changedFields.length > 0) {
       await this.eventsService.logUpdated(jobPostingId, updatedByUserId, changedFields)
+      this.logger.log("Job posting updated", { jobPostingId, changedFields })
     }
 
     return jobPosting
@@ -155,6 +170,7 @@ export class JobPostingsService {
       title: jobPosting.title,
     })
 
+    this.logger.log("Job posting deleted", { jobPostingId, title: jobPosting.title })
     return { success: true }
   }
 

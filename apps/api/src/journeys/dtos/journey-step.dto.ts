@@ -46,17 +46,6 @@ export class JourneyStepDto {
   @Expose()
   retryDelayMs: number
 
-  @ApiPropertyOptional({ description: "ID of the next step (for branching)", nullable: true })
-  @Expose()
-  nextStepId: string | null
-
-  @ApiPropertyOptional({
-    description: "ID of the step to go to on failure (for branching)",
-    nullable: true,
-  })
-  @Expose()
-  onFailureStepId: string | null
-
   @ApiProperty({ description: "Step creation date" })
   @Expose()
   createdAt: Date

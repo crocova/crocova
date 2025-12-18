@@ -1,11 +1,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common"
 import { OrganizationRole } from "@prisma/client"
 
-import { DepartmentsRepository } from "../../departments/repositories/departments.repository"
-import { DEFAULT_DEPARTMENTS } from "../../departments/services/departments.service"
-import { EmailTemplatesService } from "../../email-templates/services/email-templates.service"
 import { S3Service } from "../../s3/services/s3.service"
-import { CreateOrganizationDto } from "../dtos/create-organization.dto"
 import {
   OrganizationDto,
   OrganizationWithDetailsDto,
@@ -21,51 +17,8 @@ export class OrganizationsService {
   constructor(
     private readonly organizationsRepository: OrganizationsRepository,
     private readonly organizationEventsService: OrganizationEventsService,
-    private readonly departmentsRepository: DepartmentsRepository,
-    private readonly emailTemplatesService: EmailTemplatesService,
     private readonly s3Service: S3Service
   ) {}
-
-  async create(userId: string, data: CreateOrganizationDto): Promise<OrganizationDto> {
-    // Generate slug from name
-    const baseSlug = data.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-
-    // Check if slug exists and make unique
-    let slug = baseSlug
-    let counter = 1
-    while (await this.organizationsRepository.findBySlug(slug)) {
-      slug = `${baseSlug}-${counter}`
-      counter++
-    }
-
-    // Create organization with user as owner
-    const organization = await this.organizationsRepository.createWithOwnerMembership({
-      name: data.name,
-      slug,
-      description: data.description,
-      website: data.website,
-      billingEmail: data.billingEmail,
-      ownerId: userId,
-      countryId: data.countryId,
-      defaultLocale: data.defaultLocale,
-    })
-
-    // Log organization created event
-    await this.organizationEventsService.logOrgCreated(organization.id, userId, {
-      name: organization.name,
-    })
-
-    // Seed default departments
-    await this.departmentsRepository.createMany(organization.id, DEFAULT_DEPARTMENTS)
-
-    // Seed default email templates
-    await this.emailTemplatesService.seedDefaultTemplates(organization.id, userId)
-
-    return organization
-  }
 
   async findAllForUser(userId: string): Promise<OrganizationWithUserRoleDto[]> {
     return this.organizationsRepository.findMembershipsByUserId(userId)

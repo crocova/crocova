@@ -3,8 +3,10 @@ import { Readable } from "stream"
 
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
-import { Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common"
+import { Inject, Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { Configuration } from "../../config/configuration"
 
@@ -34,7 +36,11 @@ export class DocumentsService {
   private bucket: string = ""
   private presignedUrlExpiration: number = 3600
 
-  constructor(private readonly configService: ConfigService<Configuration>) {
+  constructor(
+    @Inject(getLoggerToken(DocumentsService.name))
+    private readonly logger: CrocovaLogger,
+    private readonly configService: ConfigService<Configuration>
+  ) {
     const config = this.configService.get("privateS3", { infer: true })
 
     if (config) {
@@ -79,6 +85,8 @@ export class DocumentsService {
       expiresIn: this.presignedUrlExpiration,
     })
 
+    this.logger.log("Upload URL generated", { jobPostingId: request.jobPostingId, key })
+
     return {
       uploadUrl,
       key,
@@ -109,6 +117,8 @@ export class DocumentsService {
 
       // Convert the S3 body to a Node.js Readable stream
       const stream = response.Body as Readable
+
+      this.logger.log("File streamed", { key })
 
       return {
         stream,

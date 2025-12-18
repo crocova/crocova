@@ -21,27 +21,8 @@ export class ApplicationCreatedEvent {
 }
 
 /**
- * Emitted when an application's status changes
- * Triggers journeys with triggerType: APPLICATION_STATUS_CHANGED
- */
-export class ApplicationStatusChangedEvent {
-  static readonly eventName = "application.status_changed" as const
-
-  constructor(
-    public readonly applicationId: string,
-    public readonly organizationId: string,
-    public readonly jobPostingId: string,
-    public readonly previousStatus: string,
-    public readonly newStatus: string,
-    public readonly changedBy?: string,
-    public readonly timestamp: Date = new Date()
-  ) {}
-}
-
-/**
  * Event name constants for type-safe event registration
  */
 export const DomainEventNames = {
   APPLICATION_CREATED: ApplicationCreatedEvent.eventName,
-  APPLICATION_STATUS_CHANGED: ApplicationStatusChangedEvent.eventName,
 } as const

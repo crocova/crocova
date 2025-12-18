@@ -7,7 +7,6 @@ import {
   addOrganizationMemberFixture,
   createOrganizationFixture,
   createUserFixture,
-  ensureTestCountryFixture,
 } from "../../fixtures"
 import {
   cleanDatabase,
@@ -20,13 +19,10 @@ import {
 describe("Organizations (e2e)", () => {
   let app: INestApplication
   let prisma: ReturnType<typeof getTestPrismaClient>
-  let testCountryId: string
 
   beforeAll(async () => {
     app = await createTestApp()
     prisma = getTestPrismaClient()
-    const testCountry = await ensureTestCountryFixture()
-    testCountryId = testCountry.id
   })
 
   afterAll(async () => {
@@ -66,143 +62,6 @@ describe("Organizations (e2e)", () => {
       lastLoginAt: user.lastLoginAt,
     }
   }
-
-  describe("POST /organizations", () => {
-    it("should create a new organization with valid data", async () => {
-      const user = await createUserFixture()
-      MockJwtAuthGuard.setUser(userToDto(user))
-
-      const response = await request(app.getHttpServer())
-        .post("/organizations")
-        .send({
-          name: "My New Organization",
-          description: "Test org description",
-          countryId: testCountryId,
-          defaultLocale: "en",
-        })
-        .expect(201)
-
-      expect(response.body).toMatchObject({
-        name: "My New Organization",
-        description: "Test org description",
-      })
-      expect(response.body.id).toBeDefined()
-      expect(response.body.slug).toBeDefined()
-
-      // Verify in database
-      const org = await prisma.organization.findUnique({
-        where: { id: response.body.id },
-        include: { members: true },
-      })
-      expect(org).not.toBeNull()
-      expect(org!.members).toHaveLength(1)
-      expect(org!.members[0].userId).toBe(user.id)
-      expect(org!.members[0].role).toBe("OWNER")
-    })
-
-    it("should create organization with minimum required fields", async () => {
-      const user = await createUserFixture()
-      MockJwtAuthGuard.setUser(userToDto(user))
-
-      const response = await request(app.getHttpServer())
-        .post("/organizations")
-        .send({
-          name: "Minimal Org",
-          countryId: testCountryId,
-          defaultLocale: "en",
-        })
-        .expect(201)
-
-      expect(response.body.name).toBe("Minimal Org")
-      expect(response.body.description).toBeNull()
-    })
-
-    it("should reject name shorter than 2 characters", async () => {
-      const user = await createUserFixture()
-      MockJwtAuthGuard.setUser(userToDto(user))
-
-      const response = await request(app.getHttpServer())
-        .post("/organizations")
-        .send({
-          name: "A",
-          countryId: testCountryId,
-          defaultLocale: "en",
-        })
-        .expect(400)
-
-      expect(response.body.message).toBeDefined()
-    })
-
-    it("should reject missing name", async () => {
-      const user = await createUserFixture()
-      MockJwtAuthGuard.setUser(userToDto(user))
-
-      await request(app.getHttpServer())
-        .post("/organizations")
-        .send({
-          description: "Test",
-          countryId: testCountryId,
-          defaultLocale: "en",
-        })
-        .expect(400)
-    })
-
-    it("should reject invalid website URL", async () => {
-      const user = await createUserFixture()
-      MockJwtAuthGuard.setUser(userToDto(user))
-
-      await request(app.getHttpServer())
-        .post("/organizations")
-        .send({
-          name: "Test Org",
-          website: "not-a-url",
-          countryId: testCountryId,
-          defaultLocale: "en",
-        })
-        .expect(400)
-    })
-
-    it("should reject invalid billing email", async () => {
-      const user = await createUserFixture()
-      MockJwtAuthGuard.setUser(userToDto(user))
-
-      await request(app.getHttpServer())
-        .post("/organizations")
-        .send({
-          name: "Test Org",
-          billingEmail: "not-an-email",
-          countryId: testCountryId,
-          defaultLocale: "en",
-        })
-        .expect(400)
-    })
-
-    it("should reject missing countryId", async () => {
-      const user = await createUserFixture()
-      MockJwtAuthGuard.setUser(userToDto(user))
-
-      await request(app.getHttpServer())
-        .post("/organizations")
-        .send({
-          name: "Test Org",
-          defaultLocale: "en",
-        })
-        .expect(400)
-    })
-
-    it("should reject missing defaultLocale", async () => {
-      const user = await createUserFixture()
-      MockJwtAuthGuard.setUser(userToDto(user))
-
-      await request(app.getHttpServer())
-        .post("/organizations")
-        .send({
-          name: "Test Org",
-          countryId: testCountryId,
-        })
-        .expect(400)
-    })
-  })
 
   describe("GET /organizations/my", () => {
     it("should return organizations where user is a member", async () => {

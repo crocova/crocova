@@ -1,11 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import {
-  Organization,
-  OrganizationMember,
-  OrganizationRole,
-  OrganizationStatus,
-  Prisma,
-} from "@prisma/client"
+import { Organization, OrganizationMember, OrganizationStatus, Prisma } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
@@ -103,75 +97,6 @@ export class OrganizationsRepository {
     })
 
     return org ? this.toWithDetailsDto(org) : null
-  }
-
-  async findBySlug(slug: string): Promise<OrganizationDto | null> {
-    const org = await this.prisma.organization.findUnique({
-      where: { slug },
-      include: {
-        country: { select: { name: true } },
-      },
-    })
-
-    return org ? this.toDto(org) : null
-  }
-
-  async createWithOwnerMembership(
-    data: {
-      name: string
-      slug: string
-      description?: string
-      website?: string
-      billingEmail?: string
-      ownerId: string
-      countryId: string
-      defaultLocale: string
-    },
-    setAsCurrentOrg: boolean = true
-  ): Promise<OrganizationDto> {
-    const organization = await this.prisma.$transaction(async (tx) => {
-      // Create organization
-      const org = await tx.organization.create({
-        data: {
-          name: data.name,
-          slug: data.slug,
-          description: data.description,
-          website: data.website,
-          billingEmail: data.billingEmail,
-          ownerId: data.ownerId,
-          countryId: data.countryId,
-          defaultLocale: data.defaultLocale,
-          status: OrganizationStatus.ACTIVE,
-          settings: {},
-        },
-        include: {
-          country: { select: { name: true } },
-        },
-      })
-
-      // Add user as owner member
-      await tx.organizationMember.create({
-        data: {
-          organizationId: org.id,
-          userId: data.ownerId,
-          role: OrganizationRole.OWNER,
-          status: "ACTIVE",
-          permissions: {},
-        },
-      })
-
-      // Set as user's current organization
-      if (setAsCurrentOrg) {
-        await tx.user.update({
-          where: { id: data.ownerId },
-          data: { currentOrganizationId: org.id },
-        })
-      }
-
-      return org
-    })
-
-    return this.toDto(organization)
   }
 
   async update(

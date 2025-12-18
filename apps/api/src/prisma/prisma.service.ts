@@ -1,5 +1,7 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common"
+import { Inject, Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common"
 import { PrismaClient } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { closePrismaConnection, getPrismaClient } from "./prisma.factory"
 
@@ -7,7 +9,10 @@ import { closePrismaConnection, getPrismaClient } from "./prisma.factory"
 export class PrismaService implements OnModuleInit, OnModuleDestroy {
   private prismaClient: PrismaClient
 
-  constructor() {
+  constructor(
+    @Inject(getLoggerToken(PrismaService.name))
+    private readonly logger: CrocovaLogger
+  ) {
     this.prismaClient = getPrismaClient()
   }
 
@@ -132,10 +137,13 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleInit() {
+    this.logger.log("Connecting to database")
     await this.prismaClient.$connect()
+    this.logger.log("Database connected")
   }
 
   async onModuleDestroy() {
+    this.logger.log("Disconnecting from database")
     await closePrismaConnection()
   }
 }

@@ -1,10 +1,14 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common"
 import { JourneyStatus, JourneyStepType, JourneyTriggerType } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { CreateJourneyDto } from "../dtos/create-journey.dto"
@@ -12,13 +16,13 @@ import { JourneyQueryDto } from "../dtos/journey-query.dto"
 import { JourneyDto, JourneySummaryDto, JourneyWithDetailsDto } from "../dtos/journey.dto"
 import { UpdateJourneyDto } from "../dtos/update-journey.dto"
 import { JourneysRepository } from "../repositories/journeys.repository"
-import { JourneyEventsService } from "./journey-events.service"
 
 @Injectable()
 export class JourneysService {
   constructor(
-    private readonly journeysRepository: JourneysRepository,
-    private readonly eventsService: JourneyEventsService
+    @Inject(getLoggerToken(JourneysService.name))
+    private readonly logger: CrocovaLogger,
+    private readonly journeysRepository: JourneysRepository
   ) {}
 
   // CRUD Operations
@@ -43,6 +47,11 @@ export class JourneysService {
       }
     }
 
+    // Validate job postings are not already linked to another journey
+    if (data.jobPostingIds && data.jobPostingIds.length > 0) {
+      await this.validateJobPostingsNotLinked(data.jobPostingIds)
+    }
+
     const journey = await this.journeysRepository.create({
       organizationId,
       name: data.name,
@@ -55,10 +64,11 @@ export class JourneysService {
       jobPostingIds: data.jobPostingIds,
     })
 
-    await this.eventsService.logCreated(journey.id, organizationId, createdByUserId, {
+    this.logger.log("Journey created", {
+      journeyId: journey.id,
+      organizationId,
       name: journey.name,
     })
-
     return journey
   }
 
@@ -124,6 +134,15 @@ export class JourneysService {
       this.validateTriggerConfig(triggerType, triggerConfig)
     }
 
+    // Validate step configs if being changed
+    if (data.steps) {
+      for (const step of data.steps) {
+        if (step.type) {
+          this.validateStepConfig(step.type, step.config)
+        }
+      }
+    }
+
     const updated = await this.journeysRepository.update(
       journeyId,
       {
@@ -137,15 +156,26 @@ export class JourneysService {
 
     // Sync job postings if provided
     if (data.jobPostingIds !== undefined) {
+      // Validate job postings are not already linked to another journey
+      if (data.jobPostingIds.length > 0) {
+        await this.validateJobPostingsNotLinked(data.jobPostingIds, journeyId)
+      }
       await this.journeysRepository.syncJobPostings(journeyId, data.jobPostingIds)
     }
 
-    // Log the update
-    const changedFields = Object.keys(data).filter(
-      (key) => data[key as keyof UpdateJourneyDto] !== undefined
-    )
-    if (changedFields.length > 0) {
-      await this.eventsService.logUpdated(journeyId, organizationId, updatedByUserId, changedFields)
+    // Sync steps if provided
+    if (data.steps !== undefined) {
+      await this.journeysRepository.syncSteps(journeyId, data.steps)
+      this.logger.log("Journey steps synced", { journeyId, stepCount: data.steps.length })
+    }
+
+    // Sync trigger notifications if provided
+    if (data.triggerNotifications !== undefined) {
+      await this.journeysRepository.syncTriggerNotifications(journeyId, data.triggerNotifications)
+      this.logger.log("Journey trigger notifications synced", {
+        journeyId,
+        notificationCount: data.triggerNotifications.length,
+      })
     }
 
     return updated
@@ -174,12 +204,9 @@ export class JourneysService {
       )
     }
 
-    await this.journeysRepository.softDelete(journeyId)
+    await this.journeysRepository.softDelete(journeyId, deletedByUserId)
 
-    await this.eventsService.logDeleted(journeyId, organizationId, deletedByUserId, {
-      name: journey.name,
-    })
-
+    this.logger.log("Journey deleted", { journeyId })
     return { success: true }
   }
 
@@ -206,8 +233,7 @@ export class JourneysService {
       userId
     )
 
-    await this.eventsService.logActivated(journeyId, organizationId, userId)
-
+    this.logger.log("Journey activated", { journeyId })
     return updated
   }
 
@@ -224,8 +250,7 @@ export class JourneysService {
       userId
     )
 
-    await this.eventsService.logPaused(journeyId, organizationId, userId)
-
+    this.logger.log("Journey paused", { journeyId })
     return updated
   }
 
@@ -267,6 +292,31 @@ export class JourneysService {
         break
       default:
         throw new BadRequestException(`Invalid step type: ${type}`)
+    }
+  }
+
+  /**
+   * Validates that the given job postings are not already linked to another journey.
+   * Each job posting can only be associated with one journey at a time.
+   */
+  private async validateJobPostingsNotLinked(
+    jobPostingIds: string[],
+    excludeJourneyId?: string
+  ): Promise<void> {
+    if (jobPostingIds.length === 0) return
+
+    const existingLinks = await this.journeysRepository.findExistingJobPostingLinks(
+      jobPostingIds,
+      excludeJourneyId
+    )
+
+    if (existingLinks.length > 0) {
+      const conflicts = existingLinks.map(
+        (link) => `"${link.jobPostingTitle}" is already linked to journey "${link.journeyName}"`
+      )
+      throw new ConflictException(
+        `Job posting(s) already linked to journeys: ${conflicts.join(", ")}`
+      )
     }
   }
 }

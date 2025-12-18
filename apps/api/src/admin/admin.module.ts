@@ -1,12 +1,14 @@
 import { Module } from "@nestjs/common"
 
+import { CrocovaLoggerModule } from "@crocova/logger"
+
 import { OrganizationsModule } from "../organizations/organizations.module"
 import { AdminController } from "./controllers/admin.controller"
 import { AdminRepository } from "./repositories/admin.repository"
 import { AdminService } from "./services/admin.service"
 
 @Module({
-  imports: [OrganizationsModule],
+  imports: [CrocovaLoggerModule.forFeature(["AdminService"]), OrganizationsModule],
   controllers: [AdminController],
   providers: [AdminService, AdminRepository],
   exports: [AdminService],

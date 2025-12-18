@@ -1,12 +1,18 @@
-import { Injectable } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { EmailTemplateEventAction, EmailTemplateStatus } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { EmailTemplateEventDto } from "../dtos/email-template-event.dto"
 import { EmailTemplateEventsRepository } from "../repositories/email-template-events.repository"
 
 @Injectable()
 export class EmailTemplateEventsService {
-  constructor(private readonly eventsRepository: EmailTemplateEventsRepository) {}
+  constructor(
+    @Inject(getLoggerToken(EmailTemplateEventsService.name))
+    private readonly logger: CrocovaLogger,
+    private readonly eventsRepository: EmailTemplateEventsRepository
+  ) {}
 
   async logCreated(
     templateId: string,
@@ -14,6 +20,12 @@ export class EmailTemplateEventsService {
     userId: string,
     metadata?: { name: string }
   ): Promise<EmailTemplateEventDto> {
+    this.logger.log("Email template created", {
+      templateId,
+      organizationId,
+      userId,
+      name: metadata?.name,
+    })
     return this.eventsRepository.create({
       action: EmailTemplateEventAction.CREATED,
       templateId,
@@ -29,6 +41,7 @@ export class EmailTemplateEventsService {
     userId: string,
     changedFields: string[]
   ): Promise<EmailTemplateEventDto> {
+    this.logger.log("Email template updated", { templateId, organizationId, userId, changedFields })
     return this.eventsRepository.create({
       action: EmailTemplateEventAction.UPDATED,
       templateId,
@@ -58,6 +71,13 @@ export class EmailTemplateEventsService {
       action = EmailTemplateEventAction.RESTORED
     }
 
+    this.logger.log("Email template status changed", {
+      templateId,
+      organizationId,
+      userId,
+      oldStatus,
+      newStatus,
+    })
     return this.eventsRepository.create({
       action,
       templateId,
@@ -73,6 +93,12 @@ export class EmailTemplateEventsService {
     userId: string,
     metadata?: { name: string }
   ): Promise<EmailTemplateEventDto> {
+    this.logger.log("Email template deleted", {
+      templateId,
+      organizationId,
+      userId,
+      name: metadata?.name,
+    })
     return this.eventsRepository.create({
       action: EmailTemplateEventAction.DELETED,
       templateId,

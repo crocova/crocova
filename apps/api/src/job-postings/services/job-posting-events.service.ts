@@ -1,18 +1,25 @@
-import { Injectable } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { JobPostingEventAction, JobPostingStatus } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { JobPostingEventDto } from "../dtos/job-posting-event.dto"
 import { JobPostingEventsRepository } from "../repositories/job-posting-events.repository"
 
 @Injectable()
 export class JobPostingEventsService {
-  constructor(private readonly eventsRepository: JobPostingEventsRepository) {}
+  constructor(
+    @Inject(getLoggerToken(JobPostingEventsService.name))
+    private readonly logger: CrocovaLogger,
+    private readonly eventsRepository: JobPostingEventsRepository
+  ) {}
 
   async logCreated(
     jobPostingId: string,
     userId: string,
     metadata?: { title: string }
   ): Promise<JobPostingEventDto> {
+    this.logger.log("Job posting created", { jobPostingId, userId, title: metadata?.title })
     return this.eventsRepository.create({
       action: JobPostingEventAction.CREATED,
       jobPostingId,
@@ -26,6 +33,7 @@ export class JobPostingEventsService {
     userId: string,
     changedFields: string[]
   ): Promise<JobPostingEventDto> {
+    this.logger.log("Job posting updated", { jobPostingId, userId, changedFields })
     return this.eventsRepository.create({
       action: JobPostingEventAction.UPDATED,
       jobPostingId,
@@ -48,6 +56,7 @@ export class JobPostingEventsService {
       action = JobPostingEventAction.CLOSED
     }
 
+    this.logger.log("Job posting status changed", { jobPostingId, userId, oldStatus, newStatus })
     return this.eventsRepository.create({
       action,
       jobPostingId,
@@ -61,6 +70,7 @@ export class JobPostingEventsService {
     userId: string,
     metadata?: { title: string }
   ): Promise<JobPostingEventDto> {
+    this.logger.log("Job posting deleted", { jobPostingId, userId, title: metadata?.title })
     return this.eventsRepository.create({
       action: JobPostingEventAction.DELETED,
       jobPostingId,

@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react"
 
-import { useTranslations } from "@/lib/i18n"
+import { useLocale, useTranslations } from "@/lib/i18n"
 import {
   getTemplatesByCategory,
   TEMPLATE_CATEGORY_IDS,
@@ -27,10 +27,11 @@ export function TemplatePicker({
   skipPreference = false,
 }: TemplatePickerProps) {
   const t = useTranslations()
+  const locale = useLocale()
   const [activeCategory, setActiveCategory] = useState<JobPostingTemplateCategory | "all">("all")
   const [dontShowAgain, setDontShowAgain] = useState(skipPreference)
 
-  const filteredTemplates = getTemplatesByCategory(activeCategory)
+  const filteredTemplates = getTemplatesByCategory(activeCategory, locale)
 
   const handleCategoryChange = useCallback((category: JobPostingTemplateCategory | "all") => {
     setActiveCategory(category)

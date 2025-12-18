@@ -26,6 +26,8 @@ type JobPostingWithRelations = JobPosting & {
   }[]
   createdBy?: { id: string; name: string | null; email: string; image: string | null }
   updatedBy?: { id: string; name: string | null; email: string; image: string | null } | null
+  _count?: { applications?: number }
+  journeyJobPostings?: { journey: { id: string; name: string } }[]
 }
 
 const userSelect = {
@@ -73,6 +75,8 @@ export class JobPostingsRepository {
   }
 
   private toSummaryDto(jobPosting: JobPostingWithRelations): JobPostingSummaryDto {
+    const firstJourney = jobPosting.journeyJobPostings?.[0]?.journey
+
     return plainToInstance(
       JobPostingSummaryDto,
       {
@@ -84,6 +88,8 @@ export class JobPostingsRepository {
           ? plainToInstance(DepartmentDto, jobPosting.department, { excludeExtraneousValues: true })
           : null,
         locations: (jobPosting.locations || []).map((l) => this.toLocationDto(l)),
+        applicationCount: jobPosting._count?.applications ?? 0,
+        journey: firstJourney ? { id: firstJourney.id, name: firstJourney.name } : null,
         createdAt: jobPosting.createdAt,
         updatedAt: jobPosting.updatedAt,
       },
@@ -188,6 +194,18 @@ export class JobPostingsRepository {
         include: {
           department: { select: { id: true, name: true, description: true } },
           locations: { where: { deletedAt: null }, include: locationInclude },
+          _count: {
+            select: {
+              applications: { where: { deletedAt: null } },
+            },
+          },
+          journeyJobPostings: {
+            where: { deletedAt: null },
+            include: {
+              journey: { select: { id: true, name: true } },
+            },
+            take: 1,
+          },
         },
         orderBy: { createdAt: "desc" },
         take: options?.limit,

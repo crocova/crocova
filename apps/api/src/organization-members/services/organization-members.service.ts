@@ -1,5 +1,7 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common"
+import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common"
 import { OrganizationRole } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
 import { OrganizationMemberWithUserDto } from "../dtos/organization-member.dto"
@@ -8,6 +10,8 @@ import { OrganizationMembersRepository } from "../repositories/organization-memb
 @Injectable()
 export class OrganizationMembersService {
   constructor(
+    @Inject(getLoggerToken(OrganizationMembersService.name))
+    private readonly logger: CrocovaLogger,
     private readonly organizationMembersRepository: OrganizationMembersRepository,
     private readonly organizationEventsService: OrganizationEventsService
   ) {}
@@ -53,6 +57,7 @@ export class OrganizationMembersService {
       newRole
     )
 
+    this.logger.log("Member role updated", { organizationId, targetUserId, oldRole, newRole })
     return updated
   }
 
@@ -88,6 +93,7 @@ export class OrganizationMembersService {
       { role: member.role }
     )
 
+    this.logger.log("Member removed", { organizationId, targetUserId, role: member.role })
     return { success: true }
   }
 }

@@ -1,4 +1,6 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common"
+import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
 import { CreateTeamDto } from "../dtos/create-team.dto"
@@ -8,6 +10,8 @@ import { TeamsRepository } from "../repositories/teams.repository"
 @Injectable()
 export class TeamsService {
   constructor(
+    @Inject(getLoggerToken(TeamsService.name))
+    private readonly logger: CrocovaLogger,
     private readonly teamsRepository: TeamsRepository,
     private readonly organizationEventsService: OrganizationEventsService
   ) {}
@@ -41,6 +45,7 @@ export class TeamsService {
       team.name
     )
 
+    this.logger.log("Team created", { teamId: team.id, organizationId, name: team.name })
     return team
   }
 
@@ -66,6 +71,11 @@ export class TeamsService {
       { name: team.name }
     )
 
+    this.logger.log("Team deleted", {
+      teamId,
+      organizationId: team.organizationId,
+      name: team.name,
+    })
     return { success: true }
   }
 

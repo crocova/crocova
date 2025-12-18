@@ -9,7 +9,6 @@ import {
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
-import { DEFAULT_EMAIL_TEMPLATES } from "../constants/default-templates"
 import { CreateEmailTemplateDto } from "../dtos/create-email-template.dto"
 import { EmailTemplateQueryDto } from "../dtos/email-template-query.dto"
 import { EmailTemplateDto, EmailTemplateWithDetailsDto } from "../dtos/email-template.dto"
@@ -176,47 +175,5 @@ export class EmailTemplatesService {
     })
 
     return { success: true }
-  }
-
-  /**
-   * Seed default email templates for a new organization
-   * Skips templates that already exist (by name)
-   */
-  async seedDefaultTemplates(organizationId: string, createdByUserId: string): Promise<void> {
-    this.logger.log(`Seeding default email templates for organization ${organizationId}`)
-
-    let createdCount = 0
-
-    for (const template of DEFAULT_EMAIL_TEMPLATES) {
-      try {
-        // Check if template with this name already exists
-        const existing = await this.templatesRepository.findByName(organizationId, template.name)
-
-        if (existing) {
-          this.logger.debug(`Template "${template.name}" already exists, skipping`)
-          continue
-        }
-
-        await this.templatesRepository.create({
-          organizationId,
-          name: template.name,
-          subject: template.subject,
-          body: template.body,
-          category: template.category,
-          status: template.status,
-          description: template.description,
-          createdById: createdByUserId,
-        })
-
-        createdCount++
-      } catch (error) {
-        // Log error but continue with other templates
-        this.logger.warn(`Failed to create template "${template.name}": ${error}`)
-      }
-    }
-
-    this.logger.log(
-      `Created ${createdCount} default email templates for organization ${organizationId}`
-    )
   }
 }

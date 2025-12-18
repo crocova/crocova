@@ -6,10 +6,13 @@ import { useParams, useRouter } from "next/navigation"
 import type {
   JobPostingSummaryDto,
   JourneyNotificationChannel,
+  JourneyStepType,
   JourneyTriggerType,
   JourneyWithDetailsDto,
   NotificationTriggerCondition,
   UpdateJourneyDto,
+  UpdateJourneyNotificationDto,
+  UpdateJourneyStepDto,
 } from "@crocova/types"
 
 import { JourneyEditorTemplate } from "@/components/ui-v3/templates/journey-editor-template"
@@ -35,6 +38,61 @@ function mapTriggerCondition(condition: NotificationTriggerCondition): FrontendT
     ALWAYS: "both",
   }
   return map[condition] || "both"
+}
+
+// Map frontend triggerOn to backend NotificationTriggerCondition
+function mapTriggerConditionToBackend(
+  triggerOn: FrontendTriggerCondition
+): NotificationTriggerCondition {
+  const map: Record<FrontendTriggerCondition, NotificationTriggerCondition> = {
+    success: "ON_SUCCESS" as NotificationTriggerCondition,
+    failure: "ON_FAILURE" as NotificationTriggerCondition,
+    both: "ALWAYS" as NotificationTriggerCondition,
+  }
+  return map[triggerOn] || ("ALWAYS" as NotificationTriggerCondition)
+}
+
+// Check if an ID is a real backend ID (not a client-generated temp ID)
+function isRealId(id: string): boolean {
+  // Client-generated IDs start with "step-", "notif-", etc.
+  return !id.startsWith("step-") && !id.startsWith("notif-")
+}
+
+// Transform frontend notification to API update format
+function transformNotificationForUpdate(
+  notif: JourneyNotificationFormState
+): UpdateJourneyNotificationDto {
+  // Build config based on channel
+  let config: Record<string, unknown> = {}
+  if (notif.channel === "EMAIL" && notif.emailConfig) {
+    config = { ...notif.emailConfig }
+  } else if (notif.channel === "SLACK" && notif.slackConfig) {
+    config = { ...notif.slackConfig }
+  } else if (notif.channel === "LINEAR" && notif.linearConfig) {
+    config = { ...notif.linearConfig }
+  }
+
+  return {
+    // Only include id if it's a real backend ID
+    ...(isRealId(notif.id) && { id: notif.id }),
+    channel: notif.channel as JourneyNotificationChannel,
+    triggerOn: mapTriggerConditionToBackend(notif.triggerOn),
+    isEnabled: notif.isEnabled,
+    config,
+  }
+}
+
+// Transform frontend step to API update format
+function transformStepForUpdate(step: JourneyStepFormState): UpdateJourneyStepDto {
+  return {
+    // Only include id if it's a real backend ID
+    ...(isRealId(step.id) && { id: step.id }),
+    name: step.name,
+    type: step.type as JourneyStepType,
+    isEnabled: step.isEnabled,
+    config: step.config as Record<string, unknown>,
+    notifications: step.notifications.map(transformNotificationForUpdate),
+  }
 }
 
 // Generic notification type for transformation
@@ -230,11 +288,21 @@ export default function EditJourneyPage() {
         triggerType: formState.triggerType as JourneyTriggerType,
         triggerConfig: formState.triggerConfig as Record<string, unknown>,
         jobPostingIds,
+        // Include steps (filter out END step - it's UI only)
+        steps: formState.steps.filter((s) => s.type !== "END").map(transformStepForUpdate),
+        // Include trigger notifications
+        triggerNotifications: formState.triggerNotifications.map(transformNotificationForUpdate),
       }
 
       await apiClient.updateJourney(currentOrganization.id, journeyId, updateDto)
 
-      notify.success(t("journeys.toasts.saved"))
+      // Show appropriate message based on journey status
+      if (formState.status === "ACTIVE") {
+        // Warning for ACTIVE journeys - changes apply to future executions only
+        notify.success(t("journeys.toasts.savedActiveWarning"))
+      } else {
+        notify.success(t("journeys.toasts.saved"))
+      }
       router.push(`/${locale}/dashboard/journeys`)
     } catch (error) {
       console.error("Failed to save journey:", error)
@@ -277,6 +345,10 @@ export default function EditJourneyPage() {
         triggerType: formState.triggerType as JourneyTriggerType,
         triggerConfig: formState.triggerConfig as Record<string, unknown>,
         jobPostingIds,
+        // Include steps (filter out END step - it's UI only)
+        steps: formState.steps.filter((s) => s.type !== "END").map(transformStepForUpdate),
+        // Include trigger notifications
+        triggerNotifications: formState.triggerNotifications.map(transformNotificationForUpdate),
       }
 
       await apiClient.updateJourney(currentOrganization.id, journeyId, updateDto)

@@ -1046,10 +1046,6 @@ model JourneyStep {
   maxRetries     Int        @default(0) @map("max_retries")
   retryDelayMs   Int        @default(1000) @map("retry_delay_ms")
 
-  // Future branching support (basic structure)
-  nextStepId      String?   @map("next_step_id")
-  onFailureStepId String?   @map("on_failure_step_id")
-
   // Audit fields
   createdAt DateTime        @default(now()) @map("created_at")
   updatedAt DateTime        @updatedAt @map("updated_at")

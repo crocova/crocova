@@ -23,6 +23,11 @@ import {
 
 // Update notification DTO
 export class UpdateJourneyNotificationDto {
+  @ApiPropertyOptional({ description: "Notification ID (if updating existing)" })
+  @IsOptional()
+  @IsUUID("all", { message: "ID must be a valid UUID" })
+  id?: string
+
   @ApiPropertyOptional({ enum: JourneyNotificationChannel, description: "Notification channel" })
   @IsOptional()
   @IsEnum(JourneyNotificationChannel, { message: "Invalid notification channel" })
@@ -49,6 +54,11 @@ export class UpdateJourneyNotificationDto {
 
 // Update step DTO
 export class UpdateJourneyStepDto {
+  @ApiPropertyOptional({ description: "Step ID (if updating existing)" })
+  @IsOptional()
+  @IsUUID("all", { message: "ID must be a valid UUID" })
+  id?: string
+
   @ApiPropertyOptional({ description: "Step name" })
   @IsOptional()
   @IsString({ message: "Name must be a string" })
@@ -88,6 +98,16 @@ export class UpdateJourneyStepDto {
   @IsInt({ message: "Retry delay must be an integer" })
   @Min(100, { message: "Retry delay must be at least 100ms" })
   retryDelayMs?: number
+
+  @ApiPropertyOptional({
+    type: [UpdateJourneyNotificationDto],
+    description: "Step notifications",
+  })
+  @IsOptional()
+  @IsArray({ message: "Notifications must be an array" })
+  @ValidateNested({ each: true })
+  @Type(() => UpdateJourneyNotificationDto)
+  notifications?: UpdateJourneyNotificationDto[]
 }
 
 // Update journey DTO
@@ -120,6 +140,23 @@ export class UpdateJourneyDto {
   @IsArray({ message: "Job posting IDs must be an array" })
   @IsUUID("all", { each: true, message: "Each job posting ID must be a valid UUID" })
   jobPostingIds?: string[]
+
+  @ApiPropertyOptional({ type: [UpdateJourneyStepDto], description: "Journey steps (full sync)" })
+  @IsOptional()
+  @IsArray({ message: "Steps must be an array" })
+  @ValidateNested({ each: true })
+  @Type(() => UpdateJourneyStepDto)
+  steps?: UpdateJourneyStepDto[]
+
+  @ApiPropertyOptional({
+    type: [UpdateJourneyNotificationDto],
+    description: "Trigger-level notifications (full sync)",
+  })
+  @IsOptional()
+  @IsArray({ message: "Trigger notifications must be an array" })
+  @ValidateNested({ each: true })
+  @Type(() => UpdateJourneyNotificationDto)
+  triggerNotifications?: UpdateJourneyNotificationDto[]
 }
 
 // Add step to journey DTO

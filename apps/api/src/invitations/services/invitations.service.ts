@@ -9,6 +9,8 @@ import {
 } from "@nestjs/common"
 import { InvitationStatus, UserRole } from "@prisma/client"
 
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
+
 import { UsersService } from "../../users/services/users.service"
 import { CreateInvitationDto } from "../dtos/create-invitation.dto"
 import { InvitationDto, InvitationWithInviterDto } from "../dtos/invitation.dto"
@@ -17,6 +19,8 @@ import { InvitationsRepository } from "../repositories/invitations.repository"
 @Injectable()
 export class InvitationsService {
   constructor(
+    @Inject(getLoggerToken(InvitationsService.name))
+    private readonly logger: CrocovaLogger,
     private readonly invitationsRepository: InvitationsRepository,
     @Inject(forwardRef(() => UsersService))
     private readonly usersService: UsersService
@@ -36,6 +40,11 @@ export class InvitationsService {
       ? new Date(data.expiresAt)
       : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // Expires in 7 days
 
+    this.logger.log("Invitation created", {
+      email: data.email,
+      role: data.role || UserRole.USER,
+      invitedBy: data.invitedBy,
+    })
     return this.invitationsRepository.create({
       email: data.email,
       token,
@@ -86,6 +95,11 @@ export class InvitationsService {
       status: "ACTIVE",
     })
 
+    this.logger.log("Invitation accepted", {
+      invitationId: invitation.id,
+      email: invitation.email,
+      userId,
+    })
     return updatedInvitation
   }
 
@@ -100,6 +114,7 @@ export class InvitationsService {
       throw new BadRequestException("Cannot revoke this invitation")
     }
 
+    this.logger.log("Invitation revoked", { invitationId: id })
     return this.invitationsRepository.update(id, {
       status: InvitationStatus.REVOKED,
     })
@@ -121,6 +136,7 @@ export class InvitationsService {
     const expiresAt = new Date()
     expiresAt.setDate(expiresAt.getDate() + 7)
 
+    this.logger.log("Invitation resent", { invitationId: id })
     return this.invitationsRepository.update(id, {
       token,
       expiresAt,

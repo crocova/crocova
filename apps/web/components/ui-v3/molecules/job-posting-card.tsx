@@ -1,6 +1,6 @@
 "use client"
 
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 
 import type { JobPostingStatus, JobPostingSummaryDto } from "@crocova/types"
 
@@ -23,6 +23,7 @@ interface JobPostingCardProps {
 
 export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobPostingCardProps) {
   const t = useTranslations()
+  const router = useRouter()
   const params = useParams()
   const locale = params.locale as string
   const notify = useNotification()
@@ -91,7 +92,7 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
                         navigator.clipboard.writeText(publicUrl)
                         notify.success(t("jobPostings.actions.linkCopied"))
                       }}
-                      className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                      className="flex items-center gap-1.5 rounded-sm px-2 py-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
                       title={t("jobPostings.actions.copyLink")}
                     >
                       <svg
@@ -107,6 +108,7 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
                           d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
                         />
                       </svg>
+                      <span className="text-xs">{t("jobPostings.actions.copyLink")}</span>
                     </Button>
                     <Button
                       variant="ghost"
@@ -115,7 +117,7 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
                         const publicUrl = `${window.location.origin}/${locale}/jobs/${jobPosting.id}`
                         window.open(publicUrl, "_blank")
                       }}
-                      className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                      className="flex items-center gap-1.5 rounded-sm px-2 py-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
                       title={t("jobPostings.actions.openLink")}
                     >
                       <svg
@@ -131,6 +133,7 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
                           d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
                         />
                       </svg>
+                      <span className="text-xs">{t("jobPostings.actions.openLink")}</span>
                     </Button>
                     <div className="mx-0.5 h-4 w-px bg-gray-200" />
                   </>
@@ -167,6 +170,22 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
             {jobPosting.department && <span>{jobPosting.department.name}</span>}
             {jobPosting.department && locationsDisplay && <span>•</span>}
             {locationsDisplay && <span className="truncate">{locationsDisplay}</span>}
+            {jobPosting.journey && (
+              <>
+                <span>•</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    router.push(`/${locale}/dashboard/journeys/${jobPosting.journey!.id}/edit`)
+                  }}
+                  className="h-auto p-0 text-sm text-purple-600 hover:bg-transparent hover:text-purple-800 hover:underline"
+                >
+                  {jobPosting.journey.name}
+                </Button>
+              </>
+            )}
           </div>
         </div>
 
@@ -175,6 +194,9 @@ export function JobPostingCard({ jobPosting, onEdit, onDelete, canManage }: JobP
 
         {/* Footer */}
         <div className="text-xs text-gray-400">
+          <span className="mr-3 font-medium text-gray-500">
+            {jobPosting.applicationCount ?? 0} {t("jobPostings.table.applications")}
+          </span>
           {t("jobPostings.created")} {formatDate(jobPosting.createdAt)}
           {new Date(jobPosting.updatedAt).getTime() !==
             new Date(jobPosting.createdAt).getTime() && (

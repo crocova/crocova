@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import {
   Journey,
+  JourneyEventAction,
   JourneyExecutionStatus,
   JourneyJobPosting,
   JourneyNotificationChannel,
@@ -22,7 +23,7 @@ import {
   JourneyStepNotificationDto,
 } from "../dtos/journey-notification.dto"
 import { JourneyQueryDto } from "../dtos/journey-query.dto"
-import { JourneyStepDto, JourneyStepWithNotificationsDto } from "../dtos/journey-step.dto"
+import { JourneyStepWithNotificationsDto } from "../dtos/journey-step.dto"
 import {
   JourneyDto,
   JourneyJobPostingListDto,
@@ -31,6 +32,7 @@ import {
   JourneyWithDetailsDto,
 } from "../dtos/journey.dto"
 import { generateSequentialIndices } from "../utils/fractional-index.util"
+import { JourneyEventsRepository } from "./journey-events.repository"
 
 // Types for Prisma queries with relations
 type JourneyWithRelations = Journey & {
@@ -110,7 +112,10 @@ export interface CreateJourneyData {
 
 @Injectable()
 export class JourneysRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventsRepository: JourneyEventsRepository
+  ) {}
 
   // DTO transformation methods
   private toDto(journey: Journey): JourneyDto {
@@ -191,17 +196,6 @@ export class JourneysRepository {
         jobPostings,
         executionCount: journey._count?.executions ?? 0,
         activeExecutionCount: 0, // Will be computed if needed
-      },
-      { excludeExtraneousValues: true }
-    )
-  }
-
-  private toStepDto(step: JourneyStep): JourneyStepDto {
-    return plainToInstance(
-      JourneyStepDto,
-      {
-        ...step,
-        config: step.config as Record<string, unknown>,
       },
       { excludeExtraneousValues: true }
     )
@@ -432,6 +426,13 @@ export class JourneysRepository {
       return created
     })
 
+    await this.eventsRepository.create({
+      action: JourneyEventAction.JOURNEY_CREATED,
+      journeyId: journey.id,
+      organizationId: journey.organizationId,
+      userId: data.createdById,
+    })
+
     return this.toDto(journey)
   }
 
@@ -459,6 +460,17 @@ export class JourneysRepository {
       },
     })
 
+    const changedFields = Object.keys(data).filter(
+      (key) => data[key as keyof typeof data] !== undefined
+    )
+    await this.eventsRepository.create({
+      action: JourneyEventAction.JOURNEY_UPDATED,
+      journeyId: journey.id,
+      organizationId: journey.organizationId,
+      userId: updatedById,
+      metadata: { changedFields },
+    })
+
     return this.toDto(journey)
   }
 
@@ -478,14 +490,32 @@ export class JourneysRepository {
       },
     })
 
+    const action =
+      status === JourneyStatus.ACTIVE
+        ? JourneyEventAction.JOURNEY_ACTIVATED
+        : JourneyEventAction.JOURNEY_PAUSED
+    await this.eventsRepository.create({
+      action,
+      journeyId: journey.id,
+      organizationId: journey.organizationId,
+      userId: updatedById,
+    })
+
     return this.toDto(journey)
   }
 
   // Soft delete journey
-  async softDelete(journeyId: string): Promise<void> {
-    await this.prisma.journey.update({
+  async softDelete(journeyId: string, deletedById: string): Promise<void> {
+    const journey = await this.prisma.journey.update({
       where: { id: journeyId },
       data: { deletedAt: new Date() },
+    })
+
+    await this.eventsRepository.create({
+      action: JourneyEventAction.JOURNEY_DELETED,
+      journeyId: journey.id,
+      organizationId: journey.organizationId,
+      userId: deletedById,
     })
   }
 
@@ -504,6 +534,290 @@ export class JourneysRepository {
             journeyId,
             jobPostingId: jpId,
           })),
+        })
+      }
+    })
+  }
+
+  /**
+   * Find existing job posting links for validation (one journey per job posting)
+   * Returns job postings that are already linked to other journeys
+   */
+  async findExistingJobPostingLinks(
+    jobPostingIds: string[],
+    excludeJourneyId?: string
+  ): Promise<Array<{ jobPostingTitle: string; journeyName: string }>> {
+    const existingLinks = await this.prisma.journeyJobPosting.findMany({
+      where: {
+        jobPostingId: { in: jobPostingIds },
+        deletedAt: null,
+        ...(excludeJourneyId && { journeyId: { not: excludeJourneyId } }),
+      },
+      include: {
+        jobPosting: { select: { title: true } },
+        journey: { select: { name: true } },
+      },
+    })
+
+    return existingLinks.map((link) => ({
+      jobPostingTitle: link.jobPosting.title,
+      journeyName: link.journey.name,
+    }))
+  }
+
+  /**
+   * Sync journey steps - handles create, update, and soft delete
+   * Steps without id are created, steps with id are updated, missing steps are soft deleted
+   */
+  async syncSteps(
+    journeyId: string,
+    steps: Array<{
+      id?: string
+      name?: string
+      type?: JourneyStepType
+      isEnabled?: boolean
+      config?: Record<string, unknown>
+      timeoutSeconds?: number | null
+      maxRetries?: number
+      retryDelayMs?: number
+      notifications?: Array<{
+        id?: string
+        channel?: JourneyNotificationChannel
+        triggerOn?: NotificationTriggerCondition
+        isEnabled?: boolean
+        config?: Record<string, unknown>
+      }>
+    }>
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      // Get existing steps
+      const existingSteps = await tx.journeyStep.findMany({
+        where: { journeyId, deletedAt: null },
+        select: { id: true },
+      })
+      const existingStepIds = new Set<string>(existingSteps.map((s) => s.id))
+
+      // Track which steps are in the update
+      const updatedStepIds = new Set<string>()
+
+      // Generate new order indices
+      const indices = generateSequentialIndices(steps.length)
+
+      for (let i = 0; i < steps.length; i++) {
+        const stepData = steps[i]
+        const orderIndex = indices[i]
+
+        if (stepData.id && existingStepIds.has(stepData.id)) {
+          // Update existing step
+          updatedStepIds.add(stepData.id)
+          await tx.journeyStep.update({
+            where: { id: stepData.id },
+            data: {
+              ...(stepData.name !== undefined && { name: stepData.name }),
+              ...(stepData.type !== undefined && { type: stepData.type }),
+              ...(stepData.isEnabled !== undefined && { isEnabled: stepData.isEnabled }),
+              ...(stepData.config !== undefined && {
+                config: stepData.config as Prisma.InputJsonValue,
+              }),
+              ...(stepData.timeoutSeconds !== undefined && {
+                timeoutSeconds: stepData.timeoutSeconds,
+              }),
+              ...(stepData.maxRetries !== undefined && { maxRetries: stepData.maxRetries }),
+              ...(stepData.retryDelayMs !== undefined && { retryDelayMs: stepData.retryDelayMs }),
+              orderIndex,
+            },
+          })
+
+          // Sync step notifications if provided
+          if (stepData.notifications !== undefined) {
+            await this.syncStepNotifications(tx, stepData.id, stepData.notifications)
+          }
+        } else {
+          // Create new step (must have required fields)
+          if (!stepData.name || !stepData.type) {
+            throw new Error("New steps must have name and type")
+          }
+          const newStep = await tx.journeyStep.create({
+            data: {
+              journeyId,
+              name: stepData.name,
+              type: stepData.type,
+              isEnabled: stepData.isEnabled ?? true,
+              config: (stepData.config ?? {}) as Prisma.InputJsonValue,
+              orderIndex,
+              timeoutSeconds: stepData.timeoutSeconds ?? null,
+              maxRetries: stepData.maxRetries ?? 0,
+              retryDelayMs: stepData.retryDelayMs ?? 1000,
+            },
+          })
+
+          // Create step notifications
+          if (stepData.notifications && stepData.notifications.length > 0) {
+            await tx.journeyStepNotification.createMany({
+              data: stepData.notifications.map((n) => ({
+                stepId: newStep.id,
+                channel: n.channel!,
+                triggerOn: n.triggerOn ?? NotificationTriggerCondition.ALWAYS,
+                isEnabled: n.isEnabled ?? true,
+                config: (n.config ?? {}) as Prisma.InputJsonValue,
+              })),
+            })
+          }
+        }
+      }
+
+      // Soft delete steps that are no longer in the list
+      const stepsToDelete = Array.from(existingStepIds).filter((id) => !updatedStepIds.has(id))
+      if (stepsToDelete.length > 0) {
+        await tx.journeyStep.updateMany({
+          where: { id: { in: stepsToDelete } },
+          data: { deletedAt: new Date() },
+        })
+        // Also soft delete notifications for deleted steps
+        await tx.journeyStepNotification.updateMany({
+          where: { stepId: { in: stepsToDelete } },
+          data: { deletedAt: new Date() },
+        })
+      }
+    })
+  }
+
+  /**
+   * Sync step notifications within a transaction
+   */
+  private async syncStepNotifications(
+    tx: Prisma.TransactionClient,
+    stepId: string,
+    notifications: Array<{
+      id?: string
+      channel?: JourneyNotificationChannel
+      triggerOn?: NotificationTriggerCondition
+      isEnabled?: boolean
+      config?: Record<string, unknown>
+    }>
+  ): Promise<void> {
+    // Get existing notifications
+    const existingNotifications = await tx.journeyStepNotification.findMany({
+      where: { stepId, deletedAt: null },
+      select: { id: true },
+    })
+    const existingIds = new Set<string>(existingNotifications.map((n) => n.id))
+
+    // Track which notifications are in the update
+    const updatedIds = new Set<string>()
+
+    for (const notificationData of notifications) {
+      if (notificationData.id && existingIds.has(notificationData.id)) {
+        // Update existing
+        updatedIds.add(notificationData.id)
+        await tx.journeyStepNotification.update({
+          where: { id: notificationData.id },
+          data: {
+            ...(notificationData.channel !== undefined && { channel: notificationData.channel }),
+            ...(notificationData.triggerOn !== undefined && {
+              triggerOn: notificationData.triggerOn,
+            }),
+            ...(notificationData.isEnabled !== undefined && {
+              isEnabled: notificationData.isEnabled,
+            }),
+            ...(notificationData.config !== undefined && {
+              config: notificationData.config as Prisma.InputJsonValue,
+            }),
+          },
+        })
+      } else {
+        // Create new (must have channel)
+        if (!notificationData.channel) {
+          throw new Error("New notifications must have channel")
+        }
+        await tx.journeyStepNotification.create({
+          data: {
+            stepId,
+            channel: notificationData.channel,
+            triggerOn: notificationData.triggerOn ?? NotificationTriggerCondition.ALWAYS,
+            isEnabled: notificationData.isEnabled ?? true,
+            config: (notificationData.config ?? {}) as Prisma.InputJsonValue,
+          },
+        })
+      }
+    }
+
+    // Soft delete notifications that are no longer in the list
+    const toDelete = Array.from(existingIds).filter((id) => !updatedIds.has(id))
+    if (toDelete.length > 0) {
+      await tx.journeyStepNotification.updateMany({
+        where: { id: { in: toDelete } },
+        data: { deletedAt: new Date() },
+      })
+    }
+  }
+
+  /**
+   * Sync trigger notifications - handles create, update, and soft delete
+   */
+  async syncTriggerNotifications(
+    journeyId: string,
+    notifications: Array<{
+      id?: string
+      channel?: JourneyNotificationChannel
+      triggerOn?: NotificationTriggerCondition
+      isEnabled?: boolean
+      config?: Record<string, unknown>
+    }>
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      // Get existing notifications
+      const existingNotifications = await tx.journeyTriggerNotification.findMany({
+        where: { journeyId, deletedAt: null },
+        select: { id: true },
+      })
+      const existingIds = new Set<string>(existingNotifications.map((n) => n.id))
+
+      // Track which notifications are in the update
+      const updatedIds = new Set<string>()
+
+      for (const notificationData of notifications) {
+        if (notificationData.id && existingIds.has(notificationData.id)) {
+          // Update existing
+          updatedIds.add(notificationData.id)
+          await tx.journeyTriggerNotification.update({
+            where: { id: notificationData.id },
+            data: {
+              ...(notificationData.channel !== undefined && { channel: notificationData.channel }),
+              ...(notificationData.triggerOn !== undefined && {
+                triggerOn: notificationData.triggerOn,
+              }),
+              ...(notificationData.isEnabled !== undefined && {
+                isEnabled: notificationData.isEnabled,
+              }),
+              ...(notificationData.config !== undefined && {
+                config: notificationData.config as Prisma.InputJsonValue,
+              }),
+            },
+          })
+        } else {
+          // Create new (must have channel)
+          if (!notificationData.channel) {
+            throw new Error("New trigger notifications must have channel")
+          }
+          await tx.journeyTriggerNotification.create({
+            data: {
+              journeyId,
+              channel: notificationData.channel,
+              triggerOn: notificationData.triggerOn ?? NotificationTriggerCondition.ALWAYS,
+              isEnabled: notificationData.isEnabled ?? true,
+              config: (notificationData.config ?? {}) as Prisma.InputJsonValue,
+            },
+          })
+        }
+      }
+
+      // Soft delete notifications that are no longer in the list
+      const toDelete = Array.from(existingIds).filter((id) => !updatedIds.has(id))
+      if (toDelete.length > 0) {
+        await tx.journeyTriggerNotification.updateMany({
+          where: { id: { in: toDelete } },
+          data: { deletedAt: new Date() },
         })
       }
     })
@@ -531,31 +845,47 @@ export class JourneysRepository {
   async findTriggerableJourneys(
     organizationId: string,
     triggerType: JourneyTriggerType,
-    jobPostingId?: string
+    jobPostingId: string
   ): Promise<Array<{ id: string; name: string; triggerConfig: unknown }>> {
-    // Build query conditions
-    const whereConditions: Prisma.JourneyWhereInput = {
-      organizationId,
-      status: JourneyStatus.ACTIVE,
-      triggerType,
-      deletedAt: null,
-    }
-
-    // If job posting ID provided, filter by journeys linked to that posting
-    // or journeys with no job posting links (apply to all)
-    if (jobPostingId) {
-      whereConditions.OR = [
-        { jobPostings: { some: { jobPostingId } } },
-        { jobPostings: { none: {} } }, // No job posting links = applies to all
-      ]
-    }
-
     return this.prisma.journey.findMany({
-      where: whereConditions,
+      where: {
+        organizationId,
+        status: JourneyStatus.ACTIVE,
+        triggerType,
+        deletedAt: null,
+        OR: [{ jobPostings: { some: { jobPostingId } } }, { jobPostings: { none: {} } }],
+      },
       select: {
         id: true,
         name: true,
         triggerConfig: true,
+      },
+    })
+  }
+
+  /**
+   * Find enabled trigger notifications for a journey
+   * Used by notification dispatch listener when a journey execution starts
+   */
+  async findTriggerNotificationsForDispatch(journeyId: string): Promise<
+    Array<{
+      id: string
+      channel: JourneyNotificationChannel
+      triggerOn: NotificationTriggerCondition
+      config: unknown
+    }>
+  > {
+    return this.prisma.journeyTriggerNotification.findMany({
+      where: {
+        journeyId,
+        isEnabled: true,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        channel: true,
+        triggerOn: true,
+        config: true,
       },
     })
   }

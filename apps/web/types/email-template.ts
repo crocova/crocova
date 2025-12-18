@@ -23,7 +23,7 @@ export enum TemplateStatus {
 
 export enum VariableCategory {
   APPLICANT = "APPLICANT",
-  JOURNEY = "JOURNEY",
+  JOB = "JOB",
   ORGANIZATION = "ORGANIZATION",
   SYSTEM = "SYSTEM",
 }
@@ -96,28 +96,28 @@ export const EMAIL_VARIABLES: EmailVariable[] = [
     description: "The email address of the applicant",
     example: "john@example.com",
   },
-  // Journey variables
+  // Job variables
   {
-    key: "journeyTitle",
-    syntax: "{{journeyTitle}}",
-    label: "Journey Title",
-    category: VariableCategory.JOURNEY,
-    description: "The title/name of the job position",
+    key: "jobTitle",
+    syntax: "{{jobTitle}}",
+    label: "Job Title",
+    category: VariableCategory.JOB,
+    description: "The title of the job position",
     example: "Senior Software Engineer",
   },
   {
-    key: "journeyDepartment",
-    syntax: "{{journeyDepartment}}",
-    label: "Journey Department",
-    category: VariableCategory.JOURNEY,
+    key: "jobDepartment",
+    syntax: "{{jobDepartment}}",
+    label: "Job Department",
+    category: VariableCategory.JOB,
     description: "The department for this position",
     example: "Engineering",
   },
   {
-    key: "journeyLocation",
-    syntax: "{{journeyLocation}}",
-    label: "Journey Location",
-    category: VariableCategory.JOURNEY,
+    key: "jobLocation",
+    syntax: "{{jobLocation}}",
+    label: "Job Location",
+    category: VariableCategory.JOB,
     description: "The location for this position",
     example: "Remote (US)",
   },
@@ -170,9 +170,9 @@ export interface EmailTemplateFormErrors {
 export interface TemplatePreviewData {
   applicantName?: string
   applicantEmail?: string
-  journeyTitle?: string
-  journeyDepartment?: string
-  journeyLocation?: string
+  jobTitle?: string
+  jobDepartment?: string
+  jobLocation?: string
   organizationName?: string
   currentDate?: string
 }
@@ -193,9 +193,9 @@ export const initialEmailTemplateFormState: EmailTemplateFormState = {
 export const initialTemplatePreviewData: TemplatePreviewData = {
   applicantName: "John Doe",
   applicantEmail: "john@example.com",
-  journeyTitle: "Senior Software Engineer",
-  journeyDepartment: "Engineering",
-  journeyLocation: "Remote (US)",
+  jobTitle: "Senior Software Engineer",
+  jobDepartment: "Engineering",
+  jobLocation: "Remote (US)",
   organizationName: "Acme Corp",
   currentDate: new Date().toLocaleDateString("en-US", {
     month: "long",
