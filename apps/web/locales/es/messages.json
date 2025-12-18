@@ -45,7 +45,29 @@
     "incomplete": "Incompleto",
     "duplicate": "Duplicado",
     "help": "Ayuda",
-    "error": "Error"
+    "error": "Error",
+    "archive": "Archivar",
+    "archiving": "Archivando...",
+    "table": {
+      "showing": "Mostrando",
+      "of": "de",
+      "perPage": "por página",
+      "noData": "No hay datos para mostrar",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "columns": "Columnas",
+      "showAll": "Mostrar Todo",
+      "hideAll": "Ocultar Todo",
+      "export": "Exportar",
+      "exportCSV": "Exportar como CSV",
+      "exportExcel": "Exportar como Excel",
+      "density": "Densidad",
+      "densityCompact": "Compacta",
+      "densityComfortable": "Normal",
+      "densitySpacious": "Espaciada",
+      "settings": "Configuración",
+      "rowsPerPage": "Filas por página"
+    }
   },
   "combobox": {
     "clearSelection": "Borrar selección",
@@ -1096,14 +1118,18 @@
     "noJourneys": "Sin procesos aún",
     "noJourneysDescription": "Crea tu primer proceso para automatizar tu proceso de contratación con secuencias inteligentes",
     "noResults": "Ningún proceso coincide con tus filtros",
+    "clearFilters": "Limpiar filtros",
     "deleteTitle": "Eliminar Proceso",
     "deleteConfirm": "¿Estás seguro de que quieres eliminar",
     "deleteWarning": "Esta acción no se puede deshacer.",
+    "deleteConfirmMessage": "¿Qué te gustaría hacer con",
+    "archiveHint": "Archivar mantiene el proceso como referencia. Eliminar lo borra permanentemente.",
     "noOrgSelected": "Ninguna organización seleccionada",
     "selectOrCreateOrg": "Por favor selecciona o crea una organización primero",
     "actions": {
       "title": "Acciones",
       "add": "Agregar Acción",
+      "restore": "Restaurar",
       "empty": "No hay acciones configuradas",
       "emptyHint": "Agrega acciones para ejecutar al completar el paso",
       "triggerWhen": "Ejecutar cuando",
@@ -1321,7 +1347,11 @@
       "pauseFailed": "Error al pausar el proceso",
       "deleted": "Proceso eliminado",
       "deleteFailed": "Error al eliminar el proceso",
-      "loadFailed": "Error al cargar los procesos"
+      "loadFailed": "Error al cargar los procesos",
+      "archived": "Proceso archivado exitosamente",
+      "archiveFailed": "Error al archivar el proceso",
+      "restored": "Proceso restaurado a borrador",
+      "restoreFailed": "Error al restaurar el proceso"
     },
     "slack": {
       "workspace": "Espacio de Trabajo de Slack",

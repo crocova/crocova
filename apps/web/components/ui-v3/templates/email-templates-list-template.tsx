@@ -41,6 +41,13 @@ interface EmailTemplatesListTemplateProps {
   readonly sortDirection: SortDirection
   readonly onSort: (column: EmailTemplateSortColumn) => void
 
+  // Pagination
+  readonly totalItems: number
+  readonly currentPage: number
+  readonly itemsPerPage: number
+  readonly onPageChange: (page: number) => void
+  readonly onItemsPerPageChange: (itemsPerPage: number) => void
+
   // Delete modal state
   readonly templateToDelete: EmailTemplateWithDetailsDto | null
   readonly isDeleting: boolean
@@ -55,6 +62,7 @@ interface EmailTemplatesListTemplateProps {
   readonly onDeleteTemplate: (template: EmailTemplateWithDetailsDto) => void
   readonly onConfirmDelete: () => void
   readonly onCancelDelete: () => void
+  readonly onClearFilters?: () => void
 }
 
 export function EmailTemplatesListTemplate({
@@ -68,6 +76,11 @@ export function EmailTemplatesListTemplate({
   sortColumn,
   sortDirection,
   onSort,
+  totalItems,
+  currentPage,
+  itemsPerPage,
+  onPageChange,
+  onItemsPerPageChange,
   templateToDelete,
   isDeleting,
   onSearchChange,
@@ -79,6 +92,7 @@ export function EmailTemplatesListTemplate({
   onDeleteTemplate,
   onConfirmDelete,
   onCancelDelete,
+  onClearFilters,
 }: EmailTemplatesListTemplateProps) {
   const t = useTranslations()
 
@@ -119,7 +133,8 @@ export function EmailTemplatesListTemplate({
     )
   }
 
-  const hasTemplates = templates.length > 0
+  // Use totalItems for determining if we should show filters (data exists in DB)
+  const hasAnyTemplates = totalItems > 0 || templates.length > 0
   const hasActiveFilters = searchQuery !== "" || statusFilter !== "ALL" || categoryFilter !== "ALL"
 
   return (
@@ -138,8 +153,8 @@ export function EmailTemplatesListTemplate({
         }
       />
 
-      {/* Filters */}
-      {hasTemplates && (
+      {/* Filters - show when we have data or active filters */}
+      {(hasAnyTemplates || hasActiveFilters) && (
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row">
             <Input
@@ -167,7 +182,7 @@ export function EmailTemplatesListTemplate({
       )}
 
       {/* Content */}
-      {!hasTemplates ? (
+      {!hasAnyTemplates && !hasActiveFilters ? (
         <EmptyState
           icon={<MailIcon size="lg" />}
           title={t("emailTemplates.noTemplates")}
@@ -187,11 +202,36 @@ export function EmailTemplatesListTemplate({
           sortColumn={sortColumn}
           sortDirection={sortDirection}
           onSort={onSort}
+          totalItems={totalItems}
+          currentPage={currentPage}
+          itemsPerPage={itemsPerPage}
+          onPageChange={onPageChange}
+          onItemsPerPageChange={onItemsPerPageChange}
+          emptyState={
+            hasActiveFilters ? (
+              <div className="text-center">
+                <p className="text-gray-500">{t("emailTemplates.noResults")}</p>
+                <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
+                  {t("emailTemplates.clearFilters")}
+                </Button>
+              </div>
+            ) : undefined
+          }
         />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {/* Add Card */}
           {canManageEmailTemplates && <AddEmailTemplateCard onClick={onCreateTemplate} />}
+
+          {/* No results message for card view */}
+          {templates.length === 0 && hasActiveFilters && (
+            <div className="col-span-full py-12 text-center">
+              <p className="text-gray-500">{t("emailTemplates.noResults")}</p>
+              <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
+                {t("emailTemplates.clearFilters")}
+              </Button>
+            </div>
+          )}
 
           {/* Template Cards */}
           {templates.map((template) => (
@@ -203,24 +243,6 @@ export function EmailTemplatesListTemplate({
               canManage={canManageEmailTemplates}
             />
           ))}
-        </div>
-      )}
-
-      {/* No Results */}
-      {hasTemplates && templates.length === 0 && hasActiveFilters && (
-        <div className="py-12 text-center">
-          <p className="text-gray-500">{t("emailTemplates.noResults")}</p>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              onSearchChange("")
-              onStatusFilterChange("ALL")
-              onCategoryFilterChange("ALL")
-            }}
-            className="mt-2 text-purple-600"
-          >
-            {t("emailTemplates.clearFilters")}
-          </Button>
         </div>
       )}
 

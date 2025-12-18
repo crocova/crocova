@@ -10,21 +10,16 @@ import {
   Request,
   UseGuards,
 } from "@nestjs/common"
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiResponse,
-  ApiTags,
-} from "@nestjs/swagger"
-import { JobPostingStatus, OrganizationRole } from "@prisma/client"
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
+import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
+import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
 import { OrganizationsService } from "../../organizations/services/organizations.service"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateJobPostingDto } from "../dtos/create-job-posting.dto"
+import { JobPostingQueryDto } from "../dtos/job-posting-query.dto"
 import {
   JobPostingDto,
   JobPostingSummaryDto,
@@ -69,24 +64,16 @@ export class JobPostingsController {
   @Get()
   @ApiOperation({ summary: "List all job postings in an organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
-  @ApiQuery({ name: "status", enum: JobPostingStatus, required: false })
-  @ApiQuery({ name: "departmentId", required: false })
-  @ApiQuery({ name: "limit", required: false, type: Number })
-  @ApiQuery({ name: "offset", required: false, type: Number })
   @ApiResponse({
     status: 200,
-    description: "List of job postings",
-    type: [JobPostingSummaryDto],
+    description: "Paginated list of job postings",
   })
   @ApiResponse({ status: 403, description: "Not a member of this organization" })
   async findAll(
     @Param("organizationId") organizationId: string,
     @Request() req: { user: UserDto },
-    @Query("status") status?: JobPostingStatus,
-    @Query("departmentId") departmentId?: string,
-    @Query("limit") limit?: string,
-    @Query("offset") offset?: string
-  ): Promise<{ data: JobPostingSummaryDto[]; total: number }> {
+    @Query() query: JobPostingQueryDto
+  ): Promise<PaginatedResponseDto<JobPostingSummaryDto>> {
     await this.organizationsService.requireRole(organizationId, req.user.id, [
       OrganizationRole.OWNER,
       OrganizationRole.ADMIN,
@@ -94,12 +81,7 @@ export class JobPostingsController {
       OrganizationRole.VIEWER,
     ])
 
-    return this.jobPostingsService.findAll(organizationId, {
-      status,
-      departmentId,
-      limit: limit ? parseInt(limit, 10) : undefined,
-      offset: offset ? parseInt(offset, 10) : undefined,
-    })
+    return this.jobPostingsService.findAll(organizationId, query)
   }
 
   @Get(":jobPostingId")

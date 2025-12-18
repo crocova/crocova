@@ -240,4 +240,56 @@ export class JourneysController {
 
     return this.journeysService.pause(journeyId, organizationId, req.user.id)
   }
+
+  @Post(":journeyId/archive")
+  @ApiOperation({ summary: "Archive journey" })
+  @ApiParam({ name: "organizationId", description: "Organization ID" })
+  @ApiParam({ name: "journeyId", description: "Journey ID" })
+  @ApiResponse({
+    status: 200,
+    description: "Journey archived successfully",
+    type: JourneyDto,
+  })
+  @ApiResponse({ status: 400, description: "Journey is active or already archived" })
+  @ApiResponse({ status: 403, description: "Insufficient permissions" })
+  @ApiResponse({ status: 404, description: "Journey not found" })
+  async archive(
+    @Param("organizationId") organizationId: string,
+    @Param("journeyId") journeyId: string,
+    @Request() req: { user: UserDto }
+  ): Promise<JourneyDto> {
+    await this.organizationsService.requireRole(organizationId, req.user.id, [
+      OrganizationRole.OWNER,
+      OrganizationRole.ADMIN,
+      OrganizationRole.MEMBER,
+    ])
+
+    return this.journeysService.archive(journeyId, organizationId, req.user.id)
+  }
+
+  @Post(":journeyId/restore")
+  @ApiOperation({ summary: "Restore archived journey" })
+  @ApiParam({ name: "organizationId", description: "Organization ID" })
+  @ApiParam({ name: "journeyId", description: "Journey ID" })
+  @ApiResponse({
+    status: 200,
+    description: "Journey restored successfully",
+    type: JourneyDto,
+  })
+  @ApiResponse({ status: 400, description: "Journey is not archived" })
+  @ApiResponse({ status: 403, description: "Insufficient permissions" })
+  @ApiResponse({ status: 404, description: "Journey not found" })
+  async restore(
+    @Param("organizationId") organizationId: string,
+    @Param("journeyId") journeyId: string,
+    @Request() req: { user: UserDto }
+  ): Promise<JourneyDto> {
+    await this.organizationsService.requireRole(organizationId, req.user.id, [
+      OrganizationRole.OWNER,
+      OrganizationRole.ADMIN,
+      OrganizationRole.MEMBER,
+    ])
+
+    return this.journeysService.restore(journeyId, organizationId, req.user.id)
+  }
 }

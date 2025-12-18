@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 export interface CheckboxProps {
   readonly checked: boolean
-  readonly onCheckedChange: (checked: boolean) => void
+  readonly onCheckedChange?: (checked: boolean) => void
   readonly disabled?: boolean
   readonly className?: string
   readonly id?: string
@@ -22,7 +22,7 @@ const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
         aria-checked={checked}
         aria-label={ariaLabel}
         disabled={disabled}
-        onClick={() => onCheckedChange(!checked)}
+        onClick={() => onCheckedChange?.(!checked)}
         className={cn(
           "h-5 w-5 shrink-0 rounded border-2 transition-colors duration-150",
           "focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 focus-visible:outline-none",

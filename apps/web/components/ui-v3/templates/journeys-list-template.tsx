@@ -8,18 +8,16 @@ import { Button } from "../atoms/button"
 import { Dropdown } from "../atoms/dropdown"
 import { BuildingIcon, JourneyIcon, PlusIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
-import { Table, TableBody, TableHead, TableHeader, TableRow } from "../atoms/table"
 import { EmptyState } from "../molecules/empty-state"
-import {
-  AddJourneyCard,
-  JourneyCard,
-  JourneyListRow,
-  type JourneySummary,
-} from "../molecules/journey-card"
+import { AddJourneyCard, JourneyCard, type JourneySummary } from "../molecules/journey-card"
+import { JourneyTable } from "../molecules/journey-table"
 import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
 import { ViewToggle, type ViewMode } from "../molecules/view-toggle"
+
+export type SortColumn = "name" | "status" | "triggerType" | "stepsCount" | "createdAt"
+export type SortDirection = "asc" | "desc"
 
 export type { ViewMode, JourneySummary }
 
@@ -38,9 +36,22 @@ interface JourneysListTemplateProps {
   readonly statusFilter: JourneyStatus | "ALL"
   readonly viewMode: ViewMode
 
+  // Sort
+  readonly sortColumn: SortColumn | null
+  readonly sortDirection: SortDirection
+  readonly onSort: (column: SortColumn) => void
+
+  // Pagination
+  readonly totalItems: number
+  readonly currentPage: number
+  readonly itemsPerPage: number
+  readonly onPageChange: (page: number) => void
+  readonly onItemsPerPageChange: (itemsPerPage: number) => void
+
   // Delete modal state
   readonly journeyToDelete: JourneySummary | null
   readonly isDeleting: boolean
+  readonly isArchiving: boolean
 
   // Handlers
   readonly onSearchChange: (query: string) => void
@@ -51,6 +62,9 @@ interface JourneysListTemplateProps {
   readonly onDeleteJourney: (journey: JourneySummary) => void
   readonly onConfirmDelete: () => void
   readonly onCancelDelete: () => void
+  readonly onArchiveJourney: () => void
+  readonly onRestoreJourney?: (journey: JourneySummary) => void
+  readonly onClearFilters?: () => void
 }
 
 export function JourneysListTemplate({
@@ -62,8 +76,17 @@ export function JourneysListTemplate({
   searchQuery,
   statusFilter,
   viewMode,
+  sortColumn,
+  sortDirection,
+  onSort,
+  totalItems,
+  currentPage,
+  itemsPerPage,
+  onPageChange,
+  onItemsPerPageChange,
   journeyToDelete,
   isDeleting,
+  isArchiving,
   onSearchChange,
   onStatusFilterChange,
   onViewModeChange,
@@ -72,6 +95,9 @@ export function JourneysListTemplate({
   onDeleteJourney,
   onConfirmDelete,
   onCancelDelete,
+  onArchiveJourney,
+  onRestoreJourney,
+  onClearFilters,
 }: JourneysListTemplateProps) {
   const t = useTranslations()
 
@@ -106,7 +132,9 @@ export function JourneysListTemplate({
     )
   }
 
-  const hasAnyJourneys = (totalJourneysCount ?? journeys.length) > 0
+  // Use totalItems for determining if we should show filters (data exists in DB)
+  const hasAnyJourneys = totalItems > 0 || (totalJourneysCount ?? journeys.length) > 0
+  const hasActiveFilters = searchQuery !== "" || statusFilter !== "ALL"
 
   return (
     <div className="p-8">
@@ -124,8 +152,8 @@ export function JourneysListTemplate({
         }
       />
 
-      {/* Filters */}
-      {hasAnyJourneys && (
+      {/* Filters - show when we have data or active filters */}
+      {(hasAnyJourneys || hasActiveFilters) && (
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row">
             <Input
@@ -149,7 +177,7 @@ export function JourneysListTemplate({
       )}
 
       {/* Content */}
-      {!hasAnyJourneys ? (
+      {!hasAnyJourneys && !hasActiveFilters ? (
         <EmptyState
           icon={<JourneyIcon size="lg" />}
           title={t("journeys.noJourneys")}
@@ -165,6 +193,20 @@ export function JourneysListTemplate({
           {/* Add Card */}
           {canManageJourneys && <AddJourneyCard onClick={onCreateJourney} />}
 
+          {/* No results message for card view */}
+          {journeys.length === 0 && hasActiveFilters && (
+            <div className="col-span-full py-12 text-center">
+              <p className="text-gray-500">{t("journeys.noResults")}</p>
+              <Button
+                variant="ghost"
+                onClick={() => onClearFilters?.()}
+                className="mt-2 text-purple-600"
+              >
+                {t("journeys.clearFilters")}
+              </Button>
+            </div>
+          )}
+
           {/* Journey Cards */}
           {journeys.map((journey) => (
             <JourneyCard
@@ -178,93 +220,61 @@ export function JourneysListTemplate({
         </div>
       ) : (
         /* List View */
-        <div className="rounded-lg border border-gray-200 bg-white">
-          <Table className="min-w-[900px]">
-            <TableHeader className="bg-gray-50">
-              <TableRow hoverable={false} className="border-b border-gray-200">
-                <TableHead className="font-medium text-gray-600">
-                  {t("journeys.columns.name")}
-                </TableHead>
-                <TableHead className="font-medium text-gray-600">
-                  {t("journeys.columns.status")}
-                </TableHead>
-                <TableHead className="font-medium text-gray-600">
-                  {t("journeys.columns.trigger")}
-                </TableHead>
-                <TableHead align="center" className="font-medium text-gray-600">
-                  {t("journeys.columns.steps")}
-                </TableHead>
-                <TableHead align="center" className="font-medium text-gray-600">
-                  {t("journeys.columns.notifications")}
-                </TableHead>
-                <TableHead align="center" className="font-medium text-gray-600">
-                  {t("journeys.columns.executions")}
-                </TableHead>
-                <TableHead className="font-medium text-gray-600">
-                  {t("journeys.columns.jobPostings")}
-                </TableHead>
-                <TableHead className="font-medium text-gray-600">
-                  {t("journeys.columns.created")}
-                </TableHead>
-                {canManageJourneys && (
-                  <TableHead align="right" className="font-medium text-gray-600">
-                    {t("common.actions")}
-                  </TableHead>
-                )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {journeys.map((journey) => (
-                <JourneyListRow
-                  key={journey.id}
-                  journey={journey}
-                  onEdit={() => onEditJourney(journey.id)}
-                  onDelete={() => onDeleteJourney(journey)}
-                  canManage={canManageJourneys}
-                />
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <JourneyTable
+          journeys={journeys}
+          onEdit={onEditJourney}
+          onDelete={onDeleteJourney}
+          onRestore={onRestoreJourney}
+          canManage={canManageJourneys}
+          sortColumn={sortColumn}
+          sortDirection={sortDirection}
+          onSort={onSort}
+          totalItems={totalItems}
+          currentPage={currentPage}
+          itemsPerPage={itemsPerPage}
+          onPageChange={onPageChange}
+          onItemsPerPageChange={onItemsPerPageChange}
+          emptyState={
+            hasActiveFilters ? (
+              <div className="text-center">
+                <p className="text-gray-500">{t("journeys.noResults")}</p>
+                <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
+                  {t("jobPostings.clearFilters")}
+                </Button>
+              </div>
+            ) : undefined
+          }
+        />
       )}
 
-      {/* No Results */}
-      {hasAnyJourneys && journeys.length === 0 && (searchQuery || statusFilter !== "ALL") && (
-        <div className="py-12 text-center">
-          <p className="text-gray-500">{t("journeys.noResults")}</p>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              onSearchChange("")
-              onStatusFilterChange("ALL")
-            }}
-            className="mt-2 text-purple-600"
-          >
-            {t("jobPostings.clearFilters")}
-          </Button>
-        </div>
-      )}
-
-      {/* Delete Confirmation Modal */}
+      {/* Delete/Archive Confirmation Modal */}
       <Modal
         isOpen={!!journeyToDelete}
         onClose={onCancelDelete}
         title={t("journeys.deleteTitle")}
         size="sm"
       >
-        <p className="mb-4 text-gray-600">
-          {t("journeys.deleteConfirm")}{" "}
-          <span className="font-semibold">{journeyToDelete?.name}</span>?{" "}
-          {t("journeys.deleteWarning")}
+        <p className="mb-2 text-gray-600">
+          {t("journeys.deleteConfirmMessage")}{" "}
+          <span className="font-semibold">{journeyToDelete?.name}</span>?
         </p>
+        <p className="mb-4 text-sm text-gray-500">{t("journeys.archiveHint")}</p>
         <ModalFooter>
-          <Button variant="outline" onClick={onCancelDelete} disabled={isDeleting}>
+          <Button variant="outline" onClick={onCancelDelete} disabled={isDeleting || isArchiving}>
             {t("common.cancel")}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={onArchiveJourney}
+            disabled={isDeleting || isArchiving || journeyToDelete?.status === "ACTIVE"}
+            className="border-amber-300 text-amber-700 hover:bg-amber-50"
+          >
+            {isArchiving ? t("common.archiving") : t("common.archive")}
           </Button>
           <Button
             variant="default"
             onClick={onConfirmDelete}
-            disabled={isDeleting}
+            disabled={isDeleting || isArchiving}
             className="bg-red-600 hover:bg-red-700"
           >
             {isDeleting ? t("common.deleting") : t("common.delete")}

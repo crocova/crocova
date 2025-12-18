@@ -1,52 +1,69 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { Suspense, useCallback, useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
+
+import type { PaginationMeta } from "@crocova/types"
 
 import type { ViewMode } from "@/components/ui-v3/templates"
 import { EmailTemplatesListTemplate } from "@/components/ui-v3/templates/email-templates-list-template"
-import type {
-  EmailTemplateSortColumn,
-  SortDirection,
-} from "@/components/ui-v3/templates/email-templates-list-template"
+import type { EmailTemplateSortColumn } from "@/components/ui-v3/templates/email-templates-list-template"
 import { useOrganization } from "@/contexts/organization"
 import { useNotification } from "@/hooks/use-notification"
+import { useTableParams } from "@/hooks/use-table-params"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import type { EmailTemplateWithDetailsDto } from "@/types/email-template"
 import { TemplateCategory, TemplateStatus } from "@/types/email-template"
 
-export default function EmailTemplatesPage() {
+function EmailTemplatesPageContent() {
   const router = useRouter()
-  const params = useParams()
-  const locale = params.locale as string
+  const routeParams = useParams()
+  const locale = routeParams.locale as string
   const { currentOrganization, isAdmin: canManageEmailTemplates } = useOrganization()
   const t = useTranslations()
   const notify = useNotification()
 
+  // URL-synced table params
+  const { params, setParam, setParams, toggleSort, resetParams } = useTableParams({
+    defaultLimit: 20,
+    defaultSortBy: "createdAt",
+    defaultSortOrder: "desc",
+    defaults: { status: undefined, category: undefined },
+  })
+
   // State
   const [templates, setTemplates] = useState<EmailTemplateWithDetailsDto[]>([])
+  const [meta, setMeta] = useState<PaginationMeta>({
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  })
   const [isLoading, setIsLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [statusFilter, setStatusFilter] = useState<TemplateStatus | "ALL">("ALL")
-  const [categoryFilter, setCategoryFilter] = useState<TemplateCategory | "ALL">("ALL")
   const [viewMode, setViewMode] = useState<ViewMode>("list")
-  const [sortColumn, setSortColumn] = useState<EmailTemplateSortColumn | null>("createdAt")
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
   const [templateToDelete, setTemplateToDelete] = useState<EmailTemplateWithDetailsDto | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  // Fetch templates from API
+  // Fetch templates from API with server-side pagination
   const fetchTemplates = useCallback(async () => {
     if (!currentOrganization) return
 
     try {
       setIsLoading(true)
       const response = await apiClient.getEmailTemplates(currentOrganization.id, {
-        status: statusFilter !== "ALL" ? statusFilter : undefined,
-        category: categoryFilter !== "ALL" ? categoryFilter : undefined,
+        page: params.page,
+        limit: params.limit,
+        search: params.search,
+        status: params.status as string | undefined,
+        category: params.category as string | undefined,
+        sortBy: params.sortBy,
+        sortOrder: params.sortOrder,
       })
       setTemplates(response.data)
+      setMeta(response.meta)
     } catch (error) {
       console.error("Failed to fetch email templates:", error)
       notify.error(t("emailTemplates.notifications.fetchFailed"))
@@ -54,79 +71,51 @@ export default function EmailTemplatesPage() {
       setIsLoading(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
-  }, [currentOrganization, statusFilter, categoryFilter])
+  }, [
+    currentOrganization,
+    params.page,
+    params.limit,
+    params.search,
+    params.status,
+    params.category,
+    params.sortBy,
+    params.sortOrder,
+  ])
 
-  // Fetch on mount and when filters change
+  // Fetch on mount and when params change
   useEffect(() => {
     fetchTemplates()
   }, [fetchTemplates])
 
-  // Filter templates locally by search query
-  const filteredTemplates = useMemo(() => {
-    if (!searchQuery) return templates
-
-    const query = searchQuery.toLowerCase()
-    return templates.filter(
-      (template) =>
-        template.name.toLowerCase().includes(query) ||
-        template.subject.toLowerCase().includes(query)
-    )
-  }, [templates, searchQuery])
-
-  // Sort filtered templates
-  const sortedTemplates = useMemo(() => {
-    if (!sortColumn) return filteredTemplates
-
-    return [...filteredTemplates].sort((a, b) => {
-      const aRaw = a[sortColumn]
-      const bRaw = b[sortColumn]
-
-      // Handle null/undefined (for lastSentAt)
-      if (aRaw == null && bRaw == null) return 0
-      if (aRaw == null) return 1
-      if (bRaw == null) return -1
-
-      // Convert dates/date strings to timestamps for comparison
-      let aVal: string | number
-      let bVal: string | number
-      if (aRaw instanceof Date) {
-        aVal = aRaw.getTime()
-      } else if (typeof aRaw === "string" && !isNaN(Date.parse(aRaw))) {
-        aVal = new Date(aRaw).getTime()
-      } else {
-        aVal = aRaw as string | number
-      }
-      if (bRaw instanceof Date) {
-        bVal = bRaw.getTime()
-      } else if (typeof bRaw === "string" && !isNaN(Date.parse(bRaw))) {
-        bVal = new Date(bRaw).getTime()
-      } else {
-        bVal = bRaw as string | number
-      }
-
-      // String comparison (case-insensitive)
-      if (typeof aVal === "string" && typeof bVal === "string") {
-        aVal = aVal.toLowerCase()
-        bVal = bVal.toLowerCase()
-      }
-
-      if (aVal < bVal) return sortDirection === "asc" ? -1 : 1
-      if (aVal > bVal) return sortDirection === "asc" ? 1 : -1
-      return 0
-    })
-  }, [filteredTemplates, sortColumn, sortDirection])
-
-  // Sort handler
+  // Handler functions
   const handleSort = (column: EmailTemplateSortColumn) => {
-    if (sortColumn === column) {
-      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
-    } else {
-      setSortColumn(column)
-      setSortDirection("asc")
-    }
+    toggleSort(column)
   }
 
-  // Handlers
+  const handleSearchChange = (query: string) => {
+    setParams({ search: query || undefined, page: 1 })
+  }
+
+  const handleStatusFilterChange = (status: TemplateStatus | "ALL") => {
+    setParams({ status: status === "ALL" ? undefined : status, page: 1 })
+  }
+
+  const handleCategoryFilterChange = (category: TemplateCategory | "ALL") => {
+    setParams({ category: category === "ALL" ? undefined : category, page: 1 })
+  }
+
+  const handlePageChange = (page: number) => {
+    setParam("page", page)
+  }
+
+  const handleItemsPerPageChange = (limit: number) => {
+    setParams({ limit, page: 1 })
+  }
+
+  const handleClearFilters = () => {
+    resetParams()
+  }
+
   const handleCreateTemplate = () => {
     router.push(`/${locale}/dashboard/email-templates/new`)
   }
@@ -177,27 +166,42 @@ export default function EmailTemplatesPage() {
 
   return (
     <EmailTemplatesListTemplate
-      templates={sortedTemplates}
+      templates={templates}
       isLoading={isLoading}
       canManageEmailTemplates={canManageEmailTemplates}
-      searchQuery={searchQuery}
-      statusFilter={statusFilter}
-      categoryFilter={categoryFilter}
+      searchQuery={params.search ?? ""}
+      statusFilter={(params.status as TemplateStatus) ?? "ALL"}
+      categoryFilter={(params.category as TemplateCategory) ?? "ALL"}
       viewMode={viewMode}
-      sortColumn={sortColumn}
-      sortDirection={sortDirection}
+      sortColumn={(params.sortBy as EmailTemplateSortColumn) ?? "createdAt"}
+      sortDirection={params.sortOrder ?? "desc"}
       onSort={handleSort}
       templateToDelete={templateToDelete}
       isDeleting={isDeleting}
-      onSearchChange={setSearchQuery}
-      onStatusFilterChange={setStatusFilter}
-      onCategoryFilterChange={setCategoryFilter}
+      onSearchChange={handleSearchChange}
+      onStatusFilterChange={handleStatusFilterChange}
+      onCategoryFilterChange={handleCategoryFilterChange}
       onViewModeChange={setViewMode}
       onCreateTemplate={handleCreateTemplate}
       onEditTemplate={handleEditTemplate}
       onDeleteTemplate={handleDeleteTemplate}
       onConfirmDelete={handleConfirmDelete}
       onCancelDelete={handleCancelDelete}
+      onClearFilters={handleClearFilters}
+      // Pagination props
+      totalItems={meta.total}
+      currentPage={meta.page}
+      itemsPerPage={meta.limit}
+      onPageChange={handlePageChange}
+      onItemsPerPageChange={handleItemsPerPageChange}
     />
+  )
+}
+
+export default function EmailTemplatesPage() {
+  return (
+    <Suspense fallback={null}>
+      <EmailTemplatesPageContent />
+    </Suspense>
   )
 }

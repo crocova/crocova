@@ -161,7 +161,7 @@ export class JourneysRepository {
 
   private toWithDetailsDto(journey: JourneyWithRelations): JourneyWithDetailsDto {
     const steps = (journey.steps ?? [])
-      .sort((a, b) => a.orderIndex.localeCompare(b.orderIndex))
+      .sort((a, b) => a.orderIndex.localeCompare(b.orderIndex, undefined, { numeric: true }))
       .map((step) => this.toStepWithNotificationsDto(step))
 
     const triggerNotifications = (journey.triggerNotifications ?? []).map((n) =>
@@ -490,16 +490,22 @@ export class JourneysRepository {
       },
     })
 
-    const action =
-      status === JourneyStatus.ACTIVE
-        ? JourneyEventAction.JOURNEY_ACTIVATED
-        : JourneyEventAction.JOURNEY_PAUSED
-    await this.eventsRepository.create({
-      action,
-      journeyId: journey.id,
-      organizationId: journey.organizationId,
-      userId: updatedById,
-    })
+    const actionMap: Record<JourneyStatus, JourneyEventAction | null> = {
+      [JourneyStatus.ACTIVE]: JourneyEventAction.JOURNEY_ACTIVATED,
+      [JourneyStatus.PAUSED]: JourneyEventAction.JOURNEY_PAUSED,
+      [JourneyStatus.ARCHIVED]: JourneyEventAction.JOURNEY_ARCHIVED,
+      [JourneyStatus.DRAFT]: null,
+    }
+
+    const action = actionMap[status]
+    if (action) {
+      await this.eventsRepository.create({
+        action,
+        journeyId: journey.id,
+        organizationId: journey.organizationId,
+        userId: updatedById,
+      })
+    }
 
     return this.toDto(journey)
   }

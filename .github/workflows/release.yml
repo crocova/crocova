@@ -84,6 +84,7 @@ jobs:
       - name: Run E2E Tests
         run: pnpm test:e2e
         env:
+          NODE_OPTIONS: --max-old-space-size=4096
           DATABASE_URL: postgresql://crocova_test:test_password@localhost:5433/crocova_test
           JWT_SECRET: test-jwt-secret-key-for-e2e-testing
           JWT_REFRESH_SECRET: test-jwt-refresh-secret-key-for-e2e-testing

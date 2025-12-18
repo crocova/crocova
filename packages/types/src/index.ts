@@ -287,44 +287,43 @@ export {
 // Frontend-specific types
 // ==============================================
 
+/** Pagination metadata for list responses */
+export interface PaginationMeta {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  hasNextPage: boolean
+  hasPreviousPage: boolean
+}
+
 /** Query parameters for listing job postings */
 export interface GetJobPostingsQueryDto {
+  page?: number
+  limit?: number
+  search?: string
   status?: JobPostingStatus
   departmentId?: string
-  limit?: number
-  offset?: number
+  sortBy?: "title" | "status" | "createdAt" | "updatedAt"
+  sortOrder?: "asc" | "desc"
 }
 
 /** Response DTO for paginated job postings list */
 export interface JobPostingsListResponseDto {
   data: JobPostingSummaryDto[]
-  total: number
+  meta: PaginationMeta
 }
 
 /** Response DTO for paginated email templates list */
 export interface EmailTemplatesListResponseDto {
   data: import("@crocova/api/types").EmailTemplateWithDetailsDto[]
-  meta: {
-    page: number
-    limit: number
-    total: number
-    totalPages: number
-    hasNextPage: boolean
-    hasPreviousPage: boolean
-  }
+  meta: PaginationMeta
 }
 
 /** Response DTO for paginated journeys list */
 export interface JourneysListResponseDto {
   data: import("@crocova/api/types").JourneySummaryDto[]
-  meta: {
-    page: number
-    limit: number
-    total: number
-    totalPages: number
-    hasNextPage: boolean
-    hasPreviousPage: boolean
-  }
+  meta: PaginationMeta
 }
 
 export interface ApiError {

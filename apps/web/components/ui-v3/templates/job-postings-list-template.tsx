@@ -40,6 +40,13 @@ interface JobPostingsListTemplateProps {
   readonly sortDirection: SortDirection
   readonly onSort: (column: SortColumn) => void
 
+  // Pagination
+  readonly totalItems: number
+  readonly currentPage: number
+  readonly itemsPerPage: number
+  readonly onPageChange: (page: number) => void
+  readonly onItemsPerPageChange: (itemsPerPage: number) => void
+
   // Delete modal state
   readonly jobPostingToDelete: JobPostingSummaryDto | null
   readonly isDeleting: boolean
@@ -53,6 +60,7 @@ interface JobPostingsListTemplateProps {
   readonly onDeleteJobPosting: (jobPosting: JobPostingSummaryDto) => void
   readonly onConfirmDelete: () => void
   readonly onCancelDelete: () => void
+  readonly onClearFilters?: () => void
 }
 
 export function JobPostingsListTemplate({
@@ -65,6 +73,11 @@ export function JobPostingsListTemplate({
   sortColumn,
   sortDirection,
   onSort,
+  totalItems,
+  currentPage,
+  itemsPerPage,
+  onPageChange,
+  onItemsPerPageChange,
   jobPostingToDelete,
   isDeleting,
   onSearchChange,
@@ -75,6 +88,7 @@ export function JobPostingsListTemplate({
   onDeleteJobPosting,
   onConfirmDelete,
   onCancelDelete,
+  onClearFilters,
 }: JobPostingsListTemplateProps) {
   const t = useTranslations()
 
@@ -98,7 +112,10 @@ export function JobPostingsListTemplate({
     )
   }
 
-  const hasJobPostings = jobPostings.length > 0
+  // Use totalItems for determining if we should show filters (data exists in DB)
+  // Use jobPostings.length for current page results
+  const hasAnyJobPostings = totalItems > 0 || jobPostings.length > 0
+  const hasActiveFilters = searchQuery || statusFilter !== "ALL"
 
   return (
     <div className="p-8">
@@ -116,8 +133,8 @@ export function JobPostingsListTemplate({
         }
       />
 
-      {/* Filters */}
-      {hasJobPostings && (
+      {/* Filters - show when we have data or active filters */}
+      {(hasAnyJobPostings || hasActiveFilters) && (
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row">
             <Input
@@ -141,7 +158,7 @@ export function JobPostingsListTemplate({
       )}
 
       {/* Content */}
-      {!hasJobPostings ? (
+      {!hasAnyJobPostings && !hasActiveFilters ? (
         <EmptyState
           icon={<BriefcaseIcon size="lg" />}
           title={t("jobPostings.noJobPostings")}
@@ -161,11 +178,44 @@ export function JobPostingsListTemplate({
           sortColumn={sortColumn}
           sortDirection={sortDirection}
           onSort={onSort}
+          totalItems={totalItems}
+          currentPage={currentPage}
+          itemsPerPage={itemsPerPage}
+          onPageChange={onPageChange}
+          onItemsPerPageChange={onItemsPerPageChange}
+          emptyState={
+            hasActiveFilters ? (
+              <div className="text-center">
+                <p className="text-gray-500">{t("jobPostings.noResults")}</p>
+                <Button
+                  variant="ghost"
+                  onClick={() => onClearFilters?.()}
+                  className="mt-2 text-purple-600"
+                >
+                  {t("jobPostings.clearFilters")}
+                </Button>
+              </div>
+            ) : undefined
+          }
         />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {/* Add Card */}
           {canManageJobPostings && <AddJobPostingCard onClick={onCreateJobPosting} />}
+
+          {/* No results message for card view */}
+          {jobPostings.length === 0 && hasActiveFilters && (
+            <div className="col-span-full py-12 text-center">
+              <p className="text-gray-500">{t("jobPostings.noResults")}</p>
+              <Button
+                variant="ghost"
+                onClick={() => onClearFilters?.()}
+                className="mt-2 text-purple-600"
+              >
+                {t("jobPostings.clearFilters")}
+              </Button>
+            </div>
+          )}
 
           {/* Job Posting Cards */}
           {jobPostings.map((jobPosting) => (
@@ -177,23 +227,6 @@ export function JobPostingsListTemplate({
               canManage={canManageJobPostings}
             />
           ))}
-        </div>
-      )}
-
-      {/* No Results */}
-      {hasJobPostings && jobPostings.length === 0 && (searchQuery || statusFilter !== "ALL") && (
-        <div className="py-12 text-center">
-          <p className="text-gray-500">{t("jobPostings.noResults")}</p>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              onSearchChange("")
-              onStatusFilterChange("ALL")
-            }}
-            className="mt-2 text-purple-600"
-          >
-            {t("jobPostings.clearFilters")}
-          </Button>
         </div>
       )}
 

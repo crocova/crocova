@@ -20,6 +20,13 @@ export class AdminService {
     private readonly organizationEventsService: OrganizationEventsService
   ) {}
 
+  // Helper to redact email for logging
+  private redactEmail(email: string): string {
+    const [local, domain] = email.split("@")
+    if (!domain) return "***"
+    return `${local[0] || ""}***@${domain}`
+  }
+
   async getStats(): Promise<AdminStatsDto> {
     const [totalOrganizations, totalUsers, totalActiveUsers] = await Promise.all([
       this.adminRepository.countOrganizations(),
@@ -109,7 +116,7 @@ export class AdminService {
     this.logger.log("Organization created by superadmin", {
       organizationId: organization.id,
       organizationName: organization.name,
-      ownerEmail: data.ownerEmail,
+      ownerEmail: this.redactEmail(data.ownerEmail),
     })
     return {
       organization: {

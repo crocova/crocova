@@ -32,6 +32,13 @@ export class OrganizationInvitationsService {
     private readonly emailService: EmailService
   ) {}
 
+  // Helper to redact email for logging - show first char + domain
+  private redactEmail(email: string): string {
+    const [local, domain] = email.split("@")
+    if (!domain) return "***"
+    return `${local[0] || ""}***@${domain}`
+  }
+
   async create(
     organizationId: string,
     invitedByUserId: string,
@@ -65,11 +72,6 @@ export class OrganizationInvitationsService {
     const token = randomBytes(32).toString("hex")
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
 
-    this.logger.log("Organization invitation created", {
-      organizationId,
-      email: data.email,
-      role: data.role || OrganizationRole.MEMBER,
-    })
     const invitation = await this.organizationInvitationsRepository.create({
       organizationId,
       email: data.email,
@@ -78,6 +80,11 @@ export class OrganizationInvitationsService {
       invitedBy: invitedByUserId,
       expiresAt,
       message: data.message,
+    })
+    this.logger.log("Organization invitation created", {
+      organizationId,
+      email: this.redactEmail(data.email),
+      role: data.role || OrganizationRole.MEMBER,
     })
 
     await this.organizationEventsService.logInvitationSent(
@@ -217,8 +224,7 @@ export class OrganizationInvitationsService {
 
     this.logger.log("Organization invitation accepted", {
       organizationId: invitation.organizationId,
-      userId,
-      email: invitation.email,
+      email: this.redactEmail(invitation.email),
     })
     return { success: true, organizationId: invitation.organizationId }
   }
@@ -287,7 +293,10 @@ export class OrganizationInvitationsService {
       role: invitation.role,
     })
 
-    this.logger.log("Organization invitation resent", { invitationId, email: invitation.email })
+    this.logger.log("Organization invitation resent", {
+      invitationId,
+      email: this.redactEmail(invitation.email),
+    })
     return updated
   }
 }

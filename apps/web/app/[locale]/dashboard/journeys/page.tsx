@@ -1,17 +1,23 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
-import type { JourneyStatus as ApiJourneyStatus, JourneySummaryDto } from "@crocova/types"
+import type {
+  JourneyStatus as ApiJourneyStatus,
+  JourneySummaryDto,
+  PaginationMeta,
+} from "@crocova/types"
 
 import {
   JourneysListTemplate,
   type JourneySummary,
+  type SortColumn,
   type ViewMode,
 } from "@/components/ui-v3/templates/journeys-list-template"
 import { useOrganization } from "@/contexts/organization"
 import { useNotification } from "@/hooks/use-notification"
+import { useTableParams } from "@/hooks/use-table-params"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import type { JourneyStatus } from "@/types/journey"
@@ -33,11 +39,11 @@ function transformToSummary(dto: JourneySummaryDto): JourneySummary {
   }
 }
 
-export default function JourneysPage() {
+function JourneysPageContent() {
   const t = useTranslations()
   const router = useRouter()
-  const params = useParams()
-  const locale = params.locale as string
+  const routeParams = useParams()
+  const locale = routeParams.locale as string
   const { currentOrganization, canManageTeams: canManageJourneys } = useOrganization()
   const notify = useNotification()
 
@@ -45,17 +51,31 @@ export default function JourneysPage() {
   const notifyRef = useRef(notify)
   notifyRef.current = notify
 
+  // URL-synced table params
+  const { params, setParam, setParams, toggleSort, resetParams } = useTableParams({
+    defaultLimit: 20,
+    defaultSortBy: "createdAt",
+    defaultSortOrder: "desc",
+    defaults: { status: undefined },
+  })
+
   // State
   const [journeys, setJourneys] = useState<JourneySummary[]>([])
-  const [totalCount, setTotalCount] = useState(0)
+  const [meta, setMeta] = useState<PaginationMeta>({
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  })
   const [isLoading, setIsLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [statusFilter, setStatusFilter] = useState<JourneyStatus | "ALL">("ALL")
   const [viewMode, setViewMode] = useState<ViewMode>("list")
   const [journeyToDelete, setJourneyToDelete] = useState<JourneySummary | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isArchiving, setIsArchiving] = useState(false)
 
-  // Fetch journeys from API - uses refs for stable effect
+  // Fetch journeys from API with server-side pagination
   useEffect(() => {
     if (!currentOrganization) {
       setIsLoading(false)
@@ -65,21 +85,58 @@ export default function JourneysPage() {
     setIsLoading(true)
     apiClient
       .getJourneys(currentOrganization.id, {
-        search: searchQuery || undefined,
-        status: statusFilter !== "ALL" ? (statusFilter as ApiJourneyStatus) : undefined,
+        page: params.page,
+        limit: params.limit,
+        search: params.search,
+        status: params.status !== undefined ? (params.status as ApiJourneyStatus) : undefined,
+        sortBy: params.sortBy,
+        sortOrder: params.sortOrder,
       })
       .then((response) => {
         setJourneys(response.data.map(transformToSummary))
-        setTotalCount(response.meta.total)
+        setMeta(response.meta)
       })
       .catch((error) => {
         console.error("Failed to fetch journeys:", error)
         notifyRef.current.error(t("journeys.toasts.loadFailed"))
       })
       .finally(() => setIsLoading(false))
-  }, [currentOrganization, searchQuery, statusFilter, t])
+  }, [
+    currentOrganization,
+    params.page,
+    params.limit,
+    params.search,
+    params.status,
+    params.sortBy,
+    params.sortOrder,
+    t,
+  ])
 
-  // Handlers
+  // Handler functions
+  const handleSort = (column: SortColumn) => {
+    toggleSort(column)
+  }
+
+  const handleSearchChange = (query: string) => {
+    setParams({ search: query || undefined, page: 1 })
+  }
+
+  const handleStatusFilterChange = (status: JourneyStatus | "ALL") => {
+    setParams({ status: status === "ALL" ? undefined : status, page: 1 })
+  }
+
+  const handlePageChange = (page: number) => {
+    setParam("page", page)
+  }
+
+  const handleItemsPerPageChange = (limit: number) => {
+    setParams({ limit, page: 1 })
+  }
+
+  const handleClearFilters = () => {
+    resetParams()
+  }
+
   const handleCreateJourney = useCallback(() => {
     router.push(`/${locale}/dashboard/journeys/new`)
   }, [router, locale])
@@ -102,7 +159,7 @@ export default function JourneysPage() {
     try {
       await apiClient.deleteJourney(currentOrganization.id, journeyToDelete.id)
       setJourneys((prev) => prev.filter((j) => j.id !== journeyToDelete.id))
-      setTotalCount((prev) => prev - 1)
+      setMeta((prev) => ({ ...prev, total: prev.total - 1 }))
       notify.success(t("journeys.toasts.deleted"))
     } catch (error) {
       console.error("Failed to delete journey:", error)
@@ -117,26 +174,86 @@ export default function JourneysPage() {
     setJourneyToDelete(null)
   }, [])
 
+  const handleArchiveJourney = useCallback(async () => {
+    if (!journeyToDelete || !currentOrganization) return
+
+    setIsArchiving(true)
+    try {
+      await apiClient.archiveJourney(currentOrganization.id, journeyToDelete.id)
+      setJourneys((prev) =>
+        prev.map((j) =>
+          j.id === journeyToDelete.id ? { ...j, status: "ARCHIVED" as JourneyStatus } : j
+        )
+      )
+      notify.success(t("journeys.toasts.archived"))
+    } catch (error) {
+      console.error("Failed to archive journey:", error)
+      notify.error(t("journeys.toasts.archiveFailed"))
+    } finally {
+      setJourneyToDelete(null)
+      setIsArchiving(false)
+    }
+  }, [journeyToDelete, currentOrganization, notify, t])
+
+  const handleRestoreJourney = useCallback(
+    async (journey: JourneySummary) => {
+      if (!currentOrganization) return
+
+      try {
+        await apiClient.restoreJourney(currentOrganization.id, journey.id)
+        setJourneys((prev) =>
+          prev.map((j) => (j.id === journey.id ? { ...j, status: "DRAFT" as JourneyStatus } : j))
+        )
+        notify.success(t("journeys.toasts.restored"))
+      } catch (error) {
+        console.error("Failed to restore journey:", error)
+        notify.error(t("journeys.toasts.restoreFailed"))
+      }
+    },
+    [currentOrganization, notify, t]
+  )
+
   return (
     <JourneysListTemplate
       journeys={journeys}
-      totalJourneysCount={totalCount}
+      totalJourneysCount={meta.total}
       isLoading={isLoading}
       canManageJourneys={canManageJourneys}
       hasOrganization={!!currentOrganization}
-      searchQuery={searchQuery}
-      statusFilter={statusFilter}
+      searchQuery={params.search ?? ""}
+      statusFilter={(params.status as JourneyStatus) ?? "ALL"}
       viewMode={viewMode}
+      sortColumn={(params.sortBy as SortColumn) ?? "createdAt"}
+      sortDirection={params.sortOrder ?? "desc"}
+      onSort={handleSort}
       journeyToDelete={journeyToDelete}
       isDeleting={isDeleting}
-      onSearchChange={setSearchQuery}
-      onStatusFilterChange={setStatusFilter}
+      onSearchChange={handleSearchChange}
+      onStatusFilterChange={handleStatusFilterChange}
       onViewModeChange={setViewMode}
       onCreateJourney={handleCreateJourney}
       onEditJourney={handleEditJourney}
       onDeleteJourney={handleDeleteJourney}
       onConfirmDelete={handleConfirmDelete}
       onCancelDelete={handleCancelDelete}
+      onArchiveJourney={handleArchiveJourney}
+      onRestoreJourney={handleRestoreJourney}
+      isArchiving={isArchiving}
+      onClearFilters={handleClearFilters}
+      // Pagination props
+      totalItems={meta.total}
+      currentPage={meta.page}
+      itemsPerPage={meta.limit}
+      onPageChange={handlePageChange}
+      onItemsPerPageChange={handleItemsPerPageChange}
     />
+  )
+}
+
+export default function JourneysPage() {
+  return (
+    <Suspense fallback={null}>
+      <JourneysPageContent />
+    </Suspense>
   )
 }
