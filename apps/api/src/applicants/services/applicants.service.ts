@@ -1,8 +1,14 @@
-import { Injectable } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { ApplicantsRepository } from "../repositories/applicants.repository"
 
 @Injectable()
 export class ApplicantsService {
-  constructor(private readonly applicantsRepository: ApplicantsRepository) {}
+  constructor(
+    @Inject(getLoggerToken(ApplicantsService.name))
+    private readonly logger: CrocovaLogger,
+    private readonly applicantsRepository: ApplicantsRepository
+  ) {}
 }

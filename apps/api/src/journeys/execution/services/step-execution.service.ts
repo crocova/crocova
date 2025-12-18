@@ -10,7 +10,6 @@ import {
   JourneyStepCompletedEvent,
   JourneyStepFailedEvent,
   JourneyStepRetryingEvent,
-  JourneyStepStartedEvent,
 } from "../events"
 import { StepExecutorRegistry } from "../executors"
 import { StepError, StepErrorCode, StepExecutionContext, StepExecutionResult } from "../interfaces"
@@ -52,18 +51,6 @@ export class StepExecutionService {
 
     // Mark step as running
     await this.stepExecutionsRepository.markStarted(stepExecution.id)
-
-    // Emit step started event
-    this.eventEmitter.emit(
-      JourneyStepStartedEvent.eventName,
-      new JourneyStepStartedEvent(
-        stepExecution.id,
-        context.executionId,
-        stepExecution.stepId,
-        stepExecution.step?.type || "UNKNOWN",
-        stepExecution.step?.name || "Unknown Step"
-      )
-    )
 
     try {
       // Get executor for this step type

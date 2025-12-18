@@ -1,5 +1,7 @@
-import { Injectable, NotFoundException } from "@nestjs/common"
+import { Inject, Injectable, NotFoundException } from "@nestjs/common"
 import { UserRole, UserStatus } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { OrganizationMembersRepository } from "../../organization-members/repositories/organization-members.repository"
 import { AccountPublicDto } from "../dtos/account.dto"
@@ -11,6 +13,8 @@ import { UsersRepository } from "../repositories/users.repository"
 @Injectable()
 export class UsersService {
   constructor(
+    @Inject(getLoggerToken(UsersService.name))
+    private readonly logger: CrocovaLogger,
     private readonly usersRepository: UsersRepository,
     private readonly accountsRepository: AccountsRepository,
     private readonly organizationMembersRepository: OrganizationMembersRepository
@@ -30,6 +34,7 @@ export class UsersService {
       throw new NotFoundException("User not found")
     }
 
+    this.logger.log("User updated", { userId: id, fields: Object.keys(data) })
     return this.usersRepository.update(id, data)
   }
 
@@ -48,6 +53,11 @@ export class UsersService {
 
     if (existingUser) {
       // Update user info
+      this.logger.log("OAuth user updated", {
+        userId: existingUser.id,
+        email: profile.email,
+        provider: profile.provider,
+      })
       const updatedUser = await this.usersRepository.update(existingUser.id, {
         name: profile.name,
         image: profile.image,
@@ -70,6 +80,7 @@ export class UsersService {
     }
 
     // Create new user with linked account
+    this.logger.log("New OAuth user created", { email: profile.email, provider: profile.provider })
     return this.usersRepository.createWithAccount({
       email: profile.email,
       name: profile.name,

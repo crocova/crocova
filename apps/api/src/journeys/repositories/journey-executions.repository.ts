@@ -1,8 +1,14 @@
 import { ConflictException, Injectable } from "@nestjs/common"
-import { JourneyExecution, JourneyExecutionStatus, Prisma } from "@prisma/client"
+import {
+  JourneyEventAction,
+  JourneyExecution,
+  JourneyExecutionStatus,
+  Prisma,
+} from "@prisma/client"
 
 import { PrismaService } from "../../prisma/prisma.service"
 import { JourneyExecutionDto, JourneyExecutionWithDetailsDto } from "../dtos/journey-execution.dto"
+import { JourneyEventsRepository } from "./journey-events.repository"
 
 // Types for Prisma queries with relations
 type ExecutionWithRelations = JourneyExecution & {
@@ -41,7 +47,10 @@ export interface UpdateExecutionData {
 
 @Injectable()
 export class JourneyExecutionsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventsRepository: JourneyEventsRepository
+  ) {}
 
   /**
    * Transform Prisma model to DTO
@@ -122,6 +131,14 @@ export class JourneyExecutionsRepository {
           context: (data.context || {}) as Prisma.InputJsonValue,
           status: JourneyExecutionStatus.PENDING,
         },
+      })
+
+      await this.eventsRepository.create({
+        action: JourneyEventAction.EXECUTION_STARTED,
+        journeyId: execution.journeyId,
+        executionId: execution.id,
+        organizationId: execution.organizationId,
+        userId: data.triggeredById,
       })
 
       return this.toDto(execution)
@@ -238,6 +255,27 @@ export class JourneyExecutionsRepository {
       },
     })
 
+    // Log terminal status changes
+    if (status === JourneyExecutionStatus.COMPLETED) {
+      await this.eventsRepository.create({
+        action: JourneyEventAction.EXECUTION_COMPLETED,
+        journeyId: execution.journeyId,
+        executionId: execution.id,
+        organizationId: execution.organizationId,
+      })
+    } else if (status === JourneyExecutionStatus.FAILED) {
+      await this.eventsRepository.create({
+        action: JourneyEventAction.EXECUTION_FAILED,
+        journeyId: execution.journeyId,
+        executionId: execution.id,
+        organizationId: execution.organizationId,
+        metadata: {
+          error: additionalData?.error,
+          errorCode: additionalData?.errorCode,
+        },
+      })
+    }
+
     return this.toDto(execution)
   }
 
@@ -299,9 +337,20 @@ export class JourneyExecutionsRepository {
    */
   async findExecutionWithTemplateData(executionId: string): Promise<{
     organizationId: string
+    applicationId: string
     applicant: { firstName: string; lastName: string; email: string }
-    jobPosting: { title: string } | null
+    jobPosting: {
+      title: string
+      department: { name: string } | null
+      locations: Array<{
+        city: { name: string } | null
+        country: { name: string }
+        isRemote: boolean
+      }>
+    } | null
     organization: { name: string } | null
+    journey: { name: string; createdById: string }
+    context: Record<string, unknown>
   } | null> {
     const execution = await this.prisma.journeyExecution.findFirst({
       where: { id: executionId, deletedAt: null },
@@ -318,12 +367,28 @@ export class JourneyExecutionsRepository {
             jobPosting: {
               select: {
                 title: true,
+                department: {
+                  select: {
+                    name: true,
+                  },
+                },
+                locations: {
+                  where: { deletedAt: null },
+                  select: {
+                    city: { select: { name: true } },
+                    country: { select: { name: true } },
+                    isRemote: true,
+                  },
+                  take: 1, // Only need first location for template
+                },
               },
             },
           },
         },
         journey: {
-          include: {
+          select: {
+            name: true,
+            createdById: true,
             organization: {
               select: {
                 name: true,
@@ -340,9 +405,12 @@ export class JourneyExecutionsRepository {
 
     return {
       organizationId: execution.organizationId,
+      applicationId: execution.applicationId,
       applicant: execution.application.applicant,
       jobPosting: execution.application.jobPosting,
       organization: execution.journey.organization,
+      journey: { name: execution.journey.name, createdById: execution.journey.createdById },
+      context: (execution.context as Record<string, unknown>) || {},
     }
   }
 }

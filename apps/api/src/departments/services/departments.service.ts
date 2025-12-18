@@ -1,25 +1,18 @@
-import { BadRequestException, Injectable } from "@nestjs/common"
+import { BadRequestException, Inject, Injectable } from "@nestjs/common"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { CreateDepartmentDto } from "../dtos/create-department.dto"
 import { DepartmentDto, DepartmentWithCountDto } from "../dtos/department.dto"
 import { DepartmentsRepository } from "../repositories/departments.repository"
 
-export const DEFAULT_DEPARTMENTS = [
-  "Engineering",
-  "Product",
-  "Design",
-  "Sales",
-  "Marketing",
-  "Customer Success",
-  "Human Resources",
-  "Finance",
-  "Operations",
-  "Legal",
-]
-
 @Injectable()
 export class DepartmentsService {
-  constructor(private readonly departmentsRepository: DepartmentsRepository) {}
+  constructor(
+    @Inject(getLoggerToken(DepartmentsService.name))
+    private readonly logger: CrocovaLogger,
+    private readonly departmentsRepository: DepartmentsRepository
+  ) {}
 
   async create(organizationId: string, data: CreateDepartmentDto): Promise<DepartmentDto> {
     const existing = await this.departmentsRepository.findByName(organizationId, data.name)
@@ -28,15 +21,12 @@ export class DepartmentsService {
       throw new BadRequestException("A department with this name already exists")
     }
 
+    this.logger.log("Department created", { organizationId, name: data.name })
     return this.departmentsRepository.create({
       organizationId,
       name: data.name,
       description: data.description,
     })
-  }
-
-  async seedDefaults(organizationId: string): Promise<{ count: number }> {
-    return this.departmentsRepository.createMany(organizationId, DEFAULT_DEPARTMENTS)
   }
 
   async findAll(organizationId: string): Promise<DepartmentWithCountDto[]> {

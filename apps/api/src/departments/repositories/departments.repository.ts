@@ -72,16 +72,4 @@ export class DepartmentsRepository {
 
     return this.toDto(department)
   }
-
-  async createMany(organizationId: string, names: string[]): Promise<{ count: number }> {
-    const result = await this.prisma.department.createMany({
-      data: names.map((name) => ({
-        organizationId,
-        name,
-      })),
-      skipDuplicates: true,
-    })
-
-    return { count: result.count }
-  }
 }

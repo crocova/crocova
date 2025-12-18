@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils"
 import { Button } from "../atoms/button"
 import { ChevronIcon } from "../atoms/icons"
 import { Image } from "../atoms/image"
-import { CreateOrganizationModal } from "./create-organization-modal"
 
 interface OrganizationSwitcherProps {
   readonly collapsed?: boolean
@@ -20,7 +19,6 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
   const t = useTranslations()
   const { currentOrganization, organizations, switchOrganization, isLoading } = useOrganization()
   const [isOpen, setIsOpen] = useState(false)
-  const [isModalOpen, setIsModalOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // Close dropdown when clicking outside
@@ -49,15 +47,6 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
     }
   }
 
-  const handleOpenCreateModal = () => {
-    setIsOpen(false)
-    setIsModalOpen(true)
-  }
-
-  const handleOrgCreated = () => {
-    setIsModalOpen(false)
-  }
-
   // Show loading state
   if (isLoading && !currentOrganization) {
     return (
@@ -75,53 +64,44 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
     )
   }
 
-  // No organization state
+  // No organization state - show contact admin message
   if (!currentOrganization) {
     return (
-      <>
-        <div className={cn("relative", className)} ref={dropdownRef}>
-          <Button
-            variant="ghost"
-            onClick={() => setIsModalOpen(true)}
+      <div className={cn("relative", className)} ref={dropdownRef}>
+        <div
+          className={cn(
+            "flex h-auto w-full items-center gap-3 rounded-sm px-3 py-3",
+            "bg-gray-50/80",
+            "border border-gray-200/60",
+            collapsed && "justify-center"
+          )}
+        >
+          <div
             className={cn(
-              "flex h-auto w-full items-center gap-3 rounded-sm px-3 py-3",
-              "bg-purple-50/80 hover:bg-purple-100/80",
-              "shadow-sm hover:shadow-md",
-              "transition-all duration-200",
-              collapsed && "justify-center"
+              "flex shrink-0 items-center justify-center rounded-sm",
+              "bg-gray-200 text-gray-500",
+              collapsed ? "h-10 w-10" : "h-10 w-10"
             )}
           >
-            <div
-              className={cn(
-                "flex shrink-0 items-center justify-center rounded-sm",
-                "bg-gradient-to-br from-purple-500 to-[#a800b7]",
-                "text-white shadow-md",
-                collapsed ? "h-10 w-10" : "h-10 w-10"
-              )}
-            >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                />
-              </svg>
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+              />
+            </svg>
+          </div>
+          {!collapsed && (
+            <div className="flex-1 text-left">
+              <p className="text-sm font-medium text-gray-600">
+                {t("organization.noOrganization")}
+              </p>
+              <p className="text-xs text-gray-400">{t("organization.contactAdmin")}</p>
             </div>
-            {!collapsed && (
-              <div className="flex-1 text-left">
-                <p className="text-sm font-semibold text-purple-900">{t("organization.create")}</p>
-              </div>
-            )}
-          </Button>
+          )}
         </div>
-
-        <CreateOrganizationModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onCreated={handleOrgCreated}
-        />
-      </>
+      </div>
     )
   }
 
@@ -177,7 +157,7 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
         )}
       </Button>
 
-      {/* Premium Dropdown menu */}
+      {/* Dropdown menu */}
       {isOpen && !collapsed && (
         <div
           className={cn(
@@ -253,48 +233,8 @@ export function OrganizationSwitcher({ collapsed, className }: OrganizationSwitc
               </Button>
             ))}
           </div>
-
-          {/* Divider */}
-          <div className="my-2 border-t border-gray-100" />
-
-          {/* Create new organization */}
-          <div className="px-2">
-            <Button
-              variant="ghost"
-              onClick={handleOpenCreateModal}
-              className={cn(
-                "group flex h-auto w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left",
-                "transition-all duration-200",
-                "hover:translate-x-0.5 hover:bg-gray-50"
-              )}
-            >
-              <div
-                className={cn(
-                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm",
-                  "bg-gray-100 text-gray-500",
-                  "transition-all duration-200 group-hover:scale-105 group-hover:bg-gray-200"
-                )}
-              >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                  />
-                </svg>
-              </div>
-              <span className="text-sm font-medium text-gray-700">{t("organization.create")}</span>
-            </Button>
-          </div>
         </div>
       )}
-
-      <CreateOrganizationModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onCreated={handleOrgCreated}
-      />
     </div>
   )
 }

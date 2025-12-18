@@ -1,5 +1,7 @@
-import { BadRequestException, Injectable } from "@nestjs/common"
+import { BadRequestException, Inject, Injectable } from "@nestjs/common"
 import { UserStatus } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
 import {
@@ -12,6 +14,8 @@ import { AdminRepository } from "../repositories/admin.repository"
 @Injectable()
 export class AdminService {
   constructor(
+    @Inject(getLoggerToken(AdminService.name))
+    private readonly logger: CrocovaLogger,
     private readonly adminRepository: AdminRepository,
     private readonly organizationEventsService: OrganizationEventsService
   ) {}
@@ -102,6 +106,11 @@ export class AdminService {
       createdBySuperadmin: true,
     })
 
+    this.logger.log("Organization created by superadmin", {
+      organizationId: organization.id,
+      organizationName: organization.name,
+      ownerEmail: data.ownerEmail,
+    })
     return {
       organization: {
         id: organization.id,

@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import {
+  JourneyEventAction,
   JourneyNotificationChannel,
   JourneyStepExecution,
   JourneyStepExecutionStatus,
@@ -9,6 +10,7 @@ import {
 
 import { PrismaService } from "../../prisma/prisma.service"
 import { StepExecutionDto, StepExecutionWithDetailsDto } from "../dtos/step-execution.dto"
+import { JourneyEventsRepository } from "./journey-events.repository"
 
 // Types for Prisma queries with relations
 type StepExecutionWithRelations = JourneyStepExecution & {
@@ -35,7 +37,23 @@ export interface CreateStepExecutionData {
 
 @Injectable()
 export class StepExecutionsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventsRepository: JourneyEventsRepository
+  ) {}
+
+  /**
+   * Get execution context (journeyId, organizationId) for logging
+   */
+  private async getExecutionContext(
+    executionId: string
+  ): Promise<{ journeyId: string; organizationId: string } | null> {
+    const execution = await this.prisma.journeyExecution.findFirst({
+      where: { id: executionId },
+      select: { journeyId: true, organizationId: true },
+    })
+    return execution
+  }
 
   /**
    * Transform Prisma model to DTO
@@ -120,24 +138,6 @@ export class StepExecutionsRepository {
   }
 
   /**
-   * Find step execution by execution ID and step ID
-   */
-  async findByExecutionAndStep(
-    executionId: string,
-    stepId: string
-  ): Promise<StepExecutionDto | null> {
-    const stepExecution = await this.prisma.journeyStepExecution.findFirst({
-      where: {
-        executionId,
-        stepId,
-        deletedAt: null,
-      },
-    })
-
-    return stepExecution ? this.toDto(stepExecution) : null
-  }
-
-  /**
    * Update step execution status
    */
   async updateStatus(
@@ -187,11 +187,27 @@ export class StepExecutionsRepository {
     output: Record<string, unknown>,
     durationMs: number
   ): Promise<StepExecutionDto | null> {
-    return this.updateStatus(stepExecutionId, JourneyStepExecutionStatus.COMPLETED, {
+    const result = await this.updateStatus(stepExecutionId, JourneyStepExecutionStatus.COMPLETED, {
       completedAt: new Date(),
       output,
       durationMs,
     })
+
+    if (result) {
+      const ctx = await this.getExecutionContext(result.executionId)
+      if (ctx) {
+        await this.eventsRepository.create({
+          action: JourneyEventAction.STEP_EXECUTION_COMPLETED,
+          journeyId: ctx.journeyId,
+          executionId: result.executionId,
+          stepId: result.stepId,
+          organizationId: ctx.organizationId,
+          metadata: { durationMs },
+        })
+      }
+    }
+
+    return result
   }
 
   /**
@@ -201,14 +217,31 @@ export class StepExecutionsRepository {
     stepExecutionId: string,
     error: string,
     errorCode: string,
-    durationMs?: number
+    durationMs?: number,
+    willRetry?: boolean
   ): Promise<StepExecutionDto | null> {
-    return this.updateStatus(stepExecutionId, JourneyStepExecutionStatus.FAILED, {
+    const result = await this.updateStatus(stepExecutionId, JourneyStepExecutionStatus.FAILED, {
       completedAt: new Date(),
       error,
       errorCode,
       durationMs: durationMs ?? null,
     })
+
+    if (result) {
+      const ctx = await this.getExecutionContext(result.executionId)
+      if (ctx) {
+        await this.eventsRepository.create({
+          action: JourneyEventAction.STEP_EXECUTION_FAILED,
+          journeyId: ctx.journeyId,
+          executionId: result.executionId,
+          stepId: result.stepId,
+          organizationId: ctx.organizationId,
+          metadata: { error, errorCode, willRetry: willRetry ?? false },
+        })
+      }
+    }
+
+    return result
   }
 
   /**
@@ -247,7 +280,20 @@ export class StepExecutionsRepository {
       },
     })
 
-    return this.toDto(stepExecution)
+    const result = this.toDto(stepExecution)
+    const ctx = await this.getExecutionContext(result.executionId)
+    if (ctx) {
+      await this.eventsRepository.create({
+        action: JourneyEventAction.STEP_EXECUTION_RETRIED,
+        journeyId: ctx.journeyId,
+        executionId: result.executionId,
+        stepId: result.stepId,
+        organizationId: ctx.organizationId,
+        metadata: { retryAttempt: result.retryCount },
+      })
+    }
+
+    return result
   }
 
   /**

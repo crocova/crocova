@@ -14,7 +14,6 @@ import { JourneyEventsRepository } from "../repositories/journey-events.reposito
 import { JourneyExecutionsRepository } from "../repositories/journey-executions.repository"
 import { JourneysRepository } from "../repositories/journeys.repository"
 import { StepExecutionsRepository } from "../repositories/step-executions.repository"
-import { JourneyEventsService } from "../services/journey-events.service"
 import { AnalyzeCVExecutor } from "./executors/analyze-cv.executor"
 import { EndStepExecutor } from "./executors/end-step.executor"
 // Executors
@@ -22,20 +21,23 @@ import { StepExecutorRegistry } from "./executors/step-executor-registry"
 // Listeners
 import { JourneyTriggerListener } from "./listeners/journey-trigger.listener"
 import { NotificationDispatchListener } from "./listeners/notification-dispatch.listener"
-import { StepProgressionListener } from "./listeners/step-progression.listener"
-import { BranchingResolverService } from "./services/branching-resolver.service"
-import { ExecutionContextService } from "./services/execution-context.service"
+import { StepCompletedListener } from "./listeners/step-completed.listener"
+import { StepExecutionListener } from "./listeners/step-execution.listener"
+import { StepFailedListener } from "./listeners/step-failed.listener"
+import { StepRetryListener } from "./listeners/step-retry.listener"
+import { StepTimeoutListener } from "./listeners/step-timeout.listener"
 // Services
 import { JourneyExecutionService } from "./services/journey-execution.service"
 import { RetryStrategyService } from "./services/retry-strategy.service"
 import { StepExecutionService } from "./services/step-execution.service"
+import { StepProgressionService } from "./services/step-progression.service"
 
 /**
  * Execution Module
  *
  * Provides the journey execution engine including:
  * - Step execution with isolation and retry
- * - Branching logic resolution
+ * - Linear step progression
  * - Event-driven triggers and progression
  * - Executor registry for different step types
  *
@@ -70,10 +72,14 @@ import { StepExecutionService } from "./services/step-execution.service"
       "ExecutionModule",
       "StepExecutorRegistry",
       "StepExecutionService",
-      "BranchingResolverService",
+      "StepProgressionService",
       "JourneyExecutionService",
       "JourneyTriggerListener",
-      "StepProgressionListener",
+      "StepExecutionListener",
+      "StepCompletedListener",
+      "StepFailedListener",
+      "StepTimeoutListener",
+      "StepRetryListener",
       "NotificationDispatchListener",
       "AnalyzeCVExecutor",
       "EndStepExecutor",
@@ -89,10 +95,8 @@ import { StepExecutionService } from "./services/step-execution.service"
     // Core Services
     JourneyExecutionService,
     StepExecutionService,
-    BranchingResolverService,
-    ExecutionContextService,
+    StepProgressionService,
     RetryStrategyService,
-    JourneyEventsService,
 
     // Executors
     StepExecutorRegistry,
@@ -101,7 +105,11 @@ import { StepExecutionService } from "./services/step-execution.service"
 
     // Event Listeners
     JourneyTriggerListener,
-    StepProgressionListener,
+    StepExecutionListener,
+    StepCompletedListener,
+    StepFailedListener,
+    StepTimeoutListener,
+    StepRetryListener,
     NotificationDispatchListener,
   ],
   exports: [

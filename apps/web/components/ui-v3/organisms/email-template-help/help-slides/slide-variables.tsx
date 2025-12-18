@@ -7,7 +7,7 @@ import { AnimatePresence, motion, type Variants } from "framer-motion"
 import { useTranslations } from "@/lib/i18n"
 
 import { Heading } from "../../../atoms/heading"
-import { BuildingIcon, ClockIcon, JourneyIcon, SearchIcon, UsersIcon } from "../../../atoms/icons"
+import { BriefcaseIcon, BuildingIcon, ClockIcon, SearchIcon, UsersIcon } from "../../../atoms/icons"
 
 // Container animation
 const container: Variants = {
@@ -178,11 +178,11 @@ export function SlideVariables() {
                 </motion.div>
               </motion.div>
 
-              {/* Journey category */}
+              {/* Job category */}
               <motion.div variants={item}>
                 <div className="flex items-center gap-1 px-1 py-0.5">
-                  <JourneyIcon size="xs" className="text-purple-500" />
-                  <span className="text-[9px] font-medium text-gray-500">Journey</span>
+                  <BriefcaseIcon size="xs" className="text-purple-500" />
+                  <span className="text-[9px] font-medium text-gray-500">Job</span>
                 </div>
               </motion.div>
 

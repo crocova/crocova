@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react"
 
-import { useTranslations } from "@/lib/i18n"
+import { useLocale, useTranslations } from "@/lib/i18n"
 import {
   EMAIL_TEMPLATE_CATEGORY_IDS,
   getEmailTemplatesByCategory,
@@ -30,10 +30,11 @@ export function EmailTemplatePicker({
   skipPreference = false,
 }: EmailTemplatePickerProps) {
   const t = useTranslations()
+  const locale = useLocale()
   const [activeCategory, setActiveCategory] = useState<EmailTemplatePickerCategory | "all">("all")
   const [dontShowAgain, setDontShowAgain] = useState(skipPreference)
 
-  const filteredTemplates = getEmailTemplatesByCategory(activeCategory)
+  const filteredTemplates = getEmailTemplatesByCategory(activeCategory, locale)
 
   const handleCategoryChange = useCallback((category: EmailTemplatePickerCategory | "all") => {
     setActiveCategory(category)

@@ -6,9 +6,11 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3"
-import { Injectable, InternalServerErrorException } from "@nestjs/common"
+import { Inject, Injectable, InternalServerErrorException } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import sharp from "sharp"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { Configuration } from "../../config/configuration"
 
@@ -23,7 +25,11 @@ export class S3Service {
   private bucket: string = ""
   private publicUrl: string = ""
 
-  constructor(private readonly configService: ConfigService<Configuration>) {
+  constructor(
+    @Inject(getLoggerToken(S3Service.name))
+    private readonly logger: CrocovaLogger,
+    private readonly configService: ConfigService<Configuration>
+  ) {
     const s3Config = this.configService.get("s3", { infer: true })
 
     if (s3Config) {
@@ -77,6 +83,7 @@ export class S3Service {
       })
     )
 
+    this.logger.log("File uploaded to S3", { key, folder })
     return {
       key,
       url: `${this.publicUrl}/${key}`,
@@ -105,6 +112,7 @@ export class S3Service {
         Key: key,
       })
     )
+    this.logger.log("File deleted from S3", { key })
   }
 
   extractKeyFromUrl(url: string): string | null {

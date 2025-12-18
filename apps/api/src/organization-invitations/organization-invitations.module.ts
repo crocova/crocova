@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common"
 
+import { CrocovaLoggerModule } from "@crocova/logger"
+
 import { EmailModule } from "../email/email.module"
 import { OrganizationsModule } from "../organizations/organizations.module"
 import { OrganizationInvitationsController } from "./controllers/organization-invitations.controller"
@@ -7,7 +9,11 @@ import { OrganizationInvitationsRepository } from "./repositories/organization-i
 import { OrganizationInvitationsService } from "./services/organization-invitations.service"
 
 @Module({
-  imports: [OrganizationsModule, EmailModule],
+  imports: [
+    CrocovaLoggerModule.forFeature(["OrganizationInvitationsService"]),
+    OrganizationsModule,
+    EmailModule,
+  ],
   controllers: [OrganizationInvitationsController],
   providers: [OrganizationInvitationsService, OrganizationInvitationsRepository],
   exports: [OrganizationInvitationsService],

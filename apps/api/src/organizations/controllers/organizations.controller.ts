@@ -27,7 +27,6 @@ import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
 import { FileValidationPipe } from "../../common/pipes/file-validation.pipe"
 import { UserDto } from "../../users/dtos/user.dto"
-import { CreateOrganizationDto } from "../dtos/create-organization.dto"
 import {
   OrganizationDto,
   OrganizationWithDetailsDto,
@@ -43,21 +42,6 @@ import { OrganizationsService } from "../services/organizations.service"
 @Controller("organizations")
 export class OrganizationsController {
   constructor(private readonly organizationsService: OrganizationsService) {}
-
-  @Post()
-  @ApiOperation({ summary: "Create a new organization" })
-  @ApiResponse({
-    status: 201,
-    description: "Organization created successfully",
-    type: OrganizationDto,
-  })
-  @ApiResponse({ status: 400, description: "Invalid input data" })
-  async create(
-    @Request() req: { user: UserDto },
-    @Body() createOrgDto: CreateOrganizationDto
-  ): Promise<OrganizationDto> {
-    return this.organizationsService.create(req.user.id, createOrgDto)
-  }
 
   @Get("my")
   @ApiOperation({ summary: "Get all organizations for current user" })

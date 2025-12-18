@@ -1,7 +1,9 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "crypto"
 
-import { Injectable } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 const ALGORITHM = "aes-256-gcm"
 const IV_LENGTH = 16
@@ -11,9 +13,17 @@ const AUTH_TAG_LENGTH = 16
 export class EncryptionService {
   private readonly key: Buffer | null
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    @Inject(getLoggerToken(EncryptionService.name))
+    private readonly logger: CrocovaLogger,
+    private readonly configService: ConfigService
+  ) {
     const encryptionKey = this.configService.get<string>("ENCRYPTION_KEY")
     this.key = encryptionKey ? Buffer.from(encryptionKey, "hex") : null
+
+    if (!this.key) {
+      this.logger.warn("Encryption key not configured - encryption disabled")
+    }
   }
 
   /**

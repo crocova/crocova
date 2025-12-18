@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import { Heading } from "@/components/ui-v3/atoms/heading"
-import { BuildingIcon, ClockIcon, JourneyIcon, UsersIcon } from "@/components/ui-v3/atoms/icons"
+import { BriefcaseIcon, BuildingIcon, ClockIcon, UsersIcon } from "@/components/ui-v3/atoms/icons"
 import { Input } from "@/components/ui-v3/atoms/input"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -107,14 +107,14 @@ export function VariablePalette({
 
   const categoryIcons: Record<VariableCategory, React.ReactNode> = {
     [VariableCategory.APPLICANT]: <UsersIcon size="sm" className="text-gray-400" />,
-    [VariableCategory.JOURNEY]: <JourneyIcon size="sm" className="text-gray-400" />,
+    [VariableCategory.JOB]: <BriefcaseIcon size="sm" className="text-gray-400" />,
     [VariableCategory.ORGANIZATION]: <BuildingIcon size="sm" className="text-gray-400" />,
     [VariableCategory.SYSTEM]: <ClockIcon size="sm" className="text-gray-400" />,
   }
 
   const categoryLabels: Record<VariableCategory, string> = {
     [VariableCategory.APPLICANT]: t("emailTemplates.variables.categories.applicant"),
-    [VariableCategory.JOURNEY]: t("emailTemplates.variables.categories.journey"),
+    [VariableCategory.JOB]: t("emailTemplates.variables.categories.job"),
     [VariableCategory.ORGANIZATION]: t("emailTemplates.variables.categories.organization"),
     [VariableCategory.SYSTEM]: t("emailTemplates.variables.categories.system"),
   }

@@ -1,15 +1,22 @@
-import { Injectable } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { OrganizationEventAction } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { OrganizationEventsRepository } from "../repositories/organization-events.repository"
 
 @Injectable()
 export class OrganizationEventsService {
-  constructor(private readonly organizationEventsRepository: OrganizationEventsRepository) {}
+  constructor(
+    @Inject(getLoggerToken(OrganizationEventsService.name))
+    private readonly logger: CrocovaLogger,
+    private readonly organizationEventsRepository: OrganizationEventsRepository
+  ) {}
 
   // Organization events
 
   async logOrgCreated(organizationId: string, userId: string, metadata?: Record<string, unknown>) {
+    this.logger.log("Organization created", { organizationId, userId })
     return this.organizationEventsRepository.create({
       action: OrganizationEventAction.ORGANIZATION_CREATED,
       organizationId,
@@ -24,6 +31,7 @@ export class OrganizationEventsService {
     changes: string[],
     metadata?: Record<string, unknown>
   ) {
+    this.logger.log("Organization updated", { organizationId, userId, changes })
     return this.organizationEventsRepository.create({
       action: OrganizationEventAction.ORGANIZATION_UPDATED,
       organizationId,
@@ -33,6 +41,7 @@ export class OrganizationEventsService {
   }
 
   async logOrgDeleted(organizationId: string, userId: string, metadata?: Record<string, unknown>) {
+    this.logger.log("Organization deleted", { organizationId, userId })
     return this.organizationEventsRepository.create({
       action: OrganizationEventAction.ORGANIZATION_DELETED,
       organizationId,

@@ -1,13 +1,19 @@
-import { Injectable } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { AuthEventAction } from "@prisma/client"
 import { Request } from "express"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { AuthEventDto } from "../dtos"
 import { AuthEventsRepository } from "../repositories/auth-events.repository"
 
 @Injectable()
 export class AuthEventsService {
-  constructor(private readonly authEventsRepository: AuthEventsRepository) {}
+  constructor(
+    @Inject(getLoggerToken(AuthEventsService.name))
+    private readonly logger: CrocovaLogger,
+    private readonly authEventsRepository: AuthEventsRepository
+  ) {}
 
   async logSignIn(data: {
     userId?: string
@@ -16,6 +22,7 @@ export class AuthEventsService {
     userAgent?: string
     metadata?: Record<string, unknown>
   }): Promise<AuthEventDto> {
+    this.logger.log("User sign-in", { userId: data.userId, email: data.email })
     return this.authEventsRepository.create({
       action: AuthEventAction.USER_SIGN_IN,
       ...data,
@@ -29,6 +36,7 @@ export class AuthEventsService {
     userAgent?: string
     metadata?: Record<string, unknown>
   }): Promise<AuthEventDto> {
+    this.logger.log("User sign-out", { userId: data.userId })
     return this.authEventsRepository.create({
       action: AuthEventAction.USER_SIGN_OUT,
       ...data,
@@ -42,6 +50,7 @@ export class AuthEventsService {
     userAgent?: string
     metadata?: Record<string, unknown>
   }): Promise<AuthEventDto> {
+    this.logger.log("Token refreshed", { userId: data.userId })
     return this.authEventsRepository.create({
       action: AuthEventAction.TOKEN_REFRESHED,
       ...data,

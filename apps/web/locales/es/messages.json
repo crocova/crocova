@@ -334,6 +334,8 @@
       "pt-BR": "Português (BR)"
     },
     "label": "Organización",
+    "noOrganization": "Sin organización",
+    "contactAdmin": "Contacta a tu administrador para obtener acceso",
     "creating": "Creando...",
     "createError": "Error al crear la organización",
     "validation": {
@@ -380,6 +382,8 @@
       "status": "Estado",
       "department": "Departamento",
       "location": "Ubicación",
+      "applications": "Solicitudes",
+      "journey": "Proceso",
       "created": "Creado"
     },
     "form": {
@@ -684,7 +688,7 @@
       "nameHint": "Un nombre descriptivo para referencia interna",
       "subject": "Asunto del Email",
       "subjectPlaceholder": "ej. ¡Bienvenido a {{organizationName}}!",
-      "subjectHint": "Puedes usar variables como {{applicantName}} o {{journeyTitle}}",
+      "subjectHint": "Puedes usar variables como {{applicantName}} o {{jobTitle}}",
       "category": "Categoría",
       "categoryPlaceholder": "Selecciona una categoría",
       "status": "Estado",
@@ -725,9 +729,9 @@
       "customizeData": "Personalizar Datos de Vista Previa",
       "applicantName": "Nombre del Solicitante",
       "applicantEmail": "Email del Solicitante",
-      "journeyTitle": "Título del Proceso",
-      "journeyDepartment": "Departamento",
-      "journeyLocation": "Ubicación",
+      "jobTitle": "Título del Puesto",
+      "jobDepartment": "Departamento",
+      "jobLocation": "Ubicación",
       "organizationName": "Nombre de la Organización",
       "from": "De",
       "to": "Para",
@@ -768,15 +772,15 @@
       "hint": "Haz clic en cualquier variable para insertarla en la posición del cursor",
       "categories": {
         "applicant": "Solicitante",
-        "journey": "Proceso",
+        "job": "Puesto",
         "organization": "Organización",
         "system": "Sistema"
       },
       "applicantName": "Nombre del Solicitante",
       "applicantEmail": "Email del Solicitante",
-      "journeyTitle": "Título del Proceso",
-      "journeyDepartment": "Departamento del Proceso",
-      "journeyLocation": "Ubicación del Proceso",
+      "jobTitle": "Título del Puesto",
+      "jobDepartment": "Departamento del Puesto",
+      "jobLocation": "Ubicación del Puesto",
       "organizationName": "Nombre de la Organización",
       "currentDate": "Fecha Actual"
     },
@@ -1309,6 +1313,7 @@
     "toasts": {
       "savedAsDraft": "Proceso guardado como borrador",
       "saved": "Proceso guardado exitosamente",
+      "savedActiveWarning": "Proceso guardado. Los cambios se aplicarán solo a futuras ejecuciones.",
       "saveFailed": "Error al guardar el proceso",
       "activated": "Proceso activado exitosamente",
       "activateFailed": "Error al activar el proceso",

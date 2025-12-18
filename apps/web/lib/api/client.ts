@@ -12,7 +12,6 @@ import type {
   CreateEmailTemplateDto,
   CreateJobPostingDto,
   CreateJourneyDto,
-  CreateOrganizationDto,
   CreateOrganizationInvitationDto,
   CreateOrganizationWithOwnerDto,
   CreateOrganizationWithOwnerResponseDto,
@@ -244,13 +243,6 @@ class ApiClient {
 
   async getOrganization(id: string): Promise<OrganizationDto> {
     return this.request<OrganizationDto>(`/organizations/${id}`)
-  }
-
-  async createOrganization(data: CreateOrganizationDto): Promise<OrganizationDto> {
-    return this.request<OrganizationDto>("/organizations", {
-      method: "POST",
-      body: JSON.stringify(data),
-    })
   }
 
   async updateOrganization(id: string, data: UpdateOrganizationDto): Promise<OrganizationDto> {
