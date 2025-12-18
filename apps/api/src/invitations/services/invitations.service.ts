@@ -26,6 +26,13 @@ export class InvitationsService {
     private readonly usersService: UsersService
   ) {}
 
+  // Helper to redact email for logging - show first char + domain
+  private redactEmail(email: string): string {
+    const [local, domain] = email.split("@")
+    if (!domain) return "***"
+    return `${local[0] || ""}***@${domain}`
+  }
+
   async create(data: CreateInvitationDto & { invitedBy: string }): Promise<InvitationDto> {
     // Check if invitation already exists for this email
     const existing = await this.invitationsRepository.findPendingByEmail(data.email)
@@ -40,12 +47,7 @@ export class InvitationsService {
       ? new Date(data.expiresAt)
       : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // Expires in 7 days
 
-    this.logger.log("Invitation created", {
-      email: data.email,
-      role: data.role || UserRole.USER,
-      invitedBy: data.invitedBy,
-    })
-    return this.invitationsRepository.create({
+    const invitation = await this.invitationsRepository.create({
       email: data.email,
       token,
       role: data.role || UserRole.USER,
@@ -53,6 +55,11 @@ export class InvitationsService {
       status: InvitationStatus.PENDING,
       expiresAt,
     })
+    this.logger.log("Invitation created", {
+      email: this.redactEmail(data.email),
+      role: data.role || UserRole.USER,
+    })
+    return invitation
   }
 
   async findAll(invitedBy?: string): Promise<InvitationWithInviterDto[]> {
@@ -97,8 +104,7 @@ export class InvitationsService {
 
     this.logger.log("Invitation accepted", {
       invitationId: invitation.id,
-      email: invitation.email,
-      userId,
+      email: this.redactEmail(invitation.email),
     })
     return updatedInvitation
   }
@@ -114,10 +120,11 @@ export class InvitationsService {
       throw new BadRequestException("Cannot revoke this invitation")
     }
 
-    this.logger.log("Invitation revoked", { invitationId: id })
-    return this.invitationsRepository.update(id, {
+    const revoked = await this.invitationsRepository.update(id, {
       status: InvitationStatus.REVOKED,
     })
+    this.logger.log("Invitation revoked", { invitationId: id })
+    return revoked
   }
 
   async resend(id: string): Promise<InvitationDto> {
@@ -136,11 +143,12 @@ export class InvitationsService {
     const expiresAt = new Date()
     expiresAt.setDate(expiresAt.getDate() + 7)
 
-    this.logger.log("Invitation resent", { invitationId: id })
-    return this.invitationsRepository.update(id, {
+    const updated = await this.invitationsRepository.update(id, {
       token,
       expiresAt,
       updatedAt: new Date(),
     })
+    this.logger.log("Invitation resent", { invitationId: id })
+    return updated
   }
 }

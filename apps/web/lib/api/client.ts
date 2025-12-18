@@ -443,10 +443,13 @@ class ApiClient {
     options?: GetJobPostingsQueryDto
   ): Promise<JobPostingsListResponseDto> {
     const params = new URLSearchParams()
+    if (options?.page) params.append("page", options.page.toString())
+    if (options?.limit) params.append("limit", options.limit.toString())
+    if (options?.search) params.append("search", options.search)
     if (options?.status) params.append("status", options.status)
     if (options?.departmentId) params.append("departmentId", options.departmentId)
-    if (options?.limit) params.append("limit", options.limit.toString())
-    if (options?.offset) params.append("offset", options.offset.toString())
+    if (options?.sortBy) params.append("sortBy", options.sortBy)
+    if (options?.sortOrder) params.append("sortOrder", options.sortOrder)
 
     const query = params.toString()
     const path = `/organizations/${organizationId}/job-postings${query ? `?${query}` : ""}`
@@ -761,6 +764,24 @@ class ApiClient {
   async pauseJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
     return this.request<JourneyDto>(
       `/organizations/${organizationId}/journeys/${journeyId}/pause`,
+      {
+        method: "POST",
+      }
+    )
+  }
+
+  async archiveJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
+    return this.request<JourneyDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/archive`,
+      {
+        method: "POST",
+      }
+    )
+  }
+
+  async restoreJourney(organizationId: string, journeyId: string): Promise<JourneyDto> {
+    return this.request<JourneyDto>(
+      `/organizations/${organizationId}/journeys/${journeyId}/restore`,
       {
         method: "POST",
       }

@@ -467,7 +467,9 @@ export class JourneyExecutionService {
           if (completedStep) {
             const sortedSteps = journey.steps
               .filter((s) => s.isEnabled)
-              .sort((a, b) => a.orderIndex.localeCompare(b.orderIndex))
+              .sort((a, b) =>
+                a.orderIndex.localeCompare(b.orderIndex, undefined, { numeric: true })
+              )
             const idx = sortedSteps.findIndex((s) => s.id === checkpoint.stepId)
             stepToExecute = sortedSteps[idx + 1]?.id || null
           }
@@ -501,7 +503,7 @@ export class JourneyExecutionService {
   ): JourneyStepWithNotificationsDto | null {
     const sorted = steps
       .filter((s) => s.isEnabled)
-      .sort((a, b) => a.orderIndex.localeCompare(b.orderIndex))
+      .sort((a, b) => a.orderIndex.localeCompare(b.orderIndex, undefined, { numeric: true }))
     return sorted[0] || null
   }
 

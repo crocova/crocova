@@ -7,9 +7,8 @@ import { TemplateCategory, TemplateStatus } from "@/types/email-template"
 
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
-import { ChevronIcon, EditIcon, TrashIcon } from "../atoms/icons"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../atoms/table"
-import { CardContainer } from "./card-container"
+import { EditIcon, TrashIcon } from "../atoms/icons"
+import { DataTable, type DataTableColumn } from "../organisms/data-table"
 
 export type EmailTemplateSortColumn =
   | "name"
@@ -28,6 +27,14 @@ interface EmailTemplateTableProps {
   readonly sortColumn: EmailTemplateSortColumn | null
   readonly sortDirection: SortDirection
   readonly onSort: (column: EmailTemplateSortColumn) => void
+  // Pagination props
+  readonly totalItems?: number
+  readonly currentPage?: number
+  readonly itemsPerPage?: number
+  readonly onPageChange?: (page: number) => void
+  readonly onItemsPerPageChange?: (itemsPerPage: number) => void
+  // Empty state
+  readonly emptyState?: React.ReactNode
 }
 
 export function EmailTemplateTable({
@@ -38,6 +45,12 @@ export function EmailTemplateTable({
   sortColumn,
   sortDirection,
   onSort,
+  totalItems,
+  currentPage,
+  itemsPerPage,
+  onPageChange,
+  onItemsPerPageChange,
+  emptyState,
 }: EmailTemplateTableProps) {
   const t = useTranslations()
 
@@ -96,154 +109,117 @@ export function EmailTemplateTable({
     })
   }
 
+  const columns: DataTableColumn<EmailTemplateWithDetailsDto>[] = [
+    {
+      key: "name",
+      header: t("emailTemplates.table.name"),
+      sortable: true,
+      alwaysVisible: true,
+      render: (template) => (
+        <span className="font-medium text-gray-900 transition-colors group-hover:text-purple-700">
+          {template.name}
+        </span>
+      ),
+      exportValue: (template) => template.name,
+    },
+    {
+      key: "category",
+      header: t("emailTemplates.form.category"),
+      sortable: true,
+      render: (template) => {
+        const category = categoryConfig[template.category as TemplateCategory]
+        return (
+          <span
+            className={cn(
+              "inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-medium",
+              category.color
+            )}
+          >
+            {category.label}
+          </span>
+        )
+      },
+    },
+    {
+      key: "status",
+      header: t("emailTemplates.form.status"),
+      sortable: true,
+      render: (template) => {
+        const status = statusConfig[template.status as TemplateStatus]
+        return <Badge variant={status.variant}>{status.label}</Badge>
+      },
+    },
+    {
+      key: "usageCount",
+      header: t("emailTemplates.table.usage"),
+      sortable: true,
+      align: "center",
+      render: (template) => (
+        <span className="font-semibold text-gray-900">{template.usageCount}</span>
+      ),
+    },
+    {
+      key: "lastSentAt",
+      header: t("emailTemplates.table.lastSent"),
+      sortable: true,
+      render: (template) => (
+        <span className="text-sm text-gray-500">
+          {template.lastSentAt
+            ? formatDate(template.lastSentAt)
+            : t("emailTemplates.stats.neverSent")}
+        </span>
+      ),
+    },
+    {
+      key: "createdAt",
+      header: t("emailTemplates.table.created"),
+      sortable: true,
+      render: (template) => (
+        <span className="text-sm text-gray-500">{formatDate(template.createdAt)}</span>
+      ),
+    },
+  ]
+
+  const renderActions = (template: EmailTemplateWithDetailsDto) => (
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => onEdit(template.id)}
+        className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+        title={t("common.edit")}
+      >
+        <EditIcon size="sm" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => onDelete(template)}
+        className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+        title={t("common.delete")}
+      >
+        <TrashIcon size="sm" />
+      </Button>
+    </>
+  )
+
   return (
-    <CardContainer padding="sm" shadow="sm">
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-b border-gray-200">
-              <TableHead
-                className="cursor-pointer select-none hover:bg-gray-50"
-                onClick={() => onSort("name")}
-              >
-                <div className="flex items-center gap-1">
-                  {t("emailTemplates.table.name")}
-                  {sortColumn === "name" && (
-                    <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
-                  )}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer select-none hover:bg-gray-50"
-                onClick={() => onSort("category")}
-              >
-                <div className="flex items-center gap-1">
-                  {t("emailTemplates.form.category")}
-                  {sortColumn === "category" && (
-                    <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
-                  )}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer select-none hover:bg-gray-50"
-                onClick={() => onSort("status")}
-              >
-                <div className="flex items-center gap-1">
-                  {t("emailTemplates.form.status")}
-                  {sortColumn === "status" && (
-                    <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
-                  )}
-                </div>
-              </TableHead>
-              <TableHead
-                align="center"
-                className="cursor-pointer select-none hover:bg-gray-50"
-                onClick={() => onSort("usageCount")}
-              >
-                <div className="flex items-center justify-center gap-1">
-                  {t("emailTemplates.table.usage")}
-                  {sortColumn === "usageCount" && (
-                    <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
-                  )}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer select-none hover:bg-gray-50"
-                onClick={() => onSort("lastSentAt")}
-              >
-                <div className="flex items-center gap-1">
-                  {t("emailTemplates.table.lastSent")}
-                  {sortColumn === "lastSentAt" && (
-                    <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
-                  )}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer select-none hover:bg-gray-50"
-                onClick={() => onSort("createdAt")}
-              >
-                <div className="flex items-center gap-1">
-                  {t("emailTemplates.table.created")}
-                  {sortColumn === "createdAt" && (
-                    <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
-                  )}
-                </div>
-              </TableHead>
-              {canManage && <TableHead align="right">{t("common.actions")}</TableHead>}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {templates.map((template) => {
-              const status = statusConfig[template.status as TemplateStatus]
-              const category = categoryConfig[template.category as TemplateCategory]
-              return (
-                <TableRow
-                  key={template.id}
-                  className="group cursor-pointer border-b border-gray-100 hover:bg-gray-50"
-                  onClick={() => onEdit(template.id)}
-                >
-                  <TableCell>
-                    <span className="font-medium text-gray-900 transition-colors group-hover:text-purple-700">
-                      {template.name}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-medium",
-                        category.color
-                      )}
-                    >
-                      {category.label}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={status.variant}>{status.label}</Badge>
-                  </TableCell>
-                  <TableCell align="center">
-                    <span className="font-semibold text-gray-900">{template.usageCount}</span>
-                  </TableCell>
-                  <TableCell className="text-sm text-gray-500">
-                    {template.lastSentAt
-                      ? formatDate(template.lastSentAt)
-                      : t("emailTemplates.stats.neverSent")}
-                  </TableCell>
-                  <TableCell className="text-sm text-gray-500">
-                    {formatDate(template.createdAt)}
-                  </TableCell>
-                  {canManage && (
-                    <TableCell align="right">
-                      <div
-                        className="flex items-center justify-end gap-1"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onEdit(template.id)}
-                          className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-                          title={t("common.edit")}
-                        >
-                          <EditIcon size="sm" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onDelete(template)}
-                          className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
-                          title={t("common.delete")}
-                        >
-                          <TrashIcon size="sm" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  )}
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
-      </div>
-    </CardContainer>
+    <DataTable
+      data={templates}
+      columns={columns}
+      getRowKey={(template) => template.id}
+      tableId="email-templates"
+      sortColumn={sortColumn}
+      sortDirection={sortDirection}
+      onSort={(column) => onSort(column as EmailTemplateSortColumn)}
+      onRowClick={(template) => onEdit(template.id)}
+      renderActions={canManage ? renderActions : undefined}
+      totalItems={totalItems}
+      currentPage={currentPage}
+      itemsPerPage={itemsPerPage}
+      onPageChange={onPageChange}
+      onItemsPerPageChange={onItemsPerPageChange}
+      emptyState={emptyState}
+    />
   )
 }

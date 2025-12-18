@@ -45,7 +45,29 @@
     "incomplete": "Incompleto",
     "duplicate": "Duplicado",
     "help": "Ajuda",
-    "error": "Erro"
+    "error": "Erro",
+    "archive": "Arquivar",
+    "archiving": "Arquivando...",
+    "table": {
+      "showing": "Mostrando",
+      "of": "de",
+      "perPage": "por página",
+      "noData": "Nenhum dado para exibir",
+      "previous": "Anterior",
+      "next": "Próximo",
+      "columns": "Colunas",
+      "showAll": "Mostrar Tudo",
+      "hideAll": "Ocultar Tudo",
+      "export": "Exportar",
+      "exportCSV": "Exportar como CSV",
+      "exportExcel": "Exportar como Excel",
+      "density": "Densidade",
+      "densityCompact": "Compacta",
+      "densityComfortable": "Normal",
+      "densitySpacious": "Espaçada",
+      "settings": "Configurações",
+      "rowsPerPage": "Linhas por página"
+    }
   },
   "combobox": {
     "clearSelection": "Limpar seleção",
@@ -1096,14 +1118,18 @@
     "noJourneys": "Nenhuma jornada ainda",
     "noJourneysDescription": "Crie sua primeira jornada para automatizar seu processo de contratação com sequências inteligentes",
     "noResults": "Nenhuma jornada corresponde aos seus filtros",
+    "clearFilters": "Limpar filtros",
     "deleteTitle": "Excluir Jornada",
     "deleteConfirm": "Tem certeza de que deseja excluir",
     "deleteWarning": "Esta ação não pode ser desfeita.",
+    "deleteConfirmMessage": "O que você gostaria de fazer com",
+    "archiveHint": "Arquivar mantém a jornada como referência. Excluir remove permanentemente.",
     "noOrgSelected": "Nenhuma organização selecionada",
     "selectOrCreateOrg": "Por favor selecione ou crie uma organização primeiro",
     "actions": {
       "title": "Ações",
       "add": "Adicionar Ação",
+      "restore": "Restaurar",
       "empty": "Nenhuma ação configurada",
       "emptyHint": "Adicione ações para executar na conclusão do passo",
       "triggerWhen": "Executar quando",
@@ -1321,7 +1347,11 @@
       "pauseFailed": "Falha ao pausar a jornada",
       "deleted": "Jornada excluída",
       "deleteFailed": "Falha ao excluir a jornada",
-      "loadFailed": "Falha ao carregar as jornadas"
+      "loadFailed": "Falha ao carregar as jornadas",
+      "archived": "Jornada arquivada com sucesso",
+      "archiveFailed": "Falha ao arquivar a jornada",
+      "restored": "Jornada restaurada para rascunho",
+      "restoreFailed": "Falha ao restaurar a jornada"
     },
     "slack": {
       "workspace": "Workspace do Slack",

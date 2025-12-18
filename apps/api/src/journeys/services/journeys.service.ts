@@ -143,6 +143,17 @@ export class JourneysService {
       }
     }
 
+    // Prevent removing all steps from an active journey
+    if (
+      data.steps !== undefined &&
+      data.steps.length === 0 &&
+      journey.status === JourneyStatus.ACTIVE
+    ) {
+      throw new BadRequestException(
+        "Cannot remove all steps from an active journey. Pause it first."
+      )
+    }
+
     const updated = await this.journeysRepository.update(
       journeyId,
       {
@@ -251,6 +262,44 @@ export class JourneysService {
     )
 
     this.logger.log("Journey paused", { journeyId })
+    return updated
+  }
+
+  async archive(journeyId: string, organizationId: string, userId: string): Promise<JourneyDto> {
+    const journey = await this.findById(journeyId, organizationId)
+
+    if (journey.status === JourneyStatus.ARCHIVED) {
+      throw new BadRequestException("Journey is already archived")
+    }
+
+    if (journey.status === JourneyStatus.ACTIVE) {
+      throw new BadRequestException("Cannot archive an active journey. Pause it first.")
+    }
+
+    const updated = await this.journeysRepository.updateStatus(
+      journeyId,
+      JourneyStatus.ARCHIVED,
+      userId
+    )
+
+    this.logger.log("Journey archived", { journeyId })
+    return updated
+  }
+
+  async restore(journeyId: string, organizationId: string, userId: string): Promise<JourneyDto> {
+    const journey = await this.findById(journeyId, organizationId)
+
+    if (journey.status !== JourneyStatus.ARCHIVED) {
+      throw new BadRequestException("Can only restore an archived journey")
+    }
+
+    const updated = await this.journeysRepository.updateStatus(
+      journeyId,
+      JourneyStatus.DRAFT,
+      userId
+    )
+
+    this.logger.log("Journey restored", { journeyId })
     return updated
   }
 

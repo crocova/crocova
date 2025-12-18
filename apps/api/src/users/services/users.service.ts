@@ -20,6 +20,19 @@ export class UsersService {
     private readonly organizationMembersRepository: OrganizationMembersRepository
   ) {}
 
+  // Helper to redact UUID - show only last segment
+  private redactId(id: string): string {
+    const parts = id.split("-")
+    return parts.length > 1 ? `***-${parts[parts.length - 1]}` : id.slice(-8)
+  }
+
+  // Helper to redact email - show first char + domain
+  private redactEmail(email: string): string {
+    const [local, domain] = email.split("@")
+    if (!domain) return "***"
+    return `${local[0] || ""}***@${domain}`
+  }
+
   async findByEmail(email: string): Promise<UserDto | null> {
     return this.usersRepository.findByEmail(email)
   }
@@ -34,8 +47,9 @@ export class UsersService {
       throw new NotFoundException("User not found")
     }
 
-    this.logger.log("User updated", { userId: id, fields: Object.keys(data) })
-    return this.usersRepository.update(id, data)
+    const updatedUser = await this.usersRepository.update(id, data)
+    this.logger.log("User updated", { userId: this.redactId(id), fields: Object.keys(data) })
+    return updatedUser
   }
 
   async createOrUpdateFromOAuth(profile: {
@@ -54,8 +68,8 @@ export class UsersService {
     if (existingUser) {
       // Update user info
       this.logger.log("OAuth user updated", {
-        userId: existingUser.id,
-        email: profile.email,
+        userId: this.redactId(existingUser.id),
+        email: this.redactEmail(profile.email),
         provider: profile.provider,
       })
       const updatedUser = await this.usersRepository.update(existingUser.id, {
@@ -80,7 +94,10 @@ export class UsersService {
     }
 
     // Create new user with linked account
-    this.logger.log("New OAuth user created", { email: profile.email, provider: profile.provider })
+    this.logger.log("New OAuth user created", {
+      email: this.redactEmail(profile.email),
+      provider: profile.provider,
+    })
     return this.usersRepository.createWithAccount({
       email: profile.email,
       name: profile.name,

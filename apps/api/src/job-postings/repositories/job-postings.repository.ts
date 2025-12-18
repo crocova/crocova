@@ -5,6 +5,7 @@ import { plainToInstance } from "class-transformer"
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { DepartmentDto } from "../../departments/dtos/department.dto"
 import { PrismaService } from "../../prisma/prisma.service"
+import { JobPostingQueryDto } from "../dtos/job-posting-query.dto"
 import {
   JobPostingDto,
   JobPostingLocationDto,
@@ -174,19 +175,41 @@ export class JobPostingsRepository {
 
   async findAll(
     organizationId: string,
-    options?: {
-      status?: JobPostingStatus
-      departmentId?: string
-      limit?: number
-      offset?: number
-    }
+    query: JobPostingQueryDto
   ): Promise<{ data: JobPostingSummaryDto[]; total: number }> {
+    const {
+      page = 1,
+      limit = 20,
+      search,
+      status,
+      departmentId,
+      sortBy = "createdAt",
+      sortOrder = "desc",
+    } = query
+
+    // Build where clause with optional filters
     const where: Prisma.JobPostingWhereInput = {
       organizationId,
       deletedAt: null,
-      ...(options?.status && { status: options.status }),
-      ...(options?.departmentId && { departmentId: options.departmentId }),
+      ...(status && { status }),
+      ...(departmentId && { departmentId }),
+      ...(search && {
+        OR: [
+          { title: { contains: search, mode: "insensitive" as Prisma.QueryMode } },
+          { description: { contains: search, mode: "insensitive" as Prisma.QueryMode } },
+        ],
+      }),
     }
+
+    // Build dynamic orderBy - only allow safe columns
+    const allowedSortColumns = ["title", "status", "createdAt", "updatedAt"] as const
+    const orderByColumn = allowedSortColumns.includes(sortBy as (typeof allowedSortColumns)[number])
+      ? sortBy
+      : "createdAt"
+    const orderBy = { [orderByColumn]: sortOrder }
+
+    // Calculate pagination
+    const skip = (page - 1) * limit
 
     const [jobPostings, total] = await Promise.all([
       this.prisma.jobPosting.findMany({
@@ -207,9 +230,9 @@ export class JobPostingsRepository {
             take: 1,
           },
         },
-        orderBy: { createdAt: "desc" },
-        take: options?.limit,
-        skip: options?.offset,
+        orderBy,
+        take: limit,
+        skip,
       }),
       this.prisma.jobPosting.count({ where }),
     ])

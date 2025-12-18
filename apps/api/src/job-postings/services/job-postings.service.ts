@@ -1,9 +1,10 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common"
-import { JobPostingStatus } from "@prisma/client"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
+import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { CreateJobPostingDto } from "../dtos/create-job-posting.dto"
+import { JobPostingQueryDto } from "../dtos/job-posting-query.dto"
 import {
   JobPostingDto,
   JobPostingSummaryDto,
@@ -57,14 +58,13 @@ export class JobPostingsService {
 
   async findAll(
     organizationId: string,
-    options?: {
-      status?: JobPostingStatus
-      departmentId?: string
-      limit?: number
-      offset?: number
-    }
-  ): Promise<{ data: JobPostingSummaryDto[]; total: number }> {
-    return this.jobPostingsRepository.findAll(organizationId, options)
+    query: JobPostingQueryDto
+  ): Promise<PaginatedResponseDto<JobPostingSummaryDto>> {
+    const { data, total } = await this.jobPostingsRepository.findAll(organizationId, query)
+    const page = query.page ?? 1
+    const limit = query.limit ?? 20
+
+    return PaginatedResponseDto.create(data, total, page, limit)
   }
 
   async findById(jobPostingId: string, organizationId: string): Promise<JobPostingWithDetailsDto> {

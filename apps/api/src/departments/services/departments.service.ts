@@ -21,12 +21,13 @@ export class DepartmentsService {
       throw new BadRequestException("A department with this name already exists")
     }
 
-    this.logger.log("Department created", { organizationId, name: data.name })
-    return this.departmentsRepository.create({
+    const department = await this.departmentsRepository.create({
       organizationId,
       name: data.name,
       description: data.description,
     })
+    this.logger.log("Department created", { organizationId, name: data.name })
+    return department
   }
 
   async findAll(organizationId: string): Promise<DepartmentWithCountDto[]> {

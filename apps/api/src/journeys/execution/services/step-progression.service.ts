@@ -80,6 +80,6 @@ export class StepProgressionService implements IStepProgressionResolver {
   ): JourneyStepWithNotificationsDto[] {
     return [...steps]
       .filter((s) => s.isEnabled)
-      .sort((a, b) => a.orderIndex.localeCompare(b.orderIndex))
+      .sort((a, b) => a.orderIndex.localeCompare(b.orderIndex, undefined, { numeric: true }))
   }
 }

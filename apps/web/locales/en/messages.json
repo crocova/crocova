@@ -45,7 +45,29 @@
     "incomplete": "Incomplete",
     "duplicate": "Duplicate",
     "help": "Help",
-    "error": "Error"
+    "error": "Error",
+    "archive": "Archive",
+    "archiving": "Archiving...",
+    "table": {
+      "showing": "Showing",
+      "of": "of",
+      "perPage": "per page",
+      "noData": "No data to display",
+      "previous": "Previous",
+      "next": "Next",
+      "columns": "Columns",
+      "showAll": "Show All",
+      "hideAll": "Hide All",
+      "export": "Export",
+      "exportCSV": "Export as CSV",
+      "exportExcel": "Export as Excel",
+      "density": "Density",
+      "densityCompact": "Compact",
+      "densityComfortable": "Comfortable",
+      "densitySpacious": "Spacious",
+      "settings": "Settings",
+      "rowsPerPage": "Rows per page"
+    }
   },
   "combobox": {
     "clearSelection": "Clear selection",
@@ -1096,9 +1118,12 @@
     "noJourneys": "No journeys yet",
     "noJourneysDescription": "Create your first journey to automate your hiring process with intelligent sequences",
     "noResults": "No journeys match your filters",
+    "clearFilters": "Clear filters",
     "deleteTitle": "Delete Journey",
     "deleteConfirm": "Are you sure you want to delete",
     "deleteWarning": "This action cannot be undone.",
+    "deleteConfirmMessage": "What would you like to do with",
+    "archiveHint": "Archiving keeps the journey for reference. Deleting removes it permanently.",
     "noOrgSelected": "No organization selected",
     "selectOrCreateOrg": "Please select or create an organization first",
     "mockData": {
@@ -1112,6 +1137,7 @@
     "actions": {
       "title": "Actions",
       "add": "Add Action",
+      "restore": "Restore",
       "empty": "No actions configured",
       "emptyHint": "Add actions to trigger on step completion",
       "triggerWhen": "Trigger when",
@@ -1321,7 +1347,11 @@
       "pauseFailed": "Failed to pause journey",
       "deleted": "Journey deleted",
       "deleteFailed": "Failed to delete journey",
-      "loadFailed": "Failed to load journeys"
+      "loadFailed": "Failed to load journeys",
+      "archived": "Journey archived successfully",
+      "archiveFailed": "Failed to archive journey",
+      "restored": "Journey restored to draft",
+      "restoreFailed": "Failed to restore journey"
     },
     "slack": {
       "workspace": "Slack Workspace",

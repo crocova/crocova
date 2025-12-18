@@ -316,7 +316,7 @@ describe("Job Postings (e2e)", () => {
         .expect(200)
 
       expect(response.body.data).toHaveLength(2)
-      expect(response.body.total).toBe(2)
+      expect(response.body.meta.total).toBe(2)
     })
 
     it("should return empty for org with no job postings", async () => {
@@ -328,7 +328,7 @@ describe("Job Postings (e2e)", () => {
         .expect(200)
 
       expect(response.body.data).toEqual([])
-      expect(response.body.total).toBe(0)
+      expect(response.body.meta.total).toBe(0)
     })
 
     it("should filter by status", async () => {
@@ -402,7 +402,7 @@ describe("Job Postings (e2e)", () => {
         .expect(200)
 
       expect(response.body.data).toHaveLength(2)
-      expect(response.body.total).toBe(3)
+      expect(response.body.meta.total).toBe(3)
     })
 
     it("should deny for non-member", async () => {
