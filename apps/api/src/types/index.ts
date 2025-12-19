@@ -142,6 +142,7 @@ export type { CountryDto, CityDto } from "../locations/dtos"
 
 // Application DTOs
 export type {
+  ApplicationAnalyticsDto,
   ApplicationDto,
   ApplicationSummaryDto,
   ApplicationWithDetailsDto,
@@ -150,6 +151,7 @@ export type {
 export type { CreateApplicationDto, ApplicantInfoDto } from "../applications/dtos"
 export type { UpdateApplicationDto } from "../applications/dtos"
 export type { ApplicationEventDto } from "../applications/dtos"
+export type { ApplicationTimeSeriesDto, TimeSeriesDataPointDto } from "../applications/dtos"
 
 // Document DTOs
 export type { RequestUploadUrlDto } from "../documents/dtos"

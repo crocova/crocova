@@ -14,8 +14,10 @@ import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 import { ApplicantsRepository } from "../../applicants/repositories/applicants.repository"
 import { JobPostingsService } from "../../job-postings/services/job-postings.service"
 import { ApplicationCreatedEvent } from "../../journeys/execution/events/domain-events"
+import { ApplicationAnalyticsDto } from "../dtos/analytics.dto"
 import { ApplicationDto, ApplicationWithDetailsDto } from "../dtos/application.dto"
 import { CreateApplicationDto } from "../dtos/create-application.dto"
+import { ApplicationTimeSeriesDto } from "../dtos/time-series.dto"
 import { ApplicationsRepository } from "../repositories/applications.repository"
 import { ApplicationEventsService } from "./application-events.service"
 
@@ -181,6 +183,20 @@ export class ApplicationsService {
     }
 
     return application
+  }
+
+  /**
+   * Get analytics data for an organization
+   */
+  async getAnalytics(organizationId: string): Promise<ApplicationAnalyticsDto> {
+    return this.applicationsRepository.getAnalytics(organizationId)
+  }
+
+  /**
+   * Get time-series data for charts
+   */
+  async getTimeSeries(organizationId: string, days = 30): Promise<ApplicationTimeSeriesDto> {
+    return this.applicationsRepository.getTimeSeries(organizationId, days)
   }
 
   private async handleStatusTransition(

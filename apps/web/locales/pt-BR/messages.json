@@ -285,7 +285,28 @@
     "quickActions": "Ações Rápidas",
     "view": "Ver",
     "memberSingular": "membro",
-    "membersPlural": "membros"
+    "membersPlural": "membros",
+    "analytics": {
+      "totalApplications": "Total de Candidaturas",
+      "applicationsThisWeek": "Esta Semana",
+      "averageCvScore": "Pontuação Média CV",
+      "cvPassRate": "Taxa de Aprovação CV",
+      "topScoringCvs": "CVs Melhor Pontuados",
+      "activeCandidates": "Candidatos Ativos",
+      "screeningPassThroughRate": "Taxa de Avanço",
+      "pendingReview": "Pendentes de Revisão",
+      "vsLastWeek": "vs semana passada",
+      "scoredAbove85": "pontuação ≥85",
+      "inPipeline": "em processo",
+      "awaitingReview": "aguardando revisão",
+      "movedPastPending": "avançaram de pendente",
+      "noDataYet": "Sem dados ainda",
+      "applicationsOverTime": "Candidaturas ao Longo do Tempo",
+      "cvScoreTrend": "Tendência de Pontuação CV",
+      "applicationsLabel": "candidaturas",
+      "scoreLabel": "Pontuação",
+      "passThreshold": "Limite de aprovação ({threshold})"
+    }
   },
   "auth": {
     "signin": {

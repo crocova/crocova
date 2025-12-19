@@ -27,6 +27,7 @@ interface SidebarNavSectionProps {
   readonly isExpanded?: boolean
   readonly onToggle?: () => void
   readonly className?: string
+  readonly exactMatch?: boolean
 }
 
 export function SidebarNavSection({
@@ -39,6 +40,7 @@ export function SidebarNavSection({
   isExpanded = true,
   onToggle,
   className,
+  exactMatch = false,
 }: SidebarNavSectionProps) {
   const pathname = usePathname()
   const router = useRouter()
@@ -46,7 +48,12 @@ export function SidebarNavSection({
 
   // Check if section or any of its children is active
   // Use prefix matching to handle nested routes (e.g., /job-postings/[id])
-  const isDirectActive = href ? pathname === href || pathname.startsWith(`${href}/`) : false
+  // Use exactMatch for routes like Overview that shouldn't match nested paths
+  const isDirectActive = href
+    ? exactMatch
+      ? pathname === href
+      : pathname === href || pathname.startsWith(`${href}/`)
+    : false
   const isChildActive = items.some(
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
   )

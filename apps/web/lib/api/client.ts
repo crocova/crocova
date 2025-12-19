@@ -1,7 +1,9 @@
 import type {
   AdminOrganizationDto,
   AdminStatsDto,
+  ApplicationAnalyticsDto,
   ApplicationDto,
+  ApplicationTimeSeriesDto,
   AuthLoginResponseDto,
   AuthTokensDto,
   CityDto,
@@ -507,6 +509,22 @@ class ApiClient {
 
   async getPublicJobPosting(jobPostingId: string): Promise<PublicJobPostingDto> {
     return this.request<PublicJobPostingDto>(`/public/job-postings/${jobPostingId}`)
+  }
+
+  // ========================================
+  // Application Analytics endpoints
+  // ========================================
+
+  async getApplicationAnalytics(organizationId: string): Promise<ApplicationAnalyticsDto> {
+    return this.request<ApplicationAnalyticsDto>(
+      `/organizations/${organizationId}/applications/analytics`
+    )
+  }
+
+  async getApplicationTimeSeries(organizationId: string): Promise<ApplicationTimeSeriesDto> {
+    return this.request<ApplicationTimeSeriesDto>(
+      `/organizations/${organizationId}/applications/analytics/time-series`
+    )
   }
 
   // ========================================
