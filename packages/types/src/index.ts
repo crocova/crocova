@@ -295,6 +295,8 @@ export interface PaginationMeta {
   totalPages: number
   hasNextPage: boolean
   hasPreviousPage: boolean
+  /** Total number of items without filters (for empty state detection) */
+  unfilteredTotal?: number
 }
 
 /** Query parameters for listing job postings */
@@ -304,7 +306,15 @@ export interface GetJobPostingsQueryDto {
   search?: string
   status?: JobPostingStatus
   departmentId?: string
-  sortBy?: "title" | "status" | "createdAt" | "updatedAt"
+  sortBy?:
+    | "title"
+    | "status"
+    | "createdAt"
+    | "updatedAt"
+    | "department"
+    | "locations"
+    | "applications"
+    | "journey"
   sortOrder?: "asc" | "desc"
 }
 

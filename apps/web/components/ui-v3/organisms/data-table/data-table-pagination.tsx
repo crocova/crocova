@@ -22,6 +22,11 @@ export function DataTablePagination({
 }: DataTablePaginationProps) {
   const t = useTranslations()
 
+  // Don't show pagination when there are no items
+  if (totalItems === 0) {
+    return null
+  }
+
   const totalPages = Math.ceil(totalItems / itemsPerPage)
 
   const canGoPrevious = currentPage > 1

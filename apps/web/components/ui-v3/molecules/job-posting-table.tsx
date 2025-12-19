@@ -12,7 +12,14 @@ import { Button } from "../atoms/button"
 import { EditIcon, TrashIcon } from "../atoms/icons"
 import { DataTable, type DataTableColumn } from "../organisms/data-table"
 
-export type SortColumn = "title" | "status" | "department" | "locations" | "createdAt"
+export type SortColumn =
+  | "title"
+  | "status"
+  | "department"
+  | "locations"
+  | "applications"
+  | "journey"
+  | "createdAt"
 export type SortDirection = "asc" | "desc"
 
 interface JobPostingTableProps {
@@ -29,6 +36,8 @@ interface JobPostingTableProps {
   readonly itemsPerPage?: number
   readonly onPageChange?: (page: number) => void
   readonly onItemsPerPageChange?: (itemsPerPage: number) => void
+  // Loading state
+  readonly isRefreshing?: boolean
   // Empty state
   readonly emptyState?: React.ReactNode
 }
@@ -46,6 +55,7 @@ export function JobPostingTable({
   itemsPerPage,
   onPageChange,
   onItemsPerPageChange,
+  isRefreshing,
   emptyState,
 }: JobPostingTableProps) {
   const t = useTranslations()
@@ -90,8 +100,9 @@ export function JobPostingTable({
       header: t("jobPostings.table.title"),
       sortable: true,
       alwaysVisible: true,
+      width: "220px",
       render: (job) => (
-        <span className="font-medium text-gray-900 transition-colors group-hover:text-purple-700">
+        <span className="block truncate font-medium text-gray-900 transition-colors group-hover:text-purple-700">
           {job.title}
         </span>
       ),
@@ -101,6 +112,7 @@ export function JobPostingTable({
       key: "status",
       header: t("jobPostings.table.status"),
       sortable: true,
+      width: "127px",
       render: (job) => {
         const status = statusConfig[job.status]
         return <Badge variant={status.variant}>{status.label}</Badge>
@@ -110,25 +122,33 @@ export function JobPostingTable({
       key: "department",
       header: t("jobPostings.table.department"),
       sortable: true,
+      width: "171px",
       render: (job) => <span className="text-sm text-gray-500">{job.department?.name || "-"}</span>,
     },
     {
       key: "locations",
       header: t("jobPostings.table.location"),
       sortable: true,
-      className: "max-w-[200px] truncate",
-      render: (job) => <span className="text-sm text-gray-500">{getLocationsDisplay(job)}</span>,
+      width: "234px",
+      className: "max-w-[234px] truncate",
+      render: (job) => (
+        <span className="block truncate text-sm text-gray-500">{getLocationsDisplay(job)}</span>
+      ),
     },
     {
       key: "applications",
       header: t("jobPostings.table.applications"),
+      sortable: true,
+      width: "137px",
       render: (job) => <span className="text-sm text-gray-500">{job.applicationCount ?? 0}</span>,
     },
     {
       key: "journey",
       header: t("jobPostings.table.journey"),
+      sortable: true,
+      width: "383px",
       render: (job) => (
-        <span className="text-sm text-gray-500">
+        <span className="block truncate text-sm text-gray-500">
           {job.journey ? (
             <Button
               variant="ghost"
@@ -137,7 +157,7 @@ export function JobPostingTable({
                 e.stopPropagation()
                 router.push(`/${locale}/dashboard/journeys/${job.journey!.id}/edit`)
               }}
-              className="h-auto p-0 text-purple-600 hover:bg-transparent hover:text-purple-800 hover:underline"
+              className="h-auto max-w-full truncate p-0 text-purple-600 hover:bg-transparent hover:text-purple-800 hover:underline"
             >
               {job.journey.name}
             </Button>
@@ -151,6 +171,7 @@ export function JobPostingTable({
       key: "createdAt",
       header: t("jobPostings.table.created"),
       sortable: true,
+      width: "167px",
       render: (job) => <span className="text-sm text-gray-500">{formatDate(job.createdAt)}</span>,
     },
   ]
@@ -240,6 +261,7 @@ export function JobPostingTable({
       itemsPerPage={itemsPerPage}
       onPageChange={onPageChange}
       onItemsPerPageChange={onItemsPerPageChange}
+      isRefreshing={isRefreshing}
       emptyState={emptyState}
     />
   )

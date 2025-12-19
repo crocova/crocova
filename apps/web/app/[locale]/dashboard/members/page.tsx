@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
 import { OrganizationRole, type OrganizationMemberWithUserDto } from "@crocova/types"
@@ -23,7 +23,8 @@ export default function MembersPage() {
 
   const [members, setMembers] = useState<OrganizationMemberWithUserDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState("")
+  const [searchInput, setSearchInput] = useState("") // What user types
+  const [searchQuery, setSearchQuery] = useState("") // Applied search
   const [roleFilter, setRoleFilter] = useState<string>("all")
 
   // Edit member state
@@ -95,6 +96,18 @@ export default function MembersPage() {
     router.push(`/${locale}/dashboard/invitations`)
   }
 
+  // Search handler - applies the search input
+  const handleSearch = useCallback(() => {
+    setSearchQuery(searchInput)
+  }, [searchInput])
+
+  // Clear all filters
+  const handleClearFilters = useCallback(() => {
+    setSearchInput("")
+    setSearchQuery("")
+    setRoleFilter("all")
+  }, [])
+
   const filteredMembers = members.filter((member) => {
     const matchesSearch =
       (member.user?.name?.toLowerCase() || "").includes(searchQuery.toLowerCase()) ||
@@ -122,15 +135,17 @@ export default function MembersPage() {
       members={members}
       filteredMembers={filteredMembers}
       currentUserId={user?.id}
+      totalMembers={members.length}
       isLoading={isLoading}
-      searchQuery={searchQuery}
+      searchQuery={searchInput}
       roleFilter={roleFilter}
       canManageMembers={canManageMembers}
       isOwner={isOwner}
       editingMember={editingMember}
       newRole={newRole}
       isUpdating={isUpdating}
-      onSearchChange={setSearchQuery}
+      onSearchChange={setSearchInput}
+      onSearch={handleSearch}
       onRoleFilterChange={setRoleFilter}
       onInviteClick={handleInviteClick}
       onEditMember={handleEditMember}
@@ -138,6 +153,7 @@ export default function MembersPage() {
       onNewRoleChange={setNewRole}
       onUpdateRole={handleUpdateRole}
       onRemoveMember={handleRemoveMember}
+      onClearFilters={handleClearFilters}
     />
   )
 }

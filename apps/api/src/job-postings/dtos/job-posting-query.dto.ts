@@ -36,11 +36,29 @@ export class JobPostingQueryDto {
 
   @ApiPropertyOptional({
     description: "Field to sort by",
-    enum: ["title", "status", "createdAt", "updatedAt"],
+    enum: [
+      "title",
+      "status",
+      "createdAt",
+      "updatedAt",
+      "department",
+      "locations",
+      "applications",
+      "journey",
+    ],
     default: "createdAt",
   })
   @IsOptional()
-  @IsIn(["title", "status", "createdAt", "updatedAt"])
+  @IsIn([
+    "title",
+    "status",
+    "createdAt",
+    "updatedAt",
+    "department",
+    "locations",
+    "applications",
+    "journey",
+  ])
   sortBy?: string = "createdAt"
 
   @ApiPropertyOptional({ enum: ["asc", "desc"], default: "desc", description: "Sort order" })

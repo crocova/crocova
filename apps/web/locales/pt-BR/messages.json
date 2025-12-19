@@ -811,8 +811,8 @@
       "description": "Personalize os valores das variáveis para ver como seu e-mail ficará com diferentes dados"
     },
     "stats": {
-      "usageCount": "{count} usos",
-      "lastSent": "Último envio {date}",
+      "usageCount": "Usos",
+      "lastSent": "Último envio",
       "neverSent": "Nunca enviado"
     },
     "usage": "Usado {count} vezes",
@@ -931,6 +931,9 @@
     "invite": "Convidar Membro",
     "searchPlaceholder": "Buscar por nome ou email...",
     "noMembers": "Nenhum membro encontrado",
+    "noMembersDescription": "Convide membros da equipe para colaborar na sua organização",
+    "noResults": "Nenhum membro corresponde aos seus critérios de busca",
+    "clearFilters": "Limpar filtros",
     "you": "(Você)",
     "editRole": "Editar Função do Membro",
     "role": "Função",

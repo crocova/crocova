@@ -36,7 +36,7 @@ export class PaginationMetaDto {
   @ApiProperty({ description: "Items per page" })
   limit: number
 
-  @ApiProperty({ description: "Total number of items" })
+  @ApiProperty({ description: "Total number of items (with filters applied)" })
   total: number
 
   @ApiProperty({ description: "Total number of pages" })
@@ -47,6 +47,11 @@ export class PaginationMetaDto {
 
   @ApiProperty({ description: "Whether there is a previous page" })
   hasPreviousPage: boolean
+
+  @ApiPropertyOptional({
+    description: "Total number of items without filters (for empty state detection)",
+  })
+  unfilteredTotal?: number
 }
 
 export class PaginatedResponseDto<T> {
@@ -55,7 +60,13 @@ export class PaginatedResponseDto<T> {
   @ApiProperty({ type: PaginationMetaDto })
   meta: PaginationMetaDto
 
-  static create<T>(data: T[], total: number, page: number, limit: number): PaginatedResponseDto<T> {
+  static create<T>(
+    data: T[],
+    total: number,
+    page: number,
+    limit: number,
+    unfilteredTotal?: number
+  ): PaginatedResponseDto<T> {
     const totalPages = Math.ceil(total / limit)
     return {
       data,
@@ -66,6 +77,7 @@ export class PaginatedResponseDto<T> {
         totalPages,
         hasNextPage: page < totalPages,
         hasPreviousPage: page > 1,
+        ...(unfilteredTotal !== undefined && { unfilteredTotal }),
       },
     }
   }

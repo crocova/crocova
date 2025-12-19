@@ -76,11 +76,14 @@ export class JourneysService {
     organizationId: string,
     query: JourneyQueryDto
   ): Promise<PaginatedResponseDto<JourneySummaryDto>> {
-    const { data, total } = await this.journeysRepository.findAll(organizationId, query)
+    const { data, total, unfilteredTotal } = await this.journeysRepository.findAll(
+      organizationId,
+      query
+    )
     const page = query.page ?? 1
     const limit = query.limit ?? 20
 
-    return PaginatedResponseDto.create(data, total, page, limit)
+    return PaginatedResponseDto.create(data, total, page, limit, unfilteredTotal)
   }
 
   async findById(journeyId: string, organizationId: string): Promise<JourneyWithDetailsDto> {

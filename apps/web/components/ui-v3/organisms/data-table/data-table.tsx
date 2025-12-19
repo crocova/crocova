@@ -1,6 +1,8 @@
 "use client"
 
-import { useEffect, useId, useMemo, useState } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
+
+import { motion, type Variants } from "framer-motion"
 
 import { useTableSettings, type TableDensity as SettingsDensity } from "@/hooks/use-table-settings"
 import { useTranslations } from "@/lib/i18n"
@@ -12,6 +14,24 @@ import { CardContainer } from "../../molecules/card-container"
 import { DataTablePagination } from "./data-table-pagination"
 import { DataTableToolbar } from "./data-table-toolbar"
 import type { DataTableColumn, DataTableProps, TableDensity } from "./data-table.types"
+
+// Animation variants for smooth data appearance
+const tableBodyVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.04 },
+  },
+}
+
+const tableRowVariants: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 300, damping: 30 },
+  },
+}
 
 const densityStyles: Record<TableDensity, string> = {
   compact: "py-2",
@@ -60,6 +80,7 @@ export function DataTable<T>({
   renderActions,
   actionsHeader,
   isLoading,
+  isRefreshing,
   emptyState,
   // Toolbar settings
   tableId,
@@ -161,6 +182,73 @@ export function DataTable<T>({
     return data.slice(start, end)
   }, [data, effectivePage, effectiveItemsPerPage, onPageChange, isClientSidePagination])
 
+  // Track previous row count for skeleton display during refresh (cap at 5 for first load)
+  const previousRowCountRef = useRef(Math.min(paginatedData.length || 5, 5))
+
+  // Update ref when not refreshing (capture the "stable" count)
+  useEffect(() => {
+    if (!isRefreshing && paginatedData.length > 0) {
+      previousRowCountRef.current = paginatedData.length
+    }
+  }, [isRefreshing, paginatedData.length])
+
+  // Column resize state
+  const [columnWidths, setColumnWidths] = useState<Record<string, number>>({})
+  const resizeRef = useRef<{ column: string; startX: number; startWidth: number } | null>(null)
+
+  // Parse width string to number (e.g., "100px" -> 100)
+  const parseWidth = (width: string | undefined): number => {
+    if (!width) return 150 // default width
+    const parsed = parseInt(width, 10)
+    return isNaN(parsed) ? 150 : parsed
+  }
+
+  // Get current width for a column
+  const getColumnWidth = useCallback(
+    (columnKey: string, defaultWidth?: string): number => {
+      return columnWidths[columnKey] || parseWidth(defaultWidth)
+    },
+    [columnWidths]
+  )
+
+  // Resize handlers
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (!resizeRef.current) return
+    const { column, startX, startWidth } = resizeRef.current
+    const delta = e.clientX - startX
+    const newWidth = Math.max(50, startWidth + delta)
+    setColumnWidths((prev) => ({ ...prev, [column]: newWidth }))
+  }, [])
+
+  const handleMouseUp = useCallback(() => {
+    resizeRef.current = null
+    document.body.style.cursor = ""
+    document.body.style.userSelect = ""
+    document.removeEventListener("mousemove", handleMouseMove)
+    document.removeEventListener("mouseup", handleMouseUp)
+  }, [handleMouseMove])
+
+  const handleResizeStart = useCallback(
+    (e: React.MouseEvent, columnKey: string, currentWidth: number) => {
+      e.preventDefault()
+      e.stopPropagation()
+      resizeRef.current = { column: columnKey, startX: e.clientX, startWidth: currentWidth }
+      document.body.style.cursor = "col-resize"
+      document.body.style.userSelect = "none"
+      document.addEventListener("mousemove", handleMouseMove)
+      document.addEventListener("mouseup", handleMouseUp)
+    },
+    [handleMouseMove, handleMouseUp]
+  )
+
+  // Cleanup resize listeners on unmount
+  useEffect(() => {
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMove)
+      document.removeEventListener("mouseup", handleMouseUp)
+    }
+  }, [handleMouseMove, handleMouseUp])
+
   const hasActions = renderActions !== undefined
 
   // Determine if toolbar should be shown (enabled by default)
@@ -181,7 +269,7 @@ export function DataTable<T>({
     }
   }
 
-  // Render loading skeleton
+  // Render full loading skeleton (only when isLoading is explicitly passed, not isRefreshing)
   if (isLoading) {
     return (
       <CardContainer padding="sm" shadow="sm">
@@ -195,59 +283,38 @@ export function DataTable<T>({
     )
   }
 
-  // Render empty state
-  if (data.length === 0) {
-    // For server-side pagination, still show pagination with empty state
-    const isServerSidePagination = !!onPageChange
-
-    return (
-      <CardContainer padding="none" shadow="sm">
-        <div className="flex min-h-[200px] items-center justify-center text-gray-500">
-          {emptyState ?? t("common.table.noData")}
-        </div>
-
-        {/* Always show pagination for server-side pagination */}
-        {isServerSidePagination && (
-          <DataTablePagination
-            totalItems={totalItems ?? 0}
-            currentPage={currentPage ?? 1}
-            itemsPerPage={effectiveItemsPerPage}
-            onPageChange={onPageChange}
-            onItemsPerPageChange={handleItemsPerPageChange}
-            itemsPerPageOptions={itemsPerPageOptions}
-          />
-        )}
-      </CardContainer>
-    )
-  }
+  // Calculate number of columns for empty state colspan
+  const totalColumnCount = displayedColumns.length + (hasActions ? 1 : 0)
 
   return (
     <CardContainer padding="none" shadow="sm">
       <div className="overflow-x-auto">
-        <Table>
+        <Table className="table-fixed">
           <TableHeader>
             <TableRow className="border-b border-gray-200">
               {displayedColumns.map((column) => (
                 <TableHead
                   key={column.key}
-                  align={column.align}
+                  style={{ width: getColumnWidth(column.key, column.width) }}
                   className={cn(
+                    "relative",
                     column.sortable && onSort && "cursor-pointer select-none hover:bg-gray-50"
                   )}
                   onClick={() => handleHeaderClick(column)}
                 >
-                  <div
-                    className={cn(
-                      "flex items-center gap-1",
-                      column.align === "center" && "justify-center",
-                      column.align === "right" && "justify-end"
-                    )}
-                  >
+                  <div className="flex items-center gap-1">
                     {column.header}
                     {column.sortable && sortColumn === column.key && (
                       <ChevronIcon size="xs" direction={sortDirection === "asc" ? "up" : "down"} />
                     )}
                   </div>
+                  {/* Resize handle */}
+                  <div
+                    className="absolute top-1/2 right-0 h-4 w-px -translate-y-1/2 cursor-col-resize bg-gray-300 transition-colors hover:bg-purple-400"
+                    onMouseDown={(e) =>
+                      handleResizeStart(e, column.key, getColumnWidth(column.key, column.width))
+                    }
+                  />
                 </TableHead>
               ))}
               {hasActions && (
@@ -255,38 +322,80 @@ export function DataTable<T>({
               )}
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {paginatedData.map((item) => (
-              <TableRow
-                key={getRowKey(item)}
-                className={cn(
-                  "group border-b border-gray-100",
-                  onRowClick && "cursor-pointer hover:bg-gray-50"
-                )}
-                onClick={() => onRowClick?.(item)}
-              >
-                {displayedColumns.map((column) => (
-                  <TableCell
-                    key={column.key}
-                    align={column.align}
-                    className={cn(column.className, densityStyles[effectiveDensity])}
-                  >
-                    {column.render(item)}
-                  </TableCell>
-                ))}
-                {hasActions && (
-                  <TableCell align="right" className={densityStyles[effectiveDensity]}>
-                    <div
-                      className="flex items-center justify-end gap-1"
-                      onClick={(e) => e.stopPropagation()}
+          {isRefreshing ? (
+            // Refreshing state - show skeleton rows matching previous count (instant swap, no animation)
+            <TableBody className="[&_tr:last-child]:border-0">
+              {Array.from({ length: previousRowCountRef.current || 5 }).map((_, i) => (
+                <TableRow key={`skeleton-${i}`} className="animate-pulse border-b border-gray-100">
+                  {displayedColumns.map((column) => (
+                    <TableCell
+                      key={column.key}
+                      className={cn(column.className, densityStyles[effectiveDensity])}
                     >
-                      {renderActions(item)}
-                    </div>
-                  </TableCell>
-                )}
+                      <div className="h-4 rounded bg-gray-200" />
+                    </TableCell>
+                  ))}
+                  {hasActions && (
+                    <TableCell align="right" className={densityStyles[effectiveDensity]}>
+                      <div className="h-4 w-16 rounded bg-gray-200" />
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))}
+            </TableBody>
+          ) : paginatedData.length === 0 ? (
+            // Empty state - no data
+            <TableBody>
+              <TableRow>
+                <TableCell colSpan={totalColumnCount} className="h-[200px]">
+                  <div className="flex h-full items-center justify-center text-gray-500">
+                    {emptyState ?? t("common.table.noData")}
+                  </div>
+                </TableCell>
               </TableRow>
-            ))}
-          </TableBody>
+            </TableBody>
+          ) : (
+            // Normal state - animated data rows with staggered appearance
+            <motion.tbody
+              className="[&_tr:last-child]:border-0"
+              variants={tableBodyVariants}
+              initial="hidden"
+              animate="visible"
+              key={paginatedData.map(getRowKey).join("-")}
+            >
+              {paginatedData.map((item) => (
+                <motion.tr
+                  key={getRowKey(item)}
+                  variants={tableRowVariants}
+                  className={cn(
+                    "border-b border-gray-100 transition-colors",
+                    onRowClick && "cursor-pointer hover:bg-gray-50",
+                    "group"
+                  )}
+                  onClick={() => onRowClick?.(item)}
+                >
+                  {displayedColumns.map((column) => (
+                    <TableCell
+                      key={column.key}
+                      className={cn(column.className, densityStyles[effectiveDensity])}
+                    >
+                      {column.render(item)}
+                    </TableCell>
+                  ))}
+                  {hasActions && (
+                    <TableCell align="right" className={densityStyles[effectiveDensity]}>
+                      <div
+                        className="flex items-center justify-end gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {renderActions(item)}
+                      </div>
+                    </TableCell>
+                  )}
+                </motion.tr>
+              ))}
+            </motion.tbody>
+          )}
         </Table>
       </div>
 

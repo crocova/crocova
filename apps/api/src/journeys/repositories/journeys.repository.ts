@@ -77,6 +77,7 @@ type JourneyWithSummaryRelations = Journey & {
 export interface JourneyListResult {
   data: JourneySummaryDto[]
   total: number
+  unfilteredTotal: number
 }
 
 export interface CreateJourneyData {
@@ -314,7 +315,13 @@ export class JourneysRepository {
       }),
     }
 
-    const [journeys, total] = await Promise.all([
+    // Base where clause for unfiltered count (just org + not deleted)
+    const baseWhere: Prisma.JourneyWhereInput = {
+      organizationId,
+      deletedAt: null,
+    }
+
+    const [journeys, total, unfilteredTotal] = await Promise.all([
       this.prisma.journey.findMany({
         where,
         include: {
@@ -342,11 +349,13 @@ export class JourneysRepository {
         take: limit,
       }),
       this.prisma.journey.count({ where }),
+      this.prisma.journey.count({ where: baseWhere }),
     ])
 
     return {
       data: journeys.map((j) => this.toSummaryDto(j)),
       total,
+      unfilteredTotal,
     }
   }
 

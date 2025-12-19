@@ -37,6 +37,8 @@ interface JourneyTableProps {
   readonly itemsPerPage?: number
   readonly onPageChange?: (page: number) => void
   readonly onItemsPerPageChange?: (itemsPerPage: number) => void
+  // Loading state
+  readonly isRefreshing?: boolean
   // Empty state
   readonly emptyState?: React.ReactNode
 }
@@ -62,6 +64,7 @@ export function JourneyTable({
   itemsPerPage,
   onPageChange,
   onItemsPerPageChange,
+  isRefreshing,
   emptyState,
 }: JourneyTableProps) {
   const t = useTranslations()
@@ -80,6 +83,7 @@ export function JourneyTable({
       header: t("journeys.columns.name"),
       sortable: true,
       alwaysVisible: true,
+      width: "322px",
       render: (journey) => (
         <div className="min-w-0">
           <span className="block font-medium text-gray-900 transition-colors group-hover:text-purple-700">
@@ -96,6 +100,7 @@ export function JourneyTable({
       key: "status",
       header: t("journeys.columns.status"),
       sortable: true,
+      width: "150px",
       render: (journey) => {
         const statusMeta = JOURNEY_STATUS_META[journey.status]
         return <Badge variant={statusVariantMap[journey.status]}>{statusMeta.label}</Badge>
@@ -105,6 +110,7 @@ export function JourneyTable({
       key: "triggerType",
       header: t("journeys.columns.trigger"),
       sortable: true,
+      width: "230px",
       render: (journey) => {
         const triggerMeta = TRIGGER_TYPE_META[journey.triggerType]
         return (
@@ -119,7 +125,7 @@ export function JourneyTable({
       key: "stepsCount",
       header: t("journeys.columns.steps"),
       sortable: true,
-      align: "center",
+      width: "88px",
       render: (journey) => (
         <div className="flex items-center justify-center gap-1.5 text-sm text-gray-600">
           <LayersIcon size="xs" className="text-blue-500" />
@@ -130,7 +136,7 @@ export function JourneyTable({
     {
       key: "notifications",
       header: t("journeys.columns.notifications"),
-      align: "center",
+      width: "131px",
       render: (journey) => (
         <div className="flex items-center justify-center gap-1.5 text-sm text-gray-600">
           <BellIcon size="xs" className="text-amber-500" />
@@ -141,7 +147,7 @@ export function JourneyTable({
     {
       key: "executions",
       header: t("journeys.columns.executions"),
-      align: "center",
+      width: "107px",
       render: (journey) => (
         <div className="flex items-center justify-center gap-1.5 text-sm text-gray-600">
           <ExecutionIcon size="xs" className="text-cyan-500" />
@@ -152,7 +158,8 @@ export function JourneyTable({
     {
       key: "jobPostings",
       header: t("journeys.columns.jobPostings"),
-      className: "max-w-[200px]",
+      width: "324px",
+      className: "max-w-[324px]",
       render: (journey) =>
         journey.jobPostings.length > 0 ? (
           <div className="flex items-center gap-1.5 text-sm text-gray-600">
@@ -171,6 +178,7 @@ export function JourneyTable({
       key: "createdAt",
       header: t("journeys.columns.created"),
       sortable: true,
+      width: "230px",
       render: (journey) => (
         <div className="text-sm text-gray-500">
           <div>{formatDate(journey.createdAt)}</div>
@@ -235,6 +243,7 @@ export function JourneyTable({
       itemsPerPage={itemsPerPage}
       onPageChange={onPageChange}
       onItemsPerPageChange={onItemsPerPageChange}
+      isRefreshing={isRefreshing}
       emptyState={emptyState}
     />
   )

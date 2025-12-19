@@ -2,12 +2,10 @@
 
 import { useTranslations } from "@/lib/i18n"
 import type { EmailTemplateWithDetailsDto } from "@/types/email-template"
-import { TemplateCategory, TemplateStatus } from "@/types/email-template"
 
 import { Button } from "../atoms/button"
-import { MailIcon, PlusIcon } from "../atoms/icons"
+import { MailIcon, PlusIcon, SearchIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
-import { Select } from "../atoms/select"
 import { AddEmailTemplateCard, EmailTemplateCard } from "../molecules/email-template-card"
 import {
   EmailTemplateTable,
@@ -15,7 +13,6 @@ import {
   type SortDirection,
 } from "../molecules/email-template-table"
 import { EmptyState } from "../molecules/empty-state"
-import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
 import { ViewToggle, type ViewMode } from "../molecules/view-toggle"
@@ -32,8 +29,6 @@ interface EmailTemplatesListTemplateProps {
 
   // Filters
   readonly searchQuery: string
-  readonly statusFilter: TemplateStatus | "ALL"
-  readonly categoryFilter: TemplateCategory | "ALL"
   readonly viewMode: ViewMode
 
   // Sort
@@ -53,9 +48,8 @@ interface EmailTemplatesListTemplateProps {
   readonly isDeleting: boolean
 
   // Handlers
-  readonly onSearchChange: (query: string) => void
-  readonly onStatusFilterChange: (status: TemplateStatus | "ALL") => void
-  readonly onCategoryFilterChange: (category: TemplateCategory | "ALL") => void
+  readonly onSearchChange: (value: string) => void
+  readonly onSearch: () => void
   readonly onViewModeChange: (mode: ViewMode) => void
   readonly onCreateTemplate: () => void
   readonly onEditTemplate: (templateId: string) => void
@@ -70,8 +64,6 @@ export function EmailTemplatesListTemplate({
   isLoading,
   canManageEmailTemplates,
   searchQuery,
-  statusFilter,
-  categoryFilter,
   viewMode,
   sortColumn,
   sortDirection,
@@ -84,8 +76,7 @@ export function EmailTemplatesListTemplate({
   templateToDelete,
   isDeleting,
   onSearchChange,
-  onStatusFilterChange,
-  onCategoryFilterChange,
+  onSearch,
   onViewModeChange,
   onCreateTemplate,
   onEditTemplate,
@@ -96,46 +87,12 @@ export function EmailTemplatesListTemplate({
 }: EmailTemplatesListTemplateProps) {
   const t = useTranslations()
 
-  const statusFilterOptions = [
-    { value: "ALL", label: t("common.all") },
-    { value: TemplateStatus.DRAFT, label: t("emailTemplates.status.draft") },
-    { value: TemplateStatus.PUBLISHED, label: t("emailTemplates.status.published") },
-    { value: TemplateStatus.ARCHIVED, label: t("emailTemplates.status.archived") },
-  ]
-
-  const categoryFilterOptions = [
-    { value: "ALL", label: t("common.all") },
-    { value: TemplateCategory.WELCOME, label: t("emailTemplates.categories.welcome") },
-    { value: TemplateCategory.FOLLOW_UP, label: t("emailTemplates.categories.followUp") },
-    { value: TemplateCategory.REMINDER, label: t("emailTemplates.categories.reminder") },
-    {
-      value: TemplateCategory.CONFIRMATION,
-      label: t("emailTemplates.categories.confirmation"),
-    },
-    { value: TemplateCategory.REJECTION, label: t("emailTemplates.categories.rejection") },
-    {
-      value: TemplateCategory.INTERVIEW_INVITATION,
-      label: t("emailTemplates.categories.interviewInvitation"),
-    },
-    { value: TemplateCategory.CUSTOM, label: t("emailTemplates.categories.custom") },
-  ]
-
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="p-8">
-        <PageHeaderSkeleton />
-        <LoadingSkeleton
-          variant={viewMode === "list" ? "table" : "card"}
-          count={viewMode === "list" ? 5 : 3}
-        />
-      </div>
-    )
-  }
-
   // Use totalItems for determining if we should show filters (data exists in DB)
   const hasAnyTemplates = totalItems > 0 || templates.length > 0
-  const hasActiveFilters = searchQuery !== "" || statusFilter !== "ALL" || categoryFilter !== "ALL"
+  const hasActiveFilters = searchQuery !== ""
+
+  // Loading state - for subtle loading indicator (same for initial and refresh)
+  const isRefreshing = isLoading
 
   return (
     <div className="p-8">
@@ -153,36 +110,31 @@ export function EmailTemplatesListTemplate({
         }
       />
 
-      {/* Filters - show when we have data or active filters */}
-      {(hasAnyTemplates || hasActiveFilters) && (
+      {/* Filters - always show when loading, have data, or have active filters */}
+      {(isLoading || hasAnyTemplates || hasActiveFilters) && (
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row">
-            <Input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder={t("common.search")}
-              className="sm:max-w-xs"
-            />
-            <Select
-              options={categoryFilterOptions}
-              value={categoryFilter}
-              onChange={(e) => onCategoryFilterChange(e.target.value as TemplateCategory | "ALL")}
-              className="sm:max-w-xs"
-            />
-            <Select
-              options={statusFilterOptions}
-              value={statusFilter}
-              onChange={(e) => onStatusFilterChange(e.target.value as TemplateStatus | "ALL")}
-              className="sm:max-w-xs"
-            />
+            <div className="flex">
+              <Input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && onSearch()}
+                placeholder={t("common.search")}
+                className="rounded-r-none border-r-0 sm:w-72"
+              />
+              <Button variant="default" onClick={onSearch} className="h-12 rounded-l-none">
+                <SearchIcon size="sm" className="mr-2" />
+                {t("common.search")}
+              </Button>
+            </div>
           </div>
           <ViewToggle value={viewMode} onChange={onViewModeChange} />
         </div>
       )}
 
       {/* Content */}
-      {!hasAnyTemplates && !hasActiveFilters ? (
+      {!hasAnyTemplates && !hasActiveFilters && !isLoading ? (
         <EmptyState
           icon={<MailIcon size="lg" />}
           title={t("emailTemplates.noTemplates")}
@@ -207,6 +159,7 @@ export function EmailTemplatesListTemplate({
           itemsPerPage={itemsPerPage}
           onPageChange={onPageChange}
           onItemsPerPageChange={onItemsPerPageChange}
+          isRefreshing={isRefreshing}
           emptyState={
             hasActiveFilters ? (
               <div className="text-center">
@@ -219,30 +172,36 @@ export function EmailTemplatesListTemplate({
           }
         />
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {/* Add Card */}
-          {canManageEmailTemplates && <AddEmailTemplateCard onClick={onCreateTemplate} />}
+        <div
+          className={
+            isRefreshing ? "pointer-events-none opacity-50 transition-opacity duration-200" : ""
+          }
+        >
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Add Card */}
+            {canManageEmailTemplates && <AddEmailTemplateCard onClick={onCreateTemplate} />}
 
-          {/* No results message for card view */}
-          {templates.length === 0 && hasActiveFilters && (
-            <div className="col-span-full py-12 text-center">
-              <p className="text-gray-500">{t("emailTemplates.noResults")}</p>
-              <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
-                {t("emailTemplates.clearFilters")}
-              </Button>
-            </div>
-          )}
+            {/* No results message for card view */}
+            {templates.length === 0 && hasActiveFilters && (
+              <div className="col-span-full py-12 text-center">
+                <p className="text-gray-500">{t("emailTemplates.noResults")}</p>
+                <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
+                  {t("emailTemplates.clearFilters")}
+                </Button>
+              </div>
+            )}
 
-          {/* Template Cards */}
-          {templates.map((template) => (
-            <EmailTemplateCard
-              key={template.id}
-              template={template}
-              onEdit={() => onEditTemplate(template.id)}
-              onDelete={() => onDeleteTemplate(template)}
-              canManage={canManageEmailTemplates}
-            />
-          ))}
+            {/* Template Cards */}
+            {templates.map((template) => (
+              <EmailTemplateCard
+                key={template.id}
+                template={template}
+                onEdit={() => onEditTemplate(template.id)}
+                onDelete={() => onDeleteTemplate(template)}
+                canManage={canManageEmailTemplates}
+              />
+            ))}
+          </div>
         </div>
       )}
 

@@ -29,7 +29,6 @@ function JobPostingsPageContent() {
     defaultLimit: 20,
     defaultSortBy: "createdAt",
     defaultSortOrder: "desc",
-    defaults: { status: undefined },
   })
 
   // State
@@ -46,6 +45,12 @@ function JobPostingsPageContent() {
   const [viewMode, setViewMode] = useState<ViewMode>("list")
   const [jobPostingToDelete, setJobPostingToDelete] = useState<JobPostingSummaryDto | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [searchInput, setSearchInput] = useState(params.search ?? "")
+
+  // Sync search input when URL params change (browser navigation)
+  useEffect(() => {
+    setSearchInput(params.search ?? "")
+  }, [params.search])
 
   // Fetch job postings from API with server-side pagination
   const fetchJobPostings = useCallback(async () => {
@@ -89,13 +94,10 @@ function JobPostingsPageContent() {
     toggleSort(column)
   }
 
-  const handleSearchChange = (query: string) => {
-    setParams({ search: query || undefined, page: 1 })
-  }
-
-  const handleStatusFilterChange = (status: JobPostingStatus | "ALL") => {
-    setParams({ status: status === "ALL" ? undefined : status, page: 1 })
-  }
+  // Search handler
+  const handleSearch = useCallback(() => {
+    setParams({ search: searchInput || undefined, page: 1 })
+  }, [searchInput, setParams])
 
   const handlePageChange = (page: number) => {
     setParam("page", page)
@@ -106,6 +108,7 @@ function JobPostingsPageContent() {
   }
 
   const handleClearFilters = () => {
+    setSearchInput("")
     resetParams()
   }
 
@@ -160,16 +163,15 @@ function JobPostingsPageContent() {
       jobPostings={jobPostings}
       isLoading={isLoading}
       canManageJobPostings={canManageJobPostings}
-      searchQuery={params.search ?? ""}
-      statusFilter={(params.status as JobPostingStatus) ?? "ALL"}
+      searchQuery={searchInput}
       viewMode={viewMode}
       sortColumn={(params.sortBy as SortColumn) ?? "createdAt"}
       sortDirection={params.sortOrder ?? "desc"}
       onSort={handleSort}
       jobPostingToDelete={jobPostingToDelete}
       isDeleting={isDeleting}
-      onSearchChange={handleSearchChange}
-      onStatusFilterChange={handleStatusFilterChange}
+      onSearchChange={setSearchInput}
+      onSearch={handleSearch}
       onViewModeChange={setViewMode}
       onCreateJobPosting={handleCreateJobPosting}
       onEditJobPosting={handleEditJobPosting}

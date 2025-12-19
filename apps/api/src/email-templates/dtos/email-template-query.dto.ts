@@ -36,11 +36,29 @@ export class EmailTemplateQueryDto {
 
   @ApiPropertyOptional({
     description: "Field to sort by",
-    enum: ["name", "subject", "category", "status", "createdAt", "updatedAt"],
+    enum: [
+      "name",
+      "subject",
+      "category",
+      "status",
+      "createdAt",
+      "updatedAt",
+      "lastSentAt",
+      "usageCount",
+    ],
     default: "createdAt",
   })
   @IsOptional()
-  @IsIn(["name", "subject", "category", "status", "createdAt", "updatedAt"])
+  @IsIn([
+    "name",
+    "subject",
+    "category",
+    "status",
+    "createdAt",
+    "updatedAt",
+    "lastSentAt",
+    "usageCount",
+  ])
   sortBy?: string = "createdAt"
 
   @ApiPropertyOptional({ enum: ["asc", "desc"], default: "desc", description: "Sort order" })

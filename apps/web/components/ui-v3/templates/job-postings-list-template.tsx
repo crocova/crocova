@@ -1,12 +1,11 @@
 "use client"
 
-import type { JobPostingStatus, JobPostingSummaryDto } from "@crocova/types"
+import type { JobPostingSummaryDto } from "@crocova/types"
 
 import { useTranslations } from "@/lib/i18n"
 
 import { Button } from "../atoms/button"
-import { Dropdown } from "../atoms/dropdown"
-import { BriefcaseIcon, PlusIcon } from "../atoms/icons"
+import { BriefcaseIcon, PlusIcon, SearchIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
 import { EmptyState } from "../molecules/empty-state"
 import { AddJobPostingCard, JobPostingCard } from "../molecules/job-posting-card"
@@ -15,7 +14,6 @@ import {
   type SortColumn,
   type SortDirection,
 } from "../molecules/job-posting-table"
-import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
 import { ViewToggle, type ViewMode } from "../molecules/view-toggle"
@@ -32,7 +30,6 @@ interface JobPostingsListTemplateProps {
 
   // Filters
   readonly searchQuery: string
-  readonly statusFilter: JobPostingStatus | "ALL"
   readonly viewMode: ViewMode
 
   // Sort
@@ -52,8 +49,8 @@ interface JobPostingsListTemplateProps {
   readonly isDeleting: boolean
 
   // Handlers
-  readonly onSearchChange: (query: string) => void
-  readonly onStatusFilterChange: (status: JobPostingStatus | "ALL") => void
+  readonly onSearchChange: (value: string) => void
+  readonly onSearch: () => void
   readonly onViewModeChange: (mode: ViewMode) => void
   readonly onCreateJobPosting: () => void
   readonly onEditJobPosting: (jobPostingId: string) => void
@@ -68,7 +65,6 @@ export function JobPostingsListTemplate({
   isLoading,
   canManageJobPostings,
   searchQuery,
-  statusFilter,
   viewMode,
   sortColumn,
   sortDirection,
@@ -81,7 +77,7 @@ export function JobPostingsListTemplate({
   jobPostingToDelete,
   isDeleting,
   onSearchChange,
-  onStatusFilterChange,
+  onSearch,
   onViewModeChange,
   onCreateJobPosting,
   onEditJobPosting,
@@ -92,30 +88,13 @@ export function JobPostingsListTemplate({
 }: JobPostingsListTemplateProps) {
   const t = useTranslations()
 
-  const statusFilterOptions = [
-    { value: "ALL", label: t("common.all") },
-    { value: "DRAFT", label: t("jobPostings.status.draft") },
-    { value: "PUBLISHED", label: t("jobPostings.status.published") },
-    { value: "CLOSED", label: t("jobPostings.status.closed") },
-  ]
-
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="p-8">
-        <PageHeaderSkeleton />
-        <LoadingSkeleton
-          variant={viewMode === "list" ? "table" : "card"}
-          count={viewMode === "list" ? 5 : 3}
-        />
-      </div>
-    )
-  }
-
   // Use totalItems for determining if we should show filters (data exists in DB)
   // Use jobPostings.length for current page results
   const hasAnyJobPostings = totalItems > 0 || jobPostings.length > 0
-  const hasActiveFilters = searchQuery || statusFilter !== "ALL"
+  const hasActiveFilters = !!searchQuery
+
+  // Loading state - for subtle loading indicator (same for initial and refresh)
+  const isRefreshing = isLoading
 
   return (
     <div className="p-8">
@@ -133,32 +112,31 @@ export function JobPostingsListTemplate({
         }
       />
 
-      {/* Filters - show when we have data or active filters */}
-      {(hasAnyJobPostings || hasActiveFilters) && (
+      {/* Filters - always show when loading, have data, or have active filters */}
+      {(isLoading || hasAnyJobPostings || hasActiveFilters) && (
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row">
-            <Input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder={t("common.search")}
-              className="sm:w-96"
-            />
-            <Dropdown
-              options={statusFilterOptions}
-              value={statusFilter}
-              onChange={(value) => onStatusFilterChange(value as JobPostingStatus | "ALL")}
-              size="md"
-              fullWidth
-              className="sm:w-40"
-            />
+            <div className="flex">
+              <Input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && onSearch()}
+                placeholder={t("common.search")}
+                className="rounded-r-none border-r-0 sm:w-72"
+              />
+              <Button variant="default" onClick={onSearch} className="h-12 rounded-l-none">
+                <SearchIcon size="sm" className="mr-2" />
+                {t("common.search")}
+              </Button>
+            </div>
           </div>
           <ViewToggle value={viewMode} onChange={onViewModeChange} />
         </div>
       )}
 
       {/* Content */}
-      {!hasAnyJobPostings && !hasActiveFilters ? (
+      {!hasAnyJobPostings && !hasActiveFilters && !isLoading ? (
         <EmptyState
           icon={<BriefcaseIcon size="lg" />}
           title={t("jobPostings.noJobPostings")}
@@ -183,6 +161,7 @@ export function JobPostingsListTemplate({
           itemsPerPage={itemsPerPage}
           onPageChange={onPageChange}
           onItemsPerPageChange={onItemsPerPageChange}
+          isRefreshing={isRefreshing}
           emptyState={
             hasActiveFilters ? (
               <div className="text-center">
@@ -199,34 +178,40 @@ export function JobPostingsListTemplate({
           }
         />
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {/* Add Card */}
-          {canManageJobPostings && <AddJobPostingCard onClick={onCreateJobPosting} />}
+        <div
+          className={
+            isRefreshing ? "pointer-events-none opacity-50 transition-opacity duration-200" : ""
+          }
+        >
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Add Card */}
+            {canManageJobPostings && <AddJobPostingCard onClick={onCreateJobPosting} />}
 
-          {/* No results message for card view */}
-          {jobPostings.length === 0 && hasActiveFilters && (
-            <div className="col-span-full py-12 text-center">
-              <p className="text-gray-500">{t("jobPostings.noResults")}</p>
-              <Button
-                variant="ghost"
-                onClick={() => onClearFilters?.()}
-                className="mt-2 text-purple-600"
-              >
-                {t("jobPostings.clearFilters")}
-              </Button>
-            </div>
-          )}
+            {/* No results message for card view */}
+            {jobPostings.length === 0 && hasActiveFilters && (
+              <div className="col-span-full py-12 text-center">
+                <p className="text-gray-500">{t("jobPostings.noResults")}</p>
+                <Button
+                  variant="ghost"
+                  onClick={() => onClearFilters?.()}
+                  className="mt-2 text-purple-600"
+                >
+                  {t("jobPostings.clearFilters")}
+                </Button>
+              </div>
+            )}
 
-          {/* Job Posting Cards */}
-          {jobPostings.map((jobPosting) => (
-            <JobPostingCard
-              key={jobPosting.id}
-              jobPosting={jobPosting}
-              onEdit={() => onEditJobPosting(jobPosting.id)}
-              onDelete={() => onDeleteJobPosting(jobPosting)}
-              canManage={canManageJobPostings}
-            />
-          ))}
+            {/* Job Posting Cards */}
+            {jobPostings.map((jobPosting) => (
+              <JobPostingCard
+                key={jobPosting.id}
+                jobPosting={jobPosting}
+                onEdit={() => onEditJobPosting(jobPosting.id)}
+                onDelete={() => onDeleteJobPosting(jobPosting)}
+                canManage={canManageJobPostings}
+              />
+            ))}
+          </div>
         </div>
       )}
 
