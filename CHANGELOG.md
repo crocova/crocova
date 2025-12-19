@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.18.0 (2025-12-19)
+
+* Merge pull request #27 from crocova/feature/add-overview-page ([8e8e8ef](https://github.com/crocova/crocova/commit/8e8e8ef)), closes [#27](https://github.com/crocova/crocova/issues/27)
+* feat: add overview page ([b1b97a2](https://github.com/crocova/crocova/commit/b1b97a2))
+
 ## <small>2.17.1 (2025-12-19)</small>
 
 * Merge pull request #26 from crocova/fix/improve-table-views ([c979e23](https://github.com/crocova/crocova/commit/c979e23)), closes [#26](https://github.com/crocova/crocova/issues/26)
