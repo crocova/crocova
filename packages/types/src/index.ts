@@ -219,6 +219,7 @@ export type { CountryDto, CityDto } from "@crocova/api/types"
 
 // Application DTOs
 export type {
+  ApplicationAnalyticsDto,
   ApplicationDto,
   ApplicationSummaryDto,
   ApplicationWithDetailsDto,
@@ -227,6 +228,8 @@ export type {
   ApplicantInfoDto,
   UpdateApplicationDto,
   ApplicationEventDto,
+  ApplicationTimeSeriesDto,
+  TimeSeriesDataPointDto,
 } from "@crocova/api/types"
 
 // Document DTOs

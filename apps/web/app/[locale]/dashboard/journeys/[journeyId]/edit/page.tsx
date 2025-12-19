@@ -15,12 +15,15 @@ import type {
   UpdateJourneyStepDto,
 } from "@crocova/types"
 
+import { JourneyEditorSkeletonTemplate } from "@/components/ui-v3/templates/journey-editor-skeleton-template"
 import { JourneyEditorTemplate } from "@/components/ui-v3/templates/journey-editor-template"
 import { useOrganization } from "@/contexts/organization"
+import { useAutoCollapseSidebar } from "@/hooks/use-auto-collapse-sidebar"
 import { useJourneyBuilder } from "@/hooks/use-journey-builder"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
+import { cn } from "@/lib/utils"
 import {
   STEP_TYPE_META,
   type NotificationTriggerCondition as FrontendTriggerCondition,
@@ -201,6 +204,13 @@ export default function EditJourneyPage() {
   const builderRef = useRef(builder)
   builderRef.current = builder
 
+  // Entry animation state
+  const [isVisible, setIsVisible] = useState(false)
+  const [entryAnimationComplete, setEntryAnimationComplete] = useState(false)
+
+  // Collapse sidebar ONLY after entry animation completes (event-driven, no delays)
+  useAutoCollapseSidebar(entryAnimationComplete)
+
   // State
   const [errors, setErrors] = useState<JourneyFormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -211,6 +221,15 @@ export default function EditJourneyPage() {
   // Job postings state
   const [jobPostings, setJobPostings] = useState<JobPostingSummaryDto[]>([])
   const [isLoadingJobPostings, setIsLoadingJobPostings] = useState(false)
+
+  // Trigger entry animation after mount
+  useEffect(() => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setIsVisible(true)
+      })
+    })
+  }, [])
 
   // Load journey data - only once when org and journeyId are available
   useEffect(() => {
@@ -250,6 +269,17 @@ export default function EditJourneyPage() {
       .catch((error) => console.error("Failed to fetch job postings:", error))
       .finally(() => setIsLoadingJobPostings(false))
   }, [currentOrganization])
+
+  // Handle entry animation completion (event-driven sequencing)
+  const handleTransitionEnd = useCallback(
+    (e: React.TransitionEvent) => {
+      // Only respond to opacity to avoid double-fire from transform
+      if (e.propertyName === "opacity" && !entryAnimationComplete) {
+        setEntryAnimationComplete(true)
+      }
+    },
+    [entryAnimationComplete]
+  )
 
   // Validate form - uses ref to access current builder state
   const validateForm = useCallback((): boolean => {
@@ -402,18 +432,6 @@ export default function EditJourneyPage() {
     )
   }
 
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center p-8">
-        <div className="text-center">
-          <div className="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600" />
-          <p className="text-gray-600">{t("common.loading")}</p>
-        </div>
-      </div>
-    )
-  }
-
   // Error state
   if (loadError) {
     return (
@@ -427,17 +445,29 @@ export default function EditJourneyPage() {
   }
 
   return (
-    <JourneyEditorTemplate
-      mode="edit"
-      builder={builder}
-      errors={errors}
-      jobPostings={jobPostings}
-      isLoadingJobPostings={isLoadingJobPostings}
-      isSubmitting={isSubmitting}
-      onSubmit={handleSubmit}
-      onCancel={handleCancel}
-      onActivate={handleActivate}
-      onPause={handlePause}
-    />
+    <div
+      onTransitionEnd={handleTransitionEnd}
+      className={cn(
+        "transition-all duration-300 ease-out",
+        isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+      )}
+    >
+      {isLoading ? (
+        <JourneyEditorSkeletonTemplate />
+      ) : (
+        <JourneyEditorTemplate
+          mode="edit"
+          builder={builder}
+          errors={errors}
+          jobPostings={jobPostings}
+          isLoadingJobPostings={isLoadingJobPostings}
+          isSubmitting={isSubmitting}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+          onActivate={handleActivate}
+          onPause={handlePause}
+        />
+      )}
+    </div>
   )
 }

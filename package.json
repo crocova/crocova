@@ -29,6 +29,11 @@
     "release:api": "cd apps/api && semantic-release",
     "release:all": "pnpm release:web && pnpm release:api"
   },
+  "pnpm": {
+    "overrides": {
+      "react-is": "19.2.0"
+    }
+  },
   "devDependencies": {
     "@commitlint/cli": "20.1.0",
     "@commitlint/config-conventional": "20.0.0",

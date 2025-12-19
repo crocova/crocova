@@ -7,13 +7,15 @@ import { arrayMove } from "@dnd-kit/sortable"
 
 import type { CreateJobPostingLocationDto, JobPostingStatus } from "@crocova/types"
 
-import { JobPostingFormTemplate } from "@/components/ui-v3/templates"
+import { JobPostingEditSkeletonTemplate } from "@/components/ui-v3/templates/job-posting-edit-skeleton-template"
+import { JobPostingFormTemplate } from "@/components/ui-v3/templates/job-posting-form-template"
 import { useOrganization } from "@/contexts/organization"
 import { useAutoCollapseSidebar } from "@/hooks/use-auto-collapse-sidebar"
 import { useCustomFieldsBuilder } from "@/hooks/use-custom-fields-builder"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
+import { cn } from "@/lib/utils"
 import {
   initialJobPostingFormState,
   toCustomFieldDto,
@@ -33,8 +35,12 @@ export default function EditJobPostingPage() {
   const t = useTranslations()
   const notify = useNotification()
 
-  // Auto-collapse sidebar when editor is open
-  useAutoCollapseSidebar()
+  // Entry animation state
+  const [isVisible, setIsVisible] = useState(false)
+  const [entryAnimationComplete, setEntryAnimationComplete] = useState(false)
+
+  // Collapse sidebar ONLY after entry animation completes (event-driven, no delays)
+  useAutoCollapseSidebar(entryAnimationComplete)
 
   // Loading state
   const [isLoadingJobPosting, setIsLoadingJobPosting] = useState(true)
@@ -59,6 +65,15 @@ export default function EditJobPostingPage() {
     reorderOptions,
     setFields,
   } = useCustomFieldsBuilder()
+
+  // Trigger entry animation after mount
+  useEffect(() => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setIsVisible(true)
+      })
+    })
+  }, [])
 
   // Load job posting data
   useEffect(() => {
@@ -124,6 +139,17 @@ export default function EditJobPostingPage() {
 
     fetchJobPosting()
   }, [jobPostingId, currentOrganization, setFields])
+
+  // Handle entry animation completion (event-driven sequencing)
+  const handleTransitionEnd = useCallback(
+    (e: React.TransitionEvent) => {
+      // Only respond to opacity to avoid double-fire from transform
+      if (e.propertyName === "opacity" && !entryAnimationComplete) {
+        setEntryAnimationComplete(true)
+      }
+    },
+    [entryAnimationComplete]
+  )
 
   // Field update helpers
   const updateFormField = useCallback(
@@ -347,51 +373,51 @@ export default function EditJobPostingPage() {
     )
   }
 
-  // Loading state
-  if (isLoadingJobPosting) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center p-8">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-purple-600" />
-          <p className="text-gray-600">{t("jobPostings.loading")}</p>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <JobPostingFormTemplate
-      mode="edit"
-      jobPostingId={jobPostingId}
-      formState={formState}
-      customFields={customFields}
-      errors={errors}
-      isSubmitting={isSubmitting}
-      onTitleChange={(value) => updateFormField("title", value)}
-      onDepartmentChange={(id, name) => {
-        updateFormField("departmentId", id)
-        updateFormField("departmentName", name)
-      }}
-      onLocationsChange={handleLocationsChange}
-      onDescriptionChange={(value) => updateFormField("description", value)}
-      onInternalNotesChange={(value) => updateFormField("internalNotes", value)}
-      onFixedFieldChange={handleFixedFieldChange}
-      onReorderFixedFields={handleReorderFixedFields}
-      onAddField={addField}
-      onUpdateField={updateField}
-      onDeleteField={deleteField}
-      onReorderFields={reorderFields}
-      onAddOption={addOption}
-      onUpdateOption={updateOption}
-      onDeleteOption={deleteOption}
-      onReorderOptions={reorderOptions}
-      onPreviewLayoutChange={(value: PreviewLayout) => updateFormField("previewLayout", value)}
-      onFastTrackChange={handleFastTrackChange}
-      onSubmit={handleSubmit}
-      onCancel={handleCancel}
-      status={formState.status}
-      onStatusChange={handleStatusChange}
-      isChangingStatus={isChangingStatus}
-    />
+    <div
+      onTransitionEnd={handleTransitionEnd}
+      className={cn(
+        "transition-all duration-300 ease-out",
+        isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+      )}
+    >
+      {isLoadingJobPosting ? (
+        <JobPostingEditSkeletonTemplate />
+      ) : (
+        <JobPostingFormTemplate
+          mode="edit"
+          jobPostingId={jobPostingId}
+          formState={formState}
+          customFields={customFields}
+          errors={errors}
+          isSubmitting={isSubmitting}
+          onTitleChange={(value) => updateFormField("title", value)}
+          onDepartmentChange={(id, name) => {
+            updateFormField("departmentId", id)
+            updateFormField("departmentName", name)
+          }}
+          onLocationsChange={handleLocationsChange}
+          onDescriptionChange={(value) => updateFormField("description", value)}
+          onInternalNotesChange={(value) => updateFormField("internalNotes", value)}
+          onFixedFieldChange={handleFixedFieldChange}
+          onReorderFixedFields={handleReorderFixedFields}
+          onAddField={addField}
+          onUpdateField={updateField}
+          onDeleteField={deleteField}
+          onReorderFields={reorderFields}
+          onAddOption={addOption}
+          onUpdateOption={updateOption}
+          onDeleteOption={deleteOption}
+          onReorderOptions={reorderOptions}
+          onPreviewLayoutChange={(value: PreviewLayout) => updateFormField("previewLayout", value)}
+          onFastTrackChange={handleFastTrackChange}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+          status={formState.status}
+          onStatusChange={handleStatusChange}
+          isChangingStatus={isChangingStatus}
+        />
+      )}
+    </div>
   )
 }

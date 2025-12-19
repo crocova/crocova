@@ -1,30 +1,24 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
 
-import type { TeamWithDetailsDto } from "@crocova/types"
+import type { ApplicationAnalyticsDto, ApplicationTimeSeriesDto } from "@crocova/types"
 
-import {
-  DashboardTemplate,
-  type DashboardStats,
-} from "@/components/ui-v3/templates/dashboard-template"
+import { DashboardTemplate } from "@/components/ui-v3/templates/dashboard-template"
 import { useAuth } from "@/contexts/auth"
 import { useOrganization } from "@/contexts/organization"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
+import { useTranslations } from "@/lib/i18n"
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const { currentOrganization, canManageMembers } = useOrganization()
-  const params = useParams()
-  const locale = (params?.locale as string) || "en"
+  const { currentOrganization } = useOrganization()
+  const notify = useNotification()
+  const t = useTranslations()
 
-  const [stats, setStats] = useState<DashboardStats>({
-    totalMembers: 0,
-    activeTeams: 0,
-    pendingInvitations: 0,
-  })
-  const [teams, setTeams] = useState<TeamWithDetailsDto[]>([])
+  const [analytics, setAnalytics] = useState<ApplicationAnalyticsDto | null>(null)
+  const [timeSeries, setTimeSeries] = useState<ApplicationTimeSeriesDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -36,41 +30,31 @@ export default function DashboardPage() {
 
       try {
         setIsLoading(true)
-
-        // Fetch data in parallel
-        const [teamsData, membersData, invitationsData] = await Promise.all([
-          apiClient.getTeams(currentOrganization.id),
-          apiClient.getOrganizationMembers(currentOrganization.id),
-          canManageMembers
-            ? apiClient.getOrganizationInvitations(currentOrganization.id)
-            : Promise.resolve([]),
+        const [analyticsData, timeSeriesData] = await Promise.all([
+          apiClient.getApplicationAnalytics(currentOrganization.id),
+          apiClient.getApplicationTimeSeries(currentOrganization.id),
         ])
-
-        setTeams(teamsData)
-        setStats({
-          totalMembers: membersData.length,
-          activeTeams: teamsData.length,
-          pendingInvitations: invitationsData.filter((i) => i.status === "PENDING").length,
-        })
+        setAnalytics(analyticsData)
+        setTimeSeries(timeSeriesData)
       } catch (error) {
         console.error("Failed to fetch dashboard data:", error)
+        notify.error(t("notifications.fetchFailed"))
       } finally {
         setIsLoading(false)
       }
     }
 
     fetchDashboardData()
-  }, [currentOrganization, canManageMembers])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
+  }, [currentOrganization])
 
   return (
     <DashboardTemplate
       userName={user?.name ?? undefined}
-      locale={locale}
-      stats={stats}
-      teams={teams}
+      analytics={analytics}
+      timeSeries={timeSeries}
       isLoading={isLoading}
       hasOrganization={!!currentOrganization}
-      canManageMembers={canManageMembers}
     />
   )
 }

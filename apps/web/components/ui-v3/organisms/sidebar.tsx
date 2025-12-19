@@ -2,16 +2,13 @@
 
 import { useParams } from "next/navigation"
 
-import { useSidebar } from "@/contexts/sidebar"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-import { Button } from "../atoms/button"
-import { BriefcaseIcon, CollapseIcon, DashboardIcon, JourneyIcon, MailIcon } from "../atoms/icons"
+import { BriefcaseIcon, DashboardIcon, JourneyIcon, MailIcon } from "../atoms/icons"
 import { Aside, Nav } from "../atoms/semantic"
 import { BrandIdentity } from "../molecules/brand-identity"
 import { SidebarNavSection } from "../molecules/sidebar-nav-section"
-import { OrganizationSwitcher } from "./organization-switcher"
 import { SidebarUserSection } from "./sidebar-user-section"
 
 interface SidebarProps {
@@ -22,56 +19,29 @@ export function Sidebar({ className }: SidebarProps) {
   const t = useTranslations()
   const params = useParams()
   const locale = (params?.locale as string) || "en"
-  const { collapsed, toggleSidebar } = useSidebar()
+
+  // Sidebar is always collapsed
+  const collapsed = true
 
   return (
     <Aside
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex flex-col",
+        "fixed inset-y-0 left-0 z-50 flex w-[88px] flex-col",
         // Premium gradient background
         "bg-gradient-to-b from-gray-50/80 to-white",
         "border-r border-gray-200/80",
-        // Smooth transition
-        "transition-all duration-300 ease-out",
-        collapsed ? "w-[88px]" : "w-72",
         className
       )}
     >
-      {/* Premium Header with gradient */}
+      {/* Header with logo */}
       <div
         className={cn(
-          "flex h-16 items-center justify-between px-4",
+          "flex h-16 items-center justify-center px-4",
           "border-b border-gray-200/60",
           "bg-gradient-to-r from-white to-gray-50/50"
         )}
       >
-        {!collapsed ? (
-          <BrandIdentity size="sm" href={`/${locale}/dashboard`} />
-        ) : (
-          <div className="mx-auto">
-            <BrandIdentity size="sm" href={`/${locale}/dashboard`} className="[&>span]:hidden" />
-          </div>
-        )}
-        {!collapsed && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={toggleSidebar}
-            className={cn(
-              "h-8 w-8 rounded-sm p-0",
-              "text-gray-400 hover:bg-gray-100 hover:text-gray-600",
-              "transition-all duration-200"
-            )}
-            title={t("navigation.collapseSidebar")}
-          >
-            <CollapseIcon size="sm" collapsed={collapsed} />
-          </Button>
-        )}
-      </div>
-
-      {/* Organization Switcher */}
-      <div className="border-b border-gray-200/60 px-3 py-4">
-        <OrganizationSwitcher collapsed={collapsed} />
+        <BrandIdentity size="sm" href={`/${locale}/dashboard`} className="[&>span]:hidden" />
       </div>
 
       {/* Navigation - Core features only */}
@@ -83,6 +53,7 @@ export function Sidebar({ className }: SidebarProps) {
           label={t("navigation.overview")}
           href={`/${locale}/dashboard`}
           sidebarCollapsed={collapsed}
+          exactMatch
         />
 
         {/* Journeys */}
@@ -117,29 +88,10 @@ export function Sidebar({ className }: SidebarProps) {
       <div className="border-t border-gray-200/60 px-3 py-4">
         <SidebarUserSection collapsed={collapsed} />
       </div>
-
-      {/* Floating expand/collapse button on border */}
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={toggleSidebar}
-        className={cn(
-          "absolute top-20 -right-3",
-          "flex h-6 w-6 items-center justify-center rounded-full p-0",
-          "bg-white/90 backdrop-blur-sm",
-          "border border-gray-200/80",
-          "shadow-lg shadow-gray-200/50",
-          "text-gray-400 hover:bg-white hover:text-gray-600 hover:shadow-xl",
-          "transition-all duration-200"
-        )}
-        title={collapsed ? t("navigation.expandSidebar") : t("navigation.collapseSidebar")}
-      >
-        <CollapseIcon size="xs" collapsed={collapsed} />
-      </Button>
     </Aside>
   )
 }
 
-// Export collapsed width for layout calculations
-export const SIDEBAR_WIDTH = 288 // w-72
-export const SIDEBAR_COLLAPSED_WIDTH = 88 // w-[88px]
+// Sidebar width (always collapsed)
+export const SIDEBAR_WIDTH = 88
+export const SIDEBAR_COLLAPSED_WIDTH = 88
