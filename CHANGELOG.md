@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>2.17.1 (2025-12-19)</small>
+
+* Merge pull request #26 from crocova/fix/improve-table-views ([c979e23](https://github.com/crocova/crocova/commit/c979e23)), closes [#26](https://github.com/crocova/crocova/issues/26)
+* fix: improve table views ([c6789a8](https://github.com/crocova/crocova/commit/c6789a8))
+
 ## 2.17.0 (2025-12-18)
 
 * Merge pull request #19 from Franciscuo/feature/add-gmail-sender-support ([35b903b](https://github.com/crocova/crocova/commit/35b903b)), closes [#19](https://github.com/crocova/crocova/issues/19)
