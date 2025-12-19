@@ -5,16 +5,13 @@ import { OrganizationRole, type OrganizationMemberWithUserDto } from "@crocova/t
 import { useTranslations } from "@/lib/i18n"
 
 import { Avatar } from "../atoms/avatar"
-import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
 import { Dropdown } from "../atoms/dropdown"
-import { PlusIcon, UsersIcon } from "../atoms/icons"
+import { PlusIcon, SearchIcon, UsersIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../atoms/table"
-import { CardContainer } from "../molecules/card-container"
 import { EmptyState } from "../molecules/empty-state"
 import { FormField } from "../molecules/form-field"
-import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
+import { MemberTable, type MemberSortColumn, type SortDirection } from "../molecules/member-table"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
 
@@ -23,6 +20,7 @@ interface MembersTemplateProps {
   readonly members: OrganizationMemberWithUserDto[]
   readonly filteredMembers: OrganizationMemberWithUserDto[]
   readonly currentUserId: string | undefined
+  readonly totalMembers?: number // Unfiltered count for "no results" detection
 
   // State
   readonly isLoading: boolean
@@ -31,6 +29,18 @@ interface MembersTemplateProps {
   readonly canManageMembers: boolean
   readonly isOwner: boolean
 
+  // Sorting
+  readonly sortColumn?: MemberSortColumn | null
+  readonly sortDirection?: SortDirection
+  readonly onSort?: (column: MemberSortColumn) => void
+
+  // Pagination
+  readonly totalItems?: number
+  readonly currentPage?: number
+  readonly itemsPerPage?: number
+  readonly onPageChange?: (page: number) => void
+  readonly onItemsPerPageChange?: (itemsPerPage: number) => void
+
   // Edit modal state
   readonly editingMember: OrganizationMemberWithUserDto | null
   readonly newRole: OrganizationRole
@@ -38,6 +48,7 @@ interface MembersTemplateProps {
 
   // Handlers
   readonly onSearchChange: (value: string) => void
+  readonly onSearch: () => void
   readonly onRoleFilterChange: (value: string) => void
   readonly onInviteClick: () => void
   readonly onEditMember: (member: OrganizationMemberWithUserDto) => void
@@ -45,21 +56,32 @@ interface MembersTemplateProps {
   readonly onNewRoleChange: (role: OrganizationRole) => void
   readonly onUpdateRole: () => void
   readonly onRemoveMember: (userId: string) => void
+  readonly onClearFilters?: () => void
 }
 
 export function MembersTemplate({
-  members: _members,
+  members,
   filteredMembers,
   currentUserId,
+  totalMembers,
   isLoading,
   searchQuery,
   roleFilter,
   canManageMembers,
   isOwner,
+  sortColumn,
+  sortDirection,
+  onSort,
+  totalItems,
+  currentPage,
+  itemsPerPage,
+  onPageChange,
+  onItemsPerPageChange,
   editingMember,
   newRole,
   isUpdating,
   onSearchChange,
+  onSearch,
   onRoleFilterChange,
   onInviteClick,
   onEditMember,
@@ -67,6 +89,7 @@ export function MembersTemplate({
   onNewRoleChange,
   onUpdateRole,
   onRemoveMember,
+  onClearFilters,
 }: MembersTemplateProps) {
   const t = useTranslations()
 
@@ -84,23 +107,12 @@ export function MembersTemplate({
     { value: "VIEWER", label: t("roles.viewer") },
   ]
 
-  const formatDate = (date: Date | string) => {
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    })
-  }
+  // Use totalMembers for determining if we should show filters (data exists in DB)
+  const hasAnyMembers = (totalMembers ?? members.length) > 0
+  const hasActiveFilters = searchQuery !== "" || roleFilter !== "all"
 
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="p-8">
-        <PageHeaderSkeleton />
-        <LoadingSkeleton variant="table" count={5} />
-      </div>
-    )
-  }
+  // Loading state - for subtle loading indicator (same for initial and refresh)
+  const isRefreshing = isLoading
 
   return (
     <div className="p-8">
@@ -118,101 +130,74 @@ export function MembersTemplate({
         }
       />
 
-      {/* Filters */}
-      <div className="mb-6 flex flex-wrap items-center gap-4">
-        <div className="min-w-[200px] flex-1">
-          <Input
-            type="text"
-            placeholder={t("members.searchPlaceholder")}
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
+      {/* Filters - always show when loading, have data, or have active filters */}
+      {(isLoading || hasAnyMembers || hasActiveFilters) && (
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <div className="flex">
+              <Input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && onSearch()}
+                placeholder={t("members.searchPlaceholder")}
+                className="rounded-r-none border-r-0 sm:w-72"
+              />
+              <Button variant="default" onClick={onSearch} className="h-12 rounded-l-none">
+                <SearchIcon size="sm" className="mr-2" />
+                {t("common.search")}
+              </Button>
+            </div>
+            <Dropdown
+              options={roleFilterOptions}
+              value={roleFilter}
+              onChange={onRoleFilterChange}
+              size="md"
+              className="w-auto"
+            />
+          </div>
         </div>
-        <Dropdown
-          options={roleFilterOptions}
-          value={roleFilter}
-          onChange={onRoleFilterChange}
-          size="md"
-          className="w-auto"
+      )}
+
+      {/* Content */}
+      {!hasAnyMembers && !hasActiveFilters && !isLoading ? (
+        <EmptyState
+          icon={<UsersIcon size="lg" />}
+          title={t("members.noMembers")}
+          description={t("members.noMembersDescription")}
+          action={
+            canManageMembers ? { label: t("members.invite"), onClick: onInviteClick } : undefined
+          }
         />
-      </div>
-
-      {/* Members Table */}
-      <CardContainer padding="sm" shadow="sm">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-b border-gray-200">
-                <TableHead>{t("members.member")}</TableHead>
-                <TableHead>{t("members.role")}</TableHead>
-                <TableHead>{t("members.status")}</TableHead>
-                <TableHead>{t("members.joined")}</TableHead>
-                {canManageMembers && <TableHead align="right">{t("members.actions")}</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredMembers.map((member) => (
-                <TableRow key={member.id} className="border-b border-gray-100 hover:bg-gray-50">
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar
-                        src={member.user?.image}
-                        fallback={member.user?.name?.[0] || member.user?.email?.[0] || "?"}
-                        size="sm"
-                      />
-                      <div>
-                        <p className="font-medium text-gray-900">
-                          {member.user?.name || "Unknown"}
-                          {member.userId === currentUserId && (
-                            <span className="ml-2 text-xs text-gray-500">{t("members.you")}</span>
-                          )}
-                        </p>
-                        <p className="text-sm text-gray-500">{member.user?.email}</p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={member.role as "OWNER" | "ADMIN" | "MEMBER" | "VIEWER"}>
-                      {member.role}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={member.status as "ACTIVE" | "SUSPENDED"}>{member.status}</Badge>
-                  </TableCell>
-                  <TableCell className="text-sm text-gray-500">
-                    {formatDate(member.joinedAt)}
-                  </TableCell>
-                  {canManageMembers && (
-                    <TableCell align="right">
-                      <div className="flex items-center justify-end gap-2">
-                        {member.role !== "OWNER" && member.userId !== currentUserId && isOwner && (
-                          <Button variant="ghost" size="sm" onClick={() => onEditMember(member)}>
-                            {t("common.edit")}
-                          </Button>
-                        )}
-                        {member.role !== "OWNER" && member.userId !== currentUserId && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-red-600 hover:bg-red-50"
-                            onClick={() => onRemoveMember(member.userId)}
-                          >
-                            {t("common.remove")}
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-
-        {filteredMembers.length === 0 && (
-          <EmptyState icon={<UsersIcon size="lg" />} title={t("members.noMembers")} />
-        )}
-      </CardContainer>
+      ) : (
+        <MemberTable
+          members={filteredMembers}
+          currentUserId={currentUserId}
+          canManageMembers={canManageMembers}
+          isOwner={isOwner}
+          onEditMember={onEditMember}
+          onRemoveMember={onRemoveMember}
+          sortColumn={sortColumn}
+          sortDirection={sortDirection}
+          onSort={onSort}
+          totalItems={totalItems}
+          currentPage={currentPage}
+          itemsPerPage={itemsPerPage}
+          onPageChange={onPageChange}
+          onItemsPerPageChange={onItemsPerPageChange}
+          isRefreshing={isRefreshing}
+          emptyState={
+            hasActiveFilters ? (
+              <div className="text-center">
+                <p className="text-gray-500">{t("members.noResults")}</p>
+                <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
+                  {t("members.clearFilters")}
+                </Button>
+              </div>
+            ) : undefined
+          }
+        />
+      )}
 
       {/* Edit Member Modal */}
       <Modal

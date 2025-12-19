@@ -17,6 +17,8 @@ export interface DataTableColumn<T> {
   sortable?: boolean
   /** Text alignment */
   align?: "left" | "center" | "right"
+  /** Column width (e.g., "100px", "15%", "auto"). Used with table-fixed layout */
+  width?: string
   /** Additional CSS classes for the cell (e.g., "max-w-[200px] truncate") */
   className?: string
   /** Render function for cell content */
@@ -81,6 +83,8 @@ export interface DataTableProps<T> {
   // States
   /** Show loading skeleton */
   readonly isLoading?: boolean
+  /** Show subtle refreshing state (opacity fade on body only, headers stay visible) */
+  readonly isRefreshing?: boolean
   /** Custom empty state content */
   readonly emptyState?: ReactNode
 

@@ -56,7 +56,6 @@ function JourneysPageContent() {
     defaultLimit: 20,
     defaultSortBy: "createdAt",
     defaultSortOrder: "desc",
-    defaults: { status: undefined },
   })
 
   // State
@@ -74,6 +73,12 @@ function JourneysPageContent() {
   const [journeyToDelete, setJourneyToDelete] = useState<JourneySummary | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isArchiving, setIsArchiving] = useState(false)
+  const [searchInput, setSearchInput] = useState(params.search ?? "")
+
+  // Sync search input when URL params change (browser navigation)
+  useEffect(() => {
+    setSearchInput(params.search ?? "")
+  }, [params.search])
 
   // Fetch journeys from API with server-side pagination
   useEffect(() => {
@@ -117,13 +122,10 @@ function JourneysPageContent() {
     toggleSort(column)
   }
 
-  const handleSearchChange = (query: string) => {
-    setParams({ search: query || undefined, page: 1 })
-  }
-
-  const handleStatusFilterChange = (status: JourneyStatus | "ALL") => {
-    setParams({ status: status === "ALL" ? undefined : status, page: 1 })
-  }
+  // Search handlers
+  const handleSearch = useCallback(() => {
+    setParams({ search: searchInput || undefined, page: 1 })
+  }, [searchInput, setParams])
 
   const handlePageChange = (page: number) => {
     setParam("page", page)
@@ -134,6 +136,7 @@ function JourneysPageContent() {
   }
 
   const handleClearFilters = () => {
+    setSearchInput("")
     resetParams()
   }
 
@@ -216,20 +219,19 @@ function JourneysPageContent() {
   return (
     <JourneysListTemplate
       journeys={journeys}
-      totalJourneysCount={meta.total}
+      totalJourneysCount={meta.unfilteredTotal ?? meta.total}
       isLoading={isLoading}
       canManageJourneys={canManageJourneys}
       hasOrganization={!!currentOrganization}
-      searchQuery={params.search ?? ""}
-      statusFilter={(params.status as JourneyStatus) ?? "ALL"}
+      searchQuery={searchInput}
       viewMode={viewMode}
       sortColumn={(params.sortBy as SortColumn) ?? "createdAt"}
       sortDirection={params.sortOrder ?? "desc"}
       onSort={handleSort}
       journeyToDelete={journeyToDelete}
       isDeleting={isDeleting}
-      onSearchChange={handleSearchChange}
-      onStatusFilterChange={handleStatusFilterChange}
+      onSearchChange={setSearchInput}
+      onSearch={handleSearch}
       onViewModeChange={setViewMode}
       onCreateJourney={handleCreateJourney}
       onEditJourney={handleEditJourney}

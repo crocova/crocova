@@ -14,7 +14,6 @@ import { useTableParams } from "@/hooks/use-table-params"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import type { EmailTemplateWithDetailsDto } from "@/types/email-template"
-import { TemplateCategory, TemplateStatus } from "@/types/email-template"
 
 function EmailTemplatesPageContent() {
   const router = useRouter()
@@ -29,7 +28,6 @@ function EmailTemplatesPageContent() {
     defaultLimit: 20,
     defaultSortBy: "createdAt",
     defaultSortOrder: "desc",
-    defaults: { status: undefined, category: undefined },
   })
 
   // State
@@ -46,6 +44,12 @@ function EmailTemplatesPageContent() {
   const [viewMode, setViewMode] = useState<ViewMode>("list")
   const [templateToDelete, setTemplateToDelete] = useState<EmailTemplateWithDetailsDto | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [searchInput, setSearchInput] = useState(params.search ?? "")
+
+  // Sync search input when URL params change (browser navigation)
+  useEffect(() => {
+    setSearchInput(params.search ?? "")
+  }, [params.search])
 
   // Fetch templates from API with server-side pagination
   const fetchTemplates = useCallback(async () => {
@@ -92,17 +96,10 @@ function EmailTemplatesPageContent() {
     toggleSort(column)
   }
 
-  const handleSearchChange = (query: string) => {
-    setParams({ search: query || undefined, page: 1 })
-  }
-
-  const handleStatusFilterChange = (status: TemplateStatus | "ALL") => {
-    setParams({ status: status === "ALL" ? undefined : status, page: 1 })
-  }
-
-  const handleCategoryFilterChange = (category: TemplateCategory | "ALL") => {
-    setParams({ category: category === "ALL" ? undefined : category, page: 1 })
-  }
+  // Search handler
+  const handleSearch = useCallback(() => {
+    setParams({ search: searchInput || undefined, page: 1 })
+  }, [searchInput, setParams])
 
   const handlePageChange = (page: number) => {
     setParam("page", page)
@@ -113,6 +110,7 @@ function EmailTemplatesPageContent() {
   }
 
   const handleClearFilters = () => {
+    setSearchInput("")
     resetParams()
   }
 
@@ -169,18 +167,15 @@ function EmailTemplatesPageContent() {
       templates={templates}
       isLoading={isLoading}
       canManageEmailTemplates={canManageEmailTemplates}
-      searchQuery={params.search ?? ""}
-      statusFilter={(params.status as TemplateStatus) ?? "ALL"}
-      categoryFilter={(params.category as TemplateCategory) ?? "ALL"}
+      searchQuery={searchInput}
       viewMode={viewMode}
       sortColumn={(params.sortBy as EmailTemplateSortColumn) ?? "createdAt"}
       sortDirection={params.sortOrder ?? "desc"}
       onSort={handleSort}
       templateToDelete={templateToDelete}
       isDeleting={isDeleting}
-      onSearchChange={handleSearchChange}
-      onStatusFilterChange={handleStatusFilterChange}
-      onCategoryFilterChange={handleCategoryFilterChange}
+      onSearchChange={setSearchInput}
+      onSearch={handleSearch}
       onViewModeChange={setViewMode}
       onCreateTemplate={handleCreateTemplate}
       onEditTemplate={handleEditTemplate}

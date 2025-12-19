@@ -201,12 +201,31 @@ export class JobPostingsRepository {
       }),
     }
 
-    // Build dynamic orderBy - only allow safe columns
-    const allowedSortColumns = ["title", "status", "createdAt", "updatedAt"] as const
-    const orderByColumn = allowedSortColumns.includes(sortBy as (typeof allowedSortColumns)[number])
-      ? sortBy
-      : "createdAt"
-    const orderBy = { [orderByColumn]: sortOrder }
+    // Build dynamic orderBy - handle relation-based sorting
+    let orderBy: Prisma.JobPostingOrderByWithRelationInput
+
+    if (sortBy === "department") {
+      // Sort by department name (relation field)
+      orderBy = { department: { name: sortOrder } }
+    } else if (sortBy === "locations") {
+      // Sort by number of locations
+      orderBy = { locations: { _count: sortOrder } }
+    } else if (sortBy === "applications") {
+      // Sort by application count
+      orderBy = { applications: { _count: sortOrder } }
+    } else if (sortBy === "journey") {
+      // Sort by number of associated journeys
+      orderBy = { journeyJobPostings: { _count: sortOrder } }
+    } else {
+      // Direct field sorting - only allow safe columns
+      const allowedSortColumns = ["title", "status", "createdAt", "updatedAt"] as const
+      const orderByColumn = allowedSortColumns.includes(
+        sortBy as (typeof allowedSortColumns)[number]
+      )
+        ? sortBy
+        : "createdAt"
+      orderBy = { [orderByColumn]: sortOrder }
+    }
 
     // Calculate pagination
     const skip = (page - 1) * limit

@@ -132,6 +132,9 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get $queryRaw() {
     return this.prismaClient.$queryRaw.bind(this.prismaClient)
   }
+  get $queryRawUnsafe(): typeof this.prismaClient.$queryRawUnsafe {
+    return this.prismaClient.$queryRawUnsafe.bind(this.prismaClient)
+  }
   get $executeRaw() {
     return this.prismaClient.$executeRaw.bind(this.prismaClient)
   }

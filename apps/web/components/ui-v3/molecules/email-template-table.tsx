@@ -33,6 +33,8 @@ interface EmailTemplateTableProps {
   readonly itemsPerPage?: number
   readonly onPageChange?: (page: number) => void
   readonly onItemsPerPageChange?: (itemsPerPage: number) => void
+  // Loading state
+  readonly isRefreshing?: boolean
   // Empty state
   readonly emptyState?: React.ReactNode
 }
@@ -50,6 +52,7 @@ export function EmailTemplateTable({
   itemsPerPage,
   onPageChange,
   onItemsPerPageChange,
+  isRefreshing,
   emptyState,
 }: EmailTemplateTableProps) {
   const t = useTranslations()
@@ -115,6 +118,7 @@ export function EmailTemplateTable({
       header: t("emailTemplates.table.name"),
       sortable: true,
       alwaysVisible: true,
+      width: "301px",
       render: (template) => (
         <span className="font-medium text-gray-900 transition-colors group-hover:text-purple-700">
           {template.name}
@@ -126,6 +130,7 @@ export function EmailTemplateTable({
       key: "category",
       header: t("emailTemplates.form.category"),
       sortable: true,
+      width: "240px",
       render: (template) => {
         const category = categoryConfig[template.category as TemplateCategory]
         return (
@@ -144,6 +149,7 @@ export function EmailTemplateTable({
       key: "status",
       header: t("emailTemplates.form.status"),
       sortable: true,
+      width: "194px",
       render: (template) => {
         const status = statusConfig[template.status as TemplateStatus]
         return <Badge variant={status.variant}>{status.label}</Badge>
@@ -153,7 +159,7 @@ export function EmailTemplateTable({
       key: "usageCount",
       header: t("emailTemplates.table.usage"),
       sortable: true,
-      align: "center",
+      width: "150px",
       render: (template) => (
         <span className="font-semibold text-gray-900">{template.usageCount}</span>
       ),
@@ -162,6 +168,7 @@ export function EmailTemplateTable({
       key: "lastSentAt",
       header: t("emailTemplates.table.lastSent"),
       sortable: true,
+      width: "174px",
       render: (template) => (
         <span className="text-sm text-gray-500">
           {template.lastSentAt
@@ -174,6 +181,7 @@ export function EmailTemplateTable({
       key: "createdAt",
       header: t("emailTemplates.table.created"),
       sortable: true,
+      width: "545px",
       render: (template) => (
         <span className="text-sm text-gray-500">{formatDate(template.createdAt)}</span>
       ),
@@ -219,6 +227,7 @@ export function EmailTemplateTable({
       itemsPerPage={itemsPerPage}
       onPageChange={onPageChange}
       onItemsPerPageChange={onItemsPerPageChange}
+      isRefreshing={isRefreshing}
       emptyState={emptyState}
     />
   )

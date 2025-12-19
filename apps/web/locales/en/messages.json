@@ -811,8 +811,8 @@
       "description": "Customize variable values to see how your email will look with different data"
     },
     "stats": {
-      "usageCount": "{count} uses",
-      "lastSent": "Last sent {date}",
+      "usageCount": "Uses",
+      "lastSent": "Last sent",
       "neverSent": "Never sent"
     },
     "usage": "Used {count} times",
@@ -931,6 +931,9 @@
     "invite": "Invite Member",
     "searchPlaceholder": "Search by name or email...",
     "noMembers": "No members found",
+    "noMembersDescription": "Invite team members to collaborate on your organization",
+    "noResults": "No members match your search criteria",
+    "clearFilters": "Clear filters",
     "you": "(You)",
     "editRole": "Edit Member Role",
     "role": "Role",

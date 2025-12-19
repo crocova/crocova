@@ -76,11 +76,11 @@ export function JourneyCard({ journey, onEdit, onDelete, canManage }: JourneyCar
       shadow="sm"
       className="group cursor-pointer transition-all hover:shadow-md"
     >
-      <Button
-        type="button"
-        variant="ghost"
+      <div
+        tabIndex={0}
         onClick={onEdit}
-        className="h-auto w-full flex-col items-stretch space-y-4 p-0 text-left"
+        onKeyDown={(e) => e.key === "Enter" && onEdit()}
+        className="flex h-auto w-full cursor-pointer flex-col items-stretch space-y-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
       >
         {/* Header with Status */}
         <div className="flex items-start justify-between">
@@ -185,7 +185,7 @@ export function JourneyCard({ journey, onEdit, onDelete, canManage }: JourneyCar
             )}
           </span>
         </div>
-      </Button>
+      </div>
     </CardContainer>
   )
 }
