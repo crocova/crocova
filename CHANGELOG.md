@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>2.18.1 (2025-12-22)</small>
+
+* Merge pull request #28 from crocova/fix/fix-header-consistency ([5ceb169](https://github.com/crocova/crocova/commit/5ceb169)), closes [#28](https://github.com/crocova/crocova/issues/28)
+* fix: fix header consistency ([866812c](https://github.com/crocova/crocova/commit/866812c))
+
 ## 2.18.0 (2025-12-19)
 
 * Merge pull request #27 from crocova/feature/add-overview-page ([8e8e8ef](https://github.com/crocova/crocova/commit/8e8e8ef)), closes [#27](https://github.com/crocova/crocova/issues/27)
