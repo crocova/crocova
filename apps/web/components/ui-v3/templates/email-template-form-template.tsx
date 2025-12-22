@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { RichTextEditorRef } from "@/components/ui-v3/atoms/rich-text-editor"
 import { useAuth } from "@/contexts/auth"
-import { useSidebar } from "@/contexts/sidebar"
 import { usePreviewWindow } from "@/hooks/usePreviewWindow"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -18,16 +17,19 @@ import { initialTemplatePreviewData } from "@/types/email-template"
 
 import { Button } from "../atoms/button"
 import { Form } from "../atoms/form"
-import { Heading } from "../atoms/heading"
 import { ChevronLeftIcon, ChevronRightIcon } from "../atoms/icons"
 import { EmailPreview } from "../molecules/email-preview"
+import {
+  EditorHeader,
+  EMAIL_TEMPLATE_STATUS_CONFIG,
+  getStatusConfig,
+} from "../organisms/editor-header"
 import {
   BasicInfoSection,
   EmailBodySection,
   VariablePalette,
 } from "../organisms/email-template-form"
 import { PreviewWindowContainer } from "../organisms/preview-window-container"
-import { SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH } from "../organisms/sidebar"
 
 // Type for active field tracking
 type ActiveField = "name" | "subject" | "body"
@@ -96,11 +98,7 @@ export function EmailTemplateFormTemplate({
 }: EmailTemplateFormTemplateProps) {
   const t = useTranslations()
   const { user } = useAuth()
-  const { collapsed: sidebarCollapsed } = useSidebar()
   const [previewData, setPreviewData] = useState<TemplatePreviewData>(initialTemplatePreviewData)
-
-  // Calculate sidebar width for header positioning
-  const sidebarWidth = sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH
   const status = formState.status
 
   // Resizable preview panel state
@@ -274,146 +272,117 @@ export function EmailTemplateFormTemplate({
   const subtitle =
     mode === "create" ? t("emailTemplates.createNewSubtitle") : t("emailTemplates.editSubtitle")
 
+  // Build status config for EditorHeader
+  const statusConfig =
+    mode === "edit" && status
+      ? getStatusConfig(
+          status,
+          EMAIL_TEMPLATE_STATUS_CONFIG,
+          t(`emailTemplates.status.${status.toLowerCase()}`)
+        )
+      : undefined
+
+  // Determine save action config based on mode and status
+  const getSaveAction = () => {
+    // For CREATE mode - show Save Draft
+    if (mode === "create") {
+      return {
+        label: t("emailTemplates.actions.saveDraft"),
+        loadingLabel: t("common.saving"),
+        onClick: onSubmit,
+        disabled: isSubmitting || isChangingStatus,
+        isLoading: isSubmitting,
+        variant: "outline" as const,
+      }
+    }
+    // For EDIT mode with PUBLISHED status - save is primary action
+    if (status === "PUBLISHED") {
+      return {
+        label: t("emailTemplates.actions.saveChanges"),
+        loadingLabel: t("common.saving"),
+        onClick: onSubmit,
+        disabled: isSubmitting || isChangingStatus,
+        isLoading: isSubmitting,
+        className: "bg-[#a800b7] hover:bg-[#8a0194]",
+        showChevron: true,
+      }
+    }
+    // For EDIT mode with DRAFT status
+    return {
+      label: t("common.saveChanges"),
+      loadingLabel: t("common.saving"),
+      onClick: onSubmit,
+      disabled: isSubmitting || isChangingStatus,
+      isLoading: isSubmitting,
+      variant: "outline" as const,
+      showChevron: true,
+    }
+  }
+
+  // Determine primary action (Publish/Restore)
+  const getPrimaryAction = () => {
+    // For CREATE mode or DRAFT - show Publish
+    if ((mode === "edit" && status === "DRAFT") || mode === "create") {
+      if (onPublish) {
+        return {
+          label: t("emailTemplates.actions.publish"),
+          loadingLabel: t("emailTemplates.actions.publishing"),
+          onClick: onPublish,
+          disabled: isSubmitting || isChangingStatus,
+          isLoading: isChangingStatus,
+          className: "bg-[#a800b7] hover:bg-[#8a0194]",
+          showChevron: true,
+        }
+      }
+    }
+    // For ARCHIVED - show Restore
+    if (mode === "edit" && status === "ARCHIVED" && onPublish) {
+      return {
+        label: t("emailTemplates.actions.restore"),
+        loadingLabel: t("emailTemplates.actions.restoring"),
+        onClick: onPublish,
+        disabled: isSubmitting || isChangingStatus,
+        isLoading: isChangingStatus,
+        variant: "outline" as const,
+      }
+    }
+    return undefined
+  }
+
   return (
     <div className="h-screen overflow-hidden bg-gray-50">
-      {/* Header - Job Posting Style */}
-      <div
-        className="sticky top-0 z-10 border-b border-gray-200 bg-white transition-all duration-300"
-        style={{
-          marginLeft: -sidebarWidth,
-          paddingLeft: sidebarWidth + 24,
+      {/* Header */}
+      <EditorHeader
+        title={title}
+        subtitle={subtitle}
+        sidebarAware
+        status={
+          mode === "edit" && status && statusConfig
+            ? { value: status, config: statusConfig }
+            : undefined
+        }
+        cancelAction={{
+          label: t("common.cancel"),
+          onClick: onCancel,
+          disabled: isSubmitting || isChangingStatus,
+          variant: "ghost",
+          className: "text-gray-600 hover:text-gray-900",
         }}
-      >
-        <div className="px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-start justify-between">
-            {/* Title Section */}
-            <div>
-              <Heading level={1} size="xl">
-                {title}
-              </Heading>
-              <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>
-            </div>
-
-            {/* Header Actions */}
-            <div className="flex items-center gap-2">
-              {/* Status Badge - only for edit mode */}
-              {mode === "edit" && status && (
-                <>
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium",
-                      status === "PUBLISHED" && "bg-green-50 text-green-700",
-                      status === "DRAFT" && "bg-yellow-50 text-yellow-700",
-                      status === "ARCHIVED" && "bg-gray-100 text-gray-600"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "h-1.5 w-1.5 rounded-full",
-                        status === "PUBLISHED" && "bg-green-500",
-                        status === "DRAFT" && "bg-yellow-500",
-                        status === "ARCHIVED" && "bg-gray-400"
-                      )}
-                    />
-                    {t(`emailTemplates.status.${status.toLowerCase()}`)}
-                  </span>
-                  <div className="mx-1 h-6 w-px bg-gray-200" />
-                </>
-              )}
-
-              {/* Cancel */}
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={onCancel}
-                disabled={isSubmitting || isChangingStatus}
-                className="text-gray-600 hover:text-gray-900"
-              >
-                {t("common.cancel")}
-              </Button>
-
-              {/* Archive - only for PUBLISHED */}
-              {mode === "edit" && status === "PUBLISHED" && onArchive && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={onArchive}
-                  disabled={isSubmitting || isChangingStatus}
-                  className="bg-gray-600 text-white hover:bg-gray-700"
-                >
-                  {isChangingStatus
-                    ? t("emailTemplates.actions.archiving")
-                    : t("emailTemplates.actions.archive")}
-                </Button>
-              )}
-
-              {/* Save - for edit mode */}
-              {mode === "edit" && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={status === "PUBLISHED" ? "default" : "outline"}
-                  onClick={onSubmit}
-                  disabled={isSubmitting || isChangingStatus}
-                  className={cn(status === "PUBLISHED" && "gap-1 bg-[#a800b7] hover:bg-[#8a0194]")}
-                >
-                  {isSubmitting
-                    ? t("common.saving")
-                    : status === "PUBLISHED"
-                      ? t("emailTemplates.actions.saveChanges")
-                      : t("common.saveChanges")}
-                  {status === "PUBLISHED" && <ChevronRightIcon size="sm" />}
-                </Button>
-              )}
-
-              {/* Publish - for DRAFT or create mode */}
-              {((mode === "edit" && status === "DRAFT") || mode === "create") && onPublish && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={onPublish}
-                  disabled={isSubmitting || isChangingStatus}
-                  className="gap-1 bg-[#a800b7] hover:bg-[#8a0194]"
-                >
-                  {isChangingStatus
-                    ? t("emailTemplates.actions.publishing")
-                    : t("emailTemplates.actions.publish")}
-                  <ChevronRightIcon size="sm" />
-                </Button>
-              )}
-
-              {/* Restore - for ARCHIVED */}
-              {mode === "edit" && status === "ARCHIVED" && onPublish && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={onPublish}
-                  disabled={isSubmitting || isChangingStatus}
-                >
-                  {isChangingStatus
-                    ? t("emailTemplates.actions.restoring")
-                    : t("emailTemplates.actions.restore")}
-                </Button>
-              )}
-
-              {/* Save Draft - for create mode without publish */}
-              {mode === "create" && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={onSubmit}
-                  disabled={isSubmitting || isChangingStatus}
-                >
-                  {isSubmitting ? t("common.saving") : t("emailTemplates.actions.saveDraft")}
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+        dangerAction={
+          mode === "edit" && status === "PUBLISHED" && onArchive
+            ? {
+                label: t("emailTemplates.actions.archive"),
+                loadingLabel: t("emailTemplates.actions.archiving"),
+                onClick: onArchive,
+                disabled: isSubmitting || isChangingStatus,
+                isLoading: isChangingStatus,
+                className: "bg-gray-600 text-white hover:bg-gray-700",
+              }
+            : undefined
+        }
+        saveAction={getSaveAction()}
+        primaryAction={getPrimaryAction()}
+      />
 
       {/* Content - Resizable Split Panel */}
       <div ref={containerRef} className="flex h-[calc(100vh-73px)] overflow-hidden">

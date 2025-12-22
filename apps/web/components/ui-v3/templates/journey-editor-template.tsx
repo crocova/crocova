@@ -7,15 +7,15 @@ import type { JobPostingSummaryDto } from "@crocova/types"
 import type { JourneyBuilderReturn } from "@/hooks/use-journey-builder"
 import { useNotification } from "@/hooks/use-notification"
 import { useTranslations } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
 import type { JourneyFormErrors } from "@/types/journey"
 import { JOURNEY_STATUS_META, validateJourneyForActivation } from "@/types/journey"
 
 import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
-import { ChevronRightIcon, EditIcon, HelpCircleIcon, JourneyIcon } from "../atoms/icons"
+import { EditIcon, HelpCircleIcon, JourneyIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
 import { CardContainer } from "../molecules/card-container"
+import { EditorHeader, getStatusConfig, JOURNEY_STATUS_CONFIG } from "../organisms/editor-header"
 import {
   HorizontalPipelineBar,
   TRIGGER_ID,
@@ -117,104 +117,74 @@ export function JourneyEditorTemplate({
     setSelectedStageId(null)
   }
 
+  // Build status config for EditorHeader
+  const statusConfig =
+    mode === "edit" ? getStatusConfig(status, JOURNEY_STATUS_CONFIG, statusMeta.label) : undefined
+
+  // Determine save action
+  const getSaveAction = () => ({
+    label: isSubmitting
+      ? t("common.saving")
+      : mode === "create"
+        ? t("journeys.editor.saveAsDraft")
+        : t("journeys.editor.saveChanges"),
+    loadingLabel: t("common.saving"),
+    onClick: onSubmit,
+    disabled: isSubmitting || isChangingStatus,
+    isLoading: isSubmitting,
+    variant: mode === "create" ? ("outline" as const) : ("default" as const),
+    showChevron: mode === "edit",
+  })
+
+  // Determine primary action (Activate)
+  const getPrimaryAction = () => {
+    if (
+      (mode === "create" || (mode === "edit" && (status === "DRAFT" || status === "PAUSED"))) &&
+      onActivate
+    ) {
+      return {
+        label: t("journeys.editor.activate"),
+        loadingLabel: t("journeys.editor.activating"),
+        onClick: handleActivateClick,
+        disabled: isSubmitting || isChangingStatus,
+        isLoading: isChangingStatus,
+        className: "bg-[#a800b7] hover:bg-[#8a0194]",
+        showChevron: true,
+      }
+    }
+    return undefined
+  }
+
   return (
     <div className="h-screen overflow-hidden bg-gray-50">
-      {/* STICKY HEADER - Generic title */}
-      <div className="sticky top-0 z-10 border-b border-gray-200 bg-white px-6 py-4">
-        <div className="flex items-center justify-between">
-          {/* Left: Generic title + subtitle + status */}
-          <div className="flex items-center gap-4">
-            <div>
-              <div className="flex items-center gap-3">
-                <Heading level={1} size="lg" className="text-gray-900">
-                  {mode === "create" ? t("journeys.createNew") : t("journeys.edit")}
-                </Heading>
-                {/* Status Badge */}
-                {mode === "edit" && (
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-                      statusMeta.colorClass
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "h-1.5 w-1.5 rounded-full",
-                        status === "ACTIVE" && "bg-green-500",
-                        status === "DRAFT" && "bg-amber-500",
-                        status === "PAUSED" && "bg-gray-400",
-                        status === "ARCHIVED" && "bg-red-500"
-                      )}
-                    />
-                    {statusMeta.label}
-                  </span>
-                )}
-              </div>
-              <p className="mt-0.5 text-sm text-gray-500">{t("journeys.editor.subtitle")}</p>
-            </div>
-          </div>
-
-          {/* Right: Actions */}
-          <div className="flex items-center gap-2">
-            {/* Cancel */}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onCancel}
-              disabled={isSubmitting || isChangingStatus}
-              className="text-gray-600 hover:text-gray-900"
-            >
-              {t("journeys.editor.cancel")}
-            </Button>
-
-            {/* Pause - only for ACTIVE */}
-            {mode === "edit" && status === "ACTIVE" && onPause && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={onPause}
-                disabled={isSubmitting || isChangingStatus}
-              >
-                {t("journeys.editor.pauseJourney")}
-              </Button>
-            )}
-
-            {/* Save */}
-            <Button
-              type="button"
-              size="sm"
-              variant={mode === "create" ? "outline" : "default"}
-              onClick={onSubmit}
-              disabled={isSubmitting || isChangingStatus}
-            >
-              {isSubmitting
-                ? t("common.saving")
-                : mode === "create"
-                  ? t("journeys.editor.saveAsDraft")
-                  : t("journeys.editor.saveChanges")}
-            </Button>
-
-            {/* Activate - for DRAFT or PAUSED */}
-            {(mode === "create" ||
-              (mode === "edit" && (status === "DRAFT" || status === "PAUSED"))) &&
-              onActivate && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={handleActivateClick}
-                  className="gap-1 bg-[#a800b7] hover:bg-[#8a0194]"
-                >
-                  {isChangingStatus
-                    ? t("journeys.editor.activating")
-                    : t("journeys.editor.activate")}
-                  <ChevronRightIcon size="sm" />
-                </Button>
-              )}
-          </div>
-        </div>
-      </div>
+      {/* Header */}
+      <EditorHeader
+        title={mode === "create" ? t("journeys.createNew") : t("journeys.edit")}
+        subtitle={t("journeys.editor.subtitle")}
+        sidebarAware
+        status={
+          mode === "edit" && statusConfig ? { value: status, config: statusConfig } : undefined
+        }
+        cancelAction={{
+          label: t("journeys.editor.cancel"),
+          onClick: onCancel,
+          disabled: isSubmitting || isChangingStatus,
+          variant: "ghost",
+          className: "text-gray-600 hover:text-gray-900",
+        }}
+        dangerAction={
+          mode === "edit" && status === "ACTIVE" && onPause
+            ? {
+                label: t("journeys.editor.pauseJourney"),
+                onClick: onPause,
+                disabled: isSubmitting || isChangingStatus,
+                variant: "outline",
+              }
+            : undefined
+        }
+        saveAction={getSaveAction()}
+        primaryAction={getPrimaryAction()}
+      />
 
       {/* MAIN CONTENT - Two cards */}
       <div className="h-[calc(100vh-73px)] space-y-6 overflow-auto p-6">
