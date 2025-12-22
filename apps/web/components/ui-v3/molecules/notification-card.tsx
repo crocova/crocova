@@ -114,50 +114,59 @@ export function NotificationCard({
     >
       {/* Header */}
       <div className="flex items-center gap-3 px-3 py-2">
-        {/* Channel Icon */}
-        <div
-          className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm",
-            channelMeta.colorClass
-          )}
+        {/* Clickable area: Icon + Info */}
+        <Button
+          variant="ghost"
+          onClick={onToggleExpand}
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-none p-0 text-left hover:bg-transparent"
         >
-          <Icon size="sm" />
-        </div>
-
-        {/* Info */}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-gray-900">{channelMeta.label}</span>
-            <Badge
-              variant={
-                notification.triggerOn === "success"
-                  ? "success"
-                  : notification.triggerOn === "failure"
-                    ? "error"
-                    : "neutral"
-              }
-            >
-              {triggerMeta.label}
-            </Badge>
-            {/* Warning badge when not configured */}
-            {!isConfigured && (
-              <Badge variant="warning" className="gap-0.5">
-                <WarningIcon size="xs" />
-                {t("common.incomplete")}
-              </Badge>
+          {/* Channel Icon */}
+          <div
+            className={cn(
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm",
+              channelMeta.colorClass
             )}
-            {/* Warning badge when duplicate */}
-            {isDuplicate && (
-              <Badge variant="warning" className="gap-0.5">
-                <WarningIcon size="xs" />
-                {t("common.duplicate")}
+          >
+            <Icon size="sm" />
+          </div>
+
+          {/* Info */}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-gray-900">{channelMeta.label}</span>
+              <Badge
+                variant={
+                  notification.triggerOn === "success"
+                    ? "success"
+                    : notification.triggerOn === "failure"
+                      ? "error"
+                      : "neutral"
+                }
+              >
+                {triggerMeta.label}
               </Badge>
+              {/* Warning badge when not configured */}
+              {!isConfigured && (
+                <Badge variant="warning" className="gap-0.5">
+                  <WarningIcon size="xs" />
+                  {t("common.incomplete")}
+                </Badge>
+              )}
+              {/* Warning badge when duplicate */}
+              {isDuplicate && (
+                <Badge variant="warning" className="gap-0.5">
+                  <WarningIcon size="xs" />
+                  {t("common.duplicate")}
+                </Badge>
+              )}
+            </div>
+            {!isExpanded && (
+              <p className="truncate text-xs text-gray-500">
+                {getNotificationSummary(notification)}
+              </p>
             )}
           </div>
-          {!isExpanded && (
-            <p className="truncate text-xs text-gray-500">{getNotificationSummary(notification)}</p>
-          )}
-        </div>
+        </Button>
 
         {/* Actions */}
         <div className="flex shrink-0 items-center gap-2">
