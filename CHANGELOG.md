@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## <small>2.18.2 (2025-12-22)</small>
+
+* fix: fix docs ([ef59742](https://github.com/crocova/crocova/commit/ef59742))
+
 ## <small>2.18.1 (2025-12-22)</small>
 
 * Merge pull request #28 from crocova/fix/fix-header-consistency ([5ceb169](https://github.com/crocova/crocova/commit/5ceb169)), closes [#28](https://github.com/crocova/crocova/issues/28)
