@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.19.0 (2025-12-23)
+
+* Merge pull request #29 from crocova/feature/add-journey-applications ([637d058](https://github.com/crocova/crocova/commit/637d058)), closes [#29](https://github.com/crocova/crocova/issues/29)
+* feat: add journey applications ([6dcb9e7](https://github.com/crocova/crocova/commit/6dcb9e7))
+
 ## <small>2.18.2 (2025-12-22)</small>
 
 * fix: fix docs ([ef59742](https://github.com/crocova/crocova/commit/ef59742))
