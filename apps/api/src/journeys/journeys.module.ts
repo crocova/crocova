@@ -2,7 +2,9 @@ import { forwardRef, Module } from "@nestjs/common"
 
 import { CrocovaLoggerModule } from "@crocova/logger"
 
+import { DocumentsModule } from "../documents/documents.module"
 import { OrganizationsModule } from "../organizations/organizations.module"
+import { JourneyExecutionsController } from "./controllers/journey-executions.controller"
 import { JourneysController } from "./controllers/journeys.controller"
 // Execution engine
 import { ExecutionModule } from "./execution/execution.module"
@@ -14,9 +16,10 @@ import { JourneysService } from "./services/journeys.service"
   imports: [
     CrocovaLoggerModule.forFeature(["JourneysService"]),
     forwardRef(() => OrganizationsModule),
+    DocumentsModule,
     ExecutionModule,
   ],
-  controllers: [JourneysController],
+  controllers: [JourneysController, JourneyExecutionsController],
   providers: [JourneysService, JourneysRepository, JourneyEventsRepository],
   exports: [JourneysService],
 })

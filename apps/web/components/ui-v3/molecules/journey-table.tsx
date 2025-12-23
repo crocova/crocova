@@ -24,6 +24,7 @@ export type SortDirection = "asc" | "desc"
 
 interface JourneyTableProps {
   readonly journeys: JourneySummary[]
+  readonly onView: (journeyId: string) => void
   readonly onEdit: (journeyId: string) => void
   readonly onDelete: (journey: JourneySummary) => void
   readonly onRestore?: (journey: JourneySummary) => void
@@ -52,6 +53,7 @@ const statusVariantMap: Record<JourneyStatus, "success" | "warning" | "error" | 
 
 export function JourneyTable({
   journeys,
+  onView,
   onEdit,
   onDelete,
   onRestore,
@@ -236,7 +238,7 @@ export function JourneyTable({
       sortColumn={sortColumn ?? undefined}
       sortDirection={sortDirection}
       onSort={onSort ? (column) => onSort(column as JourneySortColumn) : undefined}
-      onRowClick={(journey) => onEdit(journey.id)}
+      onRowClick={(journey) => onView(journey.id)}
       renderActions={canManage ? renderActions : undefined}
       totalItems={totalItems}
       currentPage={currentPage}

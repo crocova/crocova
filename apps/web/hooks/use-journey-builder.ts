@@ -39,6 +39,7 @@ type JourneyAction =
   | { type: "REORDER_STEPS"; activeId: string; overId: string }
   | { type: "TOGGLE_STEP_EXPANDED"; id: string }
   | { type: "TOGGLE_STEP_ENABLED"; id: string }
+  | { type: "TOGGLE_STEP_APPROVAL"; id: string }
   // Notification actions
   | { type: "ADD_NOTIFICATION"; stepId: string; notification: JourneyNotificationFormState }
   | {
@@ -160,6 +161,14 @@ function journeyReducer(state: JourneyFormState, action: JourneyAction): Journey
         ...state,
         steps: state.steps.map((step) =>
           step.id === action.id ? { ...step, isEnabled: !step.isEnabled } : step
+        ),
+      }
+
+    case "TOGGLE_STEP_APPROVAL":
+      return {
+        ...state,
+        steps: state.steps.map((step) =>
+          step.id === action.id ? { ...step, requiresApproval: !step.requiresApproval } : step
         ),
       }
 
@@ -325,6 +334,10 @@ export function useJourneyBuilder(initialState: JourneyFormState = initialJourne
     dispatch({ type: "TOGGLE_STEP_ENABLED", id })
   }, [])
 
+  const toggleStepApproval = useCallback((id: string) => {
+    dispatch({ type: "TOGGLE_STEP_APPROVAL", id })
+  }, [])
+
   // Notification actions
   const addNotification = useCallback(
     (
@@ -441,6 +454,7 @@ export function useJourneyBuilder(initialState: JourneyFormState = initialJourne
       reorderSteps,
       toggleStepExpanded,
       toggleStepEnabled,
+      toggleStepApproval,
       // Notification actions
       addNotification,
       updateNotification,
@@ -471,6 +485,7 @@ export function useJourneyBuilder(initialState: JourneyFormState = initialJourne
       reorderSteps,
       toggleStepExpanded,
       toggleStepEnabled,
+      toggleStepApproval,
       addNotification,
       updateNotification,
       deleteNotification,

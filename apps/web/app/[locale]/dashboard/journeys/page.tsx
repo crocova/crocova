@@ -144,6 +144,13 @@ function JourneysPageContent() {
     router.push(`/${locale}/dashboard/journeys/new`)
   }, [router, locale])
 
+  const handleViewJourney = useCallback(
+    (journeyId: string) => {
+      router.push(`/${locale}/dashboard/journeys/${journeyId}/applications`)
+    },
+    [router, locale]
+  )
+
   const handleEditJourney = useCallback(
     (journeyId: string) => {
       router.push(`/${locale}/dashboard/journeys/${journeyId}/edit`)
@@ -234,6 +241,7 @@ function JourneysPageContent() {
       onSearch={handleSearch}
       onViewModeChange={setViewMode}
       onCreateJourney={handleCreateJourney}
+      onViewJourney={handleViewJourney}
       onEditJourney={handleEditJourney}
       onDeleteJourney={handleDeleteJourney}
       onConfirmDelete={handleConfirmDelete}

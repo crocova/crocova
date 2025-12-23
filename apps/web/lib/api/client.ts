@@ -50,6 +50,12 @@ import type {
   ValidateTokenResponseDto,
 } from "@crocova/types"
 
+import type {
+  ApproveExecutionRequest,
+  JourneyExecutionsResponse,
+  RejectExecutionRequest,
+} from "../../types/journey"
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
 
 class ApiClient {
@@ -559,15 +565,6 @@ class ApiClient {
   }
 
   /**
-   * Download a resume file. Returns a Blob that can be used for download.
-   * Uses streaming through the API for full privacy control.
-   */
-  async downloadResume(organizationId: string, applicationId: string): Promise<Blob> {
-    const path = `/organizations/${organizationId}/applications/${applicationId}/resume/download`
-    return this.requestBlob(path)
-  }
-
-  /**
    * Make a request that returns a Blob (for file downloads).
    * Includes token refresh handling like the standard request() method.
    */
@@ -803,6 +800,59 @@ class ApiClient {
       {
         method: "POST",
       }
+    )
+  }
+
+  // Journey Executions (Kanban)
+  async getJourneyExecutions(
+    organizationId: string,
+    journeyId: string
+  ): Promise<JourneyExecutionsResponse> {
+    return this.request<JourneyExecutionsResponse>(
+      `/organizations/${organizationId}/journeys/${journeyId}/executions`
+    )
+  }
+
+  async approveExecution(
+    organizationId: string,
+    journeyId: string,
+    executionId: string,
+    data?: ApproveExecutionRequest
+  ): Promise<void> {
+    await this.request<void>(
+      `/organizations/${organizationId}/journeys/${journeyId}/executions/${executionId}/approve`,
+      {
+        method: "POST",
+        body: JSON.stringify(data || {}),
+      }
+    )
+  }
+
+  async rejectExecution(
+    organizationId: string,
+    journeyId: string,
+    executionId: string,
+    data?: RejectExecutionRequest
+  ): Promise<void> {
+    await this.request<void>(
+      `/organizations/${organizationId}/journeys/${journeyId}/executions/${executionId}/reject`,
+      {
+        method: "POST",
+        body: JSON.stringify(data || {}),
+      }
+    )
+  }
+
+  /**
+   * Download the resume/CV file for a journey execution
+   */
+  async downloadExecutionResume(
+    organizationId: string,
+    journeyId: string,
+    executionId: string
+  ): Promise<Blob> {
+    return this.requestBlob(
+      `/organizations/${organizationId}/journeys/${journeyId}/executions/${executionId}/resume`
     )
   }
 }

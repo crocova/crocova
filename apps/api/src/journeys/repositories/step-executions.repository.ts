@@ -33,6 +33,7 @@ export interface CreateStepExecutionData {
   executionId: string
   stepId: string
   input?: Record<string, unknown>
+  status?: JourneyStepExecutionStatus // Default: PENDING, can be WAITING for approval gates
 }
 
 @Injectable()
@@ -105,7 +106,7 @@ export class StepExecutionsRepository {
         executionId: data.executionId,
         stepId: data.stepId,
         input: (data.input || {}) as Prisma.InputJsonValue,
-        status: JourneyStepExecutionStatus.PENDING,
+        status: data.status ?? JourneyStepExecutionStatus.PENDING,
       },
     })
 
@@ -263,6 +264,21 @@ export class StepExecutionsRepository {
   }
 
   /**
+   * Mark step as running (RUNNING) - when approved from WAITING
+   */
+  async markRunning(stepExecutionId: string): Promise<StepExecutionDto | null> {
+    const stepExecution = await this.prisma.journeyStepExecution.update({
+      where: { id: stepExecutionId },
+      data: {
+        status: JourneyStepExecutionStatus.RUNNING,
+        startedAt: new Date(),
+      },
+    })
+
+    return this.toDto(stepExecution)
+  }
+
+  /**
    * Increment retry count and update last retry timestamp
    */
   async incrementRetryCount(stepExecutionId: string): Promise<StepExecutionDto | null> {
@@ -323,6 +339,39 @@ export class StepExecutionsRepository {
         channel: true,
         triggerOn: true,
         config: true,
+      },
+    })
+  }
+
+  /**
+   * Find step execution in WAITING status for a given execution
+   * Used for approval/rejection workflows
+   */
+  async findWaitingStepExecution(executionId: string): Promise<{
+    id: string
+    stepId: string
+    input: Prisma.JsonValue
+    step: {
+      id: string
+      config: Prisma.JsonValue
+    }
+  } | null> {
+    return this.prisma.journeyStepExecution.findFirst({
+      where: {
+        executionId,
+        status: JourneyStepExecutionStatus.WAITING,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        stepId: true,
+        input: true,
+        step: {
+          select: {
+            id: true,
+            config: true,
+          },
+        },
       },
     })
   }

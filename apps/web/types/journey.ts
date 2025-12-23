@@ -161,6 +161,7 @@ export interface JourneyStepFormState {
   config: StepConfig
   isEnabled: boolean
   isExpanded: boolean
+  requiresApproval: boolean
   notifications: JourneyNotificationFormState[]
 }
 
@@ -398,6 +399,7 @@ export const initialJourneyFormState: JourneyFormState = {
       config: {},
       isEnabled: true,
       isExpanded: false,
+      requiresApproval: false,
       notifications: [],
     },
   ],
@@ -442,6 +444,7 @@ export const createNewStep = (type: JourneyStepType, order: number): JourneyStep
   config: createDefaultStepConfig(type),
   isEnabled: true,
   isExpanded: true,
+  requiresApproval: false,
   notifications: [],
 })
 
@@ -490,39 +493,6 @@ export const createNewNotification = (
 // =============================================================================
 // HELPER FUNCTIONS
 // =============================================================================
-
-export const getStepSummary = (step: JourneyStepFormState): string => {
-  switch (step.type) {
-    case "ANALYZE_CV": {
-      const config = step.config as AnalyzeCVConfig
-      return config.scoreThreshold
-        ? `Score threshold: ${config.scoreThreshold}%`
-        : "AI-powered resume analysis"
-    }
-    case "AI_SCREEN_CALL": {
-      const config = step.config as AIScreenCallConfig
-      return config.duration ? `${config.duration} min voice screening` : "Automated phone screen"
-    }
-    case "AI_SCREEN_VIDEO": {
-      const config = step.config as AIScreenVideoConfig
-      return config.duration ? `${config.duration} min video interview` : "Automated video screen"
-    }
-    case "HIRING_MANAGER_SCREEN": {
-      const config = step.config as HiringManagerScreenConfig
-      const meetingLabel =
-        config.meetingType === "in_person"
-          ? "In-person"
-          : config.meetingType === "phone"
-            ? "Phone call"
-            : "Video call"
-      return config.duration ? `${meetingLabel} · ${config.duration} min` : "Live interview"
-    }
-    case "END":
-      return "Journey complete"
-    default:
-      return "Configure step"
-  }
-}
 
 /**
  * Check if an email notification is a duplicate of another in the same list.
@@ -618,4 +588,77 @@ export function validateJourneyForActivation(formState: JourneyFormState): Journ
     hasIncompleteNotifications,
     hasDuplicateNotifications,
   }
+}
+
+// =============================================================================
+// KANBAN EXECUTION TYPES
+// =============================================================================
+
+// Step execution status (from backend)
+export type ExecutionStatus = "PENDING" | "RUNNING" | "WAITING" | "COMPLETED" | "FAILED"
+
+// Step output data for kanban cards
+export interface StepOutput {
+  score?: number
+  duration?: number
+  scheduledAt?: string
+}
+
+// Notification summary for step display
+export interface StepNotificationSummary {
+  id: string
+  channel: JourneyNotificationChannel
+  triggerOn: string
+  isEnabled: boolean
+  config: Record<string, unknown>
+}
+
+// Step summary for kanban column headers
+export interface JourneyStepSummary {
+  id: string
+  name: string
+  type: JourneyStepType
+  orderIndex: string
+  requiresApproval: boolean
+  isEnabled: boolean
+  notifications: StepNotificationSummary[]
+}
+
+// Execution data for kanban card display
+export interface JourneyExecutionForKanban {
+  id: string
+  applicationId: string
+  applicantName: string
+  applicantEmail: string
+  applicantAvatarUrl?: string
+  currentStepId: string
+  currentStepType: JourneyStepType
+  status: ExecutionStatus
+  requiresApproval: boolean
+  stepOutput?: StepOutput
+  startedAt?: string
+  createdAt: string
+  resumeUrl?: string
+  resumeFileName?: string
+}
+
+// Response from GET /executions endpoint
+export interface JourneyExecutionsResponse {
+  journeyId: string
+  journeyName: string
+  triggerType: JourneyTriggerType
+  jobPostingsCount: number
+  triggerNotifications: StepNotificationSummary[]
+  steps: JourneyStepSummary[]
+  executions: JourneyExecutionForKanban[]
+  totalCount: number
+}
+
+// Request DTOs for approve/reject
+export interface ApproveExecutionRequest {
+  notes?: string
+}
+
+export interface RejectExecutionRequest {
+  notes?: string
 }

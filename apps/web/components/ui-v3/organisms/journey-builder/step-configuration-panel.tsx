@@ -23,6 +23,7 @@ import {
   BrainIcon,
   CheckCircleIcon,
   InfoIcon,
+  LockIcon,
   PhoneIcon,
   TriggerIcon,
   UsersIcon,
@@ -32,6 +33,7 @@ import {
 import { Input } from "../../atoms/input"
 import { Label } from "../../atoms/label"
 import { Select } from "../../atoms/select"
+import { Switch } from "../../atoms/switch"
 import { ActionsPanel } from "../../molecules/actions-panel"
 import { FormField } from "../../molecules/form-field"
 import { JobPostingCheckboxList } from "../../molecules/job-posting-checkbox-list"
@@ -390,6 +392,38 @@ function StepConfigurationContent({
                 error={error?.config}
               />
             )}
+
+            {/* Approval Settings */}
+            <div className="mt-6 border-t border-gray-200 pt-4">
+              <div
+                className={cn(
+                  "rounded-lg border p-4",
+                  step.requiresApproval
+                    ? "border-purple-200 bg-purple-50"
+                    : "border-gray-200 bg-gray-50"
+                )}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <LockIcon
+                      size="sm"
+                      className={step.requiresApproval ? "text-purple-600" : "text-gray-400"}
+                    />
+                    <span className="text-sm font-medium text-gray-900">
+                      {t("journeys.requireManualApproval")}
+                    </span>
+                  </div>
+                  <Switch
+                    checked={step.requiresApproval}
+                    onChange={() => builder.toggleStepApproval(step.id)}
+                    size="sm"
+                  />
+                </div>
+                <p className="mt-2 text-xs text-gray-500">
+                  {t("journeys.manualApprovalDescription")}
+                </p>
+              </div>
+            </div>
 
             {/* Error message */}
             {error?.config && (

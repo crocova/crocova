@@ -122,20 +122,20 @@ function extractMethodsWithEndpoints(apiClientPath) {
       }
 
       // Find this.request call within the method body
-      // Pattern for template literals
+      // Pattern for template literals (generic type is optional for requestBlob)
       const templateRequestMatch = methodBody.match(
-        /this\.request(?:Blob)?<[^>]*>\s*\(\s*`([^`]+)`(?:\s*,\s*\{([^}]*)\})?/
+        /this\.request(?:Blob)?(?:<[^>]*>)?\s*\(\s*`([^`]+)`(?:\s*,\s*\{([^}]*)\})?/
       )
 
-      // Pattern for string literals
+      // Pattern for string literals (generic type is optional for requestBlob)
       const stringRequestMatch = methodBody.match(
-        /this\.request(?:Blob)?<[^>]*>\s*\(\s*["']([^"']+)["'](?:\s*,\s*\{([^}]*)\})?/
+        /this\.request(?:Blob)?(?:<[^>]*>)?\s*\(\s*["']([^"']+)["'](?:\s*,\s*\{([^}]*)\})?/
       )
 
       // Pattern for path variable
       const pathVarMatch = methodBody.match(/const\s+path\s*=\s*`([^`]+)`/)
       const pathVarRequestMatch = methodBody.match(
-        /this\.request(?:Blob)?<[^>]*>\s*\(\s*path(?:\s*,\s*\{([^}]*)\})?/
+        /this\.request(?:Blob)?(?:<[^>]*>)?\s*\(\s*path(?:\s*,\s*\{([^}]*)\})?/
       )
 
       let pathStr = null
@@ -316,8 +316,9 @@ function extractEndpointsFromApiClient(apiClientPath) {
 
     // Match this.request calls with string literal paths
     // Also handles optional third argument like: this.request<Type>("...", { method: "POST" }, true)
+    // Generic type is optional for requestBlob
     const requestRegex =
-      /this\.request(?:Blob)?<[^>]*>\s*\(\s*["'`]([^"'`]+)["'`](?:\s*,\s*\{([^}]*)\})?(?:\s*,\s*\w+)?\s*\)/g
+      /this\.request(?:Blob)?(?:<[^>]*>)?\s*\(\s*["'`]([^"'`]+)["'`](?:\s*,\s*\{([^}]*)\})?(?:\s*,\s*\w+)?\s*\)/g
 
     let match
     while ((match = requestRegex.exec(content)) !== null) {
@@ -338,8 +339,9 @@ function extractEndpointsFromApiClient(apiClientPath) {
     // Pattern for template literal paths with variables
     // Match: this.request<Type>(`/path/${var}/more`)
     // Also handles optional third argument like: this.request<Type>(`...`, { method: "POST" }, true)
+    // Generic type is optional for requestBlob
     const templateRegex =
-      /this\.request(?:Blob)?<[^>]*>\s*\(\s*`([^`]+)`(?:\s*,\s*\{([^}]*)\})?(?:\s*,\s*\w+)?\s*\)/g
+      /this\.request(?:Blob)?(?:<[^>]*>)?\s*\(\s*`([^`]+)`(?:\s*,\s*\{([^}]*)\})?(?:\s*,\s*\w+)?\s*\)/g
 
     while ((match = templateRegex.exec(content)) !== null) {
       const pathStr = match[1]
@@ -366,9 +368,9 @@ function extractEndpointsFromApiClient(apiClientPath) {
       pathVariables.set(lineNum, match[1])
     }
 
-    // Then find this.request(path) calls
+    // Then find this.request(path) calls (generic type is optional for requestBlob)
     const pathVarRequestRegex =
-      /this\.request(?:Blob)?<[^>]*>\s*\(\s*path(?:\s*,\s*\{([^}]*)\})?\s*\)/g
+      /this\.request(?:Blob)?(?:<[^>]*>)?\s*\(\s*path(?:\s*,\s*\{([^}]*)\})?\s*\)/g
 
     while ((match = pathVarRequestRegex.exec(content)) !== null) {
       const optionsStr = match[1] || ""

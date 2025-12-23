@@ -1,0 +1,235 @@
+"use client"
+
+import { useTranslations } from "@/lib/i18n"
+import { cn } from "@/lib/utils"
+
+import { Button } from "../atoms/button"
+import {
+  BrainIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  PhoneIcon,
+  UsersIcon,
+  VideoIcon,
+  WarningIcon,
+} from "../atoms/icons"
+
+// Execution status for visual styling
+export type ExecutionStatus = "PENDING" | "RUNNING" | "WAITING" | "COMPLETED" | "FAILED"
+
+// Step type for icon mapping
+export type StepType =
+  | "ANALYZE_CV"
+  | "AI_SCREEN_CALL"
+  | "AI_SCREEN_VIDEO"
+  | "HIRING_MANAGER_SCREEN"
+  | "END"
+
+export interface ApplicationCardData {
+  id: string
+  applicantName: string
+  applicantEmail: string
+  status: ExecutionStatus
+  stepType?: StepType
+  stepOutput?: {
+    score?: number
+    duration?: number
+    scheduledAt?: string
+  }
+  startedAt?: string
+  requiresApproval?: boolean
+  resumeUrl?: string
+  resumeFileName?: string
+}
+
+interface ApplicationCardProps {
+  readonly application: ApplicationCardData
+  readonly onApprove?: (id: string) => void
+  readonly onReject?: (id: string) => void
+  readonly onClick?: (id: string) => void
+  readonly index?: number // For staggered entry animations
+}
+
+// Status badge styles
+const STATUS_STYLES: Record<ExecutionStatus, { bg: string; text: string }> = {
+  PENDING: { bg: "bg-gray-100", text: "text-gray-600" },
+  RUNNING: { bg: "bg-blue-100", text: "text-blue-700" },
+  WAITING: { bg: "bg-amber-100", text: "text-amber-700" },
+  COMPLETED: { bg: "bg-green-100", text: "text-green-700" },
+  FAILED: { bg: "bg-red-100", text: "text-red-700" },
+}
+
+// Step type icons
+const STEP_ICONS: Record<
+  StepType,
+  React.ComponentType<{ size?: "xs" | "sm"; className?: string }>
+> = {
+  ANALYZE_CV: BrainIcon,
+  AI_SCREEN_CALL: PhoneIcon,
+  AI_SCREEN_VIDEO: VideoIcon,
+  HIRING_MANAGER_SCREEN: UsersIcon,
+  END: CheckCircleIcon,
+}
+
+// Format relative time
+function formatRelativeTime(dateString?: string): string {
+  if (!dateString) return ""
+  const date = new Date(dateString)
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+  const diffMins = Math.floor(diffMs / 60000)
+  const diffHours = Math.floor(diffMs / 3600000)
+  const diffDays = Math.floor(diffMs / 86400000)
+
+  if (diffMins < 1) return "Just now"
+  if (diffMins < 60) return `${diffMins}m ago`
+  if (diffHours < 24) return `${diffHours}h ago`
+  return `${diffDays}d ago`
+}
+
+export function ApplicationCard({
+  application,
+  onApprove,
+  onReject,
+  onClick,
+  index = 0,
+}: ApplicationCardProps) {
+  const t = useTranslations()
+  const statusStyle = STATUS_STYLES[application.status]
+  const StepIcon = application.stepType ? STEP_ICONS[application.stepType] : null
+
+  // Calculate animation delay based on index (max 10 items to avoid long delays)
+  const animationDelay = Math.min(index, 10) * 50
+
+  const handleCardClick = () => {
+    onClick?.(application.id)
+  }
+
+  const handleApprove = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onApprove?.(application.id)
+  }
+
+  const handleReject = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onReject?.(application.id)
+  }
+
+  // Get initials for avatar
+  const initials = application.applicantName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2)
+
+  return (
+    <div
+      onClick={handleCardClick}
+      className={cn(
+        "group rounded-lg bg-white p-3 shadow-md",
+        "transition-all duration-150 ease-out",
+        "hover:shadow-lg",
+        onClick && "cursor-pointer",
+        application.status === "FAILED" && "bg-red-50/30",
+        // Entry animation
+        "animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-backwards duration-300"
+      )}
+      style={{ animationDelay: `${animationDelay}ms` }}
+    >
+      {/* Header: Avatar + Name + Status */}
+      <div className="flex items-start gap-3">
+        {/* Avatar */}
+        <div
+          className={cn(
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-medium",
+            application.status === "FAILED"
+              ? "bg-red-100 text-red-700"
+              : "bg-purple-100 text-purple-700"
+          )}
+        >
+          {initials}
+        </div>
+
+        {/* Name & Email */}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-gray-900">{application.applicantName}</p>
+          <p className="truncate text-xs text-gray-500">{application.applicantEmail}</p>
+        </div>
+
+        {/* Status Badge */}
+        <span
+          className={cn(
+            "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium",
+            statusStyle.bg,
+            statusStyle.text
+          )}
+        >
+          {t(`journeys.applications.status.${application.status.toLowerCase()}`)}
+        </span>
+      </div>
+
+      {/* Step Info (score, duration, etc.) */}
+      {application.stepOutput && (
+        <div className="mt-2 flex items-center gap-3 text-xs text-gray-500">
+          {/* Score */}
+          {application.stepOutput.score !== undefined && (
+            <div className="flex items-center gap-1">
+              {StepIcon && <StepIcon size="xs" className="text-gray-400" />}
+              <span>
+                {t("journeys.applications.score")}: {application.stepOutput.score}
+              </span>
+            </div>
+          )}
+          {/* Duration */}
+          {application.stepOutput.duration !== undefined && (
+            <div className="flex items-center gap-1">
+              <ClockIcon size="xs" className="text-gray-400" />
+              <span>{application.stepOutput.duration}m</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Time indicator */}
+      {application.startedAt && (
+        <div className="mt-2 flex items-center gap-1 text-xs text-gray-400">
+          <ClockIcon size="xs" />
+          <span>{formatRelativeTime(application.startedAt)}</span>
+        </div>
+      )}
+
+      {/* Approval Actions */}
+      {application.requiresApproval && application.status === "WAITING" && (
+        <div className="mt-3 flex gap-2 border-t border-gray-100 pt-3">
+          <Button
+            type="button"
+            variant="default"
+            size="sm"
+            onClick={handleApprove}
+            className="flex-1"
+          >
+            {t("common.approve")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleReject}
+            className="flex-1"
+          >
+            {t("common.reject")}
+          </Button>
+        </div>
+      )}
+
+      {/* Failed indicator */}
+      {application.status === "FAILED" && (
+        <div className="mt-2 flex items-center gap-1 text-xs text-red-600">
+          <WarningIcon size="xs" />
+          <span>{t("journeys.applications.stepFailed")}</span>
+        </div>
+      )}
+    </div>
+  )
+}

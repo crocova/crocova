@@ -118,6 +118,9 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get journeyEvent() {
     return this.prismaClient.journeyEvent
   }
+  get journeyApprovalDecision() {
+    return this.prismaClient.journeyApprovalDecision
+  }
 
   // Prisma client methods
   get $connect() {

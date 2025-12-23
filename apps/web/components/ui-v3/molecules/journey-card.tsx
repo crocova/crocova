@@ -45,6 +45,7 @@ export interface JourneySummary {
 
 interface JourneyCardProps {
   readonly journey: JourneySummary
+  readonly onView: () => void
   readonly onEdit: () => void
   readonly onDelete: () => void
   readonly canManage: boolean
@@ -57,7 +58,7 @@ const statusVariantMap: Record<JourneyStatus, "success" | "warning" | "error" | 
   ARCHIVED: "error",
 }
 
-export function JourneyCard({ journey, onEdit, onDelete, canManage }: JourneyCardProps) {
+export function JourneyCard({ journey, onView, onEdit, onDelete, canManage }: JourneyCardProps) {
   const t = useTranslations()
   const statusMeta = JOURNEY_STATUS_META[journey.status]
   const triggerMeta = TRIGGER_TYPE_META[journey.triggerType]
@@ -78,8 +79,8 @@ export function JourneyCard({ journey, onEdit, onDelete, canManage }: JourneyCar
     >
       <div
         tabIndex={0}
-        onClick={onEdit}
-        onKeyDown={(e) => e.key === "Enter" && onEdit()}
+        onClick={onView}
+        onKeyDown={(e) => e.key === "Enter" && onView()}
         className="flex h-auto w-full cursor-pointer flex-col items-stretch space-y-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
       >
         {/* Header with Status */}
@@ -219,12 +220,19 @@ export function AddJourneyCard({ onClick }: AddJourneyCardProps) {
 // Journey List Row (for table/list view)
 interface JourneyListRowProps {
   readonly journey: JourneySummary
+  readonly onView: () => void
   readonly onEdit: () => void
   readonly onDelete: () => void
   readonly canManage: boolean
 }
 
-export function JourneyListRow({ journey, onEdit, onDelete, canManage }: JourneyListRowProps) {
+export function JourneyListRow({
+  journey,
+  onView,
+  onEdit,
+  onDelete,
+  canManage,
+}: JourneyListRowProps) {
   const t = useTranslations()
   const statusMeta = JOURNEY_STATUS_META[journey.status]
   const triggerMeta = TRIGGER_TYPE_META[journey.triggerType]
@@ -243,7 +251,7 @@ export function JourneyListRow({ journey, onEdit, onDelete, canManage }: Journey
       <TableCell className="py-3">
         <Button
           variant="ghost"
-          onClick={onEdit}
+          onClick={onView}
           className="h-auto w-full justify-start p-0 text-left"
         >
           <div className="min-w-0">

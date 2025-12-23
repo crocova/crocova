@@ -53,6 +53,7 @@ interface JourneysListTemplateProps {
   readonly onSearch: () => void
   readonly onViewModeChange: (mode: ViewMode) => void
   readonly onCreateJourney: () => void
+  readonly onViewJourney: (journeyId: string) => void
   readonly onEditJourney: (journeyId: string) => void
   readonly onDeleteJourney: (journey: JourneySummary) => void
   readonly onConfirmDelete: () => void
@@ -85,6 +86,7 @@ export function JourneysListTemplate({
   onSearch,
   onViewModeChange,
   onCreateJourney,
+  onViewJourney,
   onEditJourney,
   onDeleteJourney,
   onConfirmDelete,
@@ -195,6 +197,7 @@ export function JourneysListTemplate({
               <JourneyCard
                 key={journey.id}
                 journey={journey}
+                onView={() => onViewJourney(journey.id)}
                 onEdit={() => onEditJourney(journey.id)}
                 onDelete={() => onDeleteJourney(journey)}
                 canManage={canManageJourneys}
@@ -206,6 +209,7 @@ export function JourneysListTemplate({
         /* List View */
         <JourneyTable
           journeys={journeys}
+          onView={onViewJourney}
           onEdit={onEditJourney}
           onDelete={onDeleteJourney}
           onRestore={onRestoreJourney}
