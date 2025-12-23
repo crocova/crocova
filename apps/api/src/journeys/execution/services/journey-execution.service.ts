@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   forwardRef,
   Inject,
@@ -11,8 +12,14 @@ import { JourneyExecutionStatus, JourneyStepType } from "@prisma/client"
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { ApplicationsService } from "../../../applications/services/applications.service"
-import { JourneyExecutionDto } from "../../dtos/journey-execution.dto"
+import {
+  ApproveExecutionDto,
+  JourneyExecutionDto,
+  JourneyExecutionsResponseDto,
+  RejectExecutionDto,
+} from "../../dtos/journey-execution.dto"
 import { JourneyStepWithNotificationsDto } from "../../dtos/journey-step.dto"
+import { ApprovalDecisionsRepository } from "../../repositories/approval-decisions.repository"
 import { JourneyExecutionsRepository } from "../../repositories/journey-executions.repository"
 import { JourneysRepository } from "../../repositories/journeys.repository"
 import { StepExecutionsRepository } from "../../repositories/step-executions.repository"
@@ -48,6 +55,7 @@ export class JourneyExecutionService {
     private readonly journeysRepository: JourneysRepository,
     private readonly journeyExecutionsRepository: JourneyExecutionsRepository,
     private readonly stepExecutionsRepository: StepExecutionsRepository,
+    private readonly approvalDecisionsRepository: ApprovalDecisionsRepository,
     private readonly stepExecutionService: StepExecutionService,
     @Inject(forwardRef(() => ApplicationsService))
     private readonly applicationsService: ApplicationsService
@@ -529,5 +537,208 @@ export class JourneyExecutionService {
       },
       lastStepOutput: output,
     }
+  }
+
+  // ============================================================================
+  // KANBAN & APPROVAL METHODS
+  // ============================================================================
+
+  /**
+   * Get all executions for a journey formatted for kanban display
+   */
+  async getExecutionsForKanban(
+    journeyId: string,
+    organizationId: string
+  ): Promise<JourneyExecutionsResponseDto> {
+    return this.journeyExecutionsRepository.getExecutionsForKanban(journeyId, organizationId)
+  }
+
+  /**
+   * Get resume info for an execution
+   */
+  async getResumeInfo(
+    executionId: string,
+    journeyId: string,
+    organizationId: string
+  ): Promise<{ resumeUrl: string | null; resumeFileName: string | null } | null> {
+    return this.journeyExecutionsRepository.getResumeInfo(executionId, journeyId, organizationId)
+  }
+
+  /**
+   * Approve an execution that is waiting for manual approval
+   */
+  async approveExecution(
+    executionId: string,
+    organizationId: string,
+    userId: string,
+    dto: ApproveExecutionDto
+  ): Promise<void> {
+    this.logger.log("Approving execution", { executionId, userId })
+
+    // 1. Get execution with details
+    const execution = await this.journeyExecutionsRepository.findByIdWithDetails(executionId)
+    if (!execution) {
+      throw new NotFoundException(`Execution not found: ${executionId}`)
+    }
+
+    if (execution.organizationId !== organizationId) {
+      throw new NotFoundException(`Execution not found: ${executionId}`)
+    }
+
+    // 2. Find the current step execution in WAITING status
+    const currentStepExec =
+      await this.stepExecutionsRepository.findWaitingStepExecution(executionId)
+
+    if (!currentStepExec) {
+      throw new BadRequestException("No step is waiting for approval")
+    }
+
+    // 3. Verify this step requires approval (race condition check)
+    const stepConfig = (currentStepExec.step.config as Record<string, unknown>) || {}
+    if (!stepConfig.requiresApproval) {
+      throw new BadRequestException("This step does not require approval")
+    }
+
+    // 4. Create approval decision record
+    await this.approvalDecisionsRepository.create({
+      stepExecutionId: currentStepExec.id,
+      executionId,
+      organizationId,
+      decision: "APPROVED",
+      notes: dto.notes || null,
+      decidedById: userId,
+    })
+
+    // 5. Update step execution status to RUNNING
+    await this.stepExecutionsRepository.markRunning(currentStepExec.id)
+
+    // 6. Get journey for steps
+    const journey = await this.journeysRepository.findById(execution.journeyId)
+    if (!journey) {
+      throw new NotFoundException(`Journey not found: ${execution.journeyId}`)
+    }
+
+    // 7. Find the step that was approved
+    const step = journey.steps.find((s) => s.id === currentStepExec.stepId)
+    if (!step) {
+      throw new NotFoundException(`Step not found: ${currentStepExec.stepId}`)
+    }
+
+    // 8. Get step execution with details for executing
+    const stepExecWithDetails = await this.stepExecutionsRepository.findByIdWithDetails(
+      currentStepExec.id
+    )
+    if (!stepExecWithDetails) {
+      throw new NotFoundException(`Step execution not found: ${currentStepExec.id}`)
+    }
+
+    // 9. Build step context and execute
+    const stepInput = (currentStepExec.input as Record<string, unknown>) || {}
+    const stepContext: StepExecutionContext = {
+      stepExecutionId: currentStepExec.id,
+      executionId,
+      step: {
+        id: step.id,
+        type: step.type as JourneyStepType,
+        name: step.name,
+        config: step.config as Record<string, unknown>,
+        timeoutSeconds: step.timeoutSeconds,
+        maxRetries: step.maxRetries,
+        retryDelayMs: step.retryDelayMs,
+      },
+      input: stepInput,
+      journeyContext: execution.context,
+      application: (execution.context.application as StepExecutionContext["application"]) || {
+        id: execution.applicationId,
+        applicantId: "",
+        jobPostingId: "",
+        organizationId: execution.organizationId,
+        status: "PENDING",
+        formResponses: {},
+      },
+      retryAttempt: 0,
+    }
+
+    // 10. Execute the step
+    const result = await this.stepExecutionService.executeStep(stepExecWithDetails, stepContext)
+
+    // 11. Handle result
+    if (result.success) {
+      const updatedContext = this.mergeStepOutput(
+        execution.context,
+        step.id,
+        step.name,
+        result.output || {}
+      )
+      await this.journeyExecutionsRepository.updateContext(executionId, updatedContext)
+    }
+    // Note: Step completion/failure events will be emitted by StepExecutionService,
+    // which will trigger the StepCompletedListener to progress to next step
+
+    this.logger.log("Execution approved and step executed", {
+      executionId,
+      stepId: currentStepExec.stepId,
+      success: result.success,
+    })
+  }
+
+  /**
+   * Reject an execution that is waiting for manual approval
+   */
+  async rejectExecution(
+    executionId: string,
+    organizationId: string,
+    userId: string,
+    dto: RejectExecutionDto
+  ): Promise<void> {
+    this.logger.log("Rejecting execution", { executionId, userId })
+
+    // 1. Get execution
+    const execution = await this.journeyExecutionsRepository.findByIdWithDetails(executionId)
+    if (!execution) {
+      throw new NotFoundException(`Execution not found: ${executionId}`)
+    }
+
+    if (execution.organizationId !== organizationId) {
+      throw new NotFoundException(`Execution not found: ${executionId}`)
+    }
+
+    // 2. Find the current step execution in WAITING status
+    const currentStepExec =
+      await this.stepExecutionsRepository.findWaitingStepExecution(executionId)
+
+    if (!currentStepExec) {
+      throw new BadRequestException("No step is waiting for approval")
+    }
+
+    // 3. Create rejection decision record
+    await this.approvalDecisionsRepository.create({
+      stepExecutionId: currentStepExec.id,
+      executionId,
+      organizationId,
+      decision: "REJECTED",
+      notes: dto.notes || null,
+      decidedById: userId,
+    })
+
+    // 4. Mark step execution as failed
+    await this.stepExecutionsRepository.markFailed(
+      currentStepExec.id,
+      "Rejected by approver",
+      "APPROVAL_REJECTED"
+    )
+
+    // 5. Fail the entire journey execution
+    await this.failExecution(
+      executionId,
+      dto.notes ? `Rejected: ${dto.notes}` : "Rejected by approver",
+      "APPROVAL_REJECTED"
+    )
+
+    this.logger.log("Execution rejected", {
+      executionId,
+      stepId: currentStepExec.stepId,
+      reason: dto.notes,
+    })
   }
 }

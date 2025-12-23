@@ -45,26 +45,41 @@ const STEP_ICONS: Record<
 // Pipeline Stage - Step Variant
 // ============================================================================
 
+// Size variants for adaptive pipeline sizing based on step count
+export type PipelineSizeVariant = "default" | "medium" | "large"
+
+// Helper to get size classes based on variant
+const SIZE_CLASSES: Record<PipelineSizeVariant, { width: string; padding: string }> = {
+  default: { width: "min-w-[130px]", padding: "px-4 py-3" },
+  medium: { width: "min-w-[150px]", padding: "px-5 py-3.5" },
+  large: { width: "min-w-[180px]", padding: "px-6 py-4" },
+}
+
 interface PipelineStepStageProps {
   readonly step: JourneyStepFormState
   readonly index: number
   readonly isSelected: boolean
+  readonly isHovered?: boolean
   readonly onClick: () => void
   readonly hasError?: boolean
   readonly isDraggable?: boolean
   readonly onDelete?: () => void
+  readonly size?: PipelineSizeVariant
 }
 
 export function PipelineStepStage({
   step,
   index,
   isSelected,
+  isHovered = false,
   onClick,
   hasError,
   isDraggable = true,
   onDelete,
+  size = "default",
 }: PipelineStepStageProps) {
   const meta = STEP_TYPE_META[step.type]
+  const sizeClasses = SIZE_CLASSES[size]
   const Icon = STEP_ICONS[step.type]
 
   // Sortable hook for drag-and-drop
@@ -101,14 +116,19 @@ export function PipelineStepStage({
       onClick={onClick}
       onKeyDown={handleKeyDown}
       className={cn(
-        "group relative flex h-auto min-w-[130px] cursor-pointer flex-col items-center gap-2 rounded-xl border px-4 py-3",
+        "group relative flex h-auto cursor-pointer flex-col items-center gap-2 rounded-xl border",
+        sizeClasses.width,
+        sizeClasses.padding,
         "overflow-visible",
         "transition-all duration-200 ease-out",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a800b7]/50 focus-visible:ring-offset-2",
         // Default state - softer borders and subtle hover
         !isSelected &&
+          !isHovered &&
           !hasError &&
           "border-gray-100 bg-white shadow-sm hover:border-purple-200 hover:bg-white hover:shadow-md",
+        // Hovered state (external hover from parent) - purple tint
+        isHovered && !isSelected && !hasError && "border-purple-200 bg-purple-50/70 shadow-md",
         // Selected state - lighter purple tint
         isSelected &&
           "border-purple-200 bg-purple-50/70 shadow-sm ring-1 ring-purple-100 hover:bg-purple-50/70",
@@ -140,7 +160,7 @@ export function PipelineStepStage({
       </div>
 
       {/* Action badges */}
-      <div className="flex items-center justify-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         {step.notifications.length === 0 ? (
           <span className="text-[10px] text-gray-300">{t("journeys.actions.noActions")}</span>
         ) : (
@@ -213,6 +233,7 @@ interface PipelineTriggerStageProps {
   readonly onClick: () => void
   readonly hasError?: boolean
   readonly notifications?: JourneyNotificationFormState[]
+  readonly size?: PipelineSizeVariant
 }
 
 export function PipelineTriggerStage({
@@ -222,9 +243,11 @@ export function PipelineTriggerStage({
   onClick,
   hasError,
   notifications = [],
+  size = "default",
 }: PipelineTriggerStageProps) {
   const t = useTranslations()
   const meta = TRIGGER_TYPE_META[triggerType]
+  const sizeClasses = SIZE_CLASSES[size]
 
   // Compute notification counts by channel
   const emailCount = notifications.filter((n) => n.channel === "EMAIL").length
@@ -238,7 +261,9 @@ export function PipelineTriggerStage({
       variant="ghost"
       onClick={onClick}
       className={cn(
-        "group relative flex h-auto min-w-[130px] flex-col items-center gap-2 rounded-xl border px-4 py-3",
+        "group relative flex h-auto flex-col items-center gap-2 rounded-xl border",
+        sizeClasses.width,
+        sizeClasses.padding,
         "overflow-visible",
         "transition-all duration-200 ease-out",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a800b7]/50 focus-visible:ring-offset-2",

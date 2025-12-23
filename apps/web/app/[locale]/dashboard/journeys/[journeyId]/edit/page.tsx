@@ -145,6 +145,7 @@ function transformToFormState(journey: JourneyWithDetailsDto): JourneyFormState 
     config: (step.config as Record<string, unknown>) || {},
     isEnabled: step.isEnabled,
     isExpanded: false,
+    requiresApproval: (step as { requiresApproval?: boolean }).requiresApproval ?? false,
     notifications:
       step.notifications?.map((n) => transformNotification(n as NotificationLike)) || [],
   })
@@ -172,6 +173,7 @@ function transformToFormState(journey: JourneyWithDetailsDto): JourneyFormState 
     config: {},
     isEnabled: true,
     isExpanded: false,
+    requiresApproval: false,
     notifications: [],
   })
 

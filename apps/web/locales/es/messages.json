@@ -48,6 +48,11 @@
     "error": "Error",
     "archive": "Archivar",
     "archiving": "Archivando...",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "preview": "Vista Previa",
+    "download": "Descargar",
+    "processing": "Procesando...",
     "table": {
       "showing": "Mostrando",
       "of": "de",
@@ -1194,14 +1199,6 @@
       "draft": "Borrador",
       "paused": "Pausados"
     },
-    "mockData": {
-      "welcomeName": "Bienvenida Nueva Solicitud",
-      "welcomeDesc": "Enviar email de bienvenida cuando se recibe una nueva solicitud",
-      "followUpName": "Seguimiento de Entrevista",
-      "followUpDesc": "Secuencia de seguimiento automatizada después de entrevistas",
-      "rejectionName": "Notificación de Rechazo",
-      "rejectionDesc": "Notificar a los solicitantes cuando su solicitud es rechazada"
-    },
     "builder": {
       "noSteps": "Sin pasos de selección aún",
       "setupTrigger": "Configurar Disparador",
@@ -1406,6 +1403,79 @@
       "low": "Baja",
       "connectWorkspace": "Conecta tu espacio de Linear en",
       "settingsIntegrations": "Configuración → Integraciones"
+    },
+    "manualApproval": "Aprobación Manual",
+    "requireManualApproval": "Requerir Aprobación Manual",
+    "manualApprovalDescription": "Cuando está activado, este paso se pausará y esperará la aprobación manual antes de ejecutarse.",
+    "requiresApproval": "Requiere aprobación manual antes de ejecutarse",
+    "manualApprovalRequired": "Aprobación manual requerida",
+    "applications": {
+      "title": "Aplicaciones",
+      "editJourney": "Editar Proceso",
+      "noApplications": "Sin aplicaciones",
+      "stepFailed": "Paso fallido",
+      "score": "Puntuación",
+      "scoreLabel": "Puntuación:",
+      "journeyProgress": "Progreso del Proceso",
+      "applicantDetails": "Detalles del Candidato",
+      "currentStep": "Paso Actual",
+      "overallScore": "Puntuación General",
+      "statusLabel": "Estado",
+      "resume": "Currículum",
+      "resumePreview": "Vista Previa del Currículum",
+      "loadingPdf": "Cargando PDF...",
+      "noPdfToDisplay": "No hay PDF para mostrar",
+      "clickPreviewToLoad": "Haz clic en Vista Previa para cargar el documento",
+      "tryDownloading": "Intenta descargar el archivo",
+      "notStartedYet": "Aún no iniciado",
+      "copied": "¡Copiado!",
+      "uploaded": "Subido",
+      "downloadFailed": "Error al descargar currículum",
+      "previewFailed": "Error al cargar vista previa",
+      "statusCompleted": "Completado",
+      "statusInProgress": "En Progreso",
+      "statusWaiting": "En Espera",
+      "statusFailed": "Fallido",
+      "statusPending": "Pendiente",
+      "status": {
+        "pending": "Pendiente",
+        "running": "En ejecución",
+        "waiting": "En espera",
+        "completed": "Completado",
+        "failed": "Fallido"
+      },
+      "tabs": {
+        "pipeline": "Pipeline",
+        "applications": "Aplicaciones"
+      },
+      "columns": {
+        "completed": "Completado",
+        "failed": "Fallido"
+      },
+      "approveTitle": "Aprobar Solicitud",
+      "rejectTitle": "Rechazar Solicitud",
+      "approveDescription": "Estas seguro de aprobar la solicitud de {name} para continuar?",
+      "rejectDescription": "Estas seguro de rechazar la solicitud de {name}? Esto terminara su proceso.",
+      "notesLabel": "Notas (opcional)",
+      "notesPlaceholder": "Agrega notas sobre esta decision...",
+      "approveSuccess": "Solicitud aprobada exitosamente",
+      "rejectSuccess": "Solicitud rechazada exitosamente",
+      "approveError": "Error al aprobar solicitud",
+      "rejectError": "Error al rechazar solicitud",
+      "emptyState": {
+        "noApplicationsInStep": "Aún no hay solicitudes aquí",
+        "noCompletedYet": "No hay trayectos completados",
+        "noFailedYet": "Nada ha fallado",
+        "applicantsWillAppear": "Los candidatos aparecerán aquí a medida que avanzan en este paso",
+        "successfulApplicants": "Los candidatos exitosos se mostrarán aquí después de completar su trayecto",
+        "failedApplicantsInfo": "Los candidatos que no pasen aparecerán aquí"
+      }
+    },
+    "metrics": {
+      "total": "Total",
+      "inProgress": "En Progreso",
+      "completed": "Completados",
+      "failed": "Fallidos"
     }
   },
   "legal": {

@@ -48,6 +48,11 @@
     "error": "Error",
     "archive": "Archive",
     "archiving": "Archiving...",
+    "approve": "Approve",
+    "reject": "Reject",
+    "preview": "Preview",
+    "download": "Download",
+    "processing": "Processing...",
     "table": {
       "showing": "Showing",
       "of": "of",
@@ -1150,14 +1155,6 @@
     "archiveHint": "Archiving keeps the journey for reference. Deleting removes it permanently.",
     "noOrgSelected": "No organization selected",
     "selectOrCreateOrg": "Please select or create an organization first",
-    "mockData": {
-      "welcomeName": "New Application Welcome",
-      "welcomeDesc": "Send a welcome email when a new application is received",
-      "followUpName": "Interview Follow-up",
-      "followUpDesc": "Automated follow-up sequence after interviews",
-      "rejectionName": "Rejection Notification",
-      "rejectionDesc": "Notify applicants when their application is rejected"
-    },
     "actions": {
       "title": "Actions",
       "add": "Add Action",
@@ -1406,6 +1403,79 @@
       "low": "Low",
       "connectWorkspace": "Connect your Linear workspace in",
       "settingsIntegrations": "Settings → Integrations"
+    },
+    "manualApproval": "Manual Approval",
+    "requireManualApproval": "Require Manual Approval",
+    "manualApprovalDescription": "When enabled, this step will pause and wait for manual approval before executing.",
+    "requiresApproval": "Requires manual approval before running",
+    "manualApprovalRequired": "Manual approval required",
+    "applications": {
+      "title": "Applications",
+      "editJourney": "Edit Journey",
+      "noApplications": "No applications",
+      "stepFailed": "Step failed",
+      "score": "Score",
+      "scoreLabel": "Score:",
+      "journeyProgress": "Journey Progress",
+      "applicantDetails": "Applicant Details",
+      "currentStep": "Current Step",
+      "overallScore": "Overall Score",
+      "statusLabel": "Status",
+      "resume": "Resume",
+      "resumePreview": "Resume Preview",
+      "loadingPdf": "Loading PDF...",
+      "noPdfToDisplay": "No PDF to display",
+      "clickPreviewToLoad": "Click Preview to load the document",
+      "tryDownloading": "Try downloading the file instead",
+      "notStartedYet": "Not started yet",
+      "copied": "Copied!",
+      "uploaded": "Uploaded",
+      "downloadFailed": "Failed to download resume",
+      "previewFailed": "Failed to load preview",
+      "statusCompleted": "Completed",
+      "statusInProgress": "In Progress",
+      "statusWaiting": "Waiting",
+      "statusFailed": "Failed",
+      "statusPending": "Pending",
+      "status": {
+        "pending": "Pending",
+        "running": "Running",
+        "waiting": "Waiting",
+        "completed": "Completed",
+        "failed": "Failed"
+      },
+      "tabs": {
+        "pipeline": "Pipeline",
+        "applications": "Applications"
+      },
+      "columns": {
+        "completed": "Completed",
+        "failed": "Failed"
+      },
+      "approveTitle": "Approve Application",
+      "rejectTitle": "Reject Application",
+      "approveDescription": "Are you sure you want to approve {name}'s application to proceed?",
+      "rejectDescription": "Are you sure you want to reject {name}'s application? This will end their journey.",
+      "notesLabel": "Notes (optional)",
+      "notesPlaceholder": "Add any notes about this decision...",
+      "approveSuccess": "Application approved successfully",
+      "rejectSuccess": "Application rejected successfully",
+      "approveError": "Failed to approve application",
+      "rejectError": "Failed to reject application",
+      "emptyState": {
+        "noApplicationsInStep": "No applications here yet",
+        "noCompletedYet": "No completed journeys",
+        "noFailedYet": "Nothing failed",
+        "applicantsWillAppear": "Applicants will appear here as they progress through this step",
+        "successfulApplicants": "Successful applicants will be shown here after completing their journey",
+        "failedApplicantsInfo": "Applicants who don't pass will appear here"
+      }
+    },
+    "metrics": {
+      "total": "Total",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "failed": "Failed"
     }
   },
   "legal": {

@@ -9,6 +9,7 @@ import { EmailTemplatesModule } from "../../email-templates/email-templates.modu
 import { EmailModule } from "../../email/email.module"
 import { OrganizationsModule } from "../../organizations/organizations.module"
 import { PrismaModule } from "../../prisma/prisma.module"
+import { ApprovalDecisionsRepository } from "../repositories/approval-decisions.repository"
 import { JourneyEventsRepository } from "../repositories/journey-events.repository"
 // Repositories
 import { JourneyExecutionsRepository } from "../repositories/journey-executions.repository"
@@ -91,6 +92,7 @@ import { StepProgressionService } from "./services/step-progression.service"
     StepExecutionsRepository,
     JourneysRepository,
     JourneyEventsRepository,
+    ApprovalDecisionsRepository,
 
     // Core Services
     JourneyExecutionService,

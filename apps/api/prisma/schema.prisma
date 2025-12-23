@@ -123,6 +123,7 @@ model User {
   updatedJourneys          Journey[]                @relation("journeys_updated_by")
   journeyEvents            JourneyEvent[]           @relation("journey_events_user")
   triggeredExecutions      JourneyExecution[]       @relation("journey_executions_triggered_by")
+  approvalDecisions        JourneyApprovalDecision[] @relation("approval_decisions_decided_by")
 
   @@index([deletedAt])
   @@map("users")
@@ -277,6 +278,7 @@ model Organization {
   journeys            Journey[]
   journeyEvents       JourneyEvent[]
   journeyExecutions   JourneyExecution[]
+  approvalDecisions   JourneyApprovalDecision[]
 
   @@index([deletedAt])
   @@index([ownerId])
@@ -810,6 +812,12 @@ enum JourneyStepExecutionStatus {
   TIMED_OUT    // Exceeded time limit
 }
 
+// Manual approval decision
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+}
+
 // Audit event actions
 enum JourneyEventAction {
   // Journey lifecycle
@@ -1153,11 +1161,12 @@ model JourneyExecution {
   deletedAt      DateTime?              @map("deleted_at")
 
   // Relations
-  journey        Journey                @relation(fields: [journeyId], references: [id], onDelete: Cascade)
-  application    Application            @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  triggeredBy    User?                  @relation("journey_executions_triggered_by", fields: [triggeredById], references: [id])
-  stepExecutions JourneyStepExecution[]
+  journey           Journey                    @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  application       Application                @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  organization      Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  triggeredBy       User?                      @relation("journey_executions_triggered_by", fields: [triggeredById], references: [id])
+  stepExecutions    JourneyStepExecution[]
+  approvalDecisions JourneyApprovalDecision[]  @relation("execution_approval_decisions")
 
   // One execution per journey/application (soft-delete aware)
   @@unique([journeyId, applicationId, deletedAt])
@@ -1211,8 +1220,9 @@ model JourneyStepExecution {
   deletedAt   DateTime?                  @map("deleted_at")
 
   // Relations
-  execution JourneyExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
-  step      JourneyStep      @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  execution         JourneyExecution          @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  step              JourneyStep               @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  approvalDecisions JourneyApprovalDecision[] @relation("step_execution_approval_decisions")
 
   @@unique([executionId, stepId])
   @@index([executionId, status])
@@ -1220,6 +1230,41 @@ model JourneyStepExecution {
   @@index([status, startedAt])
   @@index([deletedAt])
   @@map("journey_step_executions")
+}
+
+// ============================================================================
+// JOURNEY APPROVAL DECISION MODEL - Manual approval audit trail
+// ============================================================================
+
+model JourneyApprovalDecision {
+  id              String           @id @default(uuid(7))
+  stepExecutionId String           @map("step_execution_id")
+  executionId     String           @map("execution_id")
+  organizationId  String           @map("organization_id")
+
+  decision        ApprovalDecision
+  notes           String?          @db.Text
+
+  // Who made the decision
+  decidedById     String           @map("decided_by_id")
+  decidedAt       DateTime         @default(now()) @map("decided_at")
+
+  // Audit fields
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  deletedAt       DateTime?        @map("deleted_at")
+
+  // Relations
+  stepExecution   JourneyStepExecution @relation("step_execution_approval_decisions", fields: [stepExecutionId], references: [id], onDelete: Cascade)
+  execution       JourneyExecution     @relation("execution_approval_decisions", fields: [executionId], references: [id], onDelete: Cascade)
+  decidedBy       User                 @relation("approval_decisions_decided_by", fields: [decidedById], references: [id])
+  organization    Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([stepExecutionId])
+  @@index([executionId])
+  @@index([organizationId])
+  @@index([decidedById])
+  @@map("journey_approval_decisions")
 }
 
 // ============================================================================

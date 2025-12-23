@@ -1,10 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common"
 import { EventEmitter2, OnEvent } from "@nestjs/event-emitter"
+import { JourneyStepExecutionStatus } from "@prisma/client"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { JourneyExecutionsRepository } from "../../repositories/journey-executions.repository"
 import { JourneysRepository } from "../../repositories/journeys.repository"
+import { StepExecutionsRepository } from "../../repositories/step-executions.repository"
 import {
   ExecuteStepEvent,
   JourneyExecutionEventNames,
@@ -25,6 +27,7 @@ export class StepCompletedListener {
     private readonly eventEmitter: EventEmitter2,
     private readonly journeyExecutionService: JourneyExecutionService,
     private readonly executionsRepository: JourneyExecutionsRepository,
+    private readonly stepExecutionsRepository: StepExecutionsRepository,
     private readonly journeysRepository: JourneysRepository,
     private readonly stepProgression: StepProgressionService
   ) {}
@@ -68,7 +71,41 @@ export class StepCompletedListener {
       })
 
       if (progression.nextStep) {
-        // Emit event to execute next step
+        // Check if next step requires manual approval
+        const nextStepConfig = (progression.nextStep.config as Record<string, unknown>) || {}
+        const requiresApproval = nextStepConfig.requiresApproval === true
+
+        if (requiresApproval) {
+          // Create step execution in WAITING status - don't execute until approved
+          this.logger.log("Next step requires approval, creating WAITING step execution", {
+            executionId: event.executionId,
+            nextStepId: progression.nextStep.id,
+            nextStepName: progression.nextStep.name,
+          })
+
+          // Create step execution with WAITING status
+          const stepInput = {
+            trigger: execution.context.trigger,
+            application: execution.context.application,
+          }
+
+          await this.stepExecutionsRepository.create({
+            executionId: event.executionId,
+            stepId: progression.nextStep.id,
+            input: stepInput,
+            status: JourneyStepExecutionStatus.WAITING,
+          })
+
+          // Update execution to point to the waiting step
+          await this.executionsRepository.update(event.executionId, {
+            currentStepId: progression.nextStep.id,
+          })
+
+          // Don't emit ExecuteStepEvent - wait for manual approval
+          return
+        }
+
+        // No approval required - execute next step immediately
         this.eventEmitter.emit(
           ExecuteStepEvent.eventName,
           new ExecuteStepEvent(

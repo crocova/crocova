@@ -119,88 +119,91 @@ export function HorizontalPipelineBar({
     setShowStepSelector(true)
   }
 
+  // Separate non-END steps from END step for rendering
+  const nonEndSteps = formState.steps.filter((s) => s.type !== "END")
+  const endStep = formState.steps.find((s) => s.type === "END")
+
   return (
     <div className="w-full">
       <div className="px-6 py-5">
-        {/* Pipeline Container */}
-        <div className="flex items-center gap-2 overflow-x-auto pt-4 pb-1 pl-2">
+        {/* Pipeline Container - no gap, connectors fill space naturally */}
+        <div className="flex items-center overflow-x-auto pt-4 pb-1 pl-2">
           {/* Trigger Stage (always first, not draggable) */}
-          <PipelineTriggerStage
-            triggerType={formState.triggerType}
-            jobPostingsCount={jobPostingsCount}
-            isSelected={selectedStageId === TRIGGER_ID}
-            onClick={() => onSelectStage(TRIGGER_ID)}
-            hasError={!!errors.trigger}
-            notifications={formState.triggerNotifications}
-          />
+          <div className="shrink-0">
+            <PipelineTriggerStage
+              triggerType={formState.triggerType}
+              jobPostingsCount={jobPostingsCount}
+              isSelected={selectedStageId === TRIGGER_ID}
+              onClick={() => onSelectStage(TRIGGER_ID)}
+              hasError={!!errors.trigger}
+              notifications={formState.triggerNotifications}
+            />
+          </div>
 
           {/* Connector from trigger to first step or add button */}
           <HorizontalConnector
             onInsert={() => handleInsertStep(0)}
             showInsertButton={formState.steps.length > 0}
+            requiresApproval={nonEndSteps[0]?.requiresApproval}
           />
 
-          {/* Steps with DnD - separate non-END steps from END step */}
-          {(() => {
-            const nonEndSteps = formState.steps.filter((s) => s.type !== "END")
-            const endStep = formState.steps.find((s) => s.type === "END")
-
-            return (
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-              >
-                <SortableContext
-                  items={formState.steps.map((s) => s.id)}
-                  strategy={horizontalListSortingStrategy}
-                >
-                  <div className="flex items-center gap-2">
-                    {/* Non-END steps */}
-                    {nonEndSteps.map((step, index) => (
-                      <div key={step.id} className="flex items-center gap-2">
-                        <PipelineStepStage
-                          step={step}
-                          index={index}
-                          isSelected={selectedStageId === step.id}
-                          onClick={() => onSelectStage(step.id)}
-                          hasError={!!errors.steps?.[step.id]}
-                          isDraggable={true}
-                          onDelete={() => builder.deleteStep(step.id)}
-                        />
-                        <HorizontalConnector
-                          onInsert={() => handleInsertStep(index + 1)}
-                          showInsertButton={true}
-                        />
-                      </div>
-                    ))}
-
-                    {/* Add Step Button */}
-                    <PipelineAddStage
-                      onClick={handleAddButtonClick}
-                      label={t("journeys.builder.addStep")}
+          {/* Steps with DnD */}
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={formState.steps.map((s) => s.id)}
+              strategy={horizontalListSortingStrategy}
+            >
+              <div className="flex items-center">
+                {/* Non-END steps */}
+                {nonEndSteps.map((step, index) => (
+                  <div key={step.id} className="flex shrink-0 items-center">
+                    <PipelineStepStage
+                      step={step}
+                      index={index}
+                      isSelected={selectedStageId === step.id}
+                      onClick={() => onSelectStage(step.id)}
+                      hasError={!!errors.steps?.[step.id]}
+                      isDraggable={true}
+                      onDelete={() => builder.deleteStep(step.id)}
                     />
-
-                    {/* END step (always last, not draggable) */}
-                    {endStep && (
-                      <div className="flex items-center gap-2">
-                        <HorizontalConnector showInsertButton={false} />
-                        <PipelineStepStage
-                          step={endStep}
-                          index={formState.steps.length - 1}
-                          isSelected={selectedStageId === endStep.id}
-                          onClick={() => onSelectStage(endStep.id)}
-                          hasError={!!errors.steps?.[endStep.id]}
-                          isDraggable={false}
-                          onDelete={() => builder.deleteStep(endStep.id)}
-                        />
-                      </div>
-                    )}
+                    <HorizontalConnector
+                      onInsert={() => handleInsertStep(index + 1)}
+                      showInsertButton={true}
+                      requiresApproval={nonEndSteps[index + 1]?.requiresApproval}
+                    />
                   </div>
-                </SortableContext>
-              </DndContext>
-            )
-          })()}
+                ))}
+
+                {/* Add Step Button */}
+                <div className="shrink-0">
+                  <PipelineAddStage
+                    onClick={handleAddButtonClick}
+                    label={t("journeys.builder.addStep")}
+                  />
+                </div>
+
+                {/* END step (always last, not draggable) */}
+                {endStep && (
+                  <div className="flex shrink-0 items-center">
+                    <HorizontalConnector showInsertButton={false} />
+                    <PipelineStepStage
+                      step={endStep}
+                      index={formState.steps.length - 1}
+                      isSelected={selectedStageId === endStep.id}
+                      onClick={() => onSelectStage(endStep.id)}
+                      hasError={!!errors.steps?.[endStep.id]}
+                      isDraggable={false}
+                      onDelete={() => builder.deleteStep(endStep.id)}
+                    />
+                  </div>
+                )}
+              </div>
+            </SortableContext>
+          </DndContext>
         </div>
       </div>
 

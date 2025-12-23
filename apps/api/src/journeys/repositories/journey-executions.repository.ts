@@ -3,11 +3,20 @@ import {
   JourneyEventAction,
   JourneyExecution,
   JourneyExecutionStatus,
+  JourneyStepExecutionStatus,
+  JourneyStepType,
+  JourneyTriggerType,
   Prisma,
 } from "@prisma/client"
 
 import { PrismaService } from "../../prisma/prisma.service"
-import { JourneyExecutionDto, JourneyExecutionWithDetailsDto } from "../dtos/journey-execution.dto"
+import {
+  JourneyExecutionDto,
+  JourneyExecutionForKanbanDto,
+  JourneyExecutionsResponseDto,
+  JourneyExecutionWithDetailsDto,
+  JourneyStepSummaryDto,
+} from "../dtos/journey-execution.dto"
 import { JourneyEventsRepository } from "./journey-events.repository"
 
 // Types for Prisma queries with relations
@@ -411,6 +420,257 @@ export class JourneyExecutionsRepository {
       organization: execution.journey.organization,
       journey: { name: execution.journey.name, createdById: execution.journey.createdById },
       context: (execution.context as Record<string, unknown>) || {},
+    }
+  }
+
+  /**
+   * Get all executions for a journey formatted for kanban display
+   */
+  async getExecutionsForKanban(
+    journeyId: string,
+    organizationId: string
+  ): Promise<JourneyExecutionsResponseDto> {
+    // Get journey with steps and trigger data
+    const journey = await this.prisma.journey.findFirst({
+      where: {
+        id: journeyId,
+        organizationId,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        triggerType: true,
+        triggerConfig: true,
+        triggerNotifications: {
+          where: { deletedAt: null },
+          select: {
+            id: true,
+            channel: true,
+            triggerOn: true,
+            isEnabled: true,
+            config: true,
+          },
+        },
+        steps: {
+          where: { deletedAt: null },
+          orderBy: { orderIndex: "asc" },
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            orderIndex: true,
+            isEnabled: true,
+            config: true,
+            notifications: {
+              where: { deletedAt: null },
+              select: {
+                id: true,
+                channel: true,
+                triggerOn: true,
+                isEnabled: true,
+                config: true,
+              },
+            },
+          },
+        },
+      },
+    })
+
+    if (!journey) {
+      return {
+        journeyId,
+        journeyName: "",
+        triggerType: JourneyTriggerType.APPLICATION_RECEIVED,
+        jobPostingsCount: 0,
+        triggerNotifications: [],
+        steps: [],
+        executions: [],
+        totalCount: 0,
+      }
+    }
+
+    // Extract job postings count from trigger config
+    const triggerConfig = (journey.triggerConfig as Record<string, unknown>) || {}
+    const jobPostingIds = (triggerConfig.jobPostingIds as string[]) || []
+    const jobPostingsCount = jobPostingIds.length
+
+    // Transform trigger notifications
+    const triggerNotifications = journey.triggerNotifications.map((n) => ({
+      id: n.id,
+      channel: n.channel,
+      triggerOn: n.triggerOn,
+      isEnabled: n.isEnabled,
+      config: (n.config as Record<string, unknown>) || {},
+    }))
+
+    // Transform steps to DTO
+    const steps: JourneyStepSummaryDto[] = journey.steps.map((step) => ({
+      id: step.id,
+      name: step.name,
+      type: step.type,
+      orderIndex: step.orderIndex,
+      isEnabled: step.isEnabled,
+      requiresApproval: (step.config as Record<string, unknown>)?.requiresApproval === true,
+      notifications: step.notifications.map((n) => ({
+        id: n.id,
+        channel: n.channel,
+        triggerOn: n.triggerOn,
+        isEnabled: n.isEnabled,
+        config: (n.config as Record<string, unknown>) || {},
+      })),
+    }))
+
+    // Get all executions with their current step execution
+    const executions = await this.prisma.journeyExecution.findMany({
+      where: {
+        journeyId,
+        organizationId,
+        deletedAt: null,
+      },
+      include: {
+        application: {
+          select: {
+            id: true,
+            resumeUrl: true,
+            resumeFileName: true,
+            applicant: {
+              select: {
+                firstName: true,
+                lastName: true,
+                email: true,
+              },
+            },
+          },
+        },
+        stepExecutions: {
+          where: { deletedAt: null },
+          orderBy: { createdAt: "desc" },
+          take: 1, // Get the most recent step execution
+          select: {
+            id: true,
+            stepId: true,
+            status: true,
+            startedAt: true,
+            output: true,
+            step: {
+              select: {
+                type: true,
+                config: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    })
+
+    // Transform executions to kanban DTOs
+    const kanbanExecutions: JourneyExecutionForKanbanDto[] = executions.map((exec) => {
+      // Type assertion for included relations
+      const execWithRelations = exec as typeof exec & {
+        application: {
+          id: string
+          resumeUrl: string | null
+          resumeFileName: string | null
+          applicant: { firstName: string; lastName: string; email: string }
+        }
+        stepExecutions: Array<{
+          stepId: string
+          status: JourneyStepExecutionStatus
+          startedAt: Date | null
+          output: unknown
+          step: { type: JourneyStepType; config: unknown }
+        }>
+      }
+      const currentStepExec = execWithRelations.stepExecutions?.[0]
+      const stepConfig = (currentStepExec?.step?.config as Record<string, unknown>) || {}
+      const stepOutput = (currentStepExec?.output as Record<string, unknown>) || {}
+
+      // Determine execution status - use step execution status if available
+      // If execution is completed/failed but no step execution, use the execution's final state
+      let status: JourneyStepExecutionStatus
+      if (currentStepExec) {
+        status = currentStepExec.status
+      } else if (exec.status === JourneyExecutionStatus.COMPLETED) {
+        status = JourneyStepExecutionStatus.COMPLETED
+      } else if (exec.status === JourneyExecutionStatus.FAILED) {
+        status = JourneyStepExecutionStatus.FAILED
+      } else {
+        status = JourneyStepExecutionStatus.PENDING
+      }
+
+      return {
+        id: exec.id,
+        applicationId: exec.applicationId,
+        applicantName: `${execWithRelations.application.applicant.firstName} ${execWithRelations.application.applicant.lastName}`,
+        applicantEmail: execWithRelations.application.applicant.email,
+        applicantAvatarUrl: undefined, // Applicant model doesn't have avatarUrl
+        currentStepId: currentStepExec?.stepId || exec.currentStepId || "",
+        currentStepType: (currentStepExec?.step?.type ||
+          JourneyStepType.ANALYZE_CV) as JourneyStepType,
+        status,
+        requiresApproval: stepConfig.requiresApproval === true,
+        stepOutput:
+          stepOutput.score !== undefined || stepOutput.duration !== undefined
+            ? {
+                score: typeof stepOutput.score === "number" ? stepOutput.score : undefined,
+                duration: typeof stepOutput.duration === "number" ? stepOutput.duration : undefined,
+                scheduledAt:
+                  typeof stepOutput.scheduledAt === "string" ? stepOutput.scheduledAt : undefined,
+              }
+            : undefined,
+        startedAt: currentStepExec?.startedAt || undefined,
+        createdAt: exec.createdAt,
+        resumeUrl: execWithRelations.application.resumeUrl || undefined,
+        resumeFileName: execWithRelations.application.resumeFileName || undefined,
+      }
+    })
+
+    return {
+      journeyId: journey.id,
+      journeyName: journey.name,
+      triggerType: journey.triggerType,
+      jobPostingsCount,
+      triggerNotifications,
+      steps,
+      executions: kanbanExecutions,
+      totalCount: executions.length,
+    }
+  }
+
+  /**
+   * Get resume info for an execution
+   */
+  async getResumeInfo(
+    executionId: string,
+    journeyId: string,
+    organizationId: string
+  ): Promise<{ resumeUrl: string | null; resumeFileName: string | null } | null> {
+    const execution = await this.prisma.journeyExecution.findFirst({
+      where: {
+        id: executionId,
+        journeyId,
+        organizationId,
+        deletedAt: null,
+      },
+      select: {
+        application: {
+          select: {
+            resumeUrl: true,
+            resumeFileName: true,
+          },
+        },
+      },
+    })
+
+    if (!execution?.application) {
+      return null
+    }
+
+    return {
+      resumeUrl: execution.application.resumeUrl,
+      resumeFileName: execution.application.resumeFileName,
     }
   }
 }
