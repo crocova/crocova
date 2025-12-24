@@ -8,6 +8,8 @@ import { PDFParse } from "pdf-parse"
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { DocumentsService } from "../../../documents/services/documents.service"
+import { JourneyExecutionsRepository } from "../../repositories/journey-executions.repository"
+import { DEFAULT_CRITERIA, getTemplateById } from "../../templates/cv-analysis-templates"
 import {
   ConfigValidationResult,
   StepErrorCode,
@@ -17,17 +19,164 @@ import {
 import { BaseStepExecutor } from "./base-step-executor"
 
 /**
+ * Individual criterion configuration with weight
+ */
+export interface CriterionConfig {
+  /** Unique identifier for the criterion */
+  id: string
+  /** Display name (e.g., "Technical Skills") */
+  name: string
+  /** Optional description/tooltip for what to evaluate */
+  description?: string
+  /** Weight as percentage (0-100), all weights should sum to 100 */
+  weight: number
+  /** Optional keywords to look for in the CV */
+  keywords?: string[]
+  /** If true, failing this criterion (score < 50) fails the candidate regardless of total */
+  isRequired: boolean
+}
+
+/**
  * Configuration for ANALYZE_CV step
  */
 export interface AnalyzeCVStepConfig {
   /** Minimum score threshold (0-100) to pass */
   scoreThreshold?: number
-  /** Criteria to evaluate (e.g., ["experience", "skills", "education"]) */
-  criteria?: string[]
-  /** Custom prompt for AI analysis */
-  customPrompt?: string
+  /** Scoring mode: 'weighted' calculates weighted average, 'average' treats all equally */
+  scoringMode?: "weighted" | "average"
+  /** Criteria with individual weights to evaluate */
+  criteria?: CriterionConfig[]
+  /** ID of a preset template being used */
+  templateId?: string
+  /** Whether to include the AI prompt in results for transparency */
+  showPromptInResults?: boolean
   /** Language for analysis output */
   language?: string
+  // Legacy support - simple string array (converted to CriterionConfig internally)
+  /** @deprecated Use criteria with CriterionConfig instead */
+  legacyCriteria?: string[]
+}
+
+/**
+ * Individual criterion score with explanation
+ */
+export interface CriterionScore {
+  /** Criterion ID */
+  criterionId: string
+  /** Criterion display name */
+  criterionName: string
+  /** Raw score (0-100) */
+  score: number
+  /** Weight used for this criterion */
+  weight: number
+  /** Weighted contribution to final score (0 if required criterion not met) */
+  weightedScore: number
+  /** AI explanation for this score */
+  explanation: string
+  /** Keywords found in CV that matched this criterion */
+  matchedKeywords?: string[]
+  /** Whether this is a required criterion */
+  isRequired: boolean
+  /** Whether the requirement was met (true for non-required, or score >= 50 for required) */
+  requirementMet: boolean
+  /** Explanation of why requirement was not met (only present if requirementMet is false) */
+  unmetReason?: string
+}
+
+/**
+ * Standardized tags for strengths
+ */
+export type StrengthTag =
+  | "SKILL_MATCH"
+  | "SKILL_EXCEED"
+  | "EXPERIENCE_DEPTH"
+  | "EXPERIENCE_BREADTH"
+  | "LEADERSHIP"
+  | "CULTURE_FIT"
+  | "GROWTH_POTENTIAL"
+  | "DOMAIN_EXPERTISE"
+  | "ACHIEVEMENT"
+  | "EDUCATION"
+  | "CERTIFICATION"
+
+/**
+ * Standardized tags for concerns
+ */
+export type ConcernTag =
+  | "SKILL_GAP"
+  | "EXPERIENCE_GAP"
+  | "EXPERIENCE_MISMATCH"
+  | "CAREER_TRAJECTORY"
+  | "TENURE_PATTERN"
+  | "OVERQUALIFIED"
+  | "UNDERQUALIFIED"
+  | "LOCATION_CONCERN"
+  | "SALARY_EXPECTATION"
+  | "RECENCY_GAP"
+  | "MISSING_INFO"
+
+/**
+ * Valid strength tags for validation
+ */
+const VALID_STRENGTH_TAGS: StrengthTag[] = [
+  "SKILL_MATCH",
+  "SKILL_EXCEED",
+  "EXPERIENCE_DEPTH",
+  "EXPERIENCE_BREADTH",
+  "LEADERSHIP",
+  "CULTURE_FIT",
+  "GROWTH_POTENTIAL",
+  "DOMAIN_EXPERTISE",
+  "ACHIEVEMENT",
+  "EDUCATION",
+  "CERTIFICATION",
+]
+
+/**
+ * Valid concern tags for validation
+ */
+const VALID_CONCERN_TAGS: ConcernTag[] = [
+  "SKILL_GAP",
+  "EXPERIENCE_GAP",
+  "EXPERIENCE_MISMATCH",
+  "CAREER_TRAJECTORY",
+  "TENURE_PATTERN",
+  "OVERQUALIFIED",
+  "UNDERQUALIFIED",
+  "LOCATION_CONCERN",
+  "SALARY_EXPECTATION",
+  "RECENCY_GAP",
+  "MISSING_INFO",
+]
+
+/**
+ * Structured strength identified in CV
+ */
+export interface IdentifiedStrength {
+  /** Standardized tags for categorization */
+  tags: StrengthTag[]
+  /** Category (e.g., "Technical Skills", "Leadership") */
+  category: string
+  /** Description of the strength */
+  description: string
+  /** Why this matters for the specific job */
+  relevanceToJob?: string
+}
+
+/**
+ * Structured concern identified in CV
+ */
+export interface IdentifiedConcern {
+  /** Standardized tags for categorization */
+  tags: ConcernTag[]
+  /** Category (e.g., "Experience Gap", "Missing Skills") */
+  category: string
+  /** Description of the concern */
+  description: string
+  /** Severity level */
+  severity: "low" | "medium" | "high"
+  /** Potential mitigation strategy */
+  mitigation?: string
 }
 
 /**
@@ -38,22 +187,42 @@ export interface AnalyzeCVStepOutput {
   score: number
   /** Did the candidate pass the threshold? */
   passed: boolean
-  /** Breakdown by criteria */
-  criteriaScores?: Record<string, number>
+  /** The threshold that was used */
+  threshold: number
+  /** Scoring mode used */
+  scoringMode: "weighted" | "average"
+  /** Detailed breakdown by criteria with explanations */
+  criteriaScores: CriterionScore[]
   /** AI-generated summary */
   summary: string
-  /** Key strengths identified */
-  strengths?: string[]
-  /** Areas of concern */
-  concerns?: string[]
+  /** Structured strengths identified */
+  strengths: IdentifiedStrength[]
+  /** Structured concerns with severity */
+  concerns: IdentifiedConcern[]
+  /** The AI prompt used (if showPromptInResults was enabled) */
+  promptUsed?: string
+  /** AI model used for analysis */
+  modelUsed: string
   /** Analysis timestamp */
   analyzedAt: string
+  /** Processing duration in milliseconds */
+  durationMs?: number
 }
 
 /**
  * ANALYZE_CV Step Executor
  * Analyzes a candidate's CV/resume against job requirements using Anthropic Claude
  */
+/**
+ * Job posting context for AI analysis
+ */
+interface JobPostingContext {
+  title: string
+  description: string
+  departmentName?: string
+  locations?: string[]
+}
+
 @Injectable()
 export class AnalyzeCVExecutor extends BaseStepExecutor {
   protected readonly stepTypeName = "ANALYZE_CV"
@@ -63,7 +232,8 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
     @Inject(getLoggerToken(AnalyzeCVExecutor.name))
     protected readonly logger: CrocovaLogger,
     private readonly configService: ConfigService,
-    private readonly documentsService: DocumentsService
+    private readonly documentsService: DocumentsService,
+    private readonly journeyExecutionsRepository: JourneyExecutionsRepository
   ) {
     super()
     const apiKey = this.configService.get<string>("ANTHROPIC_API_KEY")
@@ -77,10 +247,26 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
   }
 
   /**
+   * Fetch job posting details for context in CV analysis
+   */
+  private async getJobPosting(applicationId: string): Promise<JobPostingContext | null> {
+    try {
+      return await this.journeyExecutionsRepository.getJobPostingContextForAnalysis(applicationId)
+    } catch (error) {
+      this.logger.warn("Failed to fetch job posting for CV analysis context", {
+        applicationId,
+        error: error instanceof Error ? error.message : String(error),
+      })
+      return null
+    }
+  }
+
+  /**
    * Execute CV analysis using Anthropic Claude
    */
   protected async executeInternal(context: StepExecutionContext): Promise<StepExecutionResult> {
     const config = context.step.config as AnalyzeCVStepConfig
+    const startTime = Date.now()
 
     // Get resume content - either from URL or formResponses
     const resumeContent = await this.getResumeContent(context)
@@ -94,10 +280,22 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
       )
     }
 
+    // Fetch job posting context for better analysis
+    const jobPosting = await this.getJobPosting(context.application.id)
+
+    // Normalize criteria configuration
+    const criteria = this.normalizeCriteria(config)
+    const scoringMode = config.scoringMode ?? "weighted"
+    const threshold = config.scoreThreshold ?? 70
+
     this.logger.log("Analyzing CV with AI", {
       executionId: context.executionId,
       applicationId: context.application.id,
-      scoreThreshold: config.scoreThreshold,
+      jobPostingId: context.application.jobPostingId,
+      jobTitle: jobPosting?.title,
+      scoreThreshold: threshold,
+      scoringMode,
+      criteriaCount: criteria.length,
       hasAnthropicClient: !!this.anthropic,
     })
 
@@ -107,21 +305,38 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
         return this.failure(StepErrorCode.CANCELLED, "Analysis cancelled", false)
       }
 
-      // Perform AI analysis
-      const analysisResult = await this.performAnalysis(resumeContent, config, context)
+      // Perform AI analysis with job context
+      const { analysisResult, promptUsed } = await this.performAnalysis(
+        resumeContent,
+        criteria,
+        config,
+        context,
+        jobPosting
+      )
 
-      // Determine if candidate passed
-      const threshold = config.scoreThreshold ?? 70
-      const passed = analysisResult.score >= threshold
+      // Calculate weighted score
+      const { score, criteriaScores, hasRequiredFailure } = this.calculateWeightedScore(
+        analysisResult.criteriaScores,
+        criteria,
+        scoringMode
+      )
+
+      // Determine if candidate passed (check required criteria and threshold)
+      const passed = !hasRequiredFailure && score >= threshold
 
       const output: AnalyzeCVStepOutput = {
-        score: analysisResult.score,
+        score,
         passed,
-        criteriaScores: analysisResult.criteriaScores,
+        threshold,
+        scoringMode,
+        criteriaScores,
         summary: analysisResult.summary,
         strengths: analysisResult.strengths,
         concerns: analysisResult.concerns,
+        promptUsed: config.showPromptInResults ? promptUsed : undefined,
+        modelUsed: "claude-haiku-4-5-20251001",
         analyzedAt: new Date().toISOString(),
+        durationMs: Date.now() - startTime,
       }
 
       this.logger.log("CV analysis completed", {
@@ -129,6 +344,8 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
         score: output.score,
         passed,
         threshold,
+        hasRequiredFailure,
+        durationMs: output.durationMs,
       })
 
       return this.success(output as unknown as Record<string, unknown>)
@@ -145,6 +362,108 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
         true,
         {}
       )
+    }
+  }
+
+  /**
+   * Normalize criteria configuration to CriterionConfig[]
+   * Handles templates, legacy string arrays, and missing criteria
+   */
+  private normalizeCriteria(config: AnalyzeCVStepConfig): CriterionConfig[] {
+    // If proper criteria config provided, use it
+    if (config.criteria && config.criteria.length > 0 && typeof config.criteria[0] === "object") {
+      return config.criteria
+    }
+
+    // If template specified, use template criteria
+    if (config.templateId) {
+      const template = getTemplateById(config.templateId)
+      if (template) {
+        return template.criteria
+      }
+    }
+
+    // Handle legacy string array format
+    if (config.legacyCriteria && config.legacyCriteria.length > 0) {
+      const weight = Math.floor(100 / config.legacyCriteria.length)
+      return config.legacyCriteria.map((name, index) => ({
+        id: name.toLowerCase().replace(/\s+/g, "_"),
+        name,
+        weight: index === 0 ? weight + (100 % config.legacyCriteria!.length) : weight,
+        isRequired: false,
+      }))
+    }
+
+    // Default criteria from templates
+    return DEFAULT_CRITERIA
+  }
+
+  /**
+   * Calculate weighted score from criteria scores
+   */
+  private calculateWeightedScore(
+    rawScores: Record<string, { score: number; explanation: string }>,
+    criteria: CriterionConfig[],
+    scoringMode: "weighted" | "average"
+  ): { score: number; criteriaScores: CriterionScore[]; hasRequiredFailure: boolean } {
+    let totalWeightedScore = 0
+    let totalWeight = 0
+    let hasRequiredFailure = false
+    const criteriaScores: CriterionScore[] = []
+
+    for (const criterion of criteria) {
+      const rawResult = rawScores[criterion.id] || { score: 0, explanation: "No data available" }
+      const rawScore = Math.max(0, Math.min(100, rawResult.score))
+
+      // Check if requirement is met (non-required always pass, required need score >= 50)
+      const requirementMet = !criterion.isRequired || rawScore >= 50
+
+      // Track if any required criteria failed
+      if (!requirementMet) {
+        hasRequiredFailure = true
+      }
+
+      // For failed required criteria, weighted contribution is 0
+      const effectiveScore = requirementMet ? rawScore : 0
+      const weightedScore =
+        scoringMode === "weighted"
+          ? (effectiveScore * criterion.weight) / 100
+          : effectiveScore / criteria.length
+
+      totalWeightedScore += weightedScore
+      totalWeight += criterion.weight
+
+      // Build unmet reason for failed required criteria
+      const unmetReason = !requirementMet
+        ? `This is a required criterion. The applicant scored ${rawScore}/100 which is below the minimum threshold of 50. Because this requirement was not met, the score counts as 0.`
+        : undefined
+
+      criteriaScores.push({
+        criterionId: criterion.id,
+        criterionName: criterion.name,
+        score: rawScore,
+        weight: criterion.weight,
+        weightedScore: Math.round(weightedScore * 10) / 10,
+        explanation: rawResult.explanation,
+        matchedKeywords: criterion.keywords?.filter((kw) =>
+          rawResult.explanation.toLowerCase().includes(kw.toLowerCase())
+        ),
+        isRequired: criterion.isRequired,
+        requirementMet,
+        unmetReason,
+      })
+    }
+
+    // Calculate final score
+    const finalScore =
+      scoringMode === "weighted" && totalWeight > 0
+        ? Math.round((totalWeightedScore / totalWeight) * 100)
+        : Math.round(totalWeightedScore)
+
+    return {
+      score: Math.max(0, Math.min(100, finalScore)),
+      criteriaScores,
+      hasRequiredFailure,
     }
   }
 
@@ -220,14 +539,18 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
    */
   private async performAnalysis(
     resumeContent: string,
+    criteria: CriterionConfig[],
     config: AnalyzeCVStepConfig,
-    context: StepExecutionContext
+    context: StepExecutionContext,
+    jobPosting: JobPostingContext | null
   ): Promise<{
-    score: number
-    criteriaScores?: Record<string, number>
-    summary: string
-    strengths?: string[]
-    concerns?: string[]
+    analysisResult: {
+      criteriaScores: Record<string, { score: number; explanation: string }>
+      summary: string
+      strengths: IdentifiedStrength[]
+      concerns: IdentifiedConcern[]
+    }
+    promptUsed: string
   }> {
     // Check for cancellation before long operation
     if (context.abortSignal?.aborted) {
@@ -236,45 +559,26 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
 
     // If no Anthropic client, use stub implementation
     if (!this.anthropic) {
-      return this.performStubAnalysis(config, context)
+      const stubResult = await this.performStubAnalysis(criteria, context)
+      return { analysisResult: stubResult, promptUsed: "[STUB MODE - No AI prompt used]" }
     }
 
-    const criteria = config.criteria || ["experience", "skills", "education"]
-    const customPrompt = config.customPrompt || ""
-
-    // Build the analysis prompt
-    const prompt = `You are an expert HR analyst evaluating candidate resumes. Analyze the following resume/CV and provide a structured evaluation.
-
-${customPrompt ? `Additional instructions: ${customPrompt}\n` : ""}
-Evaluate the candidate against these criteria: ${criteria.join(", ")}
-
-Resume/CV Content:
----
-${resumeContent}
----
-
-Provide your analysis in the following JSON format (respond ONLY with valid JSON, no other text):
-{
-  "score": <overall score 0-100>,
-  "criteriaScores": {
-    ${criteria.map((c) => `"${c}": <score 0-100>`).join(",\n    ")}
-  },
-  "summary": "<2-3 sentence summary of the candidate>",
-  "strengths": ["<strength 1>", "<strength 2>", ...],
-  "concerns": ["<concern 1>", "<concern 2>", ...]
-}
-
-Be objective and thorough in your evaluation. If information is missing for a criterion, score it lower but note the missing information in concerns.`
+    // Build the enhanced analysis prompt with job context
+    const prompt = this.buildAnalysisPrompt(resumeContent, criteria, jobPosting)
 
     this.logger.debug("Calling Anthropic API for CV analysis", {
       executionId: context.executionId,
       criteriaCount: criteria.length,
     })
 
-    // Call Anthropic API
+    // Call Anthropic API with extended thinking for better reasoning
     const response = await this.anthropic.messages.create({
-      model: "claude-3-5-haiku-20241022",
-      max_tokens: 1024,
+      model: "claude-haiku-4-5-20251001",
+      max_tokens: 8192,
+      thinking: {
+        type: "enabled",
+        budget_tokens: 4000,
+      },
       messages: [
         {
           role: "user",
@@ -291,13 +595,6 @@ Be objective and thorough in your evaluation. If information is missing for a cr
 
     // Parse JSON response
     const jsonText = textBlock.text.trim()
-    let analysisResult: {
-      score: number
-      criteriaScores?: Record<string, number>
-      summary: string
-      strengths?: string[]
-      concerns?: string[]
-    }
 
     try {
       // Try to extract JSON from the response (in case there's extra text)
@@ -305,7 +602,12 @@ Be objective and thorough in your evaluation. If information is missing for a cr
       if (!jsonMatch) {
         throw new Error("No JSON object found in response")
       }
-      analysisResult = JSON.parse(jsonMatch[0])
+      const parsed = JSON.parse(jsonMatch[0])
+
+      // Transform to our internal format
+      const analysisResult = this.transformAIResponse(parsed, criteria)
+
+      return { analysisResult, promptUsed: prompt }
     } catch (parseError) {
       this.logger.error("Failed to parse Anthropic response as JSON", {
         response: jsonText,
@@ -313,48 +615,322 @@ Be objective and thorough in your evaluation. If information is missing for a cr
       })
       throw new Error("Failed to parse AI analysis response")
     }
+  }
 
-    // Validate and clamp score
-    analysisResult.score = Math.max(0, Math.min(100, Math.round(analysisResult.score || 0)))
+  /**
+   * Build the enhanced analysis prompt with job context and per-criterion scoring
+   */
+  private buildAnalysisPrompt(
+    resumeContent: string,
+    criteria: CriterionConfig[],
+    jobPosting: JobPostingContext | null
+  ): string {
+    const criteriaList = criteria
+      .map((c) => {
+        let desc = `- "${c.id}": ${c.name} (weight: ${c.weight}%)`
+        if (c.description) desc += `\n  Evaluate: ${c.description}`
+        if (c.keywords?.length) desc += `\n  Look for: ${c.keywords.join(", ")}`
+        if (c.isRequired) desc += `\n  ⚠️ REQUIRED - score < 50 = automatic rejection`
+        return desc
+      })
+      .join("\n\n")
 
-    return analysisResult
+    const criteriaScoresFormat = criteria
+      .map((c) => `    "${c.id}": { "score": <0-100>, "explanation": "<cite specific evidence>" }`)
+      .join(",\n")
+
+    // Build job context section if available
+    const jobContext = jobPosting
+      ? `
+## JOB POSITION CONTEXT
+**Title:** ${jobPosting.title}
+${jobPosting.departmentName ? `**Department:** ${jobPosting.departmentName}` : ""}
+${jobPosting.locations?.length ? `**Location(s):** ${jobPosting.locations.join(", ")}` : ""}
+
+**Job Description:**
+${jobPosting.description}
+
+---
+`
+      : ""
+
+    return `You are an expert talent acquisition specialist conducting a thorough candidate evaluation. Your task is to analyze how well this candidate's background matches the specific job requirements.
+
+${jobContext}
+## EVALUATION CRITERIA
+The hiring team has defined these criteria to evaluate candidates. Score each criterion based on evidence from the resume AND how well it aligns with the job requirements above.
+
+${criteriaList}
+
+---
+
+## CANDIDATE RESUME/CV
+\`\`\`
+${resumeContent}
+\`\`\`
+
+---
+
+## ANALYSIS INSTRUCTIONS
+
+### Scoring Guidelines
+- **90-100**: Exceptional match - exceeds job requirements with strong evidence
+- **75-89**: Strong match - meets or slightly exceeds requirements
+- **60-74**: Adequate match - meets minimum requirements
+- **40-59**: Partial match - some relevant experience but gaps exist
+- **20-39**: Weak match - significant gaps for this specific role
+- **0-19**: Poor match - lacks fundamental requirements
+
+### Critical Rules
+1. **Evidence-based scoring**: Every score must cite specific text from the resume
+2. **Job-context scoring**: Compare candidate against THIS job's specific requirements, not general standards
+3. **No assumptions**: If information is missing, note it and score conservatively
+4. **Required criteria**: If marked REQUIRED and score < 50, candidate should be flagged
+
+### Strengths & Concerns
+- **Strengths**: Identify 2-4 standout qualifications that make this candidate compelling FOR THIS ROLE
+- **Concerns**: Identify 1-3 gaps or risks specific to THIS ROLE's requirements (not generic weaknesses)
+
+Respond ONLY with valid JSON in this exact format:
+{
+  "criteriaScores": {
+${criteriaScoresFormat}
+  },
+  "summary": "<2-3 sentences: overall fit assessment for THIS specific role>",
+  "strengths": [
+    {
+      "tags": ["<tag1>", "<tag2>"],
+      "category": "<area of strength>",
+      "description": "<specific strength with evidence>",
+      "relevanceToJob": "<why this matters for THIS role>"
+    }
+  ],
+  "concerns": [
+    {
+      "tags": ["<tag1>", "<tag2>"],
+      "category": "<area of concern>",
+      "description": "<specific concern>",
+      "severity": "low|medium|high",
+      "mitigation": "<optional: how this might be addressed>"
+    }
+  ]
+}
+
+### Available Tags for Strengths
+- SKILL_MATCH: Has skills explicitly required in job description
+- SKILL_EXCEED: Has advanced skills beyond job requirements
+- EXPERIENCE_DEPTH: Extensive relevant experience
+- EXPERIENCE_BREADTH: Diverse applicable experience
+- LEADERSHIP: Management/leadership capabilities
+- CULTURE_FIT: Values/approach alignment indicators
+- GROWTH_POTENTIAL: High learning ability/adaptability
+- DOMAIN_EXPERTISE: Deep knowledge in relevant domain
+- ACHIEVEMENT: Quantifiable accomplishments
+- EDUCATION: Strong educational background
+- CERTIFICATION: Relevant certifications/credentials
+
+### Available Tags for Concerns
+- SKILL_GAP: Missing explicitly required skill
+- EXPERIENCE_GAP: Insufficient relevant experience
+- EXPERIENCE_MISMATCH: Experience in different domain/context
+- CAREER_TRAJECTORY: Non-linear or concerning career path
+- TENURE_PATTERN: Frequent job changes or very short stints
+- OVERQUALIFIED: May be too senior for this role
+- UNDERQUALIFIED: May be too junior for this role
+- LOCATION_CONCERN: Geographic/relocation considerations
+- SALARY_EXPECTATION: Potential compensation mismatch indicators
+- RECENCY_GAP: Skills/experience not recent
+- MISSING_INFO: Critical information not provided
+
+Be rigorous but fair. Ground every assessment in evidence.`
+  }
+
+  /**
+   * Validate and filter strength tags to only allowed values
+   */
+  private validateStrengthTags(tags: unknown[]): StrengthTag[] {
+    if (!Array.isArray(tags)) return []
+    return tags.filter(
+      (t): t is StrengthTag =>
+        typeof t === "string" && VALID_STRENGTH_TAGS.includes(t as StrengthTag)
+    )
+  }
+
+  /**
+   * Validate and filter concern tags to only allowed values
+   */
+  private validateConcernTags(tags: unknown[]): ConcernTag[] {
+    if (!Array.isArray(tags)) return []
+    return tags.filter(
+      (t): t is ConcernTag => typeof t === "string" && VALID_CONCERN_TAGS.includes(t as ConcernTag)
+    )
+  }
+
+  /**
+   * Normalize severity to allowed values
+   */
+  private normalizeSeverity(severity?: string): "low" | "medium" | "high" {
+    if (["low", "medium", "high"].includes(severity || "")) {
+      return severity as "low" | "medium" | "high"
+    }
+    return "medium"
+  }
+
+  /**
+   * Transform raw AI response to internal format
+   */
+  private transformAIResponse(
+    parsed: Record<string, unknown>,
+    criteria: CriterionConfig[]
+  ): {
+    criteriaScores: Record<string, { score: number; explanation: string }>
+    summary: string
+    strengths: IdentifiedStrength[]
+    concerns: IdentifiedConcern[]
+  } {
+    // Transform criteria scores
+    const rawCriteriaScores = (parsed.criteriaScores || {}) as Record<
+      string,
+      { score?: number; explanation?: string } | number
+    >
+    const criteriaScores: Record<string, { score: number; explanation: string }> = {}
+
+    for (const criterion of criteria) {
+      const raw = rawCriteriaScores[criterion.id]
+      if (typeof raw === "number") {
+        // Legacy format: just a number
+        criteriaScores[criterion.id] = {
+          score: Math.max(0, Math.min(100, Math.round(raw))),
+          explanation: "No explanation provided",
+        }
+      } else if (raw && typeof raw === "object") {
+        criteriaScores[criterion.id] = {
+          score: Math.max(0, Math.min(100, Math.round(raw.score || 0))),
+          explanation: raw.explanation || "No explanation provided",
+        }
+      } else {
+        criteriaScores[criterion.id] = {
+          score: 0,
+          explanation: "Criterion not evaluated",
+        }
+      }
+    }
+
+    // Transform strengths with tags
+    const rawStrengths = (parsed.strengths || []) as Array<
+      | string
+      | {
+          tags?: unknown[]
+          category?: string
+          description?: string
+          relevanceToJob?: string
+        }
+    >
+    const strengths: IdentifiedStrength[] = rawStrengths.map((s) => {
+      if (typeof s === "string") {
+        return { tags: [], category: "General", description: s }
+      }
+      return {
+        tags: this.validateStrengthTags(s.tags || []),
+        category: s.category || "General",
+        description: s.description || String(s),
+        relevanceToJob: s.relevanceToJob,
+      }
+    })
+
+    // Transform concerns with tags
+    const rawConcerns = (parsed.concerns || []) as Array<
+      | string
+      | {
+          tags?: unknown[]
+          category?: string
+          description?: string
+          severity?: string
+          mitigation?: string
+        }
+    >
+    const concerns: IdentifiedConcern[] = rawConcerns.map((c) => {
+      if (typeof c === "string") {
+        return { tags: [], category: "General", description: c, severity: "medium" as const }
+      }
+      return {
+        tags: this.validateConcernTags(c.tags || []),
+        category: c.category || "General",
+        description: c.description || String(c),
+        severity: this.normalizeSeverity(c.severity),
+        mitigation: c.mitigation,
+      }
+    })
+
+    return {
+      criteriaScores,
+      summary: String(parsed.summary || "No summary provided"),
+      strengths,
+      concerns,
+    }
   }
 
   /**
    * Stub implementation for development/testing when ANTHROPIC_API_KEY not set
    */
   private async performStubAnalysis(
-    config: AnalyzeCVStepConfig,
+    criteria: CriterionConfig[],
     context: StepExecutionContext
   ): Promise<{
-    score: number
-    criteriaScores?: Record<string, number>
+    criteriaScores: Record<string, { score: number; explanation: string }>
     summary: string
-    strengths?: string[]
-    concerns?: string[]
+    strengths: IdentifiedStrength[]
+    concerns: IdentifiedConcern[]
   }> {
     // Simulate API call delay
     await new Promise((resolve) => setTimeout(resolve, 100))
 
-    const criteria = config.criteria || ["experience", "skills", "education"]
-    const criteriaScores: Record<string, number> = {}
+    const criteriaScores: Record<string, { score: number; explanation: string }> = {}
 
     for (const criterion of criteria) {
-      criteriaScores[criterion] = Math.floor(60 + Math.random() * 40)
+      const score = Math.floor(60 + Math.random() * 40)
+      criteriaScores[criterion.id] = {
+        score,
+        explanation: `[STUB] Auto-generated score for ${criterion.name}. Set ANTHROPIC_API_KEY for real analysis.`,
+      }
     }
 
-    const scores = Object.values(criteriaScores)
+    const scores = Object.values(criteriaScores).map((c) => c.score)
     const averageScore = Math.floor(scores.reduce((a, b) => a + b, 0) / scores.length)
 
     return {
-      score: averageScore,
       criteriaScores,
       summary:
         `[STUB] Candidate ${context.application.applicantId} analyzed against ${criteria.length} criteria. ` +
-        `Score: ${averageScore}/100. (Set ANTHROPIC_API_KEY for real AI analysis)`,
+        `Average score: ${averageScore}/100. Set ANTHROPIC_API_KEY for real AI analysis.`,
       strengths:
-        averageScore > 75 ? ["Strong technical background", "Relevant experience"] : undefined,
-      concerns: averageScore < 60 ? ["Limited experience in required areas"] : undefined,
+        averageScore > 75
+          ? [
+              {
+                tags: ["SKILL_MATCH", "EXPERIENCE_DEPTH"] as StrengthTag[],
+                category: "Technical Skills",
+                description: "Strong technical background (stub)",
+                relevanceToJob: "Demonstrates relevant skills for this role (stub)",
+              },
+              {
+                tags: ["EXPERIENCE_BREADTH"] as StrengthTag[],
+                category: "Experience",
+                description: "Relevant experience (stub)",
+              },
+            ]
+          : [],
+      concerns:
+        averageScore < 60
+          ? [
+              {
+                tags: ["EXPERIENCE_GAP"] as ConcernTag[],
+                category: "Experience",
+                description: "Limited experience in required areas (stub)",
+                severity: "medium" as const,
+                mitigation: "Could be addressed through training (stub)",
+              },
+            ]
+          : [],
     }
   }
 
@@ -372,18 +948,60 @@ Be objective and thorough in your evaluation. If information is missing for a cr
       }
     }
 
-    // criteria must be an array of strings
-    if (config.criteria !== undefined) {
-      if (!Array.isArray(config.criteria)) {
-        errors.push("criteria must be an array of strings")
-      } else if (!config.criteria.every((c: unknown) => typeof c === "string")) {
-        errors.push("all criteria items must be strings")
+    // scoringMode must be 'weighted' or 'average'
+    if (config.scoringMode !== undefined) {
+      if (!["weighted", "average"].includes(config.scoringMode as string)) {
+        errors.push("scoringMode must be 'weighted' or 'average'")
       }
     }
 
-    // customPrompt must be a string
-    if (config.customPrompt !== undefined && typeof config.customPrompt !== "string") {
-      errors.push("customPrompt must be a string")
+    // criteria must be an array of CriterionConfig objects
+    if (config.criteria !== undefined) {
+      if (!Array.isArray(config.criteria)) {
+        errors.push("criteria must be an array")
+      } else {
+        let totalWeight = 0
+        for (let i = 0; i < config.criteria.length; i++) {
+          const criterion = config.criteria[i] as Record<string, unknown>
+          if (typeof criterion !== "object" || criterion === null) {
+            errors.push(`criteria[${i}] must be an object`)
+            continue
+          }
+
+          // Validate required fields
+          if (typeof criterion.id !== "string" || !criterion.id) {
+            errors.push(`criteria[${i}].id must be a non-empty string`)
+          }
+          if (typeof criterion.name !== "string" || !criterion.name) {
+            errors.push(`criteria[${i}].name must be a non-empty string`)
+          }
+          if (
+            typeof criterion.weight !== "number" ||
+            criterion.weight < 0 ||
+            criterion.weight > 100
+          ) {
+            errors.push(`criteria[${i}].weight must be a number between 0 and 100`)
+          } else {
+            totalWeight += criterion.weight as number
+          }
+          if (typeof criterion.isRequired !== "boolean") {
+            errors.push(`criteria[${i}].isRequired must be a boolean`)
+          }
+        }
+
+        // Validate total weight (should be 100, with 5% tolerance)
+        if (config.criteria.length > 0 && (totalWeight < 95 || totalWeight > 105)) {
+          errors.push(`Criteria weights must sum to approximately 100 (current: ${totalWeight})`)
+        }
+      }
+    }
+
+    // showPromptInResults must be a boolean
+    if (
+      config.showPromptInResults !== undefined &&
+      typeof config.showPromptInResults !== "boolean"
+    ) {
+      errors.push("showPromptInResults must be a boolean")
     }
 
     // language must be a string

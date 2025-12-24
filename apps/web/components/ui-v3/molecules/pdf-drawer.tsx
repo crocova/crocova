@@ -29,7 +29,7 @@ export function PdfDrawer({
   isOpen,
   onClose,
   file,
-  fileName = "document.pdf",
+  fileName: _fileName = "document.pdf",
   isLoading = false,
   onDownload,
 }: PdfDrawerProps) {
@@ -76,7 +76,7 @@ export function PdfDrawer({
       {/* Backdrop - lighter than main panel, only covers left side */}
       <div
         className={cn(
-          "pointer-events-auto absolute inset-0 right-[420px] bg-black/5 transition-opacity duration-300",
+          "pointer-events-auto absolute inset-0 right-[550px] bg-black/5 transition-opacity duration-300",
           isVisible ? "opacity-100" : "opacity-0"
         )}
         onClick={(e) => {
@@ -88,26 +88,23 @@ export function PdfDrawer({
       {/* Drawer Panel - positioned to the left of the applicant panel */}
       <div
         className={cn(
-          "pointer-events-auto absolute inset-y-0 right-[420px] flex w-[600px] transform flex-col border-r border-l border-gray-200 bg-white shadow-xl transition-transform duration-300 ease-out",
+          "pointer-events-auto absolute inset-y-0 right-[550px] flex w-[600px] transform flex-col border-r border-l border-gray-200 bg-white shadow-xl transition-transform duration-300 ease-out",
           isVisible ? "translate-x-0" : "translate-x-full"
         )}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <div className="min-w-0 flex-1">
-            <Heading level={2} size="md" className="truncate">
-              {fileName}
-            </Heading>
-            <p className="text-sm text-gray-500">{t("journeys.applications.resumePreview")}</p>
-          </div>
+        <div className="border-brand/20 bg-brand flex items-center justify-between border-b px-6 py-4">
+          <Heading level={2} size="md" className="text-white">
+            {t("journeys.applications.resumePreview")}
+          </Heading>
           <div className="flex items-center gap-2">
             {onDownload && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={onDownload}
-                className="text-purple-600 hover:text-purple-700"
+                className="text-white/80 hover:bg-white/10 hover:text-white"
               >
                 <DownloadIcon size="sm" className="mr-1.5" />
                 {t("common.download")}
@@ -117,7 +114,7 @@ export function PdfDrawer({
               variant="ghost"
               size="sm"
               onClick={onClose}
-              className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+              className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
               <CloseIcon size="sm" />
             </Button>

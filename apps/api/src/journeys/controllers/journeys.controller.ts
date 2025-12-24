@@ -26,9 +26,11 @@ import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
 import { OrganizationsService } from "../../organizations/services/organizations.service"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateJourneyDto } from "../dtos/create-journey.dto"
+import { ExtractCriteriaRequestDto, ExtractCriteriaResponseDto } from "../dtos/extract-criteria.dto"
 import { JourneyQueryDto } from "../dtos/journey-query.dto"
 import { JourneyDto, JourneySummaryDto, JourneyWithDetailsDto } from "../dtos/journey.dto"
 import { UpdateJourneyDto } from "../dtos/update-journey.dto"
+import { CriteriaExtractionService } from "../services/criteria-extraction.service"
 import { JourneysService } from "../services/journeys.service"
 
 @ApiTags("journeys")
@@ -38,7 +40,8 @@ import { JourneysService } from "../services/journeys.service"
 export class JourneysController {
   constructor(
     private readonly journeysService: JourneysService,
-    private readonly organizationsService: OrganizationsService
+    private readonly organizationsService: OrganizationsService,
+    private readonly criteriaExtractionService: CriteriaExtractionService
   ) {}
 
   // === Journey CRUD ===
@@ -291,5 +294,38 @@ export class JourneysController {
     ])
 
     return this.journeysService.restore(journeyId, organizationId, req.user.id)
+  }
+
+  // === CV Analysis Criteria Extraction ===
+
+  @Post("extract-criteria")
+  @ApiOperation({
+    summary: "Extract CV analysis criteria from job description",
+    description:
+      "Use AI to analyze a job description and suggest evaluation criteria for CV analysis",
+  })
+  @ApiParam({ name: "organizationId", description: "Organization ID" })
+  @ApiResponse({
+    status: 201,
+    description: "Criteria extracted successfully",
+    type: ExtractCriteriaResponseDto,
+  })
+  @ApiResponse({ status: 403, description: "Insufficient permissions" })
+  async extractCriteria(
+    @Param("organizationId") organizationId: string,
+    @Request() req: { user: UserDto },
+    @Body() dto: ExtractCriteriaRequestDto
+  ): Promise<ExtractCriteriaResponseDto> {
+    await this.organizationsService.requireRole(organizationId, req.user.id, [
+      OrganizationRole.OWNER,
+      OrganizationRole.ADMIN,
+      OrganizationRole.MEMBER,
+    ])
+
+    const criteria = await this.criteriaExtractionService.extractCriteriaFromJobDescription(
+      dto.jobDescription
+    )
+
+    return { criteria }
   }
 }

@@ -1,15 +1,20 @@
 "use client"
 
+import * as React from "react"
+
 import { formatDistanceToNow } from "date-fns"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { JourneyStepType } from "@/types/journey"
+import type { AnalyzeCVOutput, JourneyStepType } from "@/types/journey"
 
+import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
 import {
   BrainIcon,
   CheckCircleIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
   ClockIcon,
   CloseIcon,
   LightningIcon,
@@ -17,6 +22,9 @@ import {
   UsersIcon,
   VideoIcon,
 } from "../atoms/icons"
+import { List, ListItem } from "../atoms/list"
+import { CriteriaBreakdownChart } from "./criteria-breakdown-chart"
+import { ScoreBadge } from "./score-circle"
 
 // Timeline step status
 export type TimelineStepStatus = "completed" | "current" | "pending" | "failed"
@@ -31,6 +39,8 @@ export interface TimelineStep {
   completedAt?: string
   details?: string
   score?: number
+  /** Enhanced CV analysis output (for ANALYZE_CV steps) */
+  cvAnalysisOutput?: AnalyzeCVOutput
 }
 
 interface JourneyTimelineProps {
@@ -80,6 +90,7 @@ function formatStepDate(dateString: string): string {
 
 export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
   const t = useTranslations()
+  const [expandedStepId, setExpandedStepId] = React.useState<string | null>(null)
 
   // Calculate progress
   const completedSteps = steps.filter((s) => s.status === "completed").length
@@ -102,6 +113,8 @@ export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
         {steps.map((step, index) => {
           const isLast = index === steps.length - 1
           const StepIcon = getStepIcon(step.stepType)
+          const isExpanded = expandedStepId === step.id
+          const hasCVAnalysis = step.stepType === "ANALYZE_CV" && step.cvAnalysisOutput
 
           return (
             <div key={step.id} className="relative pb-6 last:pb-0">
@@ -175,8 +188,130 @@ export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
                     </p>
                   )}
 
-                  {/* Score if available */}
-                  {step.score !== undefined && (
+                  {/* Enhanced CV Analysis Results */}
+                  {hasCVAnalysis && step.cvAnalysisOutput && (
+                    <div className="mt-2">
+                      {/* Score Badge with Expand Button */}
+                      <div className="flex items-center gap-2">
+                        <ScoreBadge
+                          score={step.cvAnalysisOutput.score}
+                          passed={step.cvAnalysisOutput.passed}
+                        />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setExpandedStepId(isExpanded ? null : step.id)}
+                          className="h-7 px-2 text-xs text-gray-500 hover:text-gray-700"
+                        >
+                          {isExpanded ? (
+                            <>
+                              <ChevronUpIcon size="xs" className="mr-1" />
+                              {t("journeys.applications.hideDetails")}
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDownIcon size="xs" className="mr-1" />
+                              {t("journeys.applications.viewDetails")}
+                            </>
+                          )}
+                        </Button>
+                      </div>
+
+                      {/* Expanded Details */}
+                      {isExpanded && (
+                        <div className="mt-3 space-y-3 rounded-lg border border-gray-100 bg-gray-50 p-3">
+                          {/* Summary */}
+                          <div>
+                            <p className="text-sm text-gray-700">{step.cvAnalysisOutput.summary}</p>
+                          </div>
+
+                          {/* Criteria Breakdown */}
+                          {step.cvAnalysisOutput.criteriaScores.length > 0 && (
+                            <div>
+                              <Heading
+                                level={5}
+                                size="xs"
+                                className="mb-2 font-medium text-gray-500 uppercase"
+                              >
+                                {t("journeys.cvAnalysis.criterionBreakdown")}
+                              </Heading>
+                              <CriteriaBreakdownChart
+                                criteriaScores={step.cvAnalysisOutput.criteriaScores}
+                                defaultView="table"
+                                showViewToggle={false}
+                              />
+                            </div>
+                          )}
+
+                          {/* Strengths */}
+                          {step.cvAnalysisOutput.strengths.length > 0 && (
+                            <div>
+                              <Heading
+                                level={5}
+                                size="xs"
+                                className="mb-1.5 font-medium text-gray-500 uppercase"
+                              >
+                                {t("journeys.cvAnalysis.strengths")}
+                              </Heading>
+                              <List spacing="sm">
+                                {step.cvAnalysisOutput.strengths.slice(0, 3).map((s, i) => (
+                                  <ListItem
+                                    key={i}
+                                    className="flex items-start gap-2 text-sm text-gray-600"
+                                  >
+                                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-green-400" />
+                                    <span>
+                                      <strong className="text-gray-700">{s.category}:</strong>{" "}
+                                      {s.description}
+                                    </span>
+                                  </ListItem>
+                                ))}
+                              </List>
+                            </div>
+                          )}
+
+                          {/* Concerns */}
+                          {step.cvAnalysisOutput.concerns.length > 0 && (
+                            <div>
+                              <Heading
+                                level={5}
+                                size="xs"
+                                className="mb-1.5 font-medium text-gray-500 uppercase"
+                              >
+                                {t("journeys.cvAnalysis.concerns")}
+                              </Heading>
+                              <List spacing="sm">
+                                {step.cvAnalysisOutput.concerns.slice(0, 3).map((c, i) => (
+                                  <ListItem
+                                    key={i}
+                                    className="flex items-start gap-2 text-sm text-gray-600"
+                                  >
+                                    <span
+                                      className={cn(
+                                        "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full",
+                                        c.severity === "high"
+                                          ? "bg-red-400"
+                                          : c.severity === "medium"
+                                            ? "bg-amber-400"
+                                            : "bg-gray-400"
+                                      )}
+                                    />
+                                    <span>
+                                      <strong className="text-gray-700">{c.category}:</strong>{" "}
+                                      {c.description}
+                                    </span>
+                                  </ListItem>
+                                ))}
+                              </List>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Legacy score display (for steps without enhanced output) */}
+                  {step.score !== undefined && !hasCVAnalysis && (
                     <div className="mt-2 inline-flex items-center gap-2 rounded-md bg-gray-50 px-2 py-1">
                       <span className="text-xs text-gray-500">
                         {t("journeys.applications.scoreLabel")}

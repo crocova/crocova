@@ -272,6 +272,8 @@ export type {
   JourneyQueryDto,
   JourneyEventDto,
   JourneyEventsResponseDto,
+  ExtractCriteriaResponseDto,
+  ExtractedCriterionDto,
 } from "@crocova/api/types"
 
 // Journey enums

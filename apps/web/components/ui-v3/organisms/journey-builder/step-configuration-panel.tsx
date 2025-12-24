@@ -1,8 +1,12 @@
 "use client"
 
+import * as React from "react"
+
 import type { JobPostingSummaryDto } from "@crocova/types"
 
+import { useOrganization } from "@/contexts/organization"
 import type { JourneyBuilderReturn } from "@/hooks/use-journey-builder"
+import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type {
@@ -16,6 +20,7 @@ import type {
 } from "@/types/journey"
 import { STEP_TYPE_META, TRIGGER_TYPE_META } from "@/types/journey"
 
+import { Button } from "../../atoms/button"
 import { Checkbox } from "../../atoms/checkbox"
 import { Dropdown } from "../../atoms/dropdown"
 import { Heading } from "../../atoms/heading"
@@ -37,6 +42,7 @@ import { Switch } from "../../atoms/switch"
 import { ActionsPanel } from "../../molecules/actions-panel"
 import { FormField } from "../../molecules/form-field"
 import { JobPostingCheckboxList } from "../../molecules/job-posting-checkbox-list"
+import { CVAnalysisConfig } from "../cv-analysis-config"
 import { TRIGGER_ID } from "./horizontal-pipeline-bar"
 
 // Icon mapping for step types
@@ -113,6 +119,7 @@ export function StepConfigurationPanel({
     <StepConfigurationContent
       step={selectedStep}
       builder={builder}
+      jobPostings={jobPostings}
       error={errors.steps?.[selectedStep.id]}
       onClose={onClose}
     />
@@ -268,6 +275,7 @@ function TriggerConfigurationContent({
 interface StepConfigurationContentProps {
   readonly step: JourneyStepFormState
   readonly builder: JourneyBuilderReturn
+  readonly jobPostings: JobPostingSummaryDto[]
   readonly error?: { name?: string; config?: string; notifications?: Record<string, string> }
   readonly onClose: () => void
 }
@@ -275,12 +283,24 @@ interface StepConfigurationContentProps {
 function StepConfigurationContent({
   step,
   builder,
+  jobPostings: _jobPostings,
   error,
   onClose: _onClose,
 }: StepConfigurationContentProps) {
   const t = useTranslations()
+  const { formState } = builder
   const meta = STEP_TYPE_META[step.type]
   const Icon = STEP_ICONS[step.type]
+
+  // Get linked job posting IDs for ANALYZE_CV step
+  const linkedJobPostingIds = React.useMemo(() => {
+    if (step.type !== "ANALYZE_CV") return undefined
+
+    const triggerConfig = formState.triggerConfig as TriggerConfigApplicationReceived
+    const linkedIds = triggerConfig?.jobPostingIds || []
+
+    return linkedIds.length > 0 ? linkedIds : undefined
+  }, [step.type, formState.triggerConfig])
 
   // Special END step - minimal configuration
   if (step.type === "END") {
@@ -328,6 +348,7 @@ function StepConfigurationContent({
     <div className="flex flex-1 flex-col overflow-hidden bg-gradient-to-b from-white to-gray-50/30">
       {/* Panel Header */}
       <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+        {/* Left: Step info */}
         <div className="flex items-center gap-3">
           <div
             className={cn("flex h-9 w-9 items-center justify-center rounded-xl", meta.colorClass)}
@@ -348,6 +369,32 @@ function StepConfigurationContent({
             </Heading>
           </div>
         </div>
+
+        {/* Right: Manual Approval Toggle */}
+        <Button
+          variant="ghost"
+          onClick={() => builder.toggleStepApproval(step.id)}
+          className={cn(
+            "flex h-auto cursor-pointer items-center gap-2 border px-3 py-2 transition-all",
+            step.requiresApproval
+              ? "border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-50"
+              : "border-gray-200 bg-gray-50 text-gray-500 hover:border-gray-300 hover:bg-gray-100"
+          )}
+          title={t("journeys.manualApprovalDescription")}
+        >
+          <LockIcon
+            size="xs"
+            className={step.requiresApproval ? "text-purple-600" : "text-gray-400"}
+          />
+          <span className="text-sm font-medium">{t("journeys.manualApproval")}</span>
+          <div onClick={(e) => e.stopPropagation()}>
+            <Switch
+              checked={step.requiresApproval}
+              onChange={() => builder.toggleStepApproval(step.id)}
+              size="sm"
+            />
+          </div>
+        </Button>
       </div>
 
       {/* Panel Content - Two Column Layout */}
@@ -365,10 +412,11 @@ function StepConfigurationContent({
 
             {/* Step-specific configuration */}
             {step.type === "ANALYZE_CV" && (
-              <AnalyzeCVStepConfig
+              <AnalyzeCVStepConfigPanel
                 config={step.config as AnalyzeCVConfig}
                 onUpdate={(config) => builder.updateStepConfig(step.id, config)}
                 error={error?.config}
+                linkedJobPostingIds={linkedJobPostingIds}
               />
             )}
             {step.type === "AI_SCREEN_CALL" && (
@@ -392,38 +440,6 @@ function StepConfigurationContent({
                 error={error?.config}
               />
             )}
-
-            {/* Approval Settings */}
-            <div className="mt-6 border-t border-gray-200 pt-4">
-              <div
-                className={cn(
-                  "rounded-lg border p-4",
-                  step.requiresApproval
-                    ? "border-purple-200 bg-purple-50"
-                    : "border-gray-200 bg-gray-50"
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <LockIcon
-                      size="sm"
-                      className={step.requiresApproval ? "text-purple-600" : "text-gray-400"}
-                    />
-                    <span className="text-sm font-medium text-gray-900">
-                      {t("journeys.requireManualApproval")}
-                    </span>
-                  </div>
-                  <Switch
-                    checked={step.requiresApproval}
-                    onChange={() => builder.toggleStepApproval(step.id)}
-                    size="sm"
-                  />
-                </div>
-                <p className="mt-2 text-xs text-gray-500">
-                  {t("journeys.manualApprovalDescription")}
-                </p>
-              </div>
-            </div>
 
             {/* Error message */}
             {error?.config && (
@@ -465,33 +481,55 @@ interface AnalyzeCVStepConfigProps {
   readonly config: AnalyzeCVConfig
   readonly onUpdate: (config: AnalyzeCVConfig) => void
   readonly error?: string
+  readonly linkedJobPostingIds?: string[]
 }
 
-function AnalyzeCVStepConfig({ config, onUpdate }: AnalyzeCVStepConfigProps) {
+function AnalyzeCVStepConfigPanel({
+  config,
+  onUpdate,
+  error,
+  linkedJobPostingIds,
+}: AnalyzeCVStepConfigProps) {
   const t = useTranslations()
+  const { currentOrganization } = useOrganization()
+
+  // Callback to extract criteria from linked job postings
+  const handleExtractCriteria = React.useCallback(async () => {
+    if (!currentOrganization) {
+      throw new Error("No organization selected")
+    }
+    if (!linkedJobPostingIds?.length) {
+      throw new Error(t("journeys.cvAnalysis.linkJobsFirst"))
+    }
+
+    // Fetch the job posting details to get descriptions
+    const jobPostingDetails = await Promise.all(
+      linkedJobPostingIds.map((id) => apiClient.getJobPosting(currentOrganization.id, id))
+    )
+
+    // Combine descriptions
+    const combinedDescription = jobPostingDetails
+      .map((jp) => jp.description || "")
+      .filter(Boolean)
+      .join("\n\n---\n\n")
+
+    if (!combinedDescription) {
+      throw new Error("No job descriptions found")
+    }
+
+    // Extract criteria from combined description
+    const result = await apiClient.extractCriteria(currentOrganization.id, combinedDescription)
+    return result.criteria
+  }, [currentOrganization, linkedJobPostingIds, t])
 
   return (
-    <div className="space-y-4">
-      <FormField label={t("journeys.stepTypes.minScore")}>
-        <div className="flex items-center gap-4">
-          <Input
-            type="number"
-            min={0}
-            max={100}
-            value={config.scoreThreshold || 70}
-            onChange={(e) =>
-              onUpdate({ ...config, scoreThreshold: parseInt(e.target.value) || 70 })
-            }
-            className="w-24"
-          />
-          <span className="text-sm text-gray-500">{t("journeys.stepTypes.outOf100")}</span>
-        </div>
-        <p className="mt-1 text-xs text-gray-500">{t("journeys.stepTypes.scoreBelowFail")}</p>
-      </FormField>
-      <div className="rounded-lg bg-amber-50 p-4">
-        <p className="text-sm text-amber-700">{t("journeys.stepTypes.analyzeCVInfo")}</p>
-      </div>
-    </div>
+    <CVAnalysisConfig
+      config={config}
+      onUpdate={onUpdate}
+      error={error}
+      jobDescription="linked"
+      onExtractCriteria={handleExtractCriteria}
+    />
   )
 }
 

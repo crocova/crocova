@@ -31,4 +31,14 @@ export class ApprovalDecisionsRepository {
       },
     })
   }
+
+  /**
+   * Check if a decision already exists for a step execution
+   */
+  async existsForStepExecution(stepExecutionId: string): Promise<boolean> {
+    const count = await this.prisma.journeyApprovalDecision.count({
+      where: { stepExecutionId },
+    })
+    return count > 0
+  }
 }

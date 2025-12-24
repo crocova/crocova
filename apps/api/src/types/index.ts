@@ -192,3 +192,4 @@ export type {
 } from "../journeys/dtos"
 export type { JourneyQueryDto } from "../journeys/dtos"
 export type { JourneyEventDto, JourneyEventsResponseDto } from "../journeys/dtos"
+export type { ExtractCriteriaResponseDto, ExtractedCriterionDto } from "../journeys/dtos"

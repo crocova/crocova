@@ -77,7 +77,7 @@ export class JourneyExecutionsController {
   @ApiResponse({ status: 404, description: "Execution not found" })
   async approveExecution(
     @Param("organizationId") organizationId: string,
-    @Param("journeyId") _journeyId: string,
+    @Param("journeyId") journeyId: string,
     @Param("executionId") executionId: string,
     @Request() req: { user: UserDto },
     @Body() dto: ApproveExecutionDto
@@ -90,6 +90,7 @@ export class JourneyExecutionsController {
 
     await this.journeyExecutionService.approveExecution(
       executionId,
+      journeyId,
       organizationId,
       req.user.id,
       dto
@@ -113,7 +114,7 @@ export class JourneyExecutionsController {
   @ApiResponse({ status: 404, description: "Execution not found" })
   async rejectExecution(
     @Param("organizationId") organizationId: string,
-    @Param("journeyId") _journeyId: string,
+    @Param("journeyId") journeyId: string,
     @Param("executionId") executionId: string,
     @Request() req: { user: UserDto },
     @Body() dto: RejectExecutionDto
@@ -126,6 +127,7 @@ export class JourneyExecutionsController {
 
     await this.journeyExecutionService.rejectExecution(
       executionId,
+      journeyId,
       organizationId,
       req.user.id,
       dto
@@ -176,10 +178,12 @@ export class JourneyExecutionsController {
     )
 
     // Set response headers for download
+    // Sanitize filename to prevent header injection
+    const sanitizedFileName = fileResponse.fileName.replace(/["\r\n;]/g, "_")
     res.set({
       "Content-Type": fileResponse.contentType,
       "Content-Length": fileResponse.contentLength,
-      "Content-Disposition": `attachment; filename="${fileResponse.fileName}"`,
+      "Content-Disposition": `attachment; filename="${sanitizedFileName}"`,
     })
 
     return new StreamableFile(fileResponse.stream)

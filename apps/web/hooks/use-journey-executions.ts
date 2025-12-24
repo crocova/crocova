@@ -90,6 +90,10 @@ function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanCo
       const col = stepColumns.find((c) => c.id === exec.currentStepId)
       if (col) {
         col.applications.push(card)
+      } else {
+        console.warn(
+          `Execution ${exec.id} has no matching step column (currentStepId: ${exec.currentStepId})`
+        )
       }
     }
   }

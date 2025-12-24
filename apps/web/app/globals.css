@@ -8,6 +8,9 @@
   --color-primary-hover: #8a0194;
   --color-primary-active: #721378;
 
+  /* Brand color - main brand identity */
+  --color-brand: #8a0194;
+
   /* Font Families - integrating Next.js font variables */
   --font-family-primary: var(--font-space-grotesk), system-ui, sans-serif;
   --font-family-secondary: var(--font-inter), system-ui, sans-serif;

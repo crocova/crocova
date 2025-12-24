@@ -1,11 +1,14 @@
 "use client"
 
+import * as React from "react"
+
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type {
+  AnalyzeCVConfig,
   JourneyNotificationFormState,
   JourneyStepFormState,
   JourneyStepType,
@@ -65,6 +68,8 @@ interface PipelineStepStageProps {
   readonly isDraggable?: boolean
   readonly onDelete?: () => void
   readonly size?: PipelineSizeVariant
+  /** Whether to show "Setup needed" badge for unconfigured steps. Default true. */
+  readonly showSetupBadge?: boolean
 }
 
 export function PipelineStepStage({
@@ -77,6 +82,7 @@ export function PipelineStepStage({
   isDraggable = true,
   onDelete,
   size = "default",
+  showSetupBadge = true,
 }: PipelineStepStageProps) {
   const meta = STEP_TYPE_META[step.type]
   const sizeClasses = SIZE_CLASSES[size]
@@ -100,6 +106,17 @@ export function PipelineStepStage({
   const slackCount = step.notifications.filter((n) => n.channel === "SLACK").length
   const linearCount = step.notifications.filter((n) => n.channel === "LINEAR").length
   const unconfiguredCount = step.notifications.filter((n) => !isNotificationConfigured(n)).length
+
+  // Check if ANALYZE_CV step needs setup (no criteria or weights ≠ 100%)
+  // Skip this check in read-only mode (applications view) where config isn't loaded
+  const needsSetup = React.useMemo(() => {
+    if (!showSetupBadge) return false
+    if (step.type !== "ANALYZE_CV") return false
+    const config = step.config as AnalyzeCVConfig
+    if (!config.criteria || config.criteria.length === 0) return true
+    const totalWeight = config.criteria.reduce((sum, c) => sum + (c.weight || 0), 0)
+    return totalWeight !== 100
+  }, [step.type, step.config, showSetupBadge])
 
   // Keyboard handler for accessibility (Enter/Space triggers click)
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -161,9 +178,18 @@ export function PipelineStepStage({
 
       {/* Action badges */}
       <div className="flex flex-wrap items-center justify-center gap-1">
-        {step.notifications.length === 0 ? (
+        {/* Setup needed warning for ANALYZE_CV */}
+        {needsSetup && (
+          <div className="flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5">
+            <WarningIcon size="xs" className="text-amber-500" />
+            <span className="text-[10px] font-medium text-amber-600">
+              {t("journeys.trigger.setupNeeded")}
+            </span>
+          </div>
+        )}
+        {step.notifications.length === 0 && !needsSetup ? (
           <span className="text-[10px] text-gray-300">{t("journeys.actions.noActions")}</span>
-        ) : (
+        ) : step.notifications.length > 0 ? (
           <>
             {/* Email count */}
             {emailCount > 0 && (
@@ -194,7 +220,7 @@ export function PipelineStepStage({
               </div>
             )}
           </>
-        )}
+        ) : null}
       </div>
 
       {/* Error indicator */}

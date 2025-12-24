@@ -246,17 +246,18 @@ export default function JourneyApplicationsPage() {
     // Create APPLICATION_RECEIVED step first (always completed since we're viewing the applicant)
     const applicationReceivedStep: TimelineStep = {
       id: "app-received-" + selectedApplicant.id,
-      stepName: "Application Received",
+      stepName: t("journeys.applications.applicationReceived"),
       stepType: "APPLICATION_RECEIVED",
       status: "completed",
       startedAt: selectedApplicant.startedAt || new Date().toISOString(),
       completedAt: selectedApplicant.startedAt || new Date().toISOString(),
     }
 
-    // Find which step the applicant is on
-    const currentStepIndex = pipelineSteps.findIndex(
+    // Find which step the applicant is on (default to 0 if not found)
+    const foundStepIndex = pipelineSteps.findIndex(
       (step) => step.type === selectedApplicant.stepType
     )
+    const currentStepIndex = foundStepIndex >= 0 ? foundStepIndex : 0
 
     const pipelineTimelineSteps = pipelineSteps.map((step, index) => {
       let status: TimelineStep["status"] = "pending"
@@ -295,14 +296,14 @@ export default function JourneyApplicationsPage() {
             : undefined,
         details:
           status === "current" && selectedApplicant.status === "WAITING"
-            ? "Waiting for approval"
+            ? t("journeys.applications.manualApprovalRequired")
             : undefined,
       }
     })
 
     // Prepend Application Received to the timeline
     return [applicationReceivedStep, ...pipelineTimelineSteps]
-  }, [selectedApplicant, pipelineSteps])
+  }, [selectedApplicant, pipelineSteps, t])
 
   // Build panel data from selected applicant
   const panelData = useMemo(() => {
@@ -425,6 +426,26 @@ export default function JourneyApplicationsPage() {
             currentStep={panelData.currentStep}
             cv={panelData.cv}
             timeline={panelData.timeline}
+            cvAnalysisResult={
+              selectedApplicant?.stepOutput?.score !== undefined &&
+              selectedApplicant?.stepOutput?.passed !== undefined &&
+              selectedApplicant?.stepOutput?.criteriaScores
+                ? {
+                    score: selectedApplicant.stepOutput.score,
+                    passed: selectedApplicant.stepOutput.passed,
+                    threshold: selectedApplicant.stepOutput.threshold ?? 70,
+                    scoringMode: selectedApplicant.stepOutput.scoringMode ?? "weighted",
+                    criteriaScores: selectedApplicant.stepOutput.criteriaScores,
+                    summary: selectedApplicant.stepOutput.summary ?? "",
+                    strengths: selectedApplicant.stepOutput.strengths ?? [],
+                    concerns: selectedApplicant.stepOutput.concerns ?? [],
+                    promptUsed: selectedApplicant.stepOutput.promptUsed,
+                    modelUsed: selectedApplicant.stepOutput.modelUsed ?? "unknown",
+                    analyzedAt: selectedApplicant.stepOutput.analyzedAt ?? new Date().toISOString(),
+                    durationMs: selectedApplicant.stepOutput.durationMs,
+                  }
+                : undefined
+            }
             onApprove={
               selectedApplicant?.requiresApproval
                 ? () => handleApprove(selectedApplicant.id)
