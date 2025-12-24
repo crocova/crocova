@@ -2,6 +2,7 @@
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import type { StepOutput } from "@/types/journey"
 
 import { Button } from "../atoms/button"
 import {
@@ -31,11 +32,7 @@ export interface ApplicationCardData {
   applicantEmail: string
   status: ExecutionStatus
   stepType?: StepType
-  stepOutput?: {
-    score?: number
-    duration?: number
-    scheduledAt?: string
-  }
+  stepOutput?: StepOutput
   startedAt?: string
   requiresApproval?: boolean
   resumeUrl?: string
@@ -71,9 +68,12 @@ const STEP_ICONS: Record<
   END: CheckCircleIcon,
 }
 
-// Format relative time
-function formatRelativeTime(dateString?: string): string {
-  if (!dateString) return ""
+// Format relative time - returns diff values for use with translations
+function getRelativeTimeDiff(dateString?: string): {
+  type: "justNow" | "minutes" | "hours" | "days"
+  count: number
+} | null {
+  if (!dateString) return null
   const date = new Date(dateString)
   const now = new Date()
   const diffMs = now.getTime() - date.getTime()
@@ -81,10 +81,10 @@ function formatRelativeTime(dateString?: string): string {
   const diffHours = Math.floor(diffMs / 3600000)
   const diffDays = Math.floor(diffMs / 86400000)
 
-  if (diffMins < 1) return "Just now"
-  if (diffMins < 60) return `${diffMins}m ago`
-  if (diffHours < 24) return `${diffHours}h ago`
-  return `${diffDays}d ago`
+  if (diffMins < 1) return { type: "justNow", count: 0 }
+  if (diffMins < 60) return { type: "minutes", count: diffMins }
+  if (diffHours < 24) return { type: "hours", count: diffHours }
+  return { type: "days", count: diffDays }
 }
 
 export function ApplicationCard({
@@ -97,6 +97,22 @@ export function ApplicationCard({
   const t = useTranslations()
   const statusStyle = STATUS_STYLES[application.status]
   const StepIcon = application.stepType ? STEP_ICONS[application.stepType] : null
+
+  // Format relative time with translations
+  const formatRelativeTime = (dateString?: string): string => {
+    const diff = getRelativeTimeDiff(dateString)
+    if (!diff) return ""
+    switch (diff.type) {
+      case "justNow":
+        return t("common.justNow")
+      case "minutes":
+        return t("common.minutesAgo", { count: diff.count })
+      case "hours":
+        return t("common.hoursAgo", { count: diff.count })
+      case "days":
+        return t("common.daysAgo", { count: diff.count })
+    }
+  }
 
   // Calculate animation delay based on index (max 10 items to avoid long delays)
   const animationDelay = Math.min(index, 10) * 50

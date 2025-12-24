@@ -284,6 +284,7 @@ export function KanbanBoard({
                       hasError={false}
                       isDraggable={false}
                       size={pipelineSize}
+                      showSetupBadge={false}
                     />
 
                     {/* Right half-connector (outgoing) */}

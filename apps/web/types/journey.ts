@@ -62,9 +62,146 @@ export type TriggerConfig =
 // STEP CONFIGURATIONS
 // =============================================================================
 
+/**
+ * Individual criterion configuration with weight
+ */
+export interface CriterionConfig {
+  /** Unique identifier for the criterion */
+  id: string
+  /** Display name (e.g., "Technical Skills") */
+  name: string
+  /** Optional description/tooltip for what to evaluate */
+  description?: string
+  /** Weight as percentage (0-100), all weights should sum to 100 */
+  weight: number
+  /** Optional keywords to look for in the CV */
+  keywords?: string[]
+  /** If true, failing this criterion (score < 50) fails the candidate regardless of total */
+  isRequired: boolean
+}
+
+/**
+ * CV Analysis Template definition
+ */
+export interface CVAnalysisTemplate {
+  /** Unique template ID */
+  id: string
+  /** Display name */
+  name: string
+  /** Description of when to use this template */
+  description: string
+  /** Category for grouping */
+  category: "technical" | "creative" | "executive" | "entry_level" | "sales" | "custom"
+  /** Icon identifier */
+  icon: string
+  /** Pre-configured criteria with weights */
+  criteria: CriterionConfig[]
+  /** Whether this is a system template */
+  isSystemTemplate: boolean
+}
+
 export interface AnalyzeCVConfig {
-  scoreThreshold?: number // Minimum score to pass (0-100)
-  criteria?: string[] // Custom evaluation criteria
+  /** Minimum score to pass (0-100) */
+  scoreThreshold?: number
+  /** Scoring mode: 'weighted' calculates weighted average, 'average' treats all equally */
+  scoringMode?: "weighted" | "average"
+  /** Criteria with individual weights to evaluate */
+  criteria?: CriterionConfig[]
+  /** ID of a preset template being used */
+  templateId?: string
+  /** Whether to include the AI prompt in results for transparency */
+  showPromptInResults?: boolean
+}
+
+/**
+ * Individual criterion score from analysis
+ */
+export interface CriterionScore {
+  criterionId: string
+  criterionName: string
+  score: number
+  weight: number
+  /** Weighted contribution to final score (0 if required criterion not met) */
+  weightedScore: number
+  explanation: string
+  matchedKeywords?: string[]
+  /** Whether this is a required criterion */
+  isRequired: boolean
+  /** Whether the requirement was met (true for non-required, or score >= 50 for required) */
+  requirementMet: boolean
+  /** Explanation of why requirement was not met (only present if requirementMet is false) */
+  unmetReason?: string
+}
+
+/**
+ * Standardized tags for strengths
+ */
+export type StrengthTag =
+  | "SKILL_MATCH"
+  | "SKILL_EXCEED"
+  | "EXPERIENCE_DEPTH"
+  | "EXPERIENCE_BREADTH"
+  | "LEADERSHIP"
+  | "CULTURE_FIT"
+  | "GROWTH_POTENTIAL"
+  | "DOMAIN_EXPERTISE"
+  | "ACHIEVEMENT"
+  | "EDUCATION"
+  | "CERTIFICATION"
+
+/**
+ * Standardized tags for concerns
+ */
+export type ConcernTag =
+  | "SKILL_GAP"
+  | "EXPERIENCE_GAP"
+  | "EXPERIENCE_MISMATCH"
+  | "CAREER_TRAJECTORY"
+  | "TENURE_PATTERN"
+  | "OVERQUALIFIED"
+  | "UNDERQUALIFIED"
+  | "LOCATION_CONCERN"
+  | "SALARY_EXPECTATION"
+  | "RECENCY_GAP"
+  | "MISSING_INFO"
+
+/**
+ * Structured strength identified in CV
+ */
+export interface IdentifiedStrength {
+  tags: StrengthTag[]
+  category: string
+  description: string
+  relevanceToJob?: string
+}
+
+/**
+ * Structured concern identified in CV
+ */
+export interface IdentifiedConcern {
+  tags: ConcernTag[]
+  category: string
+  description: string
+  severity: "low" | "medium" | "high"
+  mitigation?: string
+}
+
+/**
+ * Enhanced output from CV analysis
+ */
+export interface AnalyzeCVOutput {
+  score: number
+  passed: boolean
+  threshold: number
+  scoringMode: "weighted" | "average"
+  criteriaScores: CriterionScore[]
+  summary: string
+  strengths: IdentifiedStrength[]
+  concerns: IdentifiedConcern[]
+  promptUsed?: string
+  modelUsed: string
+  analyzedAt: string
+  durationMs?: number
 }
 
 export interface AIScreenCallConfig {
@@ -410,7 +547,9 @@ export const createDefaultStepConfig = (type: JourneyStepType): StepConfig => {
     case "ANALYZE_CV":
       return {
         scoreThreshold: 70,
+        scoringMode: "weighted",
         criteria: [],
+        showPromptInResults: true,
       } as AnalyzeCVConfig
     case "AI_SCREEN_CALL":
       return {
@@ -597,11 +736,24 @@ export function validateJourneyForActivation(formState: JourneyFormState): Journ
 // Step execution status (from backend)
 export type ExecutionStatus = "PENDING" | "RUNNING" | "WAITING" | "COMPLETED" | "FAILED"
 
-// Step output data for kanban cards
+// Step output data for kanban cards (includes full CV analysis data)
 export interface StepOutput {
+  // Base fields
   score?: number
   duration?: number
   scheduledAt?: string
+  // CV Analysis specific fields
+  passed?: boolean
+  threshold?: number
+  scoringMode?: "weighted" | "average"
+  criteriaScores?: CriterionScore[]
+  summary?: string
+  strengths?: IdentifiedStrength[]
+  concerns?: IdentifiedConcern[]
+  promptUsed?: string
+  modelUsed?: string
+  analyzedAt?: string
+  durationMs?: number
 }
 
 // Notification summary for step display

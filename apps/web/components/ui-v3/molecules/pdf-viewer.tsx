@@ -121,7 +121,7 @@ export function PdfViewer({ file, width = 380, className, onError }: PdfViewerPr
             <ChevronLeftIcon size="xs" />
           </Button>
           <span className="text-xs text-gray-600">
-            Page {pageNumber} of {numPages}
+            {t("journeys.applications.pageOf", { current: pageNumber, total: numPages })}
           </span>
           <Button
             variant="ghost"

@@ -23,6 +23,7 @@ import type {
   EmailTemplateDto,
   EmailTemplatesListResponseDto,
   EmailTemplateWithDetailsDto,
+  ExtractCriteriaResponseDto,
   GetJobPostingsQueryDto,
   JobPostingDto,
   JobPostingsListResponseDto,
@@ -799,6 +800,20 @@ class ApiClient {
       `/organizations/${organizationId}/journeys/${journeyId}/restore`,
       {
         method: "POST",
+      }
+    )
+  }
+
+  // Extract CV analysis criteria from job description using AI
+  async extractCriteria(
+    organizationId: string,
+    jobDescription: string
+  ): Promise<ExtractCriteriaResponseDto> {
+    return this.request<ExtractCriteriaResponseDto>(
+      `/organizations/${organizationId}/journeys/extract-criteria`,
+      {
+        method: "POST",
+        body: JSON.stringify({ jobDescription }),
       }
     )
   }

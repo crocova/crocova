@@ -69,6 +69,7 @@ export function ApprovalDialog({
             onChange={(e) => setNotes(e.target.value)}
             placeholder={t("journeys.applications.notesPlaceholder")}
             rows={3}
+            disabled={isLoading}
           />
         </div>
       </ModalBody>

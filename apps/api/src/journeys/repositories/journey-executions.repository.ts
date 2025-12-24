@@ -612,12 +612,35 @@ export class JourneyExecutionsRepository {
         status,
         requiresApproval: stepConfig.requiresApproval === true,
         stepOutput:
-          stepOutput.score !== undefined || stepOutput.duration !== undefined
+          Object.keys(stepOutput).length > 0
             ? {
+                // Base fields
                 score: typeof stepOutput.score === "number" ? stepOutput.score : undefined,
                 duration: typeof stepOutput.duration === "number" ? stepOutput.duration : undefined,
                 scheduledAt:
                   typeof stepOutput.scheduledAt === "string" ? stepOutput.scheduledAt : undefined,
+                // CV Analysis specific fields
+                passed: typeof stepOutput.passed === "boolean" ? stepOutput.passed : undefined,
+                threshold:
+                  typeof stepOutput.threshold === "number" ? stepOutput.threshold : undefined,
+                scoringMode:
+                  stepOutput.scoringMode === "weighted" || stepOutput.scoringMode === "average"
+                    ? stepOutput.scoringMode
+                    : undefined,
+                criteriaScores: Array.isArray(stepOutput.criteriaScores)
+                  ? stepOutput.criteriaScores
+                  : undefined,
+                summary: typeof stepOutput.summary === "string" ? stepOutput.summary : undefined,
+                strengths: Array.isArray(stepOutput.strengths) ? stepOutput.strengths : undefined,
+                concerns: Array.isArray(stepOutput.concerns) ? stepOutput.concerns : undefined,
+                promptUsed:
+                  typeof stepOutput.promptUsed === "string" ? stepOutput.promptUsed : undefined,
+                modelUsed:
+                  typeof stepOutput.modelUsed === "string" ? stepOutput.modelUsed : undefined,
+                analyzedAt:
+                  typeof stepOutput.analyzedAt === "string" ? stepOutput.analyzedAt : undefined,
+                durationMs:
+                  typeof stepOutput.durationMs === "number" ? stepOutput.durationMs : undefined,
               }
             : undefined,
         startedAt: currentStepExec?.startedAt || undefined,
@@ -636,6 +659,50 @@ export class JourneyExecutionsRepository {
       steps,
       executions: kanbanExecutions,
       totalCount: executions.length,
+    }
+  }
+
+  /**
+   * Get job posting context for CV analysis
+   * Used by AnalyzeCVExecutor to provide job context to AI analysis
+   */
+  async getJobPostingContextForAnalysis(applicationId: string): Promise<{
+    title: string
+    description: string
+    departmentName?: string
+    locations?: string[]
+  } | null> {
+    const application = await this.prisma.application.findFirst({
+      where: { id: applicationId, deletedAt: null },
+      include: {
+        jobPosting: {
+          include: {
+            department: { select: { name: true } },
+            locations: {
+              where: { deletedAt: null },
+              include: {
+                city: { select: { name: true } },
+                country: { select: { name: true } },
+              },
+            },
+          },
+        },
+      },
+    })
+
+    if (!application?.jobPosting) return null
+
+    const posting = application.jobPosting
+    return {
+      title: posting.title,
+      description: posting.description,
+      departmentName: posting.department?.name ?? undefined,
+      locations: posting.locations.map((l) => {
+        const cityName = l.city?.name ?? ""
+        const countryName = l.country?.name ?? ""
+        const locationStr = cityName ? `${cityName}, ${countryName}` : countryName
+        return l.isRemote ? `${locationStr} (Remote)` : locationStr
+      }),
     }
   }
 

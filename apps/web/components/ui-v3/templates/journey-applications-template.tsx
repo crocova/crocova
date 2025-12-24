@@ -121,7 +121,7 @@ export function JourneyApplicationsTemplate({
           {/* Unified Card - Pipeline stages above Kanban columns */}
           <div className="relative overflow-hidden border border-gray-200 bg-white shadow-sm">
             {/* Decorative top accent bar */}
-            <div className="h-1 w-full bg-gradient-to-r from-purple-400 via-[#a800b7] to-purple-400 opacity-80" />
+            <div className="bg-brand h-1 w-full" />
 
             {/* Metrics Dashboard Bar */}
             <JourneyMetricsBar

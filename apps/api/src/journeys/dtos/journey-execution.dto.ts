@@ -167,6 +167,125 @@ export class JourneyExecutionWithDetailsDto extends JourneyExecutionDto {
 // ============================================================================
 
 /**
+ * Individual criterion score from CV analysis
+ */
+export class CriterionScoreDto {
+  @ApiProperty({ description: "Criterion ID" })
+  criterionId: string
+
+  @ApiProperty({ description: "Criterion name" })
+  criterionName: string
+
+  @ApiProperty({ description: "Raw score (0-100)" })
+  score: number
+
+  @ApiProperty({ description: "Weight percentage" })
+  weight: number
+
+  @ApiProperty({
+    description: "Weighted contribution to final score (0 if required criterion not met)",
+  })
+  weightedScore: number
+
+  @ApiProperty({ description: "AI explanation for this score" })
+  explanation: string
+
+  @ApiPropertyOptional({ description: "Keywords found in CV that matched this criterion" })
+  matchedKeywords?: string[]
+
+  @ApiProperty({ description: "Whether this is a required criterion" })
+  isRequired: boolean
+
+  @ApiProperty({
+    description:
+      "Whether the requirement was met (true for non-required, or score >= 50 for required)",
+  })
+  requirementMet: boolean
+
+  @ApiPropertyOptional({ description: "Explanation of why requirement was not met" })
+  unmetReason?: string
+}
+
+/**
+ * Standardized tags for strengths
+ */
+export const STRENGTH_TAGS = [
+  "SKILL_MATCH",
+  "SKILL_EXCEED",
+  "EXPERIENCE_DEPTH",
+  "EXPERIENCE_BREADTH",
+  "LEADERSHIP",
+  "CULTURE_FIT",
+  "GROWTH_POTENTIAL",
+  "DOMAIN_EXPERTISE",
+  "ACHIEVEMENT",
+  "EDUCATION",
+  "CERTIFICATION",
+] as const
+
+/**
+ * Standardized tags for concerns
+ */
+export const CONCERN_TAGS = [
+  "SKILL_GAP",
+  "EXPERIENCE_GAP",
+  "EXPERIENCE_MISMATCH",
+  "CAREER_TRAJECTORY",
+  "TENURE_PATTERN",
+  "OVERQUALIFIED",
+  "UNDERQUALIFIED",
+  "LOCATION_CONCERN",
+  "SALARY_EXPECTATION",
+  "RECENCY_GAP",
+  "MISSING_INFO",
+] as const
+
+/**
+ * Identified strength from CV analysis
+ */
+export class IdentifiedStrengthDto {
+  @ApiProperty({
+    description: "Standardized tags for categorization",
+    enum: STRENGTH_TAGS,
+    isArray: true,
+  })
+  tags: (typeof STRENGTH_TAGS)[number][]
+
+  @ApiProperty({ description: "Category (e.g., Technical Skills, Leadership)" })
+  category: string
+
+  @ApiProperty({ description: "Description of the strength" })
+  description: string
+
+  @ApiPropertyOptional({ description: "Why this matters for the specific job" })
+  relevanceToJob?: string
+}
+
+/**
+ * Identified concern from CV analysis
+ */
+export class IdentifiedConcernDto {
+  @ApiProperty({
+    description: "Standardized tags for categorization",
+    enum: CONCERN_TAGS,
+    isArray: true,
+  })
+  tags: (typeof CONCERN_TAGS)[number][]
+
+  @ApiProperty({ description: "Category (e.g., Experience Gap, Missing Skills)" })
+  category: string
+
+  @ApiProperty({ description: "Description of the concern" })
+  description: string
+
+  @ApiProperty({ description: "Severity level", enum: ["low", "medium", "high"] })
+  severity: "low" | "medium" | "high"
+
+  @ApiPropertyOptional({ description: "Potential mitigation strategy" })
+  mitigation?: string
+}
+
+/**
  * Step output data for kanban cards
  */
 export class StepOutputDto {
@@ -178,6 +297,43 @@ export class StepOutputDto {
 
   @ApiPropertyOptional({ description: "Scheduled date/time for interviews" })
   scheduledAt?: string
+
+  // CV Analysis specific fields
+  @ApiPropertyOptional({ description: "Whether candidate passed threshold" })
+  passed?: boolean
+
+  @ApiPropertyOptional({ description: "Score threshold used" })
+  threshold?: number
+
+  @ApiPropertyOptional({ description: "Scoring mode used", enum: ["weighted", "average"] })
+  scoringMode?: "weighted" | "average"
+
+  @ApiPropertyOptional({
+    description: "Per-criterion scores with explanations",
+    type: [CriterionScoreDto],
+  })
+  criteriaScores?: CriterionScoreDto[]
+
+  @ApiPropertyOptional({ description: "AI-generated summary" })
+  summary?: string
+
+  @ApiPropertyOptional({ description: "Identified strengths", type: [IdentifiedStrengthDto] })
+  strengths?: IdentifiedStrengthDto[]
+
+  @ApiPropertyOptional({ description: "Identified concerns", type: [IdentifiedConcernDto] })
+  concerns?: IdentifiedConcernDto[]
+
+  @ApiPropertyOptional({ description: "AI prompt used (if transparency enabled)" })
+  promptUsed?: string
+
+  @ApiPropertyOptional({ description: "AI model used" })
+  modelUsed?: string
+
+  @ApiPropertyOptional({ description: "Analysis timestamp" })
+  analyzedAt?: string
+
+  @ApiPropertyOptional({ description: "Processing duration in milliseconds" })
+  durationMs?: number
 }
 
 /**

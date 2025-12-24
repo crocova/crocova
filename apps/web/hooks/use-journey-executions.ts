@@ -65,6 +65,13 @@ function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanCo
     applications: [],
   }
 
+  const unknownColumn: KanbanColumnData = {
+    id: "unknown",
+    name: "Unknown Step",
+    type: "unknown",
+    applications: [],
+  }
+
   // Group executions into columns
   for (const exec of response.executions) {
     const card: ApplicationCardData = {
@@ -90,11 +97,22 @@ function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanCo
       const col = stepColumns.find((c) => c.id === exec.currentStepId)
       if (col) {
         col.applications.push(card)
+      } else {
+        console.warn(
+          `Execution ${exec.id} has no matching step column (currentStepId: ${exec.currentStepId})`
+        )
+        unknownColumn.applications.push(card)
       }
     }
   }
 
-  return [...stepColumns, completedColumn, failedColumn]
+  // Only include unknownColumn if it has applications
+  return [
+    ...stepColumns,
+    completedColumn,
+    failedColumn,
+    ...(unknownColumn.applications.length > 0 ? [unknownColumn] : []),
+  ]
 }
 
 /**

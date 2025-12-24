@@ -18,7 +18,7 @@ import {
 import { ApplicationCard, ApplicationCardData, StepType } from "./application-card"
 
 // Column type to differentiate special columns
-export type ColumnType = "step" | "completed" | "failed"
+export type ColumnType = "step" | "completed" | "failed" | "unknown"
 
 export interface KanbanColumnData {
   id: string
@@ -40,7 +40,7 @@ interface KanbanColumnProps {
 
 // Step type icons for column headers - exported for use in KanbanBoard
 export const STEP_ICONS: Record<
-  StepType | "TRIGGER" | "COMPLETED" | "FAILED",
+  StepType | "TRIGGER" | "COMPLETED" | "FAILED" | "UNKNOWN",
   React.ComponentType<{ size?: "xs" | "sm"; className?: string }>
 > = {
   ANALYZE_CV: BrainIcon,
@@ -51,6 +51,7 @@ export const STEP_ICONS: Record<
   TRIGGER: PlayIcon,
   COMPLETED: CheckCircleIcon,
   FAILED: WarningIcon,
+  UNKNOWN: WarningIcon,
 }
 
 // Column styles - using background tones instead of borders - exported for use in KanbanBoard
@@ -76,6 +77,12 @@ export const COLUMN_STYLES: Record<
     text: "text-red-700",
     iconBg: "bg-red-50",
   },
+  unknown: {
+    columnBg: "bg-amber-50/50",
+    headerBg: "bg-amber-100",
+    text: "text-amber-700",
+    iconBg: "bg-amber-50",
+  },
 }
 
 export function KanbanColumn({
@@ -93,6 +100,7 @@ export function KanbanColumn({
   const getIcon = () => {
     if (column.type === "completed") return STEP_ICONS.COMPLETED
     if (column.type === "failed") return STEP_ICONS.FAILED
+    if (column.type === "unknown") return STEP_ICONS.UNKNOWN
     if (column.stepType) return STEP_ICONS[column.stepType]
     return STEP_ICONS.TRIGGER
   }
@@ -185,7 +193,9 @@ export function KanbanColumn({
                 column.type === "completed" &&
                   "border-green-200 bg-gradient-to-b from-green-50/50 to-green-100/30",
                 column.type === "failed" &&
-                  "border-red-200 bg-gradient-to-b from-red-50/50 to-red-100/30"
+                  "border-red-200 bg-gradient-to-b from-red-50/50 to-red-100/30",
+                column.type === "unknown" &&
+                  "border-amber-200 bg-gradient-to-b from-amber-50/50 to-amber-100/30"
               )}
             >
               {/* Icon container */}
@@ -194,7 +204,8 @@ export function KanbanColumn({
                   "mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-sm",
                   column.type === "step" && "ring-1 ring-gray-100",
                   column.type === "completed" && "ring-1 ring-green-100",
-                  column.type === "failed" && "ring-1 ring-red-100"
+                  column.type === "failed" && "ring-1 ring-red-100",
+                  column.type === "unknown" && "ring-1 ring-amber-100"
                 )}
               >
                 {column.type === "step" && (
@@ -207,6 +218,7 @@ export function KanbanColumn({
                   <CheckCircleIcon size="md" className="text-green-300" />
                 )}
                 {column.type === "failed" && <WarningIcon size="md" className="text-red-300" />}
+                {column.type === "unknown" && <WarningIcon size="md" className="text-amber-300" />}
               </div>
 
               {/* Primary message */}
@@ -215,7 +227,8 @@ export function KanbanColumn({
                   "mb-1 text-sm font-medium",
                   column.type === "step" && "text-gray-600",
                   column.type === "completed" && "text-green-700",
-                  column.type === "failed" && "text-red-700"
+                  column.type === "failed" && "text-red-700",
+                  column.type === "unknown" && "text-amber-700"
                 )}
               >
                 {column.type === "step" &&
@@ -223,6 +236,7 @@ export function KanbanColumn({
                 {column.type === "completed" &&
                   t("journeys.applications.emptyState.noCompletedYet")}
                 {column.type === "failed" && t("journeys.applications.emptyState.noFailedYet")}
+                {column.type === "unknown" && t("journeys.applications.emptyState.noUnknownStep")}
               </p>
 
               {/* Secondary message */}
@@ -233,6 +247,7 @@ export function KanbanColumn({
                   t("journeys.applications.emptyState.successfulApplicants")}
                 {column.type === "failed" &&
                   t("journeys.applications.emptyState.failedApplicantsInfo")}
+                {column.type === "unknown" && t("journeys.applications.emptyState.unknownStepInfo")}
               </p>
             </div>
           )}
@@ -256,6 +271,7 @@ export function KanbanColumnHeader({ column, isHighlighted = false }: KanbanColu
   const getIcon = () => {
     if (column.type === "completed") return STEP_ICONS.COMPLETED
     if (column.type === "failed") return STEP_ICONS.FAILED
+    if (column.type === "unknown") return STEP_ICONS.UNKNOWN
     if (column.stepType) return STEP_ICONS[column.stepType]
     return STEP_ICONS.TRIGGER
   }

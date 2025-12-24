@@ -569,6 +569,7 @@ export class JourneyExecutionService {
    */
   async approveExecution(
     executionId: string,
+    journeyId: string,
     organizationId: string,
     userId: string,
     dto: ApproveExecutionDto
@@ -581,7 +582,7 @@ export class JourneyExecutionService {
       throw new NotFoundException(`Execution not found: ${executionId}`)
     }
 
-    if (execution.organizationId !== organizationId) {
+    if (execution.journeyId !== journeyId || execution.organizationId !== organizationId) {
       throw new NotFoundException(`Execution not found: ${executionId}`)
     }
 
@@ -599,7 +600,15 @@ export class JourneyExecutionService {
       throw new BadRequestException("This step does not require approval")
     }
 
-    // 4. Create approval decision record
+    // 4. Check if decision already exists (idempotency guard)
+    const decisionExists = await this.approvalDecisionsRepository.existsForStepExecution(
+      currentStepExec.id
+    )
+    if (decisionExists) {
+      throw new BadRequestException("A decision has already been made for this step")
+    }
+
+    // 5. Create approval decision record
     await this.approvalDecisionsRepository.create({
       stepExecutionId: currentStepExec.id,
       executionId,
@@ -609,22 +618,22 @@ export class JourneyExecutionService {
       decidedById: userId,
     })
 
-    // 5. Update step execution status to RUNNING
+    // 6. Update step execution status to RUNNING
     await this.stepExecutionsRepository.markRunning(currentStepExec.id)
 
-    // 6. Get journey for steps
+    // 7. Get journey for steps
     const journey = await this.journeysRepository.findById(execution.journeyId)
     if (!journey) {
       throw new NotFoundException(`Journey not found: ${execution.journeyId}`)
     }
 
-    // 7. Find the step that was approved
+    // 8. Find the step that was approved
     const step = journey.steps.find((s) => s.id === currentStepExec.stepId)
     if (!step) {
       throw new NotFoundException(`Step not found: ${currentStepExec.stepId}`)
     }
 
-    // 8. Get step execution with details for executing
+    // 9. Get step execution with details for executing
     const stepExecWithDetails = await this.stepExecutionsRepository.findByIdWithDetails(
       currentStepExec.id
     )
@@ -632,7 +641,7 @@ export class JourneyExecutionService {
       throw new NotFoundException(`Step execution not found: ${currentStepExec.id}`)
     }
 
-    // 9. Build step context and execute
+    // 10. Build step context and execute
     const stepInput = (currentStepExec.input as Record<string, unknown>) || {}
     const stepContext: StepExecutionContext = {
       stepExecutionId: currentStepExec.id,
@@ -659,10 +668,10 @@ export class JourneyExecutionService {
       retryAttempt: 0,
     }
 
-    // 10. Execute the step
+    // 11. Execute the step
     const result = await this.stepExecutionService.executeStep(stepExecWithDetails, stepContext)
 
-    // 11. Handle result
+    // 12. Handle result
     if (result.success) {
       const updatedContext = this.mergeStepOutput(
         execution.context,
@@ -687,6 +696,7 @@ export class JourneyExecutionService {
    */
   async rejectExecution(
     executionId: string,
+    journeyId: string,
     organizationId: string,
     userId: string,
     dto: RejectExecutionDto
@@ -699,7 +709,7 @@ export class JourneyExecutionService {
       throw new NotFoundException(`Execution not found: ${executionId}`)
     }
 
-    if (execution.organizationId !== organizationId) {
+    if (execution.journeyId !== journeyId || execution.organizationId !== organizationId) {
       throw new NotFoundException(`Execution not found: ${executionId}`)
     }
 
@@ -711,7 +721,21 @@ export class JourneyExecutionService {
       throw new BadRequestException("No step is waiting for approval")
     }
 
-    // 3. Create rejection decision record
+    // 3. Verify this step requires approval (race condition check)
+    const stepConfig = (currentStepExec.step.config as Record<string, unknown>) || {}
+    if (!stepConfig.requiresApproval) {
+      throw new BadRequestException("This step does not require approval")
+    }
+
+    // 4. Check if decision already exists (idempotency guard)
+    const decisionExists = await this.approvalDecisionsRepository.existsForStepExecution(
+      currentStepExec.id
+    )
+    if (decisionExists) {
+      throw new BadRequestException("A decision has already been made for this step")
+    }
+
+    // 5. Create rejection decision record
     await this.approvalDecisionsRepository.create({
       stepExecutionId: currentStepExec.id,
       executionId,
@@ -721,14 +745,14 @@ export class JourneyExecutionService {
       decidedById: userId,
     })
 
-    // 4. Mark step execution as failed
+    // 7. Mark step execution as failed
     await this.stepExecutionsRepository.markFailed(
       currentStepExec.id,
       "Rejected by approver",
       "APPROVAL_REJECTED"
     )
 
-    // 5. Fail the entire journey execution
+    // 8. Fail the entire journey execution
     await this.failExecution(
       executionId,
       dto.notes ? `Rejected: ${dto.notes}` : "Rejected by approver",

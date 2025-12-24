@@ -88,6 +88,7 @@ export function ReadOnlyPipelineBar({
                 onClick={noop}
                 hasError={false}
                 isDraggable={false}
+                showSetupBadge={false}
               />
               <HorizontalConnector
                 showInsertButton={false}
@@ -110,6 +111,7 @@ export function ReadOnlyPipelineBar({
                 onClick={noop}
                 hasError={false}
                 isDraggable={false}
+                showSetupBadge={false}
               />
             </div>
           )}
