@@ -9,6 +9,7 @@ import {
   JourneyApplicationsTemplate,
   PdfDrawer,
   type ApplicationCardData,
+  type StepNotification,
   type TimelineStep,
 } from "@/components/ui-v3/templates/journey-applications-template"
 import { useOrganization } from "@/contexts/organization"
@@ -240,8 +241,27 @@ export default function JourneyApplicationsPage() {
   }, [selectedApplicant, currentOrganization, journeyId, previewBlob, notify, t])
 
   // Build timeline from pipeline steps using real execution data
+  // Helper function to map notification form state to timeline notification format
+  const mapNotificationToTimeline = useCallback(
+    (n: (typeof triggerNotifications)[number]): StepNotification => ({
+      channel: n.channel,
+      triggerOn: n.triggerOn,
+      recipient: n.emailConfig?.recipient,
+      templateName: n.emailConfig?.templateName,
+      channelName: n.slackConfig?.channelName,
+      teamName: n.linearConfig?.teamName,
+      isEnabled: n.isEnabled,
+    }),
+    []
+  )
+
   const buildTimeline = useMemo((): TimelineStep[] => {
     if (!selectedApplicant) return []
+
+    // Map trigger notifications for the APPLICATION_RECEIVED step
+    const triggerStepNotifications: StepNotification[] = triggerNotifications
+      .filter((n) => n.isEnabled)
+      .map(mapNotificationToTimeline)
 
     // Create APPLICATION_RECEIVED step first (always completed since we're viewing the applicant)
     const applicationReceivedStep: TimelineStep = {
@@ -251,6 +271,7 @@ export default function JourneyApplicationsPage() {
       status: "completed",
       startedAt: selectedApplicant.startedAt || new Date().toISOString(),
       completedAt: selectedApplicant.startedAt || new Date().toISOString(),
+      notifications: triggerStepNotifications,
     }
 
     // Find which step the applicant is on (default to 0 if not found)
@@ -282,6 +303,11 @@ export default function JourneyApplicationsPage() {
         }
       }
 
+      // Map step notifications to timeline format
+      const stepNotifications: StepNotification[] = (step.notifications || [])
+        .filter((n) => n.isEnabled)
+        .map(mapNotificationToTimeline)
+
       // Use real execution startedAt for active steps (no per-step timestamps available from API)
       return {
         id: step.id,
@@ -298,12 +324,13 @@ export default function JourneyApplicationsPage() {
           status === "current" && selectedApplicant.status === "WAITING"
             ? t("journeys.applications.manualApprovalRequired")
             : undefined,
+        notifications: stepNotifications,
       }
     })
 
     // Prepend Application Received to the timeline
     return [applicationReceivedStep, ...pipelineTimelineSteps]
-  }, [selectedApplicant, pipelineSteps, t])
+  }, [selectedApplicant, pipelineSteps, triggerNotifications, t, mapNotificationToTimeline])
 
   // Build panel data from selected applicant
   const panelData = useMemo(() => {

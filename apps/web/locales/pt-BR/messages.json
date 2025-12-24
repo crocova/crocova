@@ -1558,6 +1558,84 @@
         "unknownStepInfo": "Candidaturas com dados de etapa ausentes aparecerão aqui"
       }
     },
+    "applicantHelp": {
+      "navigation": {
+        "skip": "Pular",
+        "back": "Voltar",
+        "next": "Próximo",
+        "getStarted": "Entendi!"
+      },
+      "slides": {
+        "welcome": {
+          "title": "Seu Resumo do Candidato",
+          "description": "Obtenha uma visão completa de cada candidato. Do currículo às análises com IA, tudo o que você precisa para tomar decisões informadas.",
+          "sections": {
+            "candidate": "Candidato",
+            "aiAnalysis": "Análise IA",
+            "timeline": "Cronograma",
+            "actions": "Ações"
+          }
+        },
+        "applicantInfo": {
+          "title": "Conheça Seu Candidato",
+          "description": "Acesso rápido aos detalhes do candidato. Clique no e-mail para copiá-lo instantaneamente.",
+          "sampleName": "João Silva",
+          "sampleEmail": "joao.silva@email.com",
+          "copiedToClipboard": "Copiado para a área de transferência!",
+          "appliedTimeAgo": "Candidatou-se há 2 dias"
+        },
+        "cvAnalysis": {
+          "title": "Análises com IA",
+          "description": "Nossa IA analisa cada CV de acordo com os requisitos da vaga. Veja pontuações, pontos fortes e possíveis preocupações de relance.",
+          "pass": "Aprovado",
+          "fail": "Reprovado",
+          "strengths": "Pontos Fortes",
+          "concerns": "Preocupações",
+          "badges": {
+            "skillMatch": "Compatibilidade",
+            "experience": "Experiência",
+            "careerGap": "Lacuna na Carreira"
+          }
+        },
+        "timeline": {
+          "title": "Acompanhe a Jornada",
+          "description": "Acompanhe o progresso do candidato pelo seu processo de contratação. Veja quais etapas estão concluídas e o que vem a seguir.",
+          "steps": {
+            "applicationReceived": "Candidatura Recebida",
+            "cvAnalysis": "Análise de CV",
+            "reviewPending": "Revisão Pendente"
+          }
+        },
+        "actions": {
+          "title": "Tome Sua Decisão",
+          "description": "Pronto para avançar? Aprove candidatos para avançá-los no processo, ou rejeite para encerrar sua candidatura.",
+          "reject": "Rejeitar",
+          "approve": "Aprovar",
+          "approved": "Aprovado!"
+        }
+      }
+    },
+    "timeline": {
+      "system": "Sistema",
+      "defaultTemplate": "Notificação por email",
+      "sent": "Enviado",
+      "pending": "Pendente",
+      "created": "Criado",
+      "emailSentTo": "Email enviado para {recipient}",
+      "willEmailTo": "Enviará email para {recipient}",
+      "slackSentTo": "Slack enviado para #{channel}",
+      "willSlackTo": "Enviará Slack para #{channel}",
+      "linearCreated": "Ticket Linear criado",
+      "willCreateLinear": "Criará ticket Linear",
+      "onSuccess": "(em sucesso)",
+      "onFailure": "(em falha)",
+      "recipients": {
+        "applicant": "Candidato",
+        "hiringManager": "Gerente de Contratação",
+        "teamMembers": "Membros da Equipe",
+        "customEmail": "Email Personalizado"
+      }
+    },
     "metrics": {
       "total": "Total",
       "inProgress": "Em Progresso",

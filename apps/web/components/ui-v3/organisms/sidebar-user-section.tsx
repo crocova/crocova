@@ -164,10 +164,9 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
         variant="ghost"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "flex h-auto w-full items-center gap-3 rounded-lg p-2 transition-all duration-200",
-          "hover:bg-gray-50/80",
-          isOpen && "bg-gray-50",
-          collapsed && "justify-center"
+          "group flex h-auto w-full flex-col items-center justify-center gap-2 rounded-sm p-3 transition-colors duration-150",
+          "border border-white/20 hover:border-white/40 hover:bg-white/5",
+          isOpen && "border-white/50 bg-white/10"
         )}
       >
         <Avatar
@@ -175,24 +174,15 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
           alt={user.name || user.email}
           fallback={user.name?.[0] || user.email[0]}
           size="sm"
-          className="shrink-0"
+          className="shrink-0 ring-2 ring-white/50 transition-all group-hover:ring-white"
         />
-
-        {!collapsed && (
-          <>
-            <div className="flex-1 overflow-hidden text-left">
-              <p className="truncate text-sm font-medium text-gray-900">{user.name || "User"}</p>
-              <p className="truncate text-xs text-gray-500">{user.email}</p>
-            </div>
-            <ChevronUpIcon
-              size="sm"
-              className={cn(
-                "shrink-0 text-gray-400 transition-transform duration-200",
-                isOpen ? "rotate-0" : "rotate-180"
-              )}
-            />
-          </>
-        )}
+        <ChevronUpIcon
+          size="xs"
+          className={cn(
+            "text-white/50 transition-all duration-150 group-hover:text-white",
+            isOpen ? "rotate-0" : "rotate-180"
+          )}
+        />
       </Button>
 
       {/* Dropdown Menu */}
@@ -202,10 +192,10 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
             "absolute z-50",
             collapsed ? "bottom-0 left-full ml-2" : "bottom-full left-0 mb-2 w-full",
             "min-w-[280px]",
-            "rounded-xl bg-white",
-            "border border-gray-200/80",
-            "shadow-xl shadow-gray-200/50",
-            "animate-in fade-in-0 slide-in-from-bottom-2 duration-200"
+            "rounded-sm bg-white",
+            "border border-gray-200",
+            "shadow-xl",
+            "animate-in fade-in-0 slide-in-from-bottom-2 duration-150"
           )}
         >
           {/* People Section */}

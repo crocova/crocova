@@ -24,12 +24,14 @@ import {
   CloseIcon,
   DownloadIcon,
   EyeIcon,
+  HelpCircleIcon,
   InfoIcon,
   LayersIcon,
   MailIcon,
 } from "../atoms/icons"
 import { Image } from "../atoms/image"
 import { List, ListItem } from "../atoms/list"
+import { ApplicantHelpModal } from "../organisms/applicant-help/applicant-help-modal"
 import { CriteriaBreakdownChart } from "./criteria-breakdown-chart"
 import { JourneyTimeline, type TimelineStep } from "./journey-timeline"
 import { ScoreCircle } from "./score-circle"
@@ -134,10 +136,12 @@ export function ApplicantDetailPanel({
   const t = useTranslations()
   const [mounted, setMounted] = React.useState(false)
   const [isVisible, setIsVisible] = React.useState(false)
+  const [shouldRender, setShouldRender] = React.useState(false)
   const [emailCopied, setEmailCopied] = React.useState(false)
   const [showPrompt, setShowPrompt] = React.useState(false)
   const [activeTab, setActiveTab] = React.useState<"summary" | "strengths" | "concerns">("summary")
   const [isChartFocused, setIsChartFocused] = React.useState(false)
+  const [showHelpModal, setShowHelpModal] = React.useState(false)
 
   // Handle mount
   React.useEffect(() => {
@@ -147,11 +151,15 @@ export function ApplicantDetailPanel({
   // Handle visibility animation
   React.useEffect(() => {
     if (isOpen) {
+      setShouldRender(true)
       // Small delay to trigger animation
       const timer = setTimeout(() => setIsVisible(true), 10)
       return () => clearTimeout(timer)
     } else {
       setIsVisible(false)
+      // Wait for animation to complete before unmounting
+      const timer = setTimeout(() => setShouldRender(false), 300)
+      return () => clearTimeout(timer)
     }
   }, [isOpen])
 
@@ -180,8 +188,8 @@ export function ApplicantDetailPanel({
   // Don't render on server
   if (!mounted) return null
 
-  // Don't render if closed
-  if (!isOpen && !isVisible) return null
+  // Don't render if closed and animation is complete
+  if (!shouldRender) return null
 
   const panelContent = (
     <div className="absolute inset-0 z-40 overflow-hidden">
@@ -202,18 +210,28 @@ export function ApplicantDetailPanel({
         )}
       >
         {/* Header */}
-        <div className="border-brand/20 bg-brand flex items-center justify-between border-b px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#8a0194]/20 bg-[#8a0194] px-6 py-4">
           <Heading level={2} size="md" className="text-white">
             {t("journeys.applications.applicantDetails")}
           </Heading>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <CloseIcon size="sm" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowHelpModal(true)}
+              className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <HelpCircleIcon size="sm" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <CloseIcon size="sm" />
+            </Button>
+          </div>
         </div>
 
         {/* Scrollable content - disabled when chart is in zoom mode */}
@@ -231,7 +249,7 @@ export function ApplicantDetailPanel({
                   className="h-16 w-16 rounded-full object-cover"
                 />
               ) : (
-                <div className="bg-brand flex h-16 w-16 items-center justify-center rounded-full text-xl font-semibold text-white">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#8a0194] text-xl font-semibold text-white">
                   {getInitials(applicant.name)}
                 </div>
               )}
@@ -285,7 +303,7 @@ export function ApplicantDetailPanel({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="border-brand text-brand hover:bg-brand border-2 hover:text-white"
+                    className="border-2 border-[#8a0194] text-[#8a0194] hover:bg-[#8a0194] hover:text-white"
                     onClick={cv.onDownload}
                     disabled={cv.isLoading || !cv.onDownload}
                   >
@@ -295,7 +313,7 @@ export function ApplicantDetailPanel({
                   <Button
                     variant="default"
                     size="sm"
-                    className="bg-brand hover:bg-brand/90 text-white"
+                    className="bg-[#8a0194] text-white hover:bg-[#8a0194]/90"
                     onClick={cv.onOpenPreviewDrawer}
                     disabled={cv.isLoading || !cv.onOpenPreviewDrawer}
                   >
@@ -311,7 +329,7 @@ export function ApplicantDetailPanel({
           {cvAnalysisResult && (
             <div className="border-b border-gray-100 px-6 py-4">
               <div className="mb-4 flex items-center gap-2">
-                <BrainIcon size="sm" className="text-brand" />
+                <BrainIcon size="sm" className="text-[#8a0194]" />
                 <Heading level={4} size="sm" className="text-gray-700">
                   {t("journeys.applications.cvAnalysisResults")}
                 </Heading>
@@ -400,7 +418,7 @@ export function ApplicantDetailPanel({
                     className={cn(
                       "flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
                       activeTab === tab
-                        ? "bg-brand hover:bg-brand text-white shadow-sm"
+                        ? "bg-[#8a0194] text-white shadow-sm hover:bg-[#8a0194]"
                         : "text-gray-500 hover:bg-transparent hover:text-gray-700"
                     )}
                   >
@@ -582,7 +600,7 @@ export function ApplicantDetailPanel({
 
         {/* Footer actions */}
         {(onApprove || onReject) && currentStep.status === "WAITING" && (
-          <div className="border-brand/20 bg-brand/5 border-t px-6 py-4">
+          <div className="border-t border-[#8a0194]/20 bg-[#8a0194]/5 px-6 py-4">
             <div className="flex gap-3">
               {onReject && (
                 <Button
@@ -602,6 +620,9 @@ export function ApplicantDetailPanel({
           </div>
         )}
       </div>
+
+      {/* Help Modal */}
+      <ApplicantHelpModal isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} />
     </div>
   )
 

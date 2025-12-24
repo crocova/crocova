@@ -36,6 +36,7 @@ export function PdfDrawer({
   const t = useTranslations()
   const [mounted, setMounted] = React.useState(false)
   const [isVisible, setIsVisible] = React.useState(false)
+  const [shouldRender, setShouldRender] = React.useState(false)
 
   // Handle mount
   React.useEffect(() => {
@@ -45,11 +46,15 @@ export function PdfDrawer({
   // Handle visibility animation
   React.useEffect(() => {
     if (isOpen) {
+      setShouldRender(true)
       // Small delay to trigger animation
       const timer = setTimeout(() => setIsVisible(true), 10)
       return () => clearTimeout(timer)
     } else {
       setIsVisible(false)
+      // Wait for animation to complete before unmounting
+      const timer = setTimeout(() => setShouldRender(false), 300)
+      return () => clearTimeout(timer)
     }
   }, [isOpen])
 
@@ -68,15 +73,15 @@ export function PdfDrawer({
   // Don't render on server
   if (!mounted) return null
 
-  // Don't render if closed
-  if (!isOpen && !isVisible) return null
+  // Don't render if closed and animation is complete
+  if (!shouldRender) return null
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-50 overflow-hidden">
+    <div className="pointer-events-none absolute inset-y-0 right-[550px] left-0 z-50 overflow-hidden">
       {/* Backdrop - lighter than main panel, only covers left side */}
       <div
         className={cn(
-          "pointer-events-auto absolute inset-0 right-[550px] bg-black/5 transition-opacity duration-300",
+          "pointer-events-auto absolute inset-0 bg-black/5 transition-opacity duration-300",
           isVisible ? "opacity-100" : "opacity-0"
         )}
         onClick={(e) => {
@@ -88,13 +93,13 @@ export function PdfDrawer({
       {/* Drawer Panel - positioned to the left of the applicant panel */}
       <div
         className={cn(
-          "pointer-events-auto absolute inset-y-0 right-[550px] flex w-[600px] transform flex-col border-r border-l border-gray-200 bg-white shadow-xl transition-transform duration-300 ease-out",
+          "pointer-events-auto absolute inset-y-0 right-0 flex w-[600px] transform flex-col border-r border-l border-gray-200 bg-white shadow-xl transition-transform duration-300 ease-out",
           isVisible ? "translate-x-0" : "translate-x-full"
         )}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="border-brand/20 bg-brand flex items-center justify-between border-b px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#8a0194]/20 bg-[#8a0194] px-6 py-4">
           <Heading level={2} size="md" className="text-white">
             {t("journeys.applications.resumePreview")}
           </Heading>

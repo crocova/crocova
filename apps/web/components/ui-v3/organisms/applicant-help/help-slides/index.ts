@@ -1,0 +1,5 @@
+export { SlideWelcome } from "./slide-welcome"
+export { SlideApplicantInfo } from "./slide-applicant-info"
+export { SlideCvAnalysis } from "./slide-cv-analysis"
+export { SlideTimeline } from "./slide-timeline"
+export { SlideActions } from "./slide-actions"
