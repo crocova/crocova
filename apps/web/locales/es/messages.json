@@ -1403,8 +1403,7 @@
       "customConfiguration": "Configuración Personalizada",
       "customConfigurationDescription": "Define tus propios criterios y pesos",
       "weightPercent": "({weight}%)",
-      "criterionBreakdown": "Desglose de Criterios",
-      "required": "Requerido"
+      "criterionBreakdown": "Desglose de Criterios"
     },
     "languages": {
       "en": "Inglés",
@@ -1535,7 +1534,8 @@
       },
       "columns": {
         "completed": "Completado",
-        "failed": "Fallido"
+        "failed": "Fallido",
+        "unknownStep": "Paso Desconocido"
       },
       "approveTitle": "Aprobar Solicitud",
       "rejectTitle": "Rechazar Solicitud",
@@ -1551,9 +1551,11 @@
         "noApplicationsInStep": "Aún no hay solicitudes aquí",
         "noCompletedYet": "No hay trayectos completados",
         "noFailedYet": "Nada ha fallado",
+        "noUnknownStep": "No hay solicitudes huérfanas",
         "applicantsWillAppear": "Los candidatos aparecerán aquí a medida que avanzan en este paso",
         "successfulApplicants": "Los candidatos exitosos se mostrarán aquí después de completar su trayecto",
-        "failedApplicantsInfo": "Los candidatos que no pasen aparecerán aquí"
+        "failedApplicantsInfo": "Los candidatos que no pasen aparecerán aquí",
+        "unknownStepInfo": "Las solicitudes con datos de paso faltantes aparecerán aquí"
       }
     },
     "metrics": {

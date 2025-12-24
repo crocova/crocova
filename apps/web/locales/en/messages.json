@@ -1403,8 +1403,7 @@
       "customConfiguration": "Custom Configuration",
       "customConfigurationDescription": "Define your own criteria and weights",
       "weightPercent": "({weight}%)",
-      "criterionBreakdown": "Criterion Breakdown",
-      "required": "Required"
+      "criterionBreakdown": "Criterion Breakdown"
     },
     "languages": {
       "en": "English",
@@ -1535,7 +1534,8 @@
       },
       "columns": {
         "completed": "Completed",
-        "failed": "Failed"
+        "failed": "Failed",
+        "unknownStep": "Unknown Step"
       },
       "approveTitle": "Approve Application",
       "rejectTitle": "Reject Application",
@@ -1551,9 +1551,11 @@
         "noApplicationsInStep": "No applications here yet",
         "noCompletedYet": "No completed journeys",
         "noFailedYet": "Nothing failed",
+        "noUnknownStep": "No orphaned applications",
         "applicantsWillAppear": "Applicants will appear here as they progress through this step",
         "successfulApplicants": "Successful applicants will be shown here after completing their journey",
-        "failedApplicantsInfo": "Applicants who don't pass will appear here"
+        "failedApplicantsInfo": "Applicants who don't pass will appear here",
+        "unknownStepInfo": "Applications with missing step data will appear here"
       }
     },
     "metrics": {

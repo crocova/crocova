@@ -679,6 +679,7 @@ export class JourneyExecutionsRepository {
           include: {
             department: { select: { name: true } },
             locations: {
+              where: { deletedAt: null },
               include: {
                 city: { select: { name: true } },
                 country: { select: { name: true } },

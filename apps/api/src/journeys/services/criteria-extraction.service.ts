@@ -144,17 +144,26 @@ Return the JSON array now:`
       // Ensure weights sum to 100
       const totalWeight = criteria.reduce((sum, c) => sum + c.weight, 0)
       if (totalWeight !== 100 && criteria.length > 0) {
-        // Normalize weights to sum to 100
-        const factor = 100 / totalWeight
-        let remainingWeight = 100
-        criteria.forEach((c, i) => {
-          if (i === criteria.length - 1) {
-            c.weight = remainingWeight
-          } else {
-            c.weight = Math.round(c.weight * factor)
-            remainingWeight -= c.weight
-          }
-        })
+        if (totalWeight === 0) {
+          // If all weights are 0, distribute equally
+          const equalWeight = Math.floor(100 / criteria.length)
+          criteria.forEach((c, i) => {
+            c.weight =
+              i === criteria.length - 1 ? 100 - equalWeight * (criteria.length - 1) : equalWeight
+          })
+        } else {
+          // Normalize weights to sum to 100
+          const factor = 100 / totalWeight
+          let remainingWeight = 100
+          criteria.forEach((c, i) => {
+            if (i === criteria.length - 1) {
+              c.weight = remainingWeight
+            } else {
+              c.weight = Math.round(c.weight * factor)
+              remainingWeight -= c.weight
+            }
+          })
+        }
       }
 
       return criteria

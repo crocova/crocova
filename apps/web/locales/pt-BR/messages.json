@@ -1403,8 +1403,7 @@
       "customConfiguration": "Configuração Personalizada",
       "customConfigurationDescription": "Defina seus próprios critérios e pesos",
       "weightPercent": "({weight}%)",
-      "criterionBreakdown": "Detalhamento de Critérios",
-      "required": "Obrigatório"
+      "criterionBreakdown": "Detalhamento de Critérios"
     },
     "languages": {
       "en": "Inglês",
@@ -1535,7 +1534,8 @@
       },
       "columns": {
         "completed": "Concluído",
-        "failed": "Falhou"
+        "failed": "Falhou",
+        "unknownStep": "Etapa Desconhecida"
       },
       "approveTitle": "Aprovar Candidatura",
       "rejectTitle": "Rejeitar Candidatura",
@@ -1551,9 +1551,11 @@
         "noApplicationsInStep": "Ainda não há candidaturas aqui",
         "noCompletedYet": "Nenhuma jornada concluída",
         "noFailedYet": "Nada falhou",
+        "noUnknownStep": "Sem candidaturas órfãs",
         "applicantsWillAppear": "Os candidatos aparecerão aqui conforme avançam nesta etapa",
         "successfulApplicants": "Candidatos bem-sucedidos serão exibidos aqui após concluírem sua jornada",
-        "failedApplicantsInfo": "Candidatos que não passarem aparecerão aqui"
+        "failedApplicantsInfo": "Candidatos que não passarem aparecerão aqui",
+        "unknownStepInfo": "Candidaturas com dados de etapa ausentes aparecerão aqui"
       }
     },
     "metrics": {
