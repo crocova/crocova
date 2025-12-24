@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.20.0 (2025-12-24)
+
+* Merge pull request #30 from crocova/feature/add-application-journey-drawer ([313924d](https://github.com/crocova/crocova/commit/313924d)), closes [#30](https://github.com/crocova/crocova/issues/30)
+* fix: fix comments ([748eb18](https://github.com/crocova/crocova/commit/748eb18))
+* feat: add journey applications drawer ([8040700](https://github.com/crocova/crocova/commit/8040700))
+
 ## 2.19.0 (2025-12-23)
 
 * Merge pull request #29 from crocova/feature/add-journey-applications ([637d058](https://github.com/crocova/crocova/commit/637d058)), closes [#29](https://github.com/crocova/crocova/issues/29)
