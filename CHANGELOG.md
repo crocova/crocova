@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.21.0 (2025-12-24)
+
+* Merge pull request #31 from crocova/feature/improve-ui ([b9aabcf](https://github.com/crocova/crocova/commit/b9aabcf)), closes [#31](https://github.com/crocova/crocova/issues/31)
+* feat: improve ui ([d345e90](https://github.com/crocova/crocova/commit/d345e90))
+
 ## 2.20.0 (2025-12-24)
 
 * Merge pull request #30 from crocova/feature/add-application-journey-drawer ([313924d](https://github.com/crocova/crocova/commit/313924d)), closes [#30](https://github.com/crocova/crocova/issues/30)
