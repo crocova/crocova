@@ -1558,6 +1558,84 @@
         "unknownStepInfo": "Applications with missing step data will appear here"
       }
     },
+    "applicantHelp": {
+      "navigation": {
+        "skip": "Skip",
+        "back": "Back",
+        "next": "Next",
+        "getStarted": "Got it!"
+      },
+      "slides": {
+        "welcome": {
+          "title": "Your Applicant Overview",
+          "description": "Get a complete picture of each candidate. From their resume to AI-powered insights, everything you need to make informed decisions.",
+          "sections": {
+            "candidate": "Candidate",
+            "aiAnalysis": "AI Analysis",
+            "timeline": "Timeline",
+            "actions": "Actions"
+          }
+        },
+        "applicantInfo": {
+          "title": "Know Your Candidate",
+          "description": "Quick access to candidate details. Click the email to copy it instantly.",
+          "sampleName": "John Doe",
+          "sampleEmail": "john.doe@email.com",
+          "copiedToClipboard": "Copied to clipboard!",
+          "appliedTimeAgo": "Applied 2 days ago"
+        },
+        "cvAnalysis": {
+          "title": "AI-Powered Insights",
+          "description": "Our AI analyzes each CV against your job requirements. See scores, strengths, and potential concerns at a glance.",
+          "pass": "Pass",
+          "fail": "Fail",
+          "strengths": "Strengths",
+          "concerns": "Concerns",
+          "badges": {
+            "skillMatch": "Skill Match",
+            "experience": "Experience",
+            "careerGap": "Career Gap"
+          }
+        },
+        "timeline": {
+          "title": "Track the Journey",
+          "description": "Follow the candidate's progress through your hiring pipeline. See which steps are complete and what's coming next.",
+          "steps": {
+            "applicationReceived": "Application Received",
+            "cvAnalysis": "CV Analysis",
+            "reviewPending": "Review Pending"
+          }
+        },
+        "actions": {
+          "title": "Make Your Decision",
+          "description": "Ready to move forward? Approve candidates to advance them in the pipeline, or reject to close their application.",
+          "reject": "Reject",
+          "approve": "Approve",
+          "approved": "Approved!"
+        }
+      }
+    },
+    "timeline": {
+      "system": "System",
+      "defaultTemplate": "Email notification",
+      "sent": "Sent",
+      "pending": "Pending",
+      "created": "Created",
+      "emailSentTo": "Email sent to {recipient}",
+      "willEmailTo": "Will email {recipient}",
+      "slackSentTo": "Slack sent to #{channel}",
+      "willSlackTo": "Will Slack to #{channel}",
+      "linearCreated": "Linear issue created",
+      "willCreateLinear": "Will create Linear issue",
+      "onSuccess": "(on success)",
+      "onFailure": "(on failure)",
+      "recipients": {
+        "applicant": "Applicant",
+        "hiringManager": "Hiring Manager",
+        "teamMembers": "Team Members",
+        "customEmail": "Custom Email"
+      }
+    },
     "metrics": {
       "total": "Total",
       "inProgress": "In Progress",

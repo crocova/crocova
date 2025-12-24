@@ -14,7 +14,7 @@ import {
 import { ApplicationCardData, StepType } from "../molecules/application-card"
 import { ApprovalAction, ApprovalDialog } from "../molecules/approval-dialog"
 import { JourneyMetricsBar } from "../molecules/journey-metrics-bar"
-import { type TimelineStep } from "../molecules/journey-timeline"
+import { type StepNotification, type TimelineStep } from "../molecules/journey-timeline"
 import { KanbanColumnData } from "../molecules/kanban-column"
 import { PdfDrawer, type PdfDrawerProps } from "../molecules/pdf-drawer"
 import { EditorHeader } from "../organisms/editor-header"
@@ -29,6 +29,7 @@ export type {
   ApplicantDetailPanelProps,
   PdfDrawerProps,
   TimelineStep,
+  StepNotification,
 }
 export { ApplicantDetailPanel, PdfDrawer }
 
@@ -121,7 +122,7 @@ export function JourneyApplicationsTemplate({
           {/* Unified Card - Pipeline stages above Kanban columns */}
           <div className="relative overflow-hidden border border-gray-200 bg-white shadow-sm">
             {/* Decorative top accent bar */}
-            <div className="bg-brand h-1 w-full" />
+            <div className="h-1 w-full bg-[#8a0194]" />
 
             {/* Metrics Dashboard Bar */}
             <JourneyMetricsBar

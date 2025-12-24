@@ -5,7 +5,7 @@ import { useTranslations } from "@/lib/i18n"
 import { Logo } from "../atoms/logo"
 
 interface BrandIdentityProps {
-  readonly size?: "sm" | "md" | "lg"
+  readonly size?: "sm" | "sidebar" | "md" | "lg"
   readonly theme?: "light" | "dark"
   readonly className?: string
   readonly href?: string
@@ -19,7 +19,8 @@ export function BrandIdentity({
 }: BrandIdentityProps) {
   const t = useTranslations()
 
-  const textSizeClass = size === "sm" ? "text-xl" : size === "md" ? "text-2xl" : "text-3xl"
+  const textSizeClass =
+    size === "sm" || size === "sidebar" ? "text-xl" : size === "md" ? "text-2xl" : "text-3xl"
   const logoClassName = theme === "dark" ? "brightness-0 invert" : ""
 
   const content = (

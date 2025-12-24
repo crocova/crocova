@@ -59,7 +59,7 @@ export function CriteriaBreakdownChart({
             variant={view === "chart" ? "default" : "ghost"}
             size="sm"
             onClick={() => setView("chart")}
-            className={cn("h-7 px-2", view === "chart" && "bg-brand")}
+            className={cn("h-7 px-2", view === "chart" && "bg-[#8a0194]")}
             disabled={criteriaScores.length < 3}
             title={criteriaScores.length < 3 ? "Radar chart requires 3+ criteria" : ""}
           >
@@ -69,7 +69,7 @@ export function CriteriaBreakdownChart({
             variant={view === "table" ? "default" : "ghost"}
             size="sm"
             onClick={() => setView("table")}
-            className={cn("h-7 px-2", view === "table" && "bg-brand")}
+            className={cn("h-7 px-2", view === "table" && "bg-[#8a0194]")}
           >
             <TableIcon size="xs" />
           </Button>
@@ -183,7 +183,7 @@ export function CriteriaBreakdownChart({
                       <TableRow>
                         <TableCell
                           colSpan={4}
-                          className="border-brand border-l-2 bg-gray-50/50 py-3 pr-4 pl-10"
+                          className="border-l-2 border-[#8a0194] bg-gray-50/50 py-3 pr-4 pl-10"
                         >
                           {isUnmetRequired && (
                             <div className="mb-2 flex items-start gap-2 rounded border border-rose-200 bg-rose-50 p-2">

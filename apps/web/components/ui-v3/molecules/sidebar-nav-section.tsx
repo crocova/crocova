@@ -66,22 +66,39 @@ export function SidebarNavSection({
         <Link
           href={href}
           className={cn(
-            "flex h-auto w-full flex-col items-center justify-center gap-1.5 rounded-sm py-3 transition-colors duration-200",
-            isSectionActive
-              ? "bg-purple-50/80 text-[#a800b7]"
-              : "text-gray-500 hover:bg-gray-50 hover:text-gray-700",
+            "group relative flex h-auto w-full flex-col items-center justify-center gap-1.5 py-3 transition-all duration-300 ease-out",
             className
           )}
         >
           <span
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-sm transition-colors duration-200",
-              isSectionActive ? "bg-purple-100 text-[#a800b7]" : "bg-gray-100 text-gray-500"
+              "flex items-center justify-center rounded-sm transition-all duration-300 ease-out",
+              isSectionActive
+                ? [
+                    "relative h-12 w-12 bg-white text-[#8a0194] shadow-lg [&>svg]:scale-125",
+                    // Triangle pointing right, vertically centered with icon
+                    "after:content-['']",
+                    "after:absolute after:top-1/2 after:-translate-y-1/2",
+                    "after:-right-[15px]",
+                    "after:h-0 after:w-0",
+                    "after:border-y-8 after:border-y-transparent",
+                    "after:border-l-8 after:border-l-white",
+                  ]
+                : "h-10 w-10 bg-white/90 text-[#8a0194] group-hover:bg-white group-hover:shadow-sm"
             )}
           >
             {icon}
           </span>
-          <span className="text-center text-[10px] leading-tight font-medium">{label}</span>
+          <span
+            className={cn(
+              "text-center text-[10px] leading-tight font-medium transition-all duration-300 ease-out",
+              isSectionActive
+                ? "text-[11px] font-semibold text-white"
+                : "text-white/70 group-hover:text-white"
+            )}
+          >
+            {label}
+          </span>
         </Link>
       )
     }
@@ -97,21 +114,34 @@ export function SidebarNavSection({
           <Button
             variant="ghost"
             className={cn(
-              "flex h-auto w-full flex-col items-center justify-center gap-1.5 rounded-sm py-3 transition-colors duration-200",
-              isSectionActive
-                ? "bg-purple-50/80 text-[#a800b7]"
-                : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+              "group relative flex h-auto w-full flex-col items-center justify-center gap-1.5 py-3 transition-all duration-300 ease-out",
+              // Triangle arrow pointing right when active
+              isSectionActive && [
+                "after:absolute after:top-1/2 after:right-0 after:-translate-y-1/2",
+                "after:border-8 after:border-transparent after:border-l-white",
+              ]
             )}
           >
             <span
               className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-sm transition-colors duration-200",
-                isSectionActive ? "bg-purple-100 text-[#a800b7]" : "bg-gray-100 text-gray-500"
+                "flex items-center justify-center rounded-sm transition-all duration-300 ease-out",
+                isSectionActive
+                  ? "h-12 w-12 bg-white text-[#8a0194] shadow-lg"
+                  : "h-10 w-10 bg-white/90 text-[#8a0194] group-hover:bg-white group-hover:shadow-sm"
               )}
             >
               {icon}
             </span>
-            <span className="text-center text-[10px] leading-tight font-medium">{label}</span>
+            <span
+              className={cn(
+                "text-center text-[10px] leading-tight font-medium transition-all duration-300 ease-out",
+                isSectionActive
+                  ? "text-[11px] font-semibold text-white"
+                  : "text-white/70 group-hover:text-white"
+              )}
+            >
+              {label}
+            </span>
           </Button>
         }
         title={label}
