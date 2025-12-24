@@ -5,11 +5,18 @@ type InvitationStatusVariant = "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED"
 type MemberStatusVariant = "ACTIVE" | "SUSPENDED"
 type GenericVariant = "success" | "warning" | "error" | "info" | "neutral"
 
-export interface BadgeProps {
+export type BadgeVariant =
+  | RoleVariant
+  | InvitationStatusVariant
+  | MemberStatusVariant
+  | GenericVariant
+
+export interface BadgeProps<T extends React.ElementType = "span"> {
   readonly children: React.ReactNode
-  readonly variant?: RoleVariant | InvitationStatusVariant | MemberStatusVariant | GenericVariant
+  readonly variant?: BadgeVariant
   readonly size?: "sm" | "md"
   readonly className?: string
+  readonly as?: T
 }
 
 const variantStyles: Record<string, string> = {
@@ -42,18 +49,27 @@ const sizeStyles = {
   md: "px-2.5 py-1 text-sm",
 }
 
-export function Badge({ children, variant = "neutral", size = "sm", className }: BadgeProps) {
+export function Badge<T extends React.ElementType = "span">({
+  children,
+  variant = "neutral",
+  size = "sm",
+  className,
+  as,
+  ...rest
+}: BadgeProps<T> & Omit<React.ComponentPropsWithoutRef<T>, keyof BadgeProps<T>>) {
+  const Component = as || "span"
   return (
-    <span
+    <Component
       className={cn(
         "inline-flex items-center justify-center rounded-full font-medium",
         variantStyles[variant],
         sizeStyles[size],
         className
       )}
+      {...rest}
     >
       {children}
-    </span>
+    </Component>
   )
 }
 

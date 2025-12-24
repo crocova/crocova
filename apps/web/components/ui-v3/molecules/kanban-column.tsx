@@ -18,7 +18,7 @@ import {
 import { ApplicationCard, ApplicationCardData, StepType } from "./application-card"
 
 // Column type to differentiate special columns
-export type ColumnType = "step" | "completed" | "failed" | "unknown"
+export type ColumnType = "step" | "completed" | "uncompleted" | "unknown"
 
 export interface KanbanColumnData {
   id: string
@@ -40,7 +40,7 @@ interface KanbanColumnProps {
 
 // Step type icons for column headers - exported for use in KanbanBoard
 export const STEP_ICONS: Record<
-  StepType | "TRIGGER" | "COMPLETED" | "FAILED" | "UNKNOWN",
+  StepType | "TRIGGER" | "COMPLETED" | "UNCOMPLETED" | "UNKNOWN",
   React.ComponentType<{ size?: "xs" | "sm"; className?: string }>
 > = {
   ANALYZE_CV: BrainIcon,
@@ -50,7 +50,7 @@ export const STEP_ICONS: Record<
   END: CheckCircleIcon,
   TRIGGER: PlayIcon,
   COMPLETED: CheckCircleIcon,
-  FAILED: WarningIcon,
+  UNCOMPLETED: WarningIcon,
   UNKNOWN: WarningIcon,
 }
 
@@ -71,7 +71,7 @@ export const COLUMN_STYLES: Record<
     text: "text-green-700",
     iconBg: "bg-green-50",
   },
-  failed: {
+  uncompleted: {
     columnBg: "bg-red-50/50",
     headerBg: "bg-red-100",
     text: "text-red-700",
@@ -99,7 +99,7 @@ export function KanbanColumn({
   // Get the appropriate icon
   const getIcon = () => {
     if (column.type === "completed") return STEP_ICONS.COMPLETED
-    if (column.type === "failed") return STEP_ICONS.FAILED
+    if (column.type === "uncompleted") return STEP_ICONS.UNCOMPLETED
     if (column.type === "unknown") return STEP_ICONS.UNKNOWN
     if (column.stepType) return STEP_ICONS[column.stepType]
     return STEP_ICONS.TRIGGER
@@ -154,7 +154,7 @@ export function KanbanColumn({
                 className={cn(
                   "flex h-6 min-w-[1.5rem] items-center justify-center rounded-full px-2 text-xs font-medium",
                   applicationCount > 0
-                    ? column.type === "failed"
+                    ? column.type === "uncompleted"
                       ? "bg-red-100 text-red-700"
                       : column.type === "completed"
                         ? "bg-green-100 text-green-700"
@@ -192,7 +192,7 @@ export function KanbanColumn({
                   "border-gray-200 bg-gradient-to-b from-gray-50 to-gray-100/50",
                 column.type === "completed" &&
                   "border-green-200 bg-gradient-to-b from-green-50/50 to-green-100/30",
-                column.type === "failed" &&
+                column.type === "uncompleted" &&
                   "border-red-200 bg-gradient-to-b from-red-50/50 to-red-100/30",
                 column.type === "unknown" &&
                   "border-amber-200 bg-gradient-to-b from-amber-50/50 to-amber-100/30"
@@ -204,7 +204,7 @@ export function KanbanColumn({
                   "mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-sm",
                   column.type === "step" && "ring-1 ring-gray-100",
                   column.type === "completed" && "ring-1 ring-green-100",
-                  column.type === "failed" && "ring-1 ring-red-100",
+                  column.type === "uncompleted" && "ring-1 ring-red-100",
                   column.type === "unknown" && "ring-1 ring-amber-100"
                 )}
               >
@@ -217,7 +217,9 @@ export function KanbanColumn({
                 {column.type === "completed" && (
                   <CheckCircleIcon size="md" className="text-green-300" />
                 )}
-                {column.type === "failed" && <WarningIcon size="md" className="text-red-300" />}
+                {column.type === "uncompleted" && (
+                  <WarningIcon size="md" className="text-red-300" />
+                )}
                 {column.type === "unknown" && <WarningIcon size="md" className="text-amber-300" />}
               </div>
 
@@ -227,7 +229,7 @@ export function KanbanColumn({
                   "mb-1 text-sm font-medium",
                   column.type === "step" && "text-gray-600",
                   column.type === "completed" && "text-green-700",
-                  column.type === "failed" && "text-red-700",
+                  column.type === "uncompleted" && "text-red-700",
                   column.type === "unknown" && "text-amber-700"
                 )}
               >
@@ -235,7 +237,8 @@ export function KanbanColumn({
                   t("journeys.applications.emptyState.noApplicationsInStep")}
                 {column.type === "completed" &&
                   t("journeys.applications.emptyState.noCompletedYet")}
-                {column.type === "failed" && t("journeys.applications.emptyState.noFailedYet")}
+                {column.type === "uncompleted" &&
+                  t("journeys.applications.emptyState.noUncompletedYet")}
                 {column.type === "unknown" && t("journeys.applications.emptyState.noUnknownStep")}
               </p>
 
@@ -245,8 +248,8 @@ export function KanbanColumn({
                   t("journeys.applications.emptyState.applicantsWillAppear")}
                 {column.type === "completed" &&
                   t("journeys.applications.emptyState.successfulApplicants")}
-                {column.type === "failed" &&
-                  t("journeys.applications.emptyState.failedApplicantsInfo")}
+                {column.type === "uncompleted" &&
+                  t("journeys.applications.emptyState.uncompletedApplicantsInfo")}
                 {column.type === "unknown" && t("journeys.applications.emptyState.unknownStepInfo")}
               </p>
             </div>
@@ -270,7 +273,7 @@ export function KanbanColumnHeader({ column, isHighlighted = false }: KanbanColu
   // Get the appropriate icon
   const getIcon = () => {
     if (column.type === "completed") return STEP_ICONS.COMPLETED
-    if (column.type === "failed") return STEP_ICONS.FAILED
+    if (column.type === "uncompleted") return STEP_ICONS.UNCOMPLETED
     if (column.type === "unknown") return STEP_ICONS.UNKNOWN
     if (column.stepType) return STEP_ICONS[column.stepType]
     return STEP_ICONS.TRIGGER
@@ -315,7 +318,7 @@ export function KanbanColumnHeader({ column, isHighlighted = false }: KanbanColu
           className={cn(
             "flex h-6 min-w-[1.5rem] items-center justify-center rounded-full px-2 text-xs font-medium",
             applicationCount > 0
-              ? column.type === "failed"
+              ? column.type === "uncompleted"
                 ? "bg-red-100 text-red-700"
                 : column.type === "completed"
                   ? "bg-green-100 text-green-700"

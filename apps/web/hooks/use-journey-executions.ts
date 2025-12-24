@@ -50,18 +50,18 @@ function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanCo
       applications: [],
     }))
 
-  // Create Completed and Failed columns
+  // Create Completed and Uncompleted columns
   const completedColumn: KanbanColumnData = {
     id: "completed",
-    name: "Completed",
+    name: "Journey Completed",
     type: "completed",
     applications: [],
   }
 
-  const failedColumn: KanbanColumnData = {
-    id: "failed",
-    name: "Failed",
-    type: "failed",
+  const uncompletedColumn: KanbanColumnData = {
+    id: "uncompleted",
+    name: "Journey Uncompleted",
+    type: "uncompleted",
     applications: [],
   }
 
@@ -90,8 +90,12 @@ function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanCo
     // Determine which column this execution belongs to
     if (exec.status === "COMPLETED") {
       completedColumn.applications.push(card)
-    } else if (exec.status === "FAILED") {
-      failedColumn.applications.push(card)
+    } else if (
+      exec.status === "FAILED" ||
+      exec.status === "CANCELLED" ||
+      exec.status === "TIMED_OUT"
+    ) {
+      uncompletedColumn.applications.push(card)
     } else {
       // Find the step column by currentStepId
       const col = stepColumns.find((c) => c.id === exec.currentStepId)
@@ -110,7 +114,7 @@ function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanCo
   return [
     ...stepColumns,
     completedColumn,
-    failedColumn,
+    uncompletedColumn,
     ...(unknownColumn.applications.length > 0 ? [unknownColumn] : []),
   ]
 }

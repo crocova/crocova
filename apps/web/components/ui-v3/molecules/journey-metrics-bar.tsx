@@ -9,7 +9,7 @@ interface JourneyMetricsBarProps {
   readonly totalApplications: number
   readonly inProgress: number
   readonly completed: number
-  readonly failed: number
+  readonly uncompleted: number
   readonly className?: string
 }
 
@@ -17,7 +17,7 @@ export function JourneyMetricsBar({
   totalApplications,
   inProgress,
   completed,
-  failed,
+  uncompleted,
   className,
 }: JourneyMetricsBarProps) {
   const t = useTranslations()
@@ -68,8 +68,8 @@ export function JourneyMetricsBar({
         </div>
       </div>
 
-      {/* Failed - only show if > 0 */}
-      {failed > 0 && (
+      {/* Uncompleted - only show if > 0 */}
+      {uncompleted > 0 && (
         <>
           {/* Divider */}
           <div className="h-8 w-px bg-gray-200" />
@@ -79,8 +79,8 @@ export function JourneyMetricsBar({
               <WarningIcon size="sm" className="text-red-600" />
             </div>
             <div>
-              <p className="text-lg font-semibold text-gray-900">{failed}</p>
-              <p className="text-xs text-gray-500">{t("journeys.metrics.failed")}</p>
+              <p className="text-lg font-semibold text-gray-900">{uncompleted}</p>
+              <p className="text-xs text-gray-500">{t("journeys.metrics.uncompleted")}</p>
             </div>
           </div>
         </>

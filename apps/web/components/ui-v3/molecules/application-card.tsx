@@ -16,7 +16,14 @@ import {
 } from "../atoms/icons"
 
 // Execution status for visual styling
-export type ExecutionStatus = "PENDING" | "RUNNING" | "WAITING" | "COMPLETED" | "FAILED"
+export type ExecutionStatus =
+  | "PENDING"
+  | "RUNNING"
+  | "WAITING"
+  | "COMPLETED"
+  | "FAILED"
+  | "CANCELLED"
+  | "TIMED_OUT"
 
 // Step type for icon mapping
 export type StepType =
@@ -37,6 +44,8 @@ export interface ApplicationCardData {
   requiresApproval?: boolean
   resumeUrl?: string
   resumeFileName?: string
+  errorCode?: string // System error code (e.g., "TIMEOUT", "SYSTEM_ERROR")
+  errorMessage?: string
 }
 
 interface ApplicationCardProps {
@@ -54,6 +63,8 @@ const STATUS_STYLES: Record<ExecutionStatus, { bg: string; text: string }> = {
   WAITING: { bg: "bg-amber-100", text: "text-amber-700" },
   COMPLETED: { bg: "bg-green-100", text: "text-green-700" },
   FAILED: { bg: "bg-red-100", text: "text-red-700" },
+  CANCELLED: { bg: "bg-gray-100", text: "text-gray-600" },
+  TIMED_OUT: { bg: "bg-orange-100", text: "text-orange-700" },
 }
 
 // Step type icons
@@ -148,6 +159,8 @@ export function ApplicationCard({
         "hover:shadow-lg",
         onClick && "cursor-pointer",
         application.status === "FAILED" && "bg-red-50/30",
+        application.status === "CANCELLED" && "bg-gray-50/30",
+        application.status === "TIMED_OUT" && "bg-orange-50/30",
         // Entry animation
         "animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-backwards duration-300"
       )}
@@ -161,7 +174,11 @@ export function ApplicationCard({
             "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-medium",
             application.status === "FAILED"
               ? "bg-red-100 text-red-700"
-              : "bg-purple-100 text-purple-700"
+              : application.status === "CANCELLED"
+                ? "bg-gray-100 text-gray-700"
+                : application.status === "TIMED_OUT"
+                  ? "bg-orange-100 text-orange-700"
+                  : "bg-purple-100 text-purple-700"
           )}
         >
           {initials}
@@ -239,11 +256,32 @@ export function ApplicationCard({
         </div>
       )}
 
-      {/* Failed indicator */}
-      {application.status === "FAILED" && (
-        <div className="mt-2 flex items-center gap-1 text-xs text-red-600">
+      {/* Uncompleted indicator - distinguish between screening failure and system error */}
+      {(application.status === "FAILED" ||
+        application.status === "CANCELLED" ||
+        application.status === "TIMED_OUT") && (
+        <div
+          className={cn(
+            "mt-2 flex items-center gap-1 text-xs",
+            application.status === "TIMED_OUT"
+              ? "text-orange-600"
+              : application.status === "CANCELLED"
+                ? "text-gray-600"
+                : application.errorCode
+                  ? "text-red-600"
+                  : "text-red-500"
+          )}
+        >
           <WarningIcon size="xs" />
-          <span>{t("journeys.applications.stepFailed")}</span>
+          <span>
+            {application.status === "TIMED_OUT"
+              ? t("journeys.applications.timedOut")
+              : application.status === "CANCELLED"
+                ? t("journeys.applications.cancelled")
+                : application.errorCode
+                  ? t("journeys.applications.systemError")
+                  : t("journeys.applications.didNotPass")}
+          </span>
         </div>
       )}
     </div>

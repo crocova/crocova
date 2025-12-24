@@ -96,8 +96,9 @@ export function JourneyApplicationsTemplate({
   const totalApplications = columns.reduce((sum, col) => sum + col.applications.length, 0)
   const completedApplications =
     columns.find((col) => col.type === "completed")?.applications.length ?? 0
-  const failedApplications = columns.find((col) => col.type === "failed")?.applications.length ?? 0
-  const inProgressApplications = totalApplications - completedApplications - failedApplications
+  const uncompletedApplications =
+    columns.find((col) => col.type === "uncompleted")?.applications.length ?? 0
+  const inProgressApplications = totalApplications - completedApplications - uncompletedApplications
 
   return (
     <>
@@ -129,7 +130,7 @@ export function JourneyApplicationsTemplate({
               totalApplications={totalApplications}
               inProgress={inProgressApplications}
               completed={completedApplications}
-              failed={failedApplications}
+              uncompleted={uncompletedApplications}
             />
 
             {/* Kanban Board */}

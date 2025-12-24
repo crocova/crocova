@@ -734,7 +734,14 @@ export function validateJourneyForActivation(formState: JourneyFormState): Journ
 // =============================================================================
 
 // Step execution status (from backend)
-export type ExecutionStatus = "PENDING" | "RUNNING" | "WAITING" | "COMPLETED" | "FAILED"
+export type ExecutionStatus =
+  | "PENDING"
+  | "RUNNING"
+  | "WAITING"
+  | "COMPLETED"
+  | "FAILED"
+  | "CANCELLED"
+  | "TIMED_OUT"
 
 // Step output data for kanban cards (includes full CV analysis data)
 export interface StepOutput {

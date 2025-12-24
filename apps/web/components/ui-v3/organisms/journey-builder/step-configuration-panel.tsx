@@ -20,7 +20,6 @@ import type {
 } from "@/types/journey"
 import { STEP_TYPE_META, TRIGGER_TYPE_META } from "@/types/journey"
 
-import { Button } from "../../atoms/button"
 import { Checkbox } from "../../atoms/checkbox"
 import { Dropdown } from "../../atoms/dropdown"
 import { Heading } from "../../atoms/heading"
@@ -371,11 +370,10 @@ function StepConfigurationContent({
         </div>
 
         {/* Right: Manual Approval Toggle */}
-        <Button
-          variant="ghost"
+        <div
           onClick={() => builder.toggleStepApproval(step.id)}
           className={cn(
-            "flex h-auto cursor-pointer items-center gap-2 border px-3 py-2 transition-all",
+            "flex h-auto cursor-pointer items-center gap-2 rounded-sm border px-3 py-2 transition-all",
             step.requiresApproval
               ? "border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-50"
               : "border-gray-200 bg-gray-50 text-gray-500 hover:border-gray-300 hover:bg-gray-100"
@@ -394,7 +392,7 @@ function StepConfigurationContent({
               size="sm"
             />
           </div>
-        </Button>
+        </div>
       </div>
 
       {/* Panel Content - Two Column Layout */}

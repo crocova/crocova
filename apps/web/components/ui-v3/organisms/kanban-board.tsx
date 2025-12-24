@@ -55,7 +55,7 @@ export function KanbanBoard({
   // Separate step columns from special columns
   const stepColumns = columns.filter((col) => col.type === "step")
   const completedColumn = columns.find((col) => col.type === "completed")
-  const failedColumn = columns.find((col) => col.type === "failed")
+  const uncompletedColumn = columns.find((col) => col.type === "uncompleted")
 
   // Separate non-END steps from END step
   const nonEndSteps = pipelineSteps.filter((s) => s.type !== "END")
@@ -78,7 +78,7 @@ export function KanbanBoard({
 
   // Calculate column count for grid template
   // Step columns + completed (if present) + failed (if present)
-  const columnCount = stepColumns.length + (completedColumn ? 1 : 0) + (failedColumn ? 1 : 0)
+  const columnCount = stepColumns.length + (completedColumn ? 1 : 0) + (uncompletedColumn ? 1 : 0)
 
   if (isLoading) {
     // Use same grid template as actual layout (trigger auto + 3 columns of 288px)
@@ -374,7 +374,7 @@ export function KanbanBoard({
               {!endStep && completedColumn && <div className="pb-4" />}
 
               {/* Empty cell for Failed column (no stage above it) */}
-              {failedColumn && <div className="pb-4" />}
+              {uncompletedColumn && <div className="pb-4" />}
 
               {/* Horizontal Divider - spans all columns */}
               <div
@@ -415,7 +415,9 @@ export function KanbanBoard({
             )}
 
             {/* Failed column header */}
-            {failedColumn && <KanbanColumnHeader column={failedColumn} isHighlighted={false} />}
+            {uncompletedColumn && (
+              <KanbanColumnHeader column={uncompletedColumn} isHighlighted={false} />
+            )}
           </div>
 
           {/* Cards Row */}
@@ -452,10 +454,10 @@ export function KanbanBoard({
             )}
 
             {/* Failed column (cards only, no header) */}
-            {failedColumn && (
+            {uncompletedColumn && (
               <div className="h-full">
                 <KanbanColumn
-                  column={failedColumn}
+                  column={uncompletedColumn}
                   isHighlighted={false}
                   hideHeader
                   onApprove={onApprove}

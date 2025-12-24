@@ -219,13 +219,15 @@ export class StepExecutionsRepository {
     error: string,
     errorCode: string,
     durationMs?: number,
-    willRetry?: boolean
+    willRetry?: boolean,
+    output?: Record<string, unknown> | null
   ): Promise<StepExecutionDto | null> {
     const result = await this.updateStatus(stepExecutionId, JourneyStepExecutionStatus.FAILED, {
       completedAt: new Date(),
       error,
       errorCode,
       durationMs: durationMs ?? null,
+      output: output ?? null,
     })
 
     if (result) {
