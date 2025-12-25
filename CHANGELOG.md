@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.22.0 (2025-12-25)
+
+* Merge pull request #32 from crocova/feature/improve-ui-2 ([532c849](https://github.com/crocova/crocova/commit/532c849)), closes [#32](https://github.com/crocova/crocova/issues/32)
+* feat: improve ui ([a6fd3a4](https://github.com/crocova/crocova/commit/a6fd3a4))
+
 ## 2.21.0 (2025-12-24)
 
 * Merge pull request #31 from crocova/feature/improve-ui ([b9aabcf](https://github.com/crocova/crocova/commit/b9aabcf)), closes [#31](https://github.com/crocova/crocova/issues/31)
