@@ -6,6 +6,7 @@ import { motion, type Variants } from "framer-motion"
 
 import { useTranslations } from "@/lib/i18n"
 
+import { Badge } from "../../../atoms/badge"
 import { Heading } from "../../../atoms/heading"
 
 // Animation variants
@@ -94,21 +95,6 @@ function AnimatedScoreCircle({
   )
 }
 
-// Badge component
-function Badge({ label, variant }: { label: string; variant: "strength" | "concern" }) {
-  const colorClass =
-    variant === "strength" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-
-  return (
-    <motion.span
-      variants={badgePop}
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${colorClass}`}
-    >
-      {variant === "strength" ? "+" : "-"} {label}
-    </motion.span>
-  )
-}
-
 export function SlideCvAnalysis() {
   const t = useTranslations()
 
@@ -132,14 +118,12 @@ export function SlideCvAnalysis() {
                 {t("journeys.applicantHelp.slides.cvAnalysis.strengths")}
               </div>
               <div className="flex flex-wrap gap-1.5">
-                <Badge
-                  label={t("journeys.applicantHelp.slides.cvAnalysis.badges.skillMatch")}
-                  variant="strength"
-                />
-                <Badge
-                  label={t("journeys.applicantHelp.slides.cvAnalysis.badges.experience")}
-                  variant="strength"
-                />
+                <Badge as={motion.span} variants={badgePop} variant="success" size="md">
+                  + {t("journeys.applicantHelp.slides.cvAnalysis.badges.skillMatch")}
+                </Badge>
+                <Badge as={motion.span} variants={badgePop} variant="success" size="md">
+                  + {t("journeys.applicantHelp.slides.cvAnalysis.badges.experience")}
+                </Badge>
               </div>
             </div>
             <div className="space-y-1.5">
@@ -147,10 +131,9 @@ export function SlideCvAnalysis() {
                 {t("journeys.applicantHelp.slides.cvAnalysis.concerns")}
               </div>
               <div className="flex flex-wrap gap-1.5">
-                <Badge
-                  label={t("journeys.applicantHelp.slides.cvAnalysis.badges.careerGap")}
-                  variant="concern"
-                />
+                <Badge as={motion.span} variants={badgePop} variant="error" size="md">
+                  - {t("journeys.applicantHelp.slides.cvAnalysis.badges.careerGap")}
+                </Badge>
               </div>
             </div>
           </motion.div>

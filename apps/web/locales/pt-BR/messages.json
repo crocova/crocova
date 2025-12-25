@@ -1526,15 +1526,17 @@
         "running": "Em execução",
         "waiting": "Aguardando",
         "completed": "Concluído",
-        "failed": "Falhou"
+        "failed": "Falhou",
+        "cancelled": "Cancelado",
+        "timed_out": "Tempo esgotado"
       },
       "tabs": {
         "pipeline": "Pipeline",
         "applications": "Candidaturas"
       },
       "columns": {
-        "completed": "Concluído",
-        "failed": "Falhou",
+        "completed": "Jornada Concluída",
+        "uncompleted": "Jornada Incompleta",
         "unknownStep": "Etapa Desconhecida"
       },
       "approveTitle": "Aprovar Candidatura",
@@ -1550,13 +1552,17 @@
       "emptyState": {
         "noApplicationsInStep": "Ainda não há candidaturas aqui",
         "noCompletedYet": "Nenhuma jornada concluída",
-        "noFailedYet": "Nada falhou",
+        "noUncompletedYet": "Nenhuma jornada incompleta",
         "noUnknownStep": "Sem candidaturas órfãs",
         "applicantsWillAppear": "Os candidatos aparecerão aqui conforme avançam nesta etapa",
-        "successfulApplicants": "Candidatos bem-sucedidos serão exibidos aqui após concluírem sua jornada",
-        "failedApplicantsInfo": "Candidatos que não passarem aparecerão aqui",
+        "successfulApplicants": "Candidatos que completaram todas as etapas aparecerão aqui",
+        "uncompletedApplicantsInfo": "Candidatos que não concluíram sua jornada aparecerão aqui",
         "unknownStepInfo": "Candidaturas com dados de etapa ausentes aparecerão aqui"
-      }
+      },
+      "didNotPass": "Não passou na triagem",
+      "timedOut": "Tempo esgotado",
+      "cancelled": "Cancelado",
+      "systemError": "Erro do sistema"
     },
     "applicantHelp": {
       "navigation": {
@@ -1640,7 +1646,7 @@
       "total": "Total",
       "inProgress": "Em Progresso",
       "completed": "Concluídos",
-      "failed": "Reprovados"
+      "uncompleted": "Incompletos"
     }
   },
   "legal": {

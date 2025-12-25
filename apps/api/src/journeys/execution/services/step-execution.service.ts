@@ -202,12 +202,14 @@ export class StepExecutionService {
       return await this.scheduleRetry(stepExecutionId, context, error, retryDecision)
     }
 
-    // No retry - mark as failed
+    // No retry - mark as failed (preserve output for frontend display even on failure)
     await this.stepExecutionsRepository.markFailed(
       stepExecutionId,
       error.message,
       error.code,
-      durationMs
+      durationMs,
+      false, // willRetry
+      result.output // Preserve step output (e.g., CV analysis results) for UI display
     )
 
     // Emit failure event

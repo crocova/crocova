@@ -348,6 +348,19 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
         durationMs: output.durationMs,
       })
 
+      // Return failure if candidate did not pass (score below threshold or required criteria failed)
+      if (!output.passed) {
+        return {
+          success: false,
+          output: output as unknown as Record<string, unknown>, // Preserve analysis data for frontend display
+          error: {
+            code: StepErrorCode.VALIDATION_ERROR,
+            message: `CV analysis did not pass: score ${output.score}% below threshold ${output.threshold}%`,
+            retryable: false,
+          },
+        }
+      }
+
       return this.success(output as unknown as Record<string, unknown>)
     } catch (error) {
       this.logger.error("CV analysis failed", {

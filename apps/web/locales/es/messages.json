@@ -1526,15 +1526,17 @@
         "running": "En ejecución",
         "waiting": "En espera",
         "completed": "Completado",
-        "failed": "Fallido"
+        "failed": "Fallido",
+        "cancelled": "Cancelado",
+        "timed_out": "Tiempo agotado"
       },
       "tabs": {
         "pipeline": "Pipeline",
         "applications": "Aplicaciones"
       },
       "columns": {
-        "completed": "Completado",
-        "failed": "Fallido",
+        "completed": "Trayecto Completado",
+        "uncompleted": "Trayecto Incompleto",
         "unknownStep": "Paso Desconocido"
       },
       "approveTitle": "Aprobar Solicitud",
@@ -1550,13 +1552,17 @@
       "emptyState": {
         "noApplicationsInStep": "Aún no hay solicitudes aquí",
         "noCompletedYet": "No hay trayectos completados",
-        "noFailedYet": "Nada ha fallado",
+        "noUncompletedYet": "No hay trayectos incompletos",
         "noUnknownStep": "No hay solicitudes huérfanas",
         "applicantsWillAppear": "Los candidatos aparecerán aquí a medida que avanzan en este paso",
-        "successfulApplicants": "Los candidatos exitosos se mostrarán aquí después de completar su trayecto",
-        "failedApplicantsInfo": "Los candidatos que no pasen aparecerán aquí",
+        "successfulApplicants": "Los candidatos que completaron todos los pasos aparecerán aquí",
+        "uncompletedApplicantsInfo": "Los candidatos que no completaron su trayecto aparecerán aquí",
         "unknownStepInfo": "Las solicitudes con datos de paso faltantes aparecerán aquí"
-      }
+      },
+      "didNotPass": "No pasó el filtro",
+      "timedOut": "Tiempo agotado",
+      "cancelled": "Cancelado",
+      "systemError": "Error del sistema"
     },
     "applicantHelp": {
       "navigation": {
@@ -1640,7 +1646,7 @@
       "total": "Total",
       "inProgress": "En Progreso",
       "completed": "Completados",
-      "failed": "Fallidos"
+      "uncompleted": "Incompletos"
     }
   },
   "legal": {
