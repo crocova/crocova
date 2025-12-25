@@ -67,12 +67,11 @@ function transformStep(step: JourneyStepFormState): CreateJourneyStepDto {
 
 // Transform frontend form state to API CreateJourneyDto
 function transformToCreateDto(formState: JourneyFormState): CreateJourneyDto {
-  // Extract job posting IDs from trigger config
+  // Extract job posting ID from trigger config and convert to array for API
   const triggerConfig = formState.triggerConfig as Record<string, unknown>
+  const jobPostingId = triggerConfig.jobPostingId as string | undefined
   const jobPostingIds =
-    formState.triggerType === "APPLICATION_RECEIVED"
-      ? (triggerConfig.jobPostingIds as string[] | undefined)
-      : undefined
+    formState.triggerType === "APPLICATION_RECEIVED" && jobPostingId ? [jobPostingId] : undefined
 
   return {
     name: formState.name,

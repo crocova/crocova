@@ -44,7 +44,7 @@ export type ApplicationStatus =
 // =============================================================================
 
 export interface TriggerConfigApplicationReceived {
-  jobPostingIds?: string[]
+  jobPostingId?: string
   allJobPostings: boolean
 }
 
@@ -525,7 +525,7 @@ export const initialJourneyFormState: JourneyFormState = {
   description: "",
   status: "DRAFT",
   triggerType: "APPLICATION_RECEIVED",
-  triggerConfig: { allJobPostings: false, jobPostingIds: [] },
+  triggerConfig: { allJobPostings: false, jobPostingId: undefined },
   triggerNotifications: [],
   steps: [
     {

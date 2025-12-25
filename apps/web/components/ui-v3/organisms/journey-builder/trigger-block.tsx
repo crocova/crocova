@@ -24,7 +24,7 @@ import {
   TriggerIcon,
 } from "../../atoms/icons"
 import { Label } from "../../atoms/label"
-import { MultiSelectDropdown } from "../../atoms/multi-select-dropdown"
+import { JobPostingRadioList } from "../../molecules/job-posting-radio-list"
 import { NotificationList } from "../../molecules/notification-list"
 
 interface TriggerBlockProps {
@@ -39,6 +39,7 @@ interface TriggerBlockProps {
   readonly onContinue?: () => void
   readonly error?: string
   readonly highlightMessage?: boolean
+  readonly currentJourneyId?: string // To allow selecting this journey's own linked job posting in edit mode
   // Notification props
   readonly notifications: JourneyNotificationFormState[]
   readonly onAddNotification: (channel: JourneyNotificationChannel) => void
@@ -155,6 +156,7 @@ export function TriggerBlock({
   onContinue,
   error,
   highlightMessage,
+  currentJourneyId,
   notifications,
   onAddNotification,
   onUpdateNotification,
@@ -186,39 +188,21 @@ export function TriggerBlock({
   // Cast to application received config for easy access
   const appReceivedConfig = triggerConfig as TriggerConfigApplicationReceived
 
-  // Get selected count
-  const selectedCount = appReceivedConfig.jobPostingIds?.length || 0
-
-  // Build options for MultiSelectDropdown
-  const jobPostingOptions = jobPostings.map((jp) => ({
-    value: jp.id,
-    label: jp.title,
-    description: jp.department?.name,
-    badge: {
-      label: jp.status.charAt(0) + jp.status.slice(1).toLowerCase(),
-      colorClass: cn(
-        jp.status === "PUBLISHED" && "bg-green-100 text-green-700",
-        jp.status === "DRAFT" && "bg-amber-100 text-amber-700",
-        jp.status === "CLOSED" && "bg-gray-100 text-gray-700"
-      ),
-    },
-  }))
+  // Check if a job posting is selected
+  const hasSelection = !!appReceivedConfig.jobPostingId
 
   // Handle job posting selection change
-  const handleJobPostingChange = (ids: string[]) => {
+  const handleJobPostingChange = (id: string | undefined) => {
     onTriggerConfigChange({
       ...triggerConfig,
-      jobPostingIds: ids,
+      jobPostingId: id,
     } as TriggerConfig)
   }
 
   // Build selected count text
-  const selectedCountText =
-    selectedCount === 0
-      ? t("journeys.trigger.noJobPostingsSelected")
-      : selectedCount === 1
-        ? t("journeys.trigger.jobPostingsSelected", { count: selectedCount })
-        : t("journeys.trigger.jobPostingsSelectedPlural", { count: selectedCount })
+  const selectedCountText = hasSelection
+    ? t("journeys.trigger.oneJobPostingSelected")
+    : t("journeys.trigger.noJobPostingSelected")
 
   return (
     <div
@@ -296,21 +280,17 @@ export function TriggerBlock({
                 {t("journeys.trigger.selectJobPostings")}
               </Label>
 
-              <MultiSelectDropdown
-                options={jobPostingOptions}
-                values={appReceivedConfig.jobPostingIds || []}
+              <JobPostingRadioList
+                jobPostings={jobPostings}
+                selectedId={appReceivedConfig.jobPostingId}
                 onChange={handleJobPostingChange}
-                placeholder={t("journeys.trigger.selectJobPostingsPlaceholder")}
-                showSelectAll
                 isLoading={isLoadingJobPostings}
-                emptyMessage={t("journeys.trigger.noJobPostings")}
                 error={!!error}
-                fullWidth
-                maxVisibleChips={3}
+                currentJourneyId={currentJourneyId}
               />
 
               {/* Validation message */}
-              {selectedCount === 0 && (
+              {!hasSelection && (
                 <p
                   className={cn(
                     "text-xs text-amber-600 transition-all duration-300",
@@ -353,7 +333,7 @@ export function TriggerBlock({
                 onToggleExpand()
                 onContinue?.()
               }}
-              disabled={selectedCount === 0}
+              disabled={!hasSelection}
             >
               {t("common.continue")}
             </Button>

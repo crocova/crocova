@@ -404,14 +404,11 @@ export function useJourneyBuilder(initialState: JourneyFormState = initialJourne
       // Generate default based on trigger config
       if (formState.triggerType === "APPLICATION_RECEIVED") {
         const triggerConfig = formState.triggerConfig as TriggerConfigApplicationReceived
-        const selectedIds = triggerConfig.jobPostingIds || []
+        const selectedId = triggerConfig.jobPostingId
 
-        if (selectedIds.length === 1) {
-          const jp = jobPostings.find((j) => j.id === selectedIds[0])
+        if (selectedId) {
+          const jp = jobPostings.find((j) => j.id === selectedId)
           if (jp) return `Journey for ${jp.title}`
-        }
-        if (selectedIds.length > 1) {
-          return `Journey for ${selectedIds.length} positions`
         }
       }
 
