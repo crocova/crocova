@@ -25,6 +25,7 @@ import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import {
+  getJobPostingIdsForApi,
   STEP_TYPE_META,
   type NotificationTriggerCondition as FrontendTriggerCondition,
   type JourneyFormErrors,
@@ -155,9 +156,10 @@ function transformToFormState(journey: JourneyWithDetailsDto): JourneyFormState 
     ...(journey.triggerConfig as Record<string, unknown>),
   }
 
-  // Add job posting IDs to trigger config if applicable
+  // Add job posting ID to trigger config if applicable (single ID, not array)
   if (journey.triggerType === "APPLICATION_RECEIVED" && journey.jobPostings?.length) {
-    triggerConfig.jobPostingIds = journey.jobPostings.map((jp) => jp.id)
+    // Take only the first job posting ID since we now limit to 1
+    triggerConfig.jobPostingId = journey.jobPostings[0]?.id
     triggerConfig.allJobPostings = false
   }
 
@@ -307,12 +309,7 @@ export default function EditJourneyPage() {
     setIsSubmitting(true)
     try {
       const formState = builderRef.current.formState
-      // Extract job posting IDs from trigger config
-      const triggerConfig = formState.triggerConfig as Record<string, unknown>
-      const jobPostingIds =
-        formState.triggerType === "APPLICATION_RECEIVED"
-          ? (triggerConfig.jobPostingIds as string[] | undefined)
-          : undefined
+      const jobPostingIds = getJobPostingIdsForApi(formState)
 
       const updateDto: UpdateJourneyDto = {
         name: formState.name,
@@ -365,11 +362,7 @@ export default function EditJourneyPage() {
     setIsSubmitting(true)
     try {
       // First save changes
-      const triggerConfig = formState.triggerConfig as Record<string, unknown>
-      const jobPostingIds =
-        formState.triggerType === "APPLICATION_RECEIVED"
-          ? (triggerConfig.jobPostingIds as string[] | undefined)
-          : undefined
+      const jobPostingIds = getJobPostingIdsForApi(formState)
 
       const updateDto: UpdateJourneyDto = {
         name: formState.name,

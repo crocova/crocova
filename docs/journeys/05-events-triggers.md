@@ -38,15 +38,17 @@ Triggers when a new application is submitted.
 
 ```typescript
 interface TriggerConfigApplicationReceived {
-  jobPostingIds?: string[] // Scope to specific jobs
-  allJobPostings: boolean // Or trigger for all jobs
+  allJobPostings: boolean // If true, triggers for all job postings
 }
+// Note: Job posting associations are stored in JourneyJobPosting junction table,
+// not in triggerConfig. The API accepts jobPostingIds[] which are persisted as
+// rows in the junction table to maintain a proper many-to-many relationship.
 ```
 
 **Matching Logic:**
 
-- If `allJobPostings: true` → triggers for any job posting
-- If `jobPostingIds` provided → triggers only for listed jobs
+- If no job postings linked → triggers for any job posting
+- If job postings linked (via junction table) → triggers only for those jobs
 
 ### APPLICATION_STATUS_CHANGED
 

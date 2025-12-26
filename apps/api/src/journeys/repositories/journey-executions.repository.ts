@@ -442,6 +442,10 @@ export class JourneyExecutionsRepository {
         name: true,
         triggerType: true,
         triggerConfig: true,
+        jobPostings: {
+          where: { deletedAt: null },
+          select: { id: true },
+        },
         triggerNotifications: {
           where: { deletedAt: null },
           select: {
@@ -490,10 +494,8 @@ export class JourneyExecutionsRepository {
       }
     }
 
-    // Extract job postings count from trigger config
-    const triggerConfig = (journey.triggerConfig as Record<string, unknown>) || {}
-    const jobPostingIds = (triggerConfig.jobPostingIds as string[]) || []
-    const jobPostingsCount = jobPostingIds.length
+    // Get job postings count from relation
+    const jobPostingsCount = journey.jobPostings?.length ?? 0
 
     // Transform trigger notifications
     const triggerNotifications = journey.triggerNotifications.map((n) => ({

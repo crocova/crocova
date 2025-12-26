@@ -40,7 +40,7 @@ import { Select } from "../../atoms/select"
 import { Switch } from "../../atoms/switch"
 import { ActionsPanel } from "../../molecules/actions-panel"
 import { FormField } from "../../molecules/form-field"
-import { JobPostingCheckboxList } from "../../molecules/job-posting-checkbox-list"
+import { JobPostingRadioList } from "../../molecules/job-posting-radio-list"
 import { CVAnalysisConfig } from "../cv-analysis-config"
 import { TRIGGER_ID } from "./horizontal-pipeline-bar"
 
@@ -60,6 +60,7 @@ interface StepConfigurationPanelProps {
   readonly isLoadingJobPostings?: boolean
   readonly errors: JourneyFormErrors
   readonly onClose: () => void
+  readonly currentJourneyId?: string // To allow selecting this journey's own linked job posting in edit mode
 }
 
 export function StepConfigurationPanel({
@@ -69,6 +70,7 @@ export function StepConfigurationPanel({
   isLoadingJobPostings,
   errors,
   onClose,
+  currentJourneyId,
 }: StepConfigurationPanelProps) {
   const t = useTranslations()
   const { formState } = builder
@@ -99,6 +101,7 @@ export function StepConfigurationPanel({
         isLoadingJobPostings={isLoadingJobPostings}
         error={errors.trigger}
         onClose={onClose}
+        currentJourneyId={currentJourneyId}
       />
     )
   }
@@ -135,6 +138,7 @@ interface TriggerConfigurationContentProps {
   readonly isLoadingJobPostings?: boolean
   readonly error?: string
   readonly onClose: () => void
+  readonly currentJourneyId?: string
 }
 
 function TriggerConfigurationContent({
@@ -143,13 +147,14 @@ function TriggerConfigurationContent({
   isLoadingJobPostings,
   error,
   onClose: _onClose,
+  currentJourneyId,
 }: TriggerConfigurationContentProps) {
   const t = useTranslations()
   const { formState } = builder
 
   const triggerMeta = TRIGGER_TYPE_META[formState.triggerType]
   const appReceivedConfig = formState.triggerConfig as TriggerConfigApplicationReceived
-  const selectedCount = appReceivedConfig.jobPostingIds?.length || 0
+  const hasSelection = !!appReceivedConfig.jobPostingId
 
   const triggerOptions = [
     { value: "APPLICATION_RECEIVED", label: t("journeys.trigger.applicationReceived") },
@@ -157,10 +162,10 @@ function TriggerConfigurationContent({
     { value: "WORKABLE", label: t("journeys.trigger.workableComingSoon"), disabled: true },
   ]
 
-  const handleJobPostingChange = (ids: string[]) => {
+  const handleJobPostingChange = (id: string | undefined) => {
     builder.setTriggerConfig({
       ...formState.triggerConfig,
-      jobPostingIds: ids,
+      jobPostingId: id,
     } as TriggerConfigApplicationReceived)
   }
 
@@ -210,15 +215,16 @@ function TriggerConfigurationContent({
                   {t("journeys.trigger.selectJobPostings")}
                 </Label>
 
-                <JobPostingCheckboxList
+                <JobPostingRadioList
                   jobPostings={jobPostings}
-                  selectedIds={appReceivedConfig.jobPostingIds || []}
+                  selectedId={appReceivedConfig.jobPostingId}
                   onChange={handleJobPostingChange}
                   isLoading={isLoadingJobPostings}
                   error={!!error}
+                  currentJourneyId={currentJourneyId}
                 />
 
-                {selectedCount === 0 && (
+                {!hasSelection && (
                   <p className="flex items-center gap-1.5 text-sm text-amber-600">
                     <WarningIcon size="xs" className="shrink-0 text-amber-500" />
                     {t("journeys.trigger.selectAtLeastOne")}
@@ -296,9 +302,9 @@ function StepConfigurationContent({
     if (step.type !== "ANALYZE_CV") return undefined
 
     const triggerConfig = formState.triggerConfig as TriggerConfigApplicationReceived
-    const linkedIds = triggerConfig?.jobPostingIds || []
+    const linkedId = triggerConfig?.jobPostingId
 
-    return linkedIds.length > 0 ? linkedIds : undefined
+    return linkedId ? [linkedId] : undefined
   }, [step.type, formState.triggerConfig])
 
   // Special END step - minimal configuration

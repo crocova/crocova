@@ -44,7 +44,7 @@ export type ApplicationStatus =
 // =============================================================================
 
 export interface TriggerConfigApplicationReceived {
-  jobPostingIds?: string[]
+  jobPostingId?: string
   allJobPostings: boolean
 }
 
@@ -525,7 +525,7 @@ export const initialJourneyFormState: JourneyFormState = {
   description: "",
   status: "DRAFT",
   triggerType: "APPLICATION_RECEIVED",
-  triggerConfig: { allJobPostings: false, jobPostingIds: [] },
+  triggerConfig: { allJobPostings: false, jobPostingId: undefined },
   triggerNotifications: [],
   steps: [
     {
@@ -727,6 +727,16 @@ export function validateJourneyForActivation(formState: JourneyFormState): Journ
     hasIncompleteNotifications,
     hasDuplicateNotifications,
   }
+}
+
+/**
+ * Extracts jobPostingIds array for API from form state.
+ * Converts single jobPostingId to array format expected by backend.
+ */
+export function getJobPostingIdsForApi(formState: JourneyFormState): string[] | undefined {
+  if (formState.triggerType !== "APPLICATION_RECEIVED") return undefined
+  const config = formState.triggerConfig as TriggerConfigApplicationReceived
+  return config.jobPostingId ? [config.jobPostingId] : undefined
 }
 
 // =============================================================================

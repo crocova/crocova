@@ -53,9 +53,9 @@ export function HorizontalPipelineBar({
   // Check if journey has an END step
   const hasEndStep = formState.steps.some((step) => step.type === "END")
 
-  // Get job postings count for trigger
+  // Check if a job posting is selected for trigger
   const triggerConfig = formState.triggerConfig as TriggerConfigApplicationReceived
-  const jobPostingsCount = triggerConfig.jobPostingIds?.length ?? 0
+  const jobPostingsCount = triggerConfig.jobPostingId ? 1 : 0
 
   // DnD sensors
   const sensors = useSensors(

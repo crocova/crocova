@@ -261,6 +261,7 @@ export function JourneyEditorTemplate({
             isLoadingJobPostings={isLoadingJobPostings}
             errors={errors}
             onClose={handleCloseConfigPanel}
+            currentJourneyId={formState.id}
           />
         </CardContainer>
       </div>
