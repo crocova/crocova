@@ -729,6 +729,16 @@ export function validateJourneyForActivation(formState: JourneyFormState): Journ
   }
 }
 
+/**
+ * Extracts jobPostingIds array for API from form state.
+ * Converts single jobPostingId to array format expected by backend.
+ */
+export function getJobPostingIdsForApi(formState: JourneyFormState): string[] | undefined {
+  if (formState.triggerType !== "APPLICATION_RECEIVED") return undefined
+  const config = formState.triggerConfig as TriggerConfigApplicationReceived
+  return config.jobPostingId ? [config.jobPostingId] : undefined
+}
+
 // =============================================================================
 // KANBAN EXECUTION TYPES
 // =============================================================================

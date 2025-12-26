@@ -1310,7 +1310,7 @@
       "closedGroup": "Cerradas",
       "noDepartment": "Sin departamento",
       "setupNeeded": "Configuración requerida",
-      "linkedToJourney": "Vinculado a: {journeyName}",
+      "linkedToJourney": "Vinculada a: {journeyName}",
       "alreadyLinkedTooltip": "Esta oferta ya está vinculada a \"{journeyName}\"",
       "selectAllPublished": "Seleccionar todas las publicadas",
       "clearSelection": "Limpiar selección",

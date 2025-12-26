@@ -25,6 +25,7 @@ import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import {
+  getJobPostingIdsForApi,
   STEP_TYPE_META,
   type NotificationTriggerCondition as FrontendTriggerCondition,
   type JourneyFormErrors,
@@ -308,13 +309,7 @@ export default function EditJourneyPage() {
     setIsSubmitting(true)
     try {
       const formState = builderRef.current.formState
-      // Extract job posting ID from trigger config and convert to array for API
-      const triggerConfig = formState.triggerConfig as Record<string, unknown>
-      const jobPostingId = triggerConfig.jobPostingId as string | undefined
-      const jobPostingIds =
-        formState.triggerType === "APPLICATION_RECEIVED" && jobPostingId
-          ? [jobPostingId]
-          : undefined
+      const jobPostingIds = getJobPostingIdsForApi(formState)
 
       const updateDto: UpdateJourneyDto = {
         name: formState.name,
@@ -367,12 +362,7 @@ export default function EditJourneyPage() {
     setIsSubmitting(true)
     try {
       // First save changes
-      const triggerConfig = formState.triggerConfig as Record<string, unknown>
-      const jobPostingId = triggerConfig.jobPostingId as string | undefined
-      const jobPostingIds =
-        formState.triggerType === "APPLICATION_RECEIVED" && jobPostingId
-          ? [jobPostingId]
-          : undefined
+      const jobPostingIds = getJobPostingIdsForApi(formState)
 
       const updateDto: UpdateJourneyDto = {
         name: formState.name,

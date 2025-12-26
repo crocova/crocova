@@ -20,11 +20,12 @@ import { useJourneyBuilder } from "@/hooks/use-journey-builder"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
-import type {
-  JourneyFormErrors,
-  JourneyFormState,
-  JourneyNotificationFormState,
-  JourneyStepFormState,
+import {
+  getJobPostingIdsForApi,
+  type JourneyFormErrors,
+  type JourneyFormState,
+  type JourneyNotificationFormState,
+  type JourneyStepFormState,
 } from "@/types/journey"
 
 // Transform frontend notification to API format
@@ -67,11 +68,7 @@ function transformStep(step: JourneyStepFormState): CreateJourneyStepDto {
 
 // Transform frontend form state to API CreateJourneyDto
 function transformToCreateDto(formState: JourneyFormState): CreateJourneyDto {
-  // Extract job posting ID from trigger config and convert to array for API
-  const triggerConfig = formState.triggerConfig as Record<string, unknown>
-  const jobPostingId = triggerConfig.jobPostingId as string | undefined
-  const jobPostingIds =
-    formState.triggerType === "APPLICATION_RECEIVED" && jobPostingId ? [jobPostingId] : undefined
+  const jobPostingIds = getJobPostingIdsForApi(formState)
 
   return {
     name: formState.name,
