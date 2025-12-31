@@ -989,7 +989,8 @@
     "status": "Status",
     "joined": "Joined",
     "actions": "Actions",
-    "member": "Member"
+    "member": "Member",
+    "confirmRemove": "Are you sure you want to remove this member?"
   },
   "invitations": {
     "title": "Invitations",
@@ -1045,6 +1046,7 @@
     "removing": "Removing...",
     "logoRequirements": "JPEG, PNG, GIF, WebP or SVG. Max {size}MB.",
     "logoUpdated": "Logo updated successfully",
+    "savedSuccessfully": "Settings saved successfully",
     "logoRemoved": "Logo removed successfully",
     "logoUploadFailed": "Failed to upload logo",
     "logoDeleteFailed": "Failed to delete logo",
@@ -1325,6 +1327,7 @@
       "review": "Review",
       "waiting": "Waiting",
       "keep": "Keep",
+      "discard": "Discard",
       "manualExecution": {
         "title": "Manual Execution",
         "description": "Step pauses here before running. You decide when to execute or abandon.",

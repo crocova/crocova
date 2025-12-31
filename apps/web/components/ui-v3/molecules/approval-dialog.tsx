@@ -43,7 +43,6 @@ export function ApprovalDialog({
   }, [isOpen])
 
   const handleConfirm = () => {
-    console.log("[DEBUG] ApprovalDialog handleConfirm clicked", { notes, action, isLoading })
     onConfirm(notes)
   }
 

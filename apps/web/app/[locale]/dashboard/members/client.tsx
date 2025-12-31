@@ -72,7 +72,7 @@ export function MembersClient() {
 
   const handleRemoveMember = async (userId: string) => {
     if (!currentOrganization) return
-    if (!confirm("Are you sure you want to remove this member?")) return
+    if (!confirm(t("members.confirmRemove"))) return
 
     try {
       await apiClient.removeOrganizationMember(currentOrganization.id, userId)

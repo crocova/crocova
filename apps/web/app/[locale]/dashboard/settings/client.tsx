@@ -53,7 +53,7 @@ export function SettingsClient() {
       })
       await refreshOrganization()
       await refreshOrganizations()
-      setSuccess("Settings saved successfully")
+      setSuccess(t("settings.savedSuccessfully"))
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(err.message || "Failed to save settings")

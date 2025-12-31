@@ -824,10 +824,10 @@ function HumanReviewHowItWorks() {
                 className="mt-1 flex justify-center gap-1"
               >
                 <span className="rounded bg-green-100 px-1.5 py-0.5 text-[9px] text-green-700">
-                  Keep
+                  {t("journeys.stepOptionHelp.keep")}
                 </span>
                 <span className="rounded bg-red-100 px-1.5 py-0.5 text-[9px] text-red-700">
-                  Discard
+                  {t("journeys.stepOptionHelp.discard")}
                 </span>
               </motion.div>
             )}

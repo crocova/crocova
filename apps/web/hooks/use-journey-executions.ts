@@ -250,19 +250,13 @@ export function useJourneyExecutions(
   // Approve execution
   const approve = useCallback(
     async (executionId: string, notes?: string) => {
-      console.log("[DEBUG] approve() called", { organizationId, journeyId, executionId, notes })
-
       if (!organizationId || !journeyId) {
-        console.error("[DEBUG] approve() - missing org or journey ID")
         throw new Error("Organization or journey not available")
       }
 
-      console.log("[DEBUG] Calling apiClient.approveExecution...")
       await apiClient.approveExecution(organizationId, journeyId, executionId, { notes })
-      console.log("[DEBUG] apiClient.approveExecution completed, refreshing...")
       // Refresh after approval
       await fetchExecutions()
-      console.log("[DEBUG] fetchExecutions completed")
     },
     [organizationId, journeyId, fetchExecutions]
   )
@@ -270,19 +264,13 @@ export function useJourneyExecutions(
   // Reject execution
   const reject = useCallback(
     async (executionId: string, notes?: string) => {
-      console.log("[DEBUG] reject() called", { organizationId, journeyId, executionId, notes })
-
       if (!organizationId || !journeyId) {
-        console.error("[DEBUG] reject() - missing org or journey ID")
         throw new Error("Organization or journey not available")
       }
 
-      console.log("[DEBUG] Calling apiClient.rejectExecution...")
       await apiClient.rejectExecution(organizationId, journeyId, executionId, { notes })
-      console.log("[DEBUG] apiClient.rejectExecution completed, refreshing...")
       // Refresh after rejection
       await fetchExecutions()
-      console.log("[DEBUG] fetchExecutions completed")
     },
     [organizationId, journeyId, fetchExecutions]
   )

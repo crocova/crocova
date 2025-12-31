@@ -661,9 +661,9 @@
       "backToList": "Volver a Ofertas de Empleo"
     },
     "public404": {
-      "title": "Esta pagina se fue volando",
-      "subtitle": "Como un petalo en el viento, el empleo que buscas se ha ido.",
-      "cta": "Descubre mas oportunidades",
+      "title": "Esta página se fue volando",
+      "subtitle": "Como un pétalo en el viento, el empleo que buscas se ha ido.",
+      "cta": "Descubre más oportunidades",
       "footer": "Esta oferta de empleo pudo haber sido eliminada o el enlace es incorrecto."
     },
     "loading": "Cargando oferta de empleo...",
@@ -989,7 +989,8 @@
     "status": "Estado",
     "joined": "Se unió",
     "actions": "Acciones",
-    "member": "Miembro"
+    "member": "Miembro",
+    "confirmRemove": "¿Estás seguro de que deseas eliminar a este miembro?"
   },
   "invitations": {
     "title": "Invitaciones",
@@ -1045,6 +1046,7 @@
     "removing": "Eliminando...",
     "logoRequirements": "JPEG, PNG, GIF, WebP o SVG. Máximo {size}MB.",
     "logoUpdated": "Logo actualizado correctamente",
+    "savedSuccessfully": "Configuración guardada correctamente",
     "logoRemoved": "Logo eliminado correctamente",
     "logoUploadFailed": "Error al subir el logo",
     "logoDeleteFailed": "Error al eliminar el logo",
@@ -1325,6 +1327,7 @@
       "review": "Revisión",
       "waiting": "Esperando",
       "keep": "Mantener",
+      "discard": "Descartar",
       "manualExecution": {
         "title": "Ejecución Manual",
         "description": "El paso se pausa aquí antes de ejecutarse. Tú decides cuándo ejecutar o abandonar.",
