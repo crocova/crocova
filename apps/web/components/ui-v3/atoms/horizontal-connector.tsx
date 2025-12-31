@@ -60,7 +60,7 @@ export function HorizontalConnector({
               "pointer-events-none"
             )}
           >
-            {t("journeys.manualApprovalRequired")}
+            {t("journeys.manualExecutionRequired")}
           </span>
           {/* Lock icon */}
           <div

@@ -40,27 +40,6 @@ type ApplicationWithRelations = Application & {
   }
 }
 
-const applicantSelect = {
-  id: true,
-  firstName: true,
-  lastName: true,
-  email: true,
-  phone: true,
-  resumeUrl: true,
-  createdAt: true,
-}
-
-const jobPostingSelect = {
-  id: true,
-  organizationId: true,
-  title: true,
-  status: true,
-  department: { select: { id: true, name: true, description: true } },
-  createdAt: true,
-  updatedAt: true,
-  organization: { select: { name: true } },
-}
-
 @Injectable()
 export class ApplicationsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -103,21 +82,6 @@ export class ApplicationsRepository {
       },
       { excludeExtraneousValues: true }
     )
-  }
-
-  async findById(
-    applicationId: string,
-    organizationId: string
-  ): Promise<ApplicationWithDetailsDto | null> {
-    const application = await this.prisma.application.findFirst({
-      where: { id: applicationId, organizationId, deletedAt: null },
-      include: {
-        applicant: { select: applicantSelect },
-        jobPosting: { select: jobPostingSelect },
-      },
-    })
-
-    return application ? this.toWithDetailsDto(application as ApplicationWithRelations) : null
   }
 
   async findByApplicantAndJobPosting(

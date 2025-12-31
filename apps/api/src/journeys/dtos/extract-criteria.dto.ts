@@ -30,9 +30,6 @@ export class ExtractedCriterionDto {
   })
   description?: string
 
-  @ApiProperty({ description: "Weight as percentage (0-100)", example: 35 })
-  weight: number
-
   @ApiProperty({
     description: "Keywords to look for in CVs",
     example: ["python", "javascript", "react"],

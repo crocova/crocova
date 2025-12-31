@@ -34,11 +34,26 @@ type ExecutionWithRelations = JourneyExecution & {
   }>
 }
 
+// Application data needed for step execution context
+export type ApplicationForExecution = {
+  id: string
+  applicantId: string
+  jobPostingId: string
+  organizationId: string
+  status: string
+  resumeUrl: string | null
+  evaluationData: unknown // formResponses
+}
+
+// Execution with application data for step context building
+export type ExecutionWithApplication = JourneyExecution & {
+  application: ApplicationForExecution
+}
+
 export interface CreateExecutionData {
   journeyId: string
   applicationId: string
   organizationId: string
-  journeyVersion: number
   triggeredById?: string
   context?: Record<string, unknown>
 }
@@ -72,7 +87,6 @@ export class JourneyExecutionsRepository {
       organizationId: execution.organizationId,
       status: execution.status,
       currentStepId: execution.currentStepId,
-      journeyVersion: execution.journeyVersion,
       startedAt: execution.startedAt,
       completedAt: execution.completedAt,
       error: execution.error,
@@ -135,7 +149,6 @@ export class JourneyExecutionsRepository {
           journeyId: data.journeyId,
           applicationId: data.applicationId,
           organizationId: data.organizationId,
-          journeyVersion: data.journeyVersion,
           triggeredById: data.triggeredById,
           context: (data.context || {}) as Prisma.InputJsonValue,
           status: JourneyExecutionStatus.PENDING,
@@ -216,6 +229,38 @@ export class JourneyExecutionsRepository {
     })
 
     return execution ? this.toWithDetailsDto(execution) : null
+  }
+
+  /**
+   * Find execution by ID with application data for step execution context
+   * Returns application fields needed by executors (resumeUrl, formResponses, etc.)
+   */
+  async findByIdWithApplication(executionId: string): Promise<ExecutionWithApplication | null> {
+    const execution = await this.prisma.journeyExecution.findFirst({
+      where: {
+        id: executionId,
+        deletedAt: null,
+      },
+      include: {
+        application: {
+          select: {
+            id: true,
+            applicantId: true,
+            jobPostingId: true,
+            organizationId: true,
+            status: true,
+            resumeUrl: true,
+            evaluationData: true,
+          },
+        },
+      },
+    })
+
+    if (!execution || !execution.application) {
+      return null
+    }
+
+    return execution as ExecutionWithApplication
   }
 
   /**
@@ -446,16 +491,6 @@ export class JourneyExecutionsRepository {
           where: { deletedAt: null },
           select: { id: true },
         },
-        triggerNotifications: {
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            channel: true,
-            triggerOn: true,
-            isEnabled: true,
-            config: true,
-          },
-        },
         steps: {
           where: { deletedAt: null },
           orderBy: { orderIndex: "asc" },
@@ -465,6 +500,7 @@ export class JourneyExecutionsRepository {
             type: true,
             orderIndex: true,
             isEnabled: true,
+            isTriggerStep: true,
             config: true,
             notifications: {
               where: { deletedAt: null },
@@ -497,8 +533,12 @@ export class JourneyExecutionsRepository {
     // Get job postings count from relation
     const jobPostingsCount = journey.jobPostings?.length ?? 0
 
-    // Transform trigger notifications
-    const triggerNotifications = journey.triggerNotifications.map((n) => ({
+    // Separate trigger step from regular steps
+    const triggerStep = journey.steps.find((s) => s.isTriggerStep)
+    const regularSteps = journey.steps.filter((s) => !s.isTriggerStep)
+
+    // Extract trigger notifications from trigger step
+    const triggerNotifications = (triggerStep?.notifications ?? []).map((n) => ({
       id: n.id,
       channel: n.channel,
       triggerOn: n.triggerOn,
@@ -506,8 +546,8 @@ export class JourneyExecutionsRepository {
       config: (n.config as Record<string, unknown>) || {},
     }))
 
-    // Transform steps to DTO
-    const steps: JourneyStepSummaryDto[] = journey.steps.map((step) => ({
+    // Transform regular steps to DTO (exclude trigger step)
+    const steps: JourneyStepSummaryDto[] = regularSteps.map((step) => ({
       id: step.id,
       name: step.name,
       type: step.type,
@@ -561,6 +601,21 @@ export class JourneyExecutionsRepository {
                 config: true,
               },
             },
+            approvalDecisions: {
+              select: {
+                decision: true,
+                approvalType: true,
+                decidedAt: true,
+                notes: true,
+                decidedBy: {
+                  select: {
+                    name: true,
+                    email: true,
+                  },
+                },
+              },
+              orderBy: { decidedAt: "desc" },
+            },
           },
         },
       },
@@ -583,6 +638,13 @@ export class JourneyExecutionsRepository {
           startedAt: Date | null
           output: unknown
           step: { type: JourneyStepType; config: unknown }
+          approvalDecisions: Array<{
+            decision: "APPROVED" | "REJECTED"
+            approvalType: "MANUAL_EXECUTION" | "HUMAN_REVIEW"
+            decidedAt: Date
+            notes: string | null
+            decidedBy: { name: string; email: string }
+          }>
         }>
       }
       const currentStepExec = execWithRelations.stepExecutions?.[0]
@@ -617,18 +679,10 @@ export class JourneyExecutionsRepository {
           Object.keys(stepOutput).length > 0
             ? {
                 // Base fields
-                score: typeof stepOutput.score === "number" ? stepOutput.score : undefined,
                 duration: typeof stepOutput.duration === "number" ? stepOutput.duration : undefined,
                 scheduledAt:
                   typeof stepOutput.scheduledAt === "string" ? stepOutput.scheduledAt : undefined,
                 // CV Analysis specific fields
-                passed: typeof stepOutput.passed === "boolean" ? stepOutput.passed : undefined,
-                threshold:
-                  typeof stepOutput.threshold === "number" ? stepOutput.threshold : undefined,
-                scoringMode:
-                  stepOutput.scoringMode === "weighted" || stepOutput.scoringMode === "average"
-                    ? stepOutput.scoringMode
-                    : undefined,
                 criteriaScores: Array.isArray(stepOutput.criteriaScores)
                   ? stepOutput.criteriaScores
                   : undefined,
@@ -643,12 +697,27 @@ export class JourneyExecutionsRepository {
                   typeof stepOutput.analyzedAt === "string" ? stepOutput.analyzedAt : undefined,
                 durationMs:
                   typeof stepOutput.durationMs === "number" ? stepOutput.durationMs : undefined,
+                // Human review field
+                requiresHumanReview: stepOutput.requiresHumanReview === true ? true : undefined,
+                // Approval decision data (from most recent approval decision)
+                approvalDecision: currentStepExec?.approvalDecisions?.[0]
+                  ? {
+                      decision: currentStepExec.approvalDecisions[0].decision,
+                      approvalType: currentStepExec.approvalDecisions[0].approvalType,
+                      decidedAt: currentStepExec.approvalDecisions[0].decidedAt.toISOString(),
+                      decidedByName: currentStepExec.approvalDecisions[0].decidedBy.name,
+                      decidedByEmail: currentStepExec.approvalDecisions[0].decidedBy.email,
+                      notes: currentStepExec.approvalDecisions[0].notes || undefined,
+                    }
+                  : undefined,
               }
             : undefined,
         startedAt: currentStepExec?.startedAt || undefined,
         createdAt: exec.createdAt,
         resumeUrl: execWithRelations.application.resumeUrl || undefined,
         resumeFileName: execWithRelations.application.resumeFileName || undefined,
+        // Human review field for UI decision logic
+        requiresHumanReview: stepOutput.requiresHumanReview === true,
       }
     })
 

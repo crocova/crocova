@@ -154,6 +154,29 @@ export class StepExecutionService {
       return result
     }
 
+    // Check if this step requires human review (e.g., CV analysis always requires human decision)
+    const output = result.output as Record<string, unknown>
+    const requiresHumanReview = output?.requiresHumanReview === true
+
+    if (requiresHumanReview) {
+      this.logger.log("Step requires human review - marking as WAITING", {
+        stepExecutionId,
+        executionId: context.executionId,
+        stepType: context.step.type,
+      })
+
+      // Mark step as WAITING (preserving output for display)
+      await this.stepExecutionsRepository.markWaitingForHumanReview(
+        stepExecutionId,
+        result.output,
+        durationMs
+      )
+
+      // Do NOT emit JourneyStepCompletedEvent - step is waiting for human decision
+      // The step will remain in WAITING status until user approves/rejects
+      return result
+    }
+
     // Mark as completed
     await this.stepExecutionsRepository.markCompleted(stepExecutionId, result.output, durationMs)
 

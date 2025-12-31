@@ -32,7 +32,6 @@ type StepExecutionWithRelations = JourneyStepExecution & {
 export interface CreateStepExecutionData {
   executionId: string
   stepId: string
-  input?: Record<string, unknown>
   status?: JourneyStepExecutionStatus // Default: PENDING, can be WAITING for approval gates
 }
 
@@ -67,7 +66,6 @@ export class StepExecutionsRepository {
       status: stepExecution.status,
       startedAt: stepExecution.startedAt,
       completedAt: stepExecution.completedAt,
-      input: stepExecution.input as Record<string, unknown>,
       output: stepExecution.output as Record<string, unknown> | null,
       error: stepExecution.error,
       errorCode: stepExecution.errorCode,
@@ -105,7 +103,6 @@ export class StepExecutionsRepository {
       data: {
         executionId: data.executionId,
         stepId: data.stepId,
-        input: (data.input || {}) as Prisma.InputJsonValue,
         status: data.status ?? JourneyStepExecutionStatus.PENDING,
       },
     })
@@ -266,6 +263,29 @@ export class StepExecutionsRepository {
   }
 
   /**
+   * Mark step as waiting for human review
+   * Used when a step completes but requires manual approval to continue
+   * (e.g., CV analysis requires human decision to approve/reject candidate)
+   */
+  async markWaitingForHumanReview(
+    stepExecutionId: string,
+    output: Record<string, unknown>,
+    durationMs: number
+  ): Promise<StepExecutionDto | null> {
+    const stepExecution = await this.prisma.journeyStepExecution.update({
+      where: { id: stepExecutionId },
+      data: {
+        status: JourneyStepExecutionStatus.WAITING,
+        completedAt: new Date(),
+        output: output as Prisma.InputJsonValue,
+        durationMs,
+      },
+    })
+
+    return this.toDto(stepExecution)
+  }
+
+  /**
    * Mark step as running (RUNNING) - when approved from WAITING
    */
   async markRunning(stepExecutionId: string): Promise<StepExecutionDto | null> {
@@ -352,7 +372,7 @@ export class StepExecutionsRepository {
   async findWaitingStepExecution(executionId: string): Promise<{
     id: string
     stepId: string
-    input: Prisma.JsonValue
+    output: Prisma.JsonValue
     step: {
       id: string
       config: Prisma.JsonValue
@@ -367,7 +387,7 @@ export class StepExecutionsRepository {
       select: {
         id: true,
         stepId: true,
-        input: true,
+        output: true,
         step: {
           select: {
             id: true,

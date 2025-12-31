@@ -83,16 +83,10 @@ export class StepCompletedListener {
             nextStepName: progression.nextStep.name,
           })
 
-          // Create step execution with WAITING status
-          const stepInput = {
-            trigger: execution.context.trigger,
-            application: execution.context.application,
-          }
-
+          // Create step execution with WAITING status (application data fetched via JOIN when executed)
           await this.stepExecutionsRepository.create({
             executionId: event.executionId,
             stepId: progression.nextStep.id,
-            input: stepInput,
             status: JourneyStepExecutionStatus.WAITING,
           })
 

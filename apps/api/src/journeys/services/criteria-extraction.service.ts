@@ -86,7 +86,6 @@ For each criterion, provide:
 - id: A unique kebab-case identifier (e.g., "technical-skills", "leadership-experience")
 - name: A short display name (2-4 words)
 - description: What to evaluate for this criterion (1 sentence)
-- weight: Suggested importance as percentage (0-100, all weights should sum to 100)
 - keywords: Array of 3-7 keywords to look for in CVs (lowercase, specific to this role)
 - isRequired: Whether this is a must-have (true/false, max 2 required criteria)
 
@@ -98,7 +97,6 @@ Example format:
     "id": "technical-skills",
     "name": "Technical Skills",
     "description": "Proficiency in required programming languages and frameworks",
-    "weight": 35,
     "keywords": ["python", "javascript", "react", "node.js", "aws"],
     "isRequired": true
   }
@@ -134,37 +132,11 @@ Return the JSON array now:`
         id: String(item.id || `criterion-${index}`),
         name: String(item.name || `Criterion ${index + 1}`),
         description: item.description ? String(item.description) : undefined,
-        weight: typeof item.weight === "number" ? Math.round(item.weight) : 0,
         keywords: Array.isArray(item.keywords)
           ? item.keywords.map((k: unknown) => String(k).toLowerCase())
           : undefined,
         isRequired: Boolean(item.isRequired),
       }))
-
-      // Ensure weights sum to 100
-      const totalWeight = criteria.reduce((sum, c) => sum + c.weight, 0)
-      if (totalWeight !== 100 && criteria.length > 0) {
-        if (totalWeight === 0) {
-          // If all weights are 0, distribute equally
-          const equalWeight = Math.floor(100 / criteria.length)
-          criteria.forEach((c, i) => {
-            c.weight =
-              i === criteria.length - 1 ? 100 - equalWeight * (criteria.length - 1) : equalWeight
-          })
-        } else {
-          // Normalize weights to sum to 100
-          const factor = 100 / totalWeight
-          let remainingWeight = 100
-          criteria.forEach((c, i) => {
-            if (i === criteria.length - 1) {
-              c.weight = remainingWeight
-            } else {
-              c.weight = Math.round(c.weight * factor)
-              remainingWeight -= c.weight
-            }
-          })
-        }
-      }
 
       return criteria
     } catch (error) {
@@ -185,21 +157,18 @@ Return the JSON array now:`
         id: "experience",
         name: "Experience",
         description: "Relevant work experience and years in similar roles",
-        weight: 35,
         isRequired: false,
       },
       {
         id: "skills",
         name: "Skills",
         description: "Technical and soft skills relevant to the position",
-        weight: 35,
         isRequired: false,
       },
       {
         id: "education",
         name: "Education",
         description: "Educational background and certifications",
-        weight: 30,
         isRequired: false,
       },
     ]

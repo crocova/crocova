@@ -449,7 +449,7 @@ function EditorToolbar({ editor }: EditorToolbarProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-gray-50/50 px-2 py-1.5">
+    <div className="sticky top-4 z-[5] flex flex-wrap items-center gap-0.5 rounded-t-sm border-b border-gray-200 bg-gray-50 px-2 py-1.5">
       {/* Undo/Redo */}
       <ToolbarButton
         onClick={() => editor.chain().focus().undo().run()}
@@ -1047,7 +1047,7 @@ const RichTextEditor = React.forwardRef<RichTextEditorRef, RichTextEditorProps>(
       <>
         <div
           className={cn(
-            "font-secondary w-full overflow-hidden rounded-sm border bg-white transition-colors",
+            "font-secondary w-full rounded-sm border bg-white transition-colors",
             "focus-within:ring-2 focus-within:ring-offset-0",
             error
               ? "border-red-600 focus-within:ring-red-600"

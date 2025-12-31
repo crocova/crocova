@@ -7,10 +7,10 @@ import { Heading } from "../atoms/heading"
 import {
   BrainIcon,
   CheckCircleIcon,
-  LockIcon,
   MailIcon,
   PhoneIcon,
   PlayIcon,
+  TriggerIcon,
   UsersIcon,
   VideoIcon,
   WarningIcon,
@@ -43,6 +43,7 @@ export const STEP_ICONS: Record<
   StepType | "TRIGGER" | "COMPLETED" | "UNCOMPLETED" | "UNKNOWN",
   React.ComponentType<{ size?: "xs" | "sm"; className?: string }>
 > = {
+  APPLICATION_RECEIVED: TriggerIcon, // Internal: trigger step
   ANALYZE_CV: BrainIcon,
   AI_SCREEN_CALL: PhoneIcon,
   AI_SCREEN_VIDEO: VideoIcon,
@@ -135,19 +136,6 @@ export function KanbanColumn({
               <Heading level={3} size="xs" className={cn("flex-1 truncate", columnStyle.text)}>
                 {column.name}
               </Heading>
-
-              {/* Approval indicator */}
-              {column.requiresApproval && (
-                <div
-                  className={cn(
-                    "flex h-5 w-5 items-center justify-center rounded-full",
-                    "border border-purple-300 bg-purple-500/20"
-                  )}
-                  title={t("journeys.manualApprovalRequired")}
-                >
-                  <LockIcon size="xs" className="text-purple-600" />
-                </div>
-              )}
 
               {/* Count badge */}
               <span
@@ -267,7 +255,6 @@ interface KanbanColumnHeaderProps {
 }
 
 export function KanbanColumnHeader({ column, isHighlighted = false }: KanbanColumnHeaderProps) {
-  const t = useTranslations()
   const columnStyle = COLUMN_STYLES[column.type]
 
   // Get the appropriate icon
@@ -299,19 +286,6 @@ export function KanbanColumnHeader({ column, isHighlighted = false }: KanbanColu
         <Heading level={3} size="xs" className={cn("flex-1 truncate", columnStyle.text)}>
           {column.name}
         </Heading>
-
-        {/* Approval indicator */}
-        {column.requiresApproval && (
-          <div
-            className={cn(
-              "flex h-5 w-5 items-center justify-center rounded-full",
-              "border border-purple-300 bg-purple-500/20"
-            )}
-            title={t("journeys.manualApprovalRequired")}
-          >
-            <LockIcon size="xs" className="text-purple-600" />
-          </div>
-        )}
 
         {/* Count badge */}
         <span

@@ -61,6 +61,9 @@ interface JourneysListTemplateProps {
   readonly onArchiveJourney: () => void
   readonly onRestoreJourney?: (journey: JourneySummary) => void
   readonly onClearFilters?: () => void
+
+  // Highlight newly created/edited journey
+  readonly highlightedJourneyId?: string | null
 }
 
 export function JourneysListTemplate({
@@ -94,6 +97,7 @@ export function JourneysListTemplate({
   onArchiveJourney,
   onRestoreJourney,
   onClearFilters,
+  highlightedJourneyId,
 }: JourneysListTemplateProps) {
   const t = useTranslations()
 
@@ -201,6 +205,7 @@ export function JourneysListTemplate({
                 onEdit={() => onEditJourney(journey.id)}
                 onDelete={() => onDeleteJourney(journey)}
                 canManage={canManageJourneys}
+                isHighlighted={journey.id === highlightedJourneyId}
               />
             ))}
           </div>
@@ -223,6 +228,7 @@ export function JourneysListTemplate({
           onPageChange={onPageChange}
           onItemsPerPageChange={onItemsPerPageChange}
           isRefreshing={isRefreshing}
+          highlightedJourneyId={highlightedJourneyId}
           emptyState={
             hasActiveFilters ? (
               <div className="text-center">

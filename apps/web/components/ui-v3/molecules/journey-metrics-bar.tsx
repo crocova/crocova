@@ -3,11 +3,12 @@
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-import { CheckCircleIcon, ClockIcon, UsersIcon, WarningIcon } from "../atoms/icons"
+import { CheckCircleIcon, ClockIcon, RotateCcwIcon, UsersIcon, WarningIcon } from "../atoms/icons"
 
 interface JourneyMetricsBarProps {
   readonly totalApplications: number
   readonly inProgress: number
+  readonly waiting: number
   readonly completed: number
   readonly uncompleted: number
   readonly className?: string
@@ -16,6 +17,7 @@ interface JourneyMetricsBarProps {
 export function JourneyMetricsBar({
   totalApplications,
   inProgress,
+  waiting,
   completed,
   uncompleted,
   className,
@@ -51,6 +53,20 @@ export function JourneyMetricsBar({
         <div>
           <p className="text-lg font-semibold text-gray-900">{inProgress}</p>
           <p className="text-xs text-gray-500">{t("journeys.metrics.inProgress")}</p>
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div className="h-8 w-px bg-gray-200" />
+
+      {/* Waiting (human in the loop) */}
+      <div className="flex items-center gap-2">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100">
+          <RotateCcwIcon size="sm" className="text-amber-600" />
+        </div>
+        <div>
+          <p className="text-lg font-semibold text-gray-900">{waiting}</p>
+          <p className="text-xs text-gray-500">{t("journeys.metrics.waiting")}</p>
         </div>
       </div>
 

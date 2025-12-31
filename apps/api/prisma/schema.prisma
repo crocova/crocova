@@ -768,6 +768,7 @@ enum JourneyTriggerType {
 
 // Step types (extensible via enum + Json config)
 enum JourneyStepType {
+  APPLICATION_RECEIVED    // Trigger step (step 0) - represents application received event
   ANALYZE_CV              // AI resume analysis
   AI_SCREEN_CALL          // AI voice screening
   AI_SCREEN_VIDEO         // AI video interview
@@ -816,6 +817,12 @@ enum JourneyStepExecutionStatus {
 enum ApprovalDecision {
   APPROVED
   REJECTED
+}
+
+// Type of approval decision (pre-execution vs post-execution)
+enum ApprovalType {
+  MANUAL_EXECUTION // Pre-execution: User approved step to run
+  HUMAN_REVIEW     // Post-execution: User approved/rejected AI analysis results
 }
 
 // Audit event actions
@@ -975,9 +982,6 @@ model Journey {
   triggerType    JourneyTriggerType
   triggerConfig  Json               @default("{}") @map("trigger_config")
 
-  // Versioning for safe updates while executions are running
-  version        Int                @default(1)
-
   // Audit fields
   createdById    String             @map("created_by_id")
   updatedById    String?            @map("updated_by_id")
@@ -993,7 +997,6 @@ model Journey {
   executions           JourneyExecution[]
   events               JourneyEvent[]
   jobPostings          JourneyJobPosting[]
-  triggerNotifications JourneyTriggerNotification[]
 
   @@unique([organizationId, name, deletedAt])
   @@index([organizationId, status])
@@ -1033,12 +1036,13 @@ model JourneyStep {
   journeyId String          @map("journey_id")
 
   // Step metadata
-  name      String
-  type      JourneyStepType
-  isEnabled Boolean         @default(true) @map("is_enabled")
+  name          String
+  type          JourneyStepType
+  isEnabled     Boolean         @default(true) @map("is_enabled")
+  isTriggerStep Boolean         @default(false) @map("is_trigger_step")
 
   // Polymorphic configuration (Json)
-  // ANALYZE_CV: { scoreThreshold?: number, criteria?: string[] }
+  // ANALYZE_CV: { criteria?: CriterionConfig[], templateId?: string, showPromptInResults?: boolean, language?: string }
   // AI_SCREEN_CALL: { duration?: number, questions?: string[], language?: string }
   // AI_SCREEN_VIDEO: { duration?: number, questions?: string[], recordVideo?: boolean }
   // HIRING_MANAGER_SCREEN: { hiringManagerId?: string, duration?: number, meetingType?: string }
@@ -1099,28 +1103,6 @@ model JourneyStepNotification {
   @@map("journey_step_notifications")
 }
 
-// ============================================================================
-// JOURNEY TRIGGER NOTIFICATION MODEL - Journey-level notifications
-// ============================================================================
-
-model JourneyTriggerNotification {
-  id        String                       @id @default(uuid(7))
-  journeyId String                       @map("journey_id")
-
-  channel   JourneyNotificationChannel
-  triggerOn NotificationTriggerCondition @default(ALWAYS) @map("trigger_on")
-  isEnabled Boolean                      @default(true) @map("is_enabled")
-  config    Json                         @default("{}")
-
-  createdAt DateTime                     @default(now()) @map("created_at")
-  updatedAt DateTime                     @updatedAt @map("updated_at")
-  deletedAt DateTime?                    @map("deleted_at")
-
-  journey Journey @relation(fields: [journeyId], references: [id], onDelete: Cascade)
-
-  @@index([journeyId])
-  @@map("journey_trigger_notifications")
-}
 
 // ============================================================================
 // JOURNEY EXECUTION MODEL - Runtime instance for an application
@@ -1134,9 +1116,6 @@ model JourneyExecution {
 
   status         JourneyExecutionStatus @default(PENDING)
   currentStepId  String?                @map("current_step_id")
-
-  // Snapshot of journey version (for consistency)
-  journeyVersion Int                    @map("journey_version")
 
   // Timing
   startedAt      DateTime?              @map("started_at")
@@ -1197,10 +1176,9 @@ model JourneyStepExecution {
   startedAt   DateTime?                  @map("started_at")
   completedAt DateTime?                  @map("completed_at")
 
-  // Input/Output (Json for flexibility)
+  // Output (Json for flexibility)
   // ANALYZE_CV output: { score: 85, matchedCriteria: [...], summary: "..." }
   // AI_SCREEN_CALL output: { transcript: "...", sentiment: "positive" }
-  input       Json                       @default("{}") @map("input")
   output      Json?                      @map("output")
 
   // Error tracking
@@ -1243,6 +1221,7 @@ model JourneyApprovalDecision {
   organizationId  String           @map("organization_id")
 
   decision        ApprovalDecision
+  approvalType    ApprovalType     @default(MANUAL_EXECUTION) @map("approval_type")
   notes           String?          @db.Text
 
   // Who made the decision
@@ -1260,6 +1239,7 @@ model JourneyApprovalDecision {
   decidedBy       User                 @relation("approval_decisions_decided_by", fields: [decidedById], references: [id])
   organization    Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  // One decision per step execution
   @@unique([stepExecutionId])
   @@index([executionId])
   @@index([organizationId])

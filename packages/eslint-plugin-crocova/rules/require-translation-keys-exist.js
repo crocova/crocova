@@ -3,24 +3,30 @@
 const fs = require("fs")
 const path = require("path")
 
+// All supported locales
+const LOCALES = ["en", "es", "pt-BR"]
+
 // Cache translations per file path to avoid repeated file reads
 const translationsCache = new Map()
 
-function loadTranslations(webAppRoot) {
+function loadAllTranslations(webAppRoot) {
   if (translationsCache.has(webAppRoot)) {
     return translationsCache.get(webAppRoot)
   }
 
-  try {
-    const messagesPath = path.join(webAppRoot, "locales/en/messages.json")
-    const content = fs.readFileSync(messagesPath, "utf8")
-    const translations = JSON.parse(content)
-    translationsCache.set(webAppRoot, translations)
-    return translations
-  } catch {
-    translationsCache.set(webAppRoot, null)
-    return null
+  const result = {}
+  for (const locale of LOCALES) {
+    try {
+      const messagesPath = path.join(webAppRoot, `locales/${locale}/messages.json`)
+      const content = fs.readFileSync(messagesPath, "utf8")
+      result[locale] = JSON.parse(content)
+    } catch {
+      result[locale] = null
+    }
   }
+
+  translationsCache.set(webAppRoot, result)
+  return result
 }
 
 function keyExists(translations, key) {
@@ -42,13 +48,13 @@ module.exports = {
   meta: {
     type: "problem",
     docs: {
-      description: "Require translation keys to exist in translation files",
+      description: "Require translation keys to exist in all translation files",
       category: "i18n",
       recommended: true,
     },
     messages: {
       missingKey:
-        "Translation key '{{ key }}' does not exist in translation files. Add it to locales/en/messages.json",
+        "Translation key '{{ key }}' is missing in locales: {{ locales }}. Add it to the respective messages.json files.",
     },
     schema: [],
   },
@@ -67,9 +73,12 @@ module.exports = {
     }
     const webAppRoot = filename.substring(0, webAppIndex + 8)
 
-    // Load translations
-    const translations = loadTranslations(webAppRoot)
-    if (!translations) {
+    // Load all translations
+    const allTranslations = loadAllTranslations(webAppRoot)
+
+    // Check if at least one locale loaded
+    const hasAnyTranslations = LOCALES.some((locale) => allTranslations[locale] !== null)
+    if (!hasAnyTranslations) {
       return {}
     }
 
@@ -85,11 +94,19 @@ module.exports = {
         ) {
           const key = node.arguments[0].value
 
-          if (!keyExists(translations, key)) {
+          // Check which locales are missing this key
+          const missingLocales = []
+          for (const locale of LOCALES) {
+            if (allTranslations[locale] && !keyExists(allTranslations[locale], key)) {
+              missingLocales.push(locale)
+            }
+          }
+
+          if (missingLocales.length > 0) {
             context.report({
               node: node.arguments[0],
               messageId: "missingKey",
-              data: { key },
+              data: { key, locales: missingLocales.join(", ") },
             })
           }
         }

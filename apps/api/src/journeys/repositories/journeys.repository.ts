@@ -9,7 +9,6 @@ import {
   JourneyStep,
   JourneyStepNotification,
   JourneyStepType,
-  JourneyTriggerNotification,
   JourneyTriggerType,
   NotificationTriggerCondition,
   Prisma,
@@ -43,7 +42,6 @@ type JourneyWithRelations = Journey & {
       notifications?: JourneyStepNotification[]
     }
   >
-  triggerNotifications?: JourneyTriggerNotification[]
   jobPostings?: Array<
     JourneyJobPosting & {
       jobPosting: { id: string; title: string; status: string }
@@ -66,9 +64,9 @@ type JourneyWithSummaryRelations = Journey & {
     executions?: number
   }
   steps?: Array<{
+    isTriggerStep?: boolean
     _count?: { notifications: number }
   }>
-  triggerNotifications?: { id: string }[]
   jobPostings?: Array<{
     jobPosting: { id: string; title: string }
   }>
@@ -131,11 +129,12 @@ export class JourneysRepository {
   }
 
   private toSummaryDto(journey: JourneyWithSummaryRelations): JourneySummaryDto {
-    // Count notifications from steps + trigger notifications
-    const stepNotificationCount =
+    // Count notifications from all steps (trigger step notifications are included)
+    const totalNotificationCount =
       journey.steps?.reduce((sum, step) => sum + (step._count?.notifications ?? 0), 0) ?? 0
-    const triggerNotificationCount = journey.triggerNotifications?.length ?? 0
-    const totalNotificationCount = stepNotificationCount + triggerNotificationCount
+    // Count only non-trigger steps for stepCount
+    const regularStepCount =
+      journey.steps?.filter((step) => !step.isTriggerStep).length ?? journey._count?.steps ?? 0
 
     // Map job postings
     const jobPostings =
@@ -151,7 +150,7 @@ export class JourneysRepository {
       JourneySummaryDto,
       {
         ...journey,
-        stepCount: journey._count?.steps ?? 0,
+        stepCount: regularStepCount,
         notificationCount: totalNotificationCount,
         activeExecutionCount: journey._count?.executions ?? 0,
         jobPostings,
@@ -161,12 +160,19 @@ export class JourneysRepository {
   }
 
   private toWithDetailsDto(journey: JourneyWithRelations): JourneyWithDetailsDto {
-    const steps = (journey.steps ?? [])
+    // Separate trigger step from regular steps
+    const allSteps = journey.steps ?? []
+    const triggerStep = allSteps.find((s) => s.isTriggerStep)
+    const regularSteps = allSteps.filter((s) => !s.isTriggerStep)
+
+    // Map regular steps (exclude trigger step from steps array)
+    const steps = regularSteps
       .sort((a, b) => a.orderIndex.localeCompare(b.orderIndex, undefined, { numeric: true }))
       .map((step) => this.toStepWithNotificationsDto(step))
 
-    const triggerNotifications = (journey.triggerNotifications ?? []).map((n) =>
-      this.toTriggerNotificationDto(n)
+    // Map trigger notifications from trigger step
+    const triggerNotifications = (triggerStep?.notifications ?? []).map((n) =>
+      this.toStepNotificationAsTriggerDto(n)
     )
 
     const jobPostings = (journey.jobPostings ?? []).map((jp) =>
@@ -227,14 +233,23 @@ export class JourneysRepository {
     )
   }
 
-  private toTriggerNotificationDto(
-    notification: JourneyTriggerNotification
+  /**
+   * Convert a step notification (from trigger step) to trigger notification DTO format
+   * This allows trigger step notifications to be returned in the same format as before
+   */
+  private toStepNotificationAsTriggerDto(
+    notification: JourneyStepNotification
   ): JourneyNotificationDto {
     return plainToInstance(
       JourneyNotificationDto,
       {
-        ...notification,
+        id: notification.id,
+        channel: notification.channel,
+        triggerOn: notification.triggerOn,
+        isEnabled: notification.isEnabled,
         config: notification.config as Record<string, unknown>,
+        createdAt: notification.createdAt,
+        updatedAt: notification.updatedAt,
       },
       { excludeExtraneousValues: true }
     )
@@ -259,9 +274,6 @@ export class JourneysRepository {
               where: { deletedAt: null },
             },
           },
-        },
-        triggerNotifications: {
-          where: { deletedAt: null },
         },
         jobPostings: {
           include: {
@@ -330,11 +342,9 @@ export class JourneysRepository {
           },
           steps: {
             select: {
+              isTriggerStep: true,
               _count: { select: { notifications: true } },
             },
-          },
-          triggerNotifications: {
-            select: { id: true },
           },
           jobPostings: {
             select: {
@@ -374,7 +384,36 @@ export class JourneysRepository {
         },
       })
 
-      // Create steps with fractional indices
+      // Create trigger step (step 0) - always first, auto-created
+      const triggerStep = await tx.journeyStep.create({
+        data: {
+          journeyId: created.id,
+          name: "Application Received",
+          type: JourneyStepType.APPLICATION_RECEIVED,
+          isEnabled: true,
+          isTriggerStep: true,
+          config: {} as Prisma.InputJsonValue,
+          orderIndex: "0", // Always first
+          timeoutSeconds: null,
+          maxRetries: 0,
+          retryDelayMs: 1000,
+        },
+      })
+
+      // Create trigger notifications as step notifications on trigger step
+      if (data.triggerNotifications && data.triggerNotifications.length > 0) {
+        await tx.journeyStepNotification.createMany({
+          data: data.triggerNotifications.map((n) => ({
+            stepId: triggerStep.id,
+            channel: n.channel,
+            triggerOn: n.triggerOn ?? NotificationTriggerCondition.ALWAYS,
+            isEnabled: n.isEnabled ?? true,
+            config: n.config as Prisma.InputJsonValue,
+          })),
+        })
+      }
+
+      // Create regular steps with fractional indices (after "0")
       if (data.steps && data.steps.length > 0) {
         const indices = generateSequentialIndices(data.steps.length)
 
@@ -386,6 +425,7 @@ export class JourneysRepository {
               name: stepData.name,
               type: stepData.type,
               isEnabled: stepData.isEnabled ?? true,
+              isTriggerStep: false,
               config: (stepData.config ?? {}) as Prisma.InputJsonValue,
               orderIndex: indices[i],
               timeoutSeconds: stepData.timeoutSeconds ?? null,
@@ -407,19 +447,6 @@ export class JourneysRepository {
             })
           }
         }
-      }
-
-      // Create trigger notifications
-      if (data.triggerNotifications && data.triggerNotifications.length > 0) {
-        await tx.journeyTriggerNotification.createMany({
-          data: data.triggerNotifications.map((n) => ({
-            journeyId: created.id,
-            channel: n.channel,
-            triggerOn: n.triggerOn ?? NotificationTriggerCondition.ALWAYS,
-            isEnabled: n.isEnabled ?? true,
-            config: n.config as Prisma.InputJsonValue,
-          })),
-        })
       }
 
       // Link job postings
@@ -494,8 +521,6 @@ export class JourneysRepository {
       data: {
         status,
         updatedById,
-        // Increment version when activating
-        ...(status === JourneyStatus.ACTIVE && { version: { increment: 1 } }),
       },
     })
 
@@ -605,9 +630,9 @@ export class JourneysRepository {
     }>
   ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      // Get existing steps
+      // Get existing steps, EXCLUDING trigger step (trigger step is never synced here)
       const existingSteps = await tx.journeyStep.findMany({
-        where: { journeyId, deletedAt: null },
+        where: { journeyId, deletedAt: null, isTriggerStep: false },
         select: { id: true },
       })
       const existingStepIds = new Set<string>(existingSteps.map((s) => s.id))
@@ -769,6 +794,7 @@ export class JourneysRepository {
 
   /**
    * Sync trigger notifications - handles create, update, and soft delete
+   * Trigger notifications are now stored on the trigger step (step 0)
    */
   async syncTriggerNotifications(
     journeyId: string,
@@ -781,60 +807,22 @@ export class JourneysRepository {
     }>
   ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      // Get existing notifications
-      const existingNotifications = await tx.journeyTriggerNotification.findMany({
-        where: { journeyId, deletedAt: null },
+      // Find the trigger step
+      const triggerStep = await tx.journeyStep.findFirst({
+        where: {
+          journeyId,
+          isTriggerStep: true,
+          deletedAt: null,
+        },
         select: { id: true },
       })
-      const existingIds = new Set<string>(existingNotifications.map((n) => n.id))
 
-      // Track which notifications are in the update
-      const updatedIds = new Set<string>()
-
-      for (const notificationData of notifications) {
-        if (notificationData.id && existingIds.has(notificationData.id)) {
-          // Update existing
-          updatedIds.add(notificationData.id)
-          await tx.journeyTriggerNotification.update({
-            where: { id: notificationData.id },
-            data: {
-              ...(notificationData.channel !== undefined && { channel: notificationData.channel }),
-              ...(notificationData.triggerOn !== undefined && {
-                triggerOn: notificationData.triggerOn,
-              }),
-              ...(notificationData.isEnabled !== undefined && {
-                isEnabled: notificationData.isEnabled,
-              }),
-              ...(notificationData.config !== undefined && {
-                config: notificationData.config as Prisma.InputJsonValue,
-              }),
-            },
-          })
-        } else {
-          // Create new (must have channel)
-          if (!notificationData.channel) {
-            throw new Error("New trigger notifications must have channel")
-          }
-          await tx.journeyTriggerNotification.create({
-            data: {
-              journeyId,
-              channel: notificationData.channel,
-              triggerOn: notificationData.triggerOn ?? NotificationTriggerCondition.ALWAYS,
-              isEnabled: notificationData.isEnabled ?? true,
-              config: (notificationData.config ?? {}) as Prisma.InputJsonValue,
-            },
-          })
-        }
+      if (!triggerStep) {
+        throw new Error("Trigger step not found - journey may be corrupted")
       }
 
-      // Soft delete notifications that are no longer in the list
-      const toDelete = Array.from(existingIds).filter((id) => !updatedIds.has(id))
-      if (toDelete.length > 0) {
-        await tx.journeyTriggerNotification.updateMany({
-          where: { id: { in: toDelete } },
-          data: { deletedAt: new Date() },
-        })
-      }
+      // Reuse existing step notification sync logic
+      await this.syncStepNotifications(tx, triggerStep.id, notifications)
     })
   }
 
@@ -881,6 +869,7 @@ export class JourneysRepository {
   /**
    * Find enabled trigger notifications for a journey
    * Used by notification dispatch listener when a journey execution starts
+   * Trigger notifications are now stored on the trigger step (step 0)
    */
   async findTriggerNotificationsForDispatch(journeyId: string): Promise<
     Array<{
@@ -890,9 +879,24 @@ export class JourneysRepository {
       config: unknown
     }>
   > {
-    return this.prisma.journeyTriggerNotification.findMany({
+    // Find the trigger step first
+    const triggerStep = await this.prisma.journeyStep.findFirst({
       where: {
         journeyId,
+        isTriggerStep: true,
+        deletedAt: null,
+      },
+      select: { id: true },
+    })
+
+    if (!triggerStep) {
+      return []
+    }
+
+    // Query step notifications on the trigger step
+    return this.prisma.journeyStepNotification.findMany({
+      where: {
+        stepId: triggerStep.id,
         isEnabled: true,
         deletedAt: null,
       },

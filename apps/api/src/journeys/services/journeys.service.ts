@@ -327,8 +327,13 @@ export class JourneysService {
   private validateStepConfig(type: JourneyStepType, _config?: Record<string, unknown>): void {
     // Add validation based on step type if needed
     switch (type) {
+      case JourneyStepType.APPLICATION_RECEIVED:
+        // This type is reserved for the trigger step (step 0), auto-created by the system
+        throw new BadRequestException(
+          "APPLICATION_RECEIVED step type is reserved for the trigger step and cannot be created manually"
+        )
       case JourneyStepType.ANALYZE_CV:
-        // Config can have: { scoreThreshold?: number, criteria?: string[] }
+        // Config can have: { criteria?: CriterionConfig[], templateId?: string, showPromptInResults?: boolean, language?: string }
         break
       case JourneyStepType.AI_SCREEN_CALL:
         // Config can have: { duration?: number, questions?: string[], language?: string }

@@ -5,15 +5,7 @@ import { cn } from "@/lib/utils"
 import type { StepOutput } from "@/types/journey"
 
 import { Button } from "../atoms/button"
-import {
-  BrainIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  PhoneIcon,
-  UsersIcon,
-  VideoIcon,
-  WarningIcon,
-} from "../atoms/icons"
+import { ClockIcon, EyeIcon, LockIcon, WarningIcon } from "../atoms/icons"
 
 // Execution status for visual styling
 export type ExecutionStatus =
@@ -27,6 +19,7 @@ export type ExecutionStatus =
 
 // Step type for icon mapping
 export type StepType =
+  | "APPLICATION_RECEIVED" // Internal: trigger step - won't appear in kanban but needed for type compatibility
   | "ANALYZE_CV"
   | "AI_SCREEN_CALL"
   | "AI_SCREEN_VIDEO"
@@ -46,6 +39,8 @@ export interface ApplicationCardData {
   resumeFileName?: string
   errorCode?: string // System error code (e.g., "TIMEOUT", "SYSTEM_ERROR")
   errorMessage?: string
+  // Human review field (for CV analysis)
+  requiresHumanReview?: boolean
 }
 
 interface ApplicationCardProps {
@@ -65,18 +60,6 @@ const STATUS_STYLES: Record<ExecutionStatus, { bg: string; text: string }> = {
   FAILED: { bg: "bg-red-100", text: "text-red-700" },
   CANCELLED: { bg: "bg-gray-100", text: "text-gray-600" },
   TIMED_OUT: { bg: "bg-orange-100", text: "text-orange-700" },
-}
-
-// Step type icons
-const STEP_ICONS: Record<
-  StepType,
-  React.ComponentType<{ size?: "xs" | "sm"; className?: string }>
-> = {
-  ANALYZE_CV: BrainIcon,
-  AI_SCREEN_CALL: PhoneIcon,
-  AI_SCREEN_VIDEO: VideoIcon,
-  HIRING_MANAGER_SCREEN: UsersIcon,
-  END: CheckCircleIcon,
 }
 
 // Format relative time - returns diff values for use with translations
@@ -107,7 +90,6 @@ export function ApplicationCard({
 }: ApplicationCardProps) {
   const t = useTranslations()
   const statusStyle = STATUS_STYLES[application.status]
-  const StepIcon = application.stepType ? STEP_ICONS[application.stepType] : null
 
   // Format relative time with translations
   const formatRelativeTime = (dateString?: string): string => {
@@ -141,6 +123,12 @@ export function ApplicationCard({
     e.stopPropagation()
     onReject?.(application.id)
   }
+
+  // Check if this card needs human review (CV analysis)
+  const needsHumanReview =
+    application.requiresHumanReview &&
+    application.status === "WAITING" &&
+    application.stepOutput?.requiresHumanReview
 
   // Get initials for avatar
   const initials = application.applicantName
@@ -190,6 +178,24 @@ export function ApplicationCard({
           <p className="truncate text-xs text-gray-500">{application.applicantEmail}</p>
         </div>
 
+        {/* Action type indicator - lock for manual execution, eye for human review */}
+        {application.requiresApproval && application.status === "WAITING" && !needsHumanReview && (
+          <div
+            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-purple-300 bg-purple-500/20"
+            title={t("journeys.manualExecutionRequired")}
+          >
+            <LockIcon size="xs" className="text-purple-600" />
+          </div>
+        )}
+        {needsHumanReview && (
+          <div
+            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-blue-300 bg-blue-500/20"
+            title={t("journeys.humanReviewEnabled")}
+          >
+            <EyeIcon size="xs" className="text-blue-600" />
+          </div>
+        )}
+
         {/* Status Badge */}
         <span
           className={cn(
@@ -202,25 +208,14 @@ export function ApplicationCard({
         </span>
       </div>
 
-      {/* Step Info (score, duration, etc.) */}
-      {application.stepOutput && (
+      {/* Step Info (duration, etc.) */}
+      {application.stepOutput?.duration !== undefined && (
         <div className="mt-2 flex items-center gap-3 text-xs text-gray-500">
-          {/* Score */}
-          {application.stepOutput.score !== undefined && (
-            <div className="flex items-center gap-1">
-              {StepIcon && <StepIcon size="xs" className="text-gray-400" />}
-              <span>
-                {t("journeys.applications.score")}: {application.stepOutput.score}
-              </span>
-            </div>
-          )}
           {/* Duration */}
-          {application.stepOutput.duration !== undefined && (
-            <div className="flex items-center gap-1">
-              <ClockIcon size="xs" className="text-gray-400" />
-              <span>{application.stepOutput.duration}m</span>
-            </div>
-          )}
+          <div className="flex items-center gap-1">
+            <ClockIcon size="xs" className="text-gray-400" />
+            <span>{application.stepOutput.duration}m</span>
+          </div>
         </div>
       )}
 
@@ -232,27 +227,37 @@ export function ApplicationCard({
         </div>
       )}
 
-      {/* Approval Actions */}
-      {application.requiresApproval && application.status === "WAITING" && (
-        <div className="mt-3 flex gap-2 border-t border-gray-100 pt-3">
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            onClick={handleApprove}
-            className="flex-1"
-          >
-            {t("common.approve")}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleReject}
-            className="flex-1"
-          >
-            {t("common.reject")}
-          </Button>
+      {/* Human Review Indicator */}
+      {needsHumanReview && (
+        <div className="mt-2 flex items-center gap-1 text-xs text-blue-600">
+          <EyeIcon size="xs" />
+          <span>{t("journeys.applications.needsReview")}</span>
+        </div>
+      )}
+
+      {/* Approval Actions (for manual approval or human review) */}
+      {((application.requiresApproval && application.status === "WAITING") || needsHumanReview) && (
+        <div className="mt-3 border-t border-gray-100 pt-3">
+          <div className="flex flex-col gap-2">
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              onClick={handleApprove}
+              className="w-full"
+            >
+              {needsHumanReview ? t("common.approve") : t("journeys.applications.executeStep")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleReject}
+              className="w-full"
+            >
+              {needsHumanReview ? t("common.reject") : t("common.abandon")}
+            </Button>
+          </div>
         </div>
       )}
 

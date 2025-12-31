@@ -26,9 +26,6 @@ export class StepExecutionDto {
   @ApiPropertyOptional({ description: "When step execution completed" })
   completedAt: Date | null
 
-  @ApiProperty({ description: "Input data for the step" })
-  input: Record<string, unknown>
-
   @ApiPropertyOptional({ description: "Output data from the step" })
   output: Record<string, unknown> | null
 

@@ -19,7 +19,7 @@ import {
 import { BaseStepExecutor } from "./base-step-executor"
 
 /**
- * Individual criterion configuration with weight
+ * Individual criterion configuration
  */
 export interface CriterionConfig {
   /** Unique identifier for the criterion */
@@ -28,8 +28,6 @@ export interface CriterionConfig {
   name: string
   /** Optional description/tooltip for what to evaluate */
   description?: string
-  /** Weight as percentage (0-100), all weights should sum to 100 */
-  weight: number
   /** Optional keywords to look for in the CV */
   keywords?: string[]
   /** If true, failing this criterion (score < 50) fails the candidate regardless of total */
@@ -40,10 +38,6 @@ export interface CriterionConfig {
  * Configuration for ANALYZE_CV step
  */
 export interface AnalyzeCVStepConfig {
-  /** Minimum score threshold (0-100) to pass */
-  scoreThreshold?: number
-  /** Scoring mode: 'weighted' calculates weighted average, 'average' treats all equally */
-  scoringMode?: "weighted" | "average"
   /** Criteria with individual weights to evaluate */
   criteria?: CriterionConfig[]
   /** ID of a preset template being used */
@@ -52,9 +46,6 @@ export interface AnalyzeCVStepConfig {
   showPromptInResults?: boolean
   /** Language for analysis output */
   language?: string
-  // Legacy support - simple string array (converted to CriterionConfig internally)
-  /** @deprecated Use criteria with CriterionConfig instead */
-  legacyCriteria?: string[]
 }
 
 /**
@@ -67,20 +58,14 @@ export interface CriterionScore {
   criterionName: string
   /** Raw score (0-100) */
   score: number
-  /** Weight used for this criterion */
-  weight: number
-  /** Weighted contribution to final score (0 if required criterion not met) */
-  weightedScore: number
   /** AI explanation for this score */
   explanation: string
   /** Keywords found in CV that matched this criterion */
   matchedKeywords?: string[]
-  /** Whether this is a required criterion */
+  /** Whether this is a required criterion (visual indicator) */
   isRequired: boolean
-  /** Whether the requirement was met (true for non-required, or score >= 50 for required) */
+  /** Whether the requirement was met (informational - true for non-required, or score >= 50 for required) */
   requirementMet: boolean
-  /** Explanation of why requirement was not met (only present if requirementMet is false) */
-  unmetReason?: string
 }
 
 /**
@@ -183,14 +168,6 @@ export interface IdentifiedConcern {
  * Output from ANALYZE_CV step
  */
 export interface AnalyzeCVStepOutput {
-  /** Overall match score (0-100) */
-  score: number
-  /** Did the candidate pass the threshold? */
-  passed: boolean
-  /** The threshold that was used */
-  threshold: number
-  /** Scoring mode used */
-  scoringMode: "weighted" | "average"
   /** Detailed breakdown by criteria with explanations */
   criteriaScores: CriterionScore[]
   /** AI-generated summary */
@@ -207,6 +184,8 @@ export interface AnalyzeCVStepOutput {
   analyzedAt: string
   /** Processing duration in milliseconds */
   durationMs?: number
+  /** Flag indicating this step requires human review (always true for CV analysis) */
+  requiresHumanReview: boolean
 }
 
 /**
@@ -285,16 +264,12 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
 
     // Normalize criteria configuration
     const criteria = this.normalizeCriteria(config)
-    const scoringMode = config.scoringMode ?? "weighted"
-    const threshold = config.scoreThreshold ?? 70
 
     this.logger.log("Analyzing CV with AI", {
       executionId: context.executionId,
       applicationId: context.application.id,
       jobPostingId: context.application.jobPostingId,
       jobTitle: jobPosting?.title,
-      scoreThreshold: threshold,
-      scoringMode,
       criteriaCount: criteria.length,
       hasAnthropicClient: !!this.anthropic,
     })
@@ -314,21 +289,11 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
         jobPosting
       )
 
-      // Calculate weighted score
-      const { score, criteriaScores, hasRequiredFailure } = this.calculateWeightedScore(
-        analysisResult.criteriaScores,
-        criteria,
-        scoringMode
-      )
+      // Transform criteria scores (informational only - no pass/fail determination)
+      const criteriaScores = this.transformCriteriaScores(analysisResult.criteriaScores, criteria)
 
-      // Determine if candidate passed (check required criteria and threshold)
-      const passed = !hasRequiredFailure && score >= threshold
-
+      // Build output - all CV analysis requires human review
       const output: AnalyzeCVStepOutput = {
-        score,
-        passed,
-        threshold,
-        scoringMode,
         criteriaScores,
         summary: analysisResult.summary,
         strengths: analysisResult.strengths,
@@ -337,30 +302,17 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
         modelUsed: "claude-haiku-4-5-20251001",
         analyzedAt: new Date().toISOString(),
         durationMs: Date.now() - startTime,
+        requiresHumanReview: true,
       }
 
-      this.logger.log("CV analysis completed", {
+      this.logger.log("CV analysis completed - awaiting human review", {
         executionId: context.executionId,
-        score: output.score,
-        passed,
-        threshold,
-        hasRequiredFailure,
+        criteriaCount: criteriaScores.length,
         durationMs: output.durationMs,
       })
 
-      // Return failure if candidate did not pass (score below threshold or required criteria failed)
-      if (!output.passed) {
-        return {
-          success: false,
-          output: output as unknown as Record<string, unknown>, // Preserve analysis data for frontend display
-          error: {
-            code: StepErrorCode.VALIDATION_ERROR,
-            message: `CV analysis did not pass: score ${output.score}% below threshold ${output.threshold}%`,
-            retryable: false,
-          },
-        }
-      }
-
+      // Always return success with requiresHumanReview flag
+      // Step will be marked as WAITING for human decision
       return this.success(output as unknown as Record<string, unknown>)
     } catch (error) {
       this.logger.error("CV analysis failed", {
@@ -380,7 +332,7 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
 
   /**
    * Normalize criteria configuration to CriterionConfig[]
-   * Handles templates, legacy string arrays, and missing criteria
+   * Handles templates and missing criteria
    */
   private normalizeCriteria(config: AnalyzeCVStepConfig): CriterionConfig[] {
     // If proper criteria config provided, use it
@@ -396,88 +348,40 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
       }
     }
 
-    // Handle legacy string array format
-    if (config.legacyCriteria && config.legacyCriteria.length > 0) {
-      const weight = Math.floor(100 / config.legacyCriteria.length)
-      return config.legacyCriteria.map((name, index) => ({
-        id: name.toLowerCase().replace(/\s+/g, "_"),
-        name,
-        weight: index === 0 ? weight + (100 % config.legacyCriteria!.length) : weight,
-        isRequired: false,
-      }))
-    }
-
     // Default criteria from templates
     return DEFAULT_CRITERIA
   }
 
   /**
-   * Calculate weighted score from criteria scores
+   * Transform raw AI scores to CriterionScore format (informational only)
    */
-  private calculateWeightedScore(
+  private transformCriteriaScores(
     rawScores: Record<string, { score: number; explanation: string }>,
-    criteria: CriterionConfig[],
-    scoringMode: "weighted" | "average"
-  ): { score: number; criteriaScores: CriterionScore[]; hasRequiredFailure: boolean } {
-    let totalWeightedScore = 0
-    let totalWeight = 0
-    let hasRequiredFailure = false
+    criteria: CriterionConfig[]
+  ): CriterionScore[] {
     const criteriaScores: CriterionScore[] = []
 
     for (const criterion of criteria) {
       const rawResult = rawScores[criterion.id] || { score: 0, explanation: "No data available" }
       const rawScore = Math.max(0, Math.min(100, rawResult.score))
 
-      // Check if requirement is met (non-required always pass, required need score >= 50)
+      // Check if requirement is met (informational - non-required always pass, required need score >= 50)
       const requirementMet = !criterion.isRequired || rawScore >= 50
-
-      // Track if any required criteria failed
-      if (!requirementMet) {
-        hasRequiredFailure = true
-      }
-
-      // For failed required criteria, weighted contribution is 0
-      const effectiveScore = requirementMet ? rawScore : 0
-      const weightedScore =
-        scoringMode === "weighted"
-          ? (effectiveScore * criterion.weight) / 100
-          : effectiveScore / criteria.length
-
-      totalWeightedScore += weightedScore
-      totalWeight += criterion.weight
-
-      // Build unmet reason for failed required criteria
-      const unmetReason = !requirementMet
-        ? `This is a required criterion. The applicant scored ${rawScore}/100 which is below the minimum threshold of 50. Because this requirement was not met, the score counts as 0.`
-        : undefined
 
       criteriaScores.push({
         criterionId: criterion.id,
         criterionName: criterion.name,
         score: rawScore,
-        weight: criterion.weight,
-        weightedScore: Math.round(weightedScore * 10) / 10,
         explanation: rawResult.explanation,
         matchedKeywords: criterion.keywords?.filter((kw) =>
           rawResult.explanation.toLowerCase().includes(kw.toLowerCase())
         ),
         isRequired: criterion.isRequired,
         requirementMet,
-        unmetReason,
       })
     }
 
-    // Calculate final score
-    const finalScore =
-      scoringMode === "weighted" && totalWeight > 0
-        ? Math.round((totalWeightedScore / totalWeight) * 100)
-        : Math.round(totalWeightedScore)
-
-    return {
-      score: Math.max(0, Math.min(100, finalScore)),
-      criteriaScores,
-      hasRequiredFailure,
-    }
+    return criteriaScores
   }
 
   /**
@@ -553,7 +457,7 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
   private async performAnalysis(
     resumeContent: string,
     criteria: CriterionConfig[],
-    config: AnalyzeCVStepConfig,
+    _config: AnalyzeCVStepConfig,
     context: StepExecutionContext,
     jobPosting: JobPostingContext | null
   ): Promise<{
@@ -640,9 +544,10 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
   ): string {
     const criteriaList = criteria
       .map((c) => {
-        let desc = `- "${c.id}": ${c.name} (weight: ${c.weight}%)`
+        let desc = `- "${c.id}": ${c.name}`
         if (c.description) desc += `\n  Evaluate: ${c.description}`
-        if (c.keywords?.length) desc += `\n  Look for: ${c.keywords.join(", ")}`
+        if (c.keywords?.length)
+          desc += `\n  Related concepts (for context, NOT literal matching): ${c.keywords.join(", ")}`
         if (c.isRequired) desc += `\n  ⚠️ REQUIRED - score < 50 = automatic rejection`
         return desc
       })
@@ -687,18 +592,33 @@ ${resumeContent}
 ## ANALYSIS INSTRUCTIONS
 
 ### Scoring Guidelines
-- **90-100**: Exceptional match - exceeds job requirements with strong evidence
-- **75-89**: Strong match - meets or slightly exceeds requirements
-- **60-74**: Adequate match - meets minimum requirements
-- **40-59**: Partial match - some relevant experience but gaps exist
-- **20-39**: Weak match - significant gaps for this specific role
-- **0-19**: Poor match - lacks fundamental requirements
+- **90-100**: Exceptional - demonstrates deep expertise with concrete achievements; can infer mastery
+- **75-89**: Strong - clear evidence of competency; transferable skills that apply directly
+- **60-74**: Adequate - foundational experience that could grow into the role
+- **40-59**: Partial - some relevant background but would need significant development
+- **20-39**: Weak - minimal relevant experience; mostly unrelated background
+- **0-19**: Poor - no discernible relevant experience or capabilities
+
+**IMPORTANT**: Score based on INFERRED CAPABILITY, not keyword presence. A senior engineer's CV may not list "git" but clearly uses version control.
 
 ### Critical Rules
 1. **Evidence-based scoring**: Every score must cite specific text from the resume
 2. **Job-context scoring**: Compare candidate against THIS job's specific requirements, not general standards
 3. **No assumptions**: If information is missing, note it and score conservatively
 4. **Required criteria**: If marked REQUIRED and score < 50, candidate should be flagged
+5. **Avoid false positives**: Do NOT inflate scores just because keywords appear. Evaluate:
+   - Depth of experience (years, projects, achievements)
+   - Context of usage (professional vs. academic vs. hobby)
+   - Recency and relevance to THIS role
+   - Demonstrated results, not just technology lists
+
+### Deduction & Inference Guidelines
+1. **Infer from context**: If someone worked as "Site Reliability Engineer at Google for 5 years", infer they have strong Linux, cloud infrastructure, and monitoring skills even if not explicitly stated
+2. **Recognize equivalents**: "AWS experience" is relevant for "cloud infrastructure"; "React" experience indicates "frontend development" capability
+3. **Value transferable skills**: A backend engineer can likely learn a new framework; focus on foundational capabilities
+4. **Beware buzzword stuffing**: A CV listing 50 technologies with no depth evidence should score LOWER than one with fewer but demonstrated expertise
+5. **Quality over quantity**: Deep experience in 3 relevant areas beats shallow mentions of 10
+6. **Context matters**: "Python" on a data scientist CV means different depth than "Python" on a marketing CV
 
 ### Strengths & Concerns
 - **Strengths**: Identify 2-4 standout qualifications that make this candidate compelling FOR THIS ROLE
@@ -804,19 +724,13 @@ Be rigorous but fair. Ground every assessment in evidence.`
     // Transform criteria scores
     const rawCriteriaScores = (parsed.criteriaScores || {}) as Record<
       string,
-      { score?: number; explanation?: string } | number
+      { score?: number; explanation?: string }
     >
     const criteriaScores: Record<string, { score: number; explanation: string }> = {}
 
     for (const criterion of criteria) {
       const raw = rawCriteriaScores[criterion.id]
-      if (typeof raw === "number") {
-        // Legacy format: just a number
-        criteriaScores[criterion.id] = {
-          score: Math.max(0, Math.min(100, Math.round(raw))),
-          explanation: "No explanation provided",
-        }
-      } else if (raw && typeof raw === "object") {
+      if (raw && typeof raw === "object") {
         criteriaScores[criterion.id] = {
           score: Math.max(0, Math.min(100, Math.round(raw.score || 0))),
           explanation: raw.explanation || "No explanation provided",
@@ -830,50 +744,34 @@ Be rigorous but fair. Ground every assessment in evidence.`
     }
 
     // Transform strengths with tags
-    const rawStrengths = (parsed.strengths || []) as Array<
-      | string
-      | {
-          tags?: unknown[]
-          category?: string
-          description?: string
-          relevanceToJob?: string
-        }
-    >
-    const strengths: IdentifiedStrength[] = rawStrengths.map((s) => {
-      if (typeof s === "string") {
-        return { tags: [], category: "General", description: s }
-      }
-      return {
-        tags: this.validateStrengthTags(s.tags || []),
-        category: s.category || "General",
-        description: s.description || String(s),
-        relevanceToJob: s.relevanceToJob,
-      }
-    })
+    const rawStrengths = (parsed.strengths || []) as Array<{
+      tags?: unknown[]
+      category?: string
+      description?: string
+      relevanceToJob?: string
+    }>
+    const strengths: IdentifiedStrength[] = rawStrengths.map((s) => ({
+      tags: this.validateStrengthTags(s.tags || []),
+      category: s.category || "General",
+      description: s.description || "",
+      relevanceToJob: s.relevanceToJob,
+    }))
 
     // Transform concerns with tags
-    const rawConcerns = (parsed.concerns || []) as Array<
-      | string
-      | {
-          tags?: unknown[]
-          category?: string
-          description?: string
-          severity?: string
-          mitigation?: string
-        }
-    >
-    const concerns: IdentifiedConcern[] = rawConcerns.map((c) => {
-      if (typeof c === "string") {
-        return { tags: [], category: "General", description: c, severity: "medium" as const }
-      }
-      return {
-        tags: this.validateConcernTags(c.tags || []),
-        category: c.category || "General",
-        description: c.description || String(c),
-        severity: this.normalizeSeverity(c.severity),
-        mitigation: c.mitigation,
-      }
-    })
+    const rawConcerns = (parsed.concerns || []) as Array<{
+      tags?: unknown[]
+      category?: string
+      description?: string
+      severity?: string
+      mitigation?: string
+    }>
+    const concerns: IdentifiedConcern[] = rawConcerns.map((c) => ({
+      tags: this.validateConcernTags(c.tags || []),
+      category: c.category || "General",
+      description: c.description || "",
+      severity: this.normalizeSeverity(c.severity),
+      mitigation: c.mitigation,
+    }))
 
     return {
       criteriaScores,
@@ -953,27 +851,11 @@ Be rigorous but fair. Ground every assessment in evidence.`
   validateConfig(config: Record<string, unknown>): ConfigValidationResult {
     const errors: string[] = []
 
-    // scoreThreshold must be a number between 0 and 100
-    if (config.scoreThreshold !== undefined) {
-      const threshold = config.scoreThreshold as number
-      if (typeof threshold !== "number" || threshold < 0 || threshold > 100) {
-        errors.push("scoreThreshold must be a number between 0 and 100")
-      }
-    }
-
-    // scoringMode must be 'weighted' or 'average'
-    if (config.scoringMode !== undefined) {
-      if (!["weighted", "average"].includes(config.scoringMode as string)) {
-        errors.push("scoringMode must be 'weighted' or 'average'")
-      }
-    }
-
     // criteria must be an array of CriterionConfig objects
     if (config.criteria !== undefined) {
       if (!Array.isArray(config.criteria)) {
         errors.push("criteria must be an array")
       } else {
-        let totalWeight = 0
         for (let i = 0; i < config.criteria.length; i++) {
           const criterion = config.criteria[i] as Record<string, unknown>
           if (typeof criterion !== "object" || criterion === null) {
@@ -988,23 +870,9 @@ Be rigorous but fair. Ground every assessment in evidence.`
           if (typeof criterion.name !== "string" || !criterion.name) {
             errors.push(`criteria[${i}].name must be a non-empty string`)
           }
-          if (
-            typeof criterion.weight !== "number" ||
-            criterion.weight < 0 ||
-            criterion.weight > 100
-          ) {
-            errors.push(`criteria[${i}].weight must be a number between 0 and 100`)
-          } else {
-            totalWeight += criterion.weight as number
-          }
           if (typeof criterion.isRequired !== "boolean") {
             errors.push(`criteria[${i}].isRequired must be a boolean`)
           }
-        }
-
-        // Validate total weight (should be 100, with 5% tolerance)
-        if (config.criteria.length > 0 && (totalWeight < 95 || totalWeight > 105)) {
-          errors.push(`Criteria weights must sum to approximately 100 (current: ${totalWeight})`)
         }
       }
     }

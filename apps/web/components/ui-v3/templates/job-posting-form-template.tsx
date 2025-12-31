@@ -454,7 +454,7 @@ export function JobPostingFormTemplate({
                 : { width: `${100 - resizable.previewWidth}%` }
             }
             className={cn(
-              "min-w-0 overflow-y-auto",
+              "isolate min-w-0 overflow-y-auto",
               "transition-[width] duration-150",
               resizable.isDragging && "transition-none select-none"
             )}
@@ -467,7 +467,7 @@ export function JobPostingFormTemplate({
                 }}
               >
                 {/* Unified Form Container */}
-                <div className="overflow-hidden rounded-sm border border-gray-200 bg-white shadow-sm">
+                <div className="rounded-sm border border-gray-200 bg-white shadow-sm">
                   {/* Basic Info Section */}
                   <div data-section="basic-info">
                     <BasicInfoSection

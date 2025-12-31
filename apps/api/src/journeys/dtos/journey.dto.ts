@@ -36,10 +36,6 @@ export class JourneyDto {
   @Expose()
   triggerConfig: Record<string, unknown>
 
-  @ApiProperty({ description: "Journey version number" })
-  @Expose()
-  version: number
-
   @ApiProperty({ description: "ID of user who created the journey" })
   @Expose()
   createdById: string

@@ -38,9 +38,9 @@ interface UseJourneyExecutionsResult {
  * Transform API response to kanban columns format
  */
 function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanColumnData[] {
-  // Filter out END step - it's not a column in kanban
+  // Filter out END step and APPLICATION_RECEIVED (trigger step) - they're not columns in kanban
   const stepColumns: KanbanColumnData[] = response.steps
-    .filter((step) => step.type !== "END")
+    .filter((step) => step.type !== "END" && step.type !== "APPLICATION_RECEIVED")
     .map((step) => ({
       id: step.id,
       name: step.name,
@@ -85,6 +85,7 @@ function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanCo
       requiresApproval: exec.requiresApproval,
       resumeUrl: exec.resumeUrl,
       resumeFileName: exec.resumeFileName,
+      requiresHumanReview: exec.requiresHumanReview,
     }
 
     // Determine which column this execution belongs to

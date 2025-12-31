@@ -87,6 +87,8 @@ export interface DataTableProps<T> {
   readonly isRefreshing?: boolean
   /** Custom empty state content */
   readonly emptyState?: ReactNode
+  /** Key of row to highlight (for newly created/updated items) */
+  readonly highlightedRowKey?: string
 
   // Toolbar settings
   /** Unique identifier for this table (enables localStorage persistence) */

@@ -17,6 +17,16 @@ import { ALLOWED_RESUME_TYPES, MAX_RESUME_SIZE } from "@/types/application"
 import { toCustomFieldFormState, type FixedFieldKey, type JobPageProps } from "@/types/job-posting"
 
 /**
+ * Generate an SVG favicon with an initial character
+ * Uses the same purple gradient as the organization switcher
+ */
+function generateInitialFavicon(name: string): string {
+  const initial = name.charAt(0).toUpperCase()
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#a855f7"/><stop offset="100%" style="stop-color:#a800b7"/></linearGradient></defs><rect width="32" height="32" fill="url(#grad)" rx="6"/><text x="16" y="22" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="white" text-anchor="middle">${initial}</text></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
+/**
  * Public Job Posting Page
  *
  * This is the real page that applicants see when viewing a job posting.
@@ -81,6 +91,35 @@ function JobPageContent() {
 
     fetchJobPosting()
   }, [id, urlLocale, router])
+
+  // Set page title and favicon when job posting data is available
+  useEffect(() => {
+    if (jobPosting) {
+      // Update page title
+      document.title = `${jobPosting.title} - ${jobPosting.organizationName}`
+
+      // Update favicon to organization logo or initial-based fallback
+      const faviconUrl = jobPosting.organizationLogo
+        ? jobPosting.organizationLogo
+        : generateInitialFavicon(jobPosting.organizationName || "J")
+
+      let link = document.querySelector("link[rel='icon']") as HTMLLinkElement | null
+      if (!link) {
+        link = document.createElement("link")
+        link.rel = "icon"
+        document.head.appendChild(link)
+      }
+      link.href = faviconUrl
+    }
+
+    // Cleanup: restore original favicon when leaving page
+    return () => {
+      const link = document.querySelector("link[rel='icon']") as HTMLLinkElement | null
+      if (link) {
+        link.href = "/favicon.svg"
+      }
+    }
+  }, [jobPosting])
 
   // Upload CV file to S3 and return the URL
   const uploadResume = async (file: File): Promise<{ url: string; fileName: string } | null> => {

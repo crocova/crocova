@@ -74,12 +74,13 @@ export class StepProgressionService implements IStepProgressionResolver {
 
   /**
    * Get steps sorted by orderIndex, filtered to enabled only
+   * Excludes trigger step (APPLICATION_RECEIVED) as it's not executable
    */
   private getSortedEnabledSteps(
     steps: JourneyStepWithNotificationsDto[]
   ): JourneyStepWithNotificationsDto[] {
     return [...steps]
-      .filter((s) => s.isEnabled)
+      .filter((s) => s.isEnabled && s.type !== JourneyStepType.APPLICATION_RECEIVED)
       .sort((a, b) => a.orderIndex.localeCompare(b.orderIndex, undefined, { numeric: true }))
   }
 }

@@ -18,7 +18,6 @@ import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
 import {
   BrainIcon,
-  CheckCircleIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   CloseIcon,
@@ -33,8 +32,8 @@ import { Image } from "../atoms/image"
 import { List, ListItem } from "../atoms/list"
 import { ApplicantHelpModal } from "../organisms/applicant-help/applicant-help-modal"
 import { CriteriaBreakdownChart } from "./criteria-breakdown-chart"
+import { CriteriaRingChart } from "./criteria-ring-chart"
 import { JourneyTimeline, type TimelineStep } from "./journey-timeline"
-import { ScoreCircle } from "./score-circle"
 
 // Tag color mapping for strengths
 const STRENGTH_TAG_COLORS: Record<StrengthTag, string> = {
@@ -82,7 +81,6 @@ interface CurrentStepInfo {
   status: ExecutionStatus
   stepNumber: number
   totalSteps: number
-  score?: number
 }
 
 // CV file info
@@ -106,8 +104,11 @@ export interface ApplicantDetailPanelProps {
   readonly timeline: TimelineStep[]
   /** CV Analysis results (from ANALYZE_CV step) */
   readonly cvAnalysisResult?: AnalyzeCVOutput
+  /** Manual approval actions (pre-execution gate) or human review actions (post-execution) */
   readonly onApprove?: () => void
   readonly onReject?: () => void
+  /** Whether this execution requires human review (CV analysis) */
+  readonly requiresHumanReview?: boolean
 }
 
 // Get initials from name
@@ -132,6 +133,7 @@ export function ApplicantDetailPanel({
   cvAnalysisResult,
   onApprove,
   onReject,
+  requiresHumanReview,
 }: ApplicantDetailPanelProps) {
   const t = useTranslations()
   const [mounted, setMounted] = React.useState(false)
@@ -148,7 +150,7 @@ export function ApplicantDetailPanel({
     setMounted(true)
   }, [])
 
-  // Handle visibility animation
+  // Handle visibility animation and reset state
   React.useEffect(() => {
     if (isOpen) {
       setShouldRender(true)
@@ -335,58 +337,34 @@ export function ApplicantDetailPanel({
                 </Heading>
               </div>
 
-              {/* Score Overview */}
+              {/* Quick Stats */}
               <div className="mb-4 rounded-lg border border-gray-100 bg-gray-50/50 p-4">
-                <div className="flex items-start gap-5">
-                  {/* Left: Score Circle */}
-                  <ScoreCircle
-                    score={cvAnalysisResult.score}
-                    passed={cvAnalysisResult.passed}
-                    threshold={cvAnalysisResult.threshold}
-                    size="md"
-                    showLabel={false}
-                  />
+                <div className="flex items-start gap-4">
+                  {/* Ring Chart */}
+                  {cvAnalysisResult.criteriaScores.length > 0 && (
+                    <CriteriaRingChart
+                      criteriaScores={cvAnalysisResult.criteriaScores}
+                      size={64}
+                      strokeWidth={8}
+                    />
+                  )}
 
-                  {/* Right: Quick Stats */}
-                  <div className="flex-1">
-                    {/* Pass/Fail Status */}
-                    <div className="mb-2 flex items-center gap-1.5">
-                      {cvAnalysisResult.passed ? (
-                        <CheckCircleIcon size="sm" className="text-green-500" />
-                      ) : (
-                        <CloseIcon size="sm" className="text-red-500" />
-                      )}
-                      <span
-                        className={cn(
-                          "font-medium",
-                          cvAnalysisResult.passed ? "text-green-700" : "text-red-700"
-                        )}
-                      >
-                        {cvAnalysisResult.passed
-                          ? t("journeys.cvAnalysis.passed")
-                          : t("journeys.cvAnalysis.failed")}
-                      </span>
-                    </div>
-
-                    {/* Stats */}
-                    <div className="space-y-1 text-sm text-gray-500">
-                      {cvAnalysisResult.strengths.length > 0 && (
-                        <div>
-                          • {cvAnalysisResult.strengths.length}{" "}
-                          {t("journeys.cvAnalysis.strengthsIdentified")}
-                        </div>
-                      )}
-                      {cvAnalysisResult.concerns.length > 0 && (
-                        <div>
-                          • {cvAnalysisResult.concerns.length}{" "}
-                          {t("journeys.cvAnalysis.concernsToReview")}
-                        </div>
-                      )}
-                      <div className="text-xs text-gray-400">
-                        {t("journeys.cvAnalysis.minThreshold", {
-                          threshold: cvAnalysisResult.threshold,
-                        })}
+                  {/* Text Stats */}
+                  <div className="flex-1 space-y-1 text-sm text-gray-500">
+                    {cvAnalysisResult.strengths.length > 0 && (
+                      <div>
+                        • {cvAnalysisResult.strengths.length}{" "}
+                        {t("journeys.cvAnalysis.strengthsIdentified")}
                       </div>
+                    )}
+                    {cvAnalysisResult.concerns.length > 0 && (
+                      <div>
+                        • {cvAnalysisResult.concerns.length}{" "}
+                        {t("journeys.cvAnalysis.concernsToReview")}
+                      </div>
+                    )}
+                    <div className="mt-2 text-xs font-medium text-amber-600">
+                      {t("journeys.cvAnalysis.humanReviewRequired")}
                     </div>
                   </div>
                 </div>
@@ -598,7 +576,7 @@ export function ApplicantDetailPanel({
           </div>
         </div>
 
-        {/* Footer actions */}
+        {/* Footer actions - Approval (manual or human review) */}
         {(onApprove || onReject) && currentStep.status === "WAITING" && (
           <div className="border-t border-[#8a0194]/20 bg-[#8a0194]/5 px-6 py-4">
             <div className="flex gap-3">
@@ -613,7 +591,9 @@ export function ApplicantDetailPanel({
               )}
               {onApprove && (
                 <Button variant="default" className="flex-1" onClick={onApprove}>
-                  {t("common.approve")}
+                  {requiresHumanReview
+                    ? t("common.approve")
+                    : t("journeys.applications.executeStep")}
                 </Button>
               )}
             </div>

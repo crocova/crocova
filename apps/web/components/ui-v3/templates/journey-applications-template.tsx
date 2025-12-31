@@ -38,6 +38,8 @@ interface ApprovalDialogState {
   applicantName: string
   action: ApprovalAction
   isLoading: boolean
+  /** True for pre-execution approval (execute step), false for human review (approve application) */
+  isExecuteMode?: boolean
 }
 
 interface JourneyApplicationsTemplateProps {
@@ -98,7 +100,12 @@ export function JourneyApplicationsTemplate({
     columns.find((col) => col.type === "completed")?.applications.length ?? 0
   const uncompletedApplications =
     columns.find((col) => col.type === "uncompleted")?.applications.length ?? 0
-  const inProgressApplications = totalApplications - completedApplications - uncompletedApplications
+  const waitingApplications = columns.reduce(
+    (sum, col) => sum + col.applications.filter((app) => app.status === "WAITING").length,
+    0
+  )
+  const inProgressApplications =
+    totalApplications - completedApplications - uncompletedApplications - waitingApplications
 
   return (
     <>
@@ -129,6 +136,7 @@ export function JourneyApplicationsTemplate({
             <JourneyMetricsBar
               totalApplications={totalApplications}
               inProgress={inProgressApplications}
+              waiting={waitingApplications}
               completed={completedApplications}
               uncompleted={uncompletedApplications}
             />
@@ -164,6 +172,7 @@ export function JourneyApplicationsTemplate({
           action={approvalDialog.action}
           applicantName={approvalDialog.applicantName}
           isLoading={approvalDialog.isLoading}
+          isExecuteMode={approvalDialog.isExecuteMode}
         />
       )}
     </>

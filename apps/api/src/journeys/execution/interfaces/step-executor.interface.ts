@@ -63,8 +63,6 @@ export interface StepExecutionContext {
     maxRetries: number
     retryDelayMs: number
   }
-  /** Input data from previous steps / trigger */
-  input: Record<string, unknown>
   /** Accumulated context from journey execution */
   journeyContext: Record<string, unknown>
   /** Application being processed */

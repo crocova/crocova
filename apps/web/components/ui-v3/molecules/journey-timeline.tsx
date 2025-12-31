@@ -27,7 +27,6 @@ import {
 } from "../atoms/icons"
 import { List, ListItem } from "../atoms/list"
 import { CriteriaBreakdownChart } from "./criteria-breakdown-chart"
-import { ScoreBadge } from "./score-circle"
 
 // Timeline step status
 export type TimelineStepStatus = "completed" | "current" | "pending" | "failed"
@@ -51,6 +50,15 @@ export interface StepNotification {
   sentAt?: string // Timestamp when notification was sent
 }
 
+// Approval decision data for timeline display
+export interface TimelineApprovalDecision {
+  decision: "APPROVED" | "REJECTED"
+  approvalType: "MANUAL_EXECUTION" | "HUMAN_REVIEW"
+  approvedBy: string
+  approvedAt: string
+  notes?: string
+}
+
 // Timeline step data
 export interface TimelineStep {
   id: string
@@ -60,11 +68,12 @@ export interface TimelineStep {
   startedAt?: string
   completedAt?: string
   details?: string
-  score?: number
   /** Enhanced CV analysis output (for ANALYZE_CV steps) */
   cvAnalysisOutput?: AnalyzeCVOutput
   /** Notifications configured for this step */
   notifications?: StepNotification[]
+  /** Approval decision data (for steps with manual approval or human review) */
+  approvalDecision?: TimelineApprovalDecision
 }
 
 interface JourneyTimelineProps {
@@ -90,14 +99,6 @@ function getStepIcon(stepType: JourneyStepType | "APPLICATION_RECEIVED") {
     default:
       return ClockIcon
   }
-}
-
-// Get score label based on value
-function getScoreLabel(score: number): { label: string; colorClass: string } {
-  if (score >= 85) return { label: "Excellent", colorClass: "text-green-600" }
-  if (score >= 70) return { label: "Good", colorClass: "text-blue-600" }
-  if (score >= 60) return { label: "Fair", colorClass: "text-amber-600" }
-  return { label: "Low", colorClass: "text-red-600" }
 }
 
 // Format date for display
@@ -513,12 +514,8 @@ export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
                   {/* Enhanced CV Analysis Results */}
                   {hasCVAnalysis && step.cvAnalysisOutput && (
                     <div className="mt-2">
-                      {/* Score Badge with Expand Button */}
+                      {/* Expand Button */}
                       <div className="flex items-center gap-2">
-                        <ScoreBadge
-                          score={step.cvAnalysisOutput.score}
-                          passed={step.cvAnalysisOutput.passed}
-                        />
                         <Button
                           variant="ghost"
                           size="sm"
@@ -632,28 +629,42 @@ export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
                     </div>
                   )}
 
-                  {/* Legacy score display (for steps without enhanced output) */}
-                  {step.score !== undefined && !hasCVAnalysis && (
-                    <div className="mt-2 inline-flex items-center gap-2 rounded-md bg-gray-50 px-2 py-1">
-                      <span className="text-xs text-gray-500">
-                        {t("journeys.applications.scoreLabel")}
-                      </span>
-                      <span
-                        className={cn(
-                          "text-sm font-semibold",
-                          getScoreLabel(step.score).colorClass
-                        )}
-                      >
-                        {step.score}%
-                      </span>
-                      <span className={cn("text-xs", getScoreLabel(step.score).colorClass)}>
-                        {getScoreLabel(step.score).label}
-                      </span>
-                    </div>
-                  )}
-
                   {/* Details */}
                   {step.details && <p className="mt-1.5 text-sm text-gray-600">{step.details}</p>}
+
+                  {/* Manual execution or human review decision info */}
+                  {step.approvalDecision && (
+                    <div className="mt-2 flex items-start gap-2 rounded-md bg-gray-50 px-2.5 py-2">
+                      {step.approvalDecision.decision === "APPROVED" ? (
+                        <CheckCircleIcon size="xs" className="mt-0.5 shrink-0 text-green-500" />
+                      ) : (
+                        <CloseIcon size="xs" className="mt-0.5 shrink-0 text-red-500" />
+                      )}
+                      <div className="min-w-0 flex-1 text-xs">
+                        <p className="font-medium text-gray-700">
+                          {step.approvalDecision.approvalType === "MANUAL_EXECUTION"
+                            ? t("journeys.timeline.executedBy", {
+                                name: step.approvalDecision.approvedBy,
+                              })
+                            : step.approvalDecision.decision === "APPROVED"
+                              ? t("journeys.timeline.approvedBy", {
+                                  name: step.approvalDecision.approvedBy,
+                                })
+                              : t("journeys.timeline.rejectedBy", {
+                                  name: step.approvalDecision.approvedBy,
+                                })}
+                        </p>
+                        <p className="text-gray-500">
+                          {formatNotificationDate(step.approvalDecision.approvedAt)}
+                        </p>
+                        {step.approvalDecision.notes && (
+                          <p className="mt-1 text-gray-600 italic">
+                            &ldquo;{step.approvalDecision.notes}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Pending state message */}
                   {step.status === "pending" && (

@@ -1,45 +1,25 @@
-"use client"
+import type { Metadata } from "next"
 
-import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation"
+import en from "@/locales/en/messages.json"
+import es from "@/locales/es/messages.json"
+import ptBR from "@/locales/pt-BR/messages.json"
 
-import { AccountTemplate } from "@/components/ui-v3/templates/account-template"
-import { useAuth } from "@/contexts/auth"
-import type { Locale } from "@/i18n/config"
-import { setLocaleCookie } from "@/lib/cookies"
-import { setLocalePreference } from "@/lib/user-preferences"
+import { AccountClient } from "./client"
+
+const messages = { en, es, "pt-BR": ptBR }
+
+type Props = {
+  params: Promise<{ locale: string }>
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params
+  const m = messages[locale as keyof typeof messages] || messages.en
+  return {
+    title: `${m.account.title} · Crocova`,
+  }
+}
 
 export default function AccountPage() {
-  const { user, isLoading } = useAuth()
-  const params = useParams()
-  const pathname = usePathname()
-  const router = useRouter()
-  const searchParams = useSearchParams()
-
-  const currentLocale = (params.locale as Locale) || "en"
-
-  const handleLocaleChange = (newLocale: string) => {
-    // Save locale preference to localStorage and cookie
-    setLocalePreference(newLocale)
-    setLocaleCookie(newLocale)
-
-    // Replace the locale in the pathname
-    const newPathname = pathname.replace(`/${currentLocale}`, `/${newLocale}`)
-
-    // Preserve query parameters
-    const queryString = searchParams.toString()
-    const newUrl = queryString ? `${newPathname}?${queryString}` : newPathname
-
-    router.push(newUrl)
-  }
-
-  return (
-    <AccountTemplate
-      userName={user?.name ?? null}
-      userEmail={user?.email ?? ""}
-      userImage={user?.image ?? null}
-      currentLocale={currentLocale}
-      isLoading={isLoading || !user}
-      onLocaleChange={handleLocaleChange}
-    />
-  )
+  return <AccountClient />
 }

@@ -1,4 +1,10 @@
 {
+  "public404": {
+    "title": "Oops! This page got away",
+    "subtitle": "The page you're looking for seems to have floated off. Let's get you back on track.",
+    "cta": "Go to Crocova",
+    "footer": "Lost? We're here to help."
+  },
   "common": {
     "brand": "Crocova",
     "copyright": "© 2025 Crocova. All rights reserved.",
@@ -41,7 +47,6 @@
     "email": "Email",
     "slack": "Slack",
     "linear": "Linear",
-    "continue": "Continue",
     "incomplete": "Incomplete",
     "duplicate": "Duplicate",
     "help": "Help",
@@ -50,6 +55,9 @@
     "archiving": "Archiving...",
     "approve": "Approve",
     "reject": "Reject",
+    "execute": "Execute",
+    "continue": "Execute step",
+    "abandon": "Abandon",
     "preview": "Preview",
     "download": "Download",
     "processing": "Processing...",
@@ -315,6 +323,11 @@
       "applicationsLabel": "applications",
       "scoreLabel": "Score",
       "passThreshold": "Pass threshold ({threshold})"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "subtitle": "The page you're looking for doesn't exist or has been moved.",
+      "backButton": "Back to Dashboard"
     }
   },
   "auth": {
@@ -647,6 +660,12 @@
       "description": "The job posting you're looking for doesn't exist.",
       "backToList": "Back to Job Postings"
     },
+    "public404": {
+      "title": "Oops! This page flew away",
+      "subtitle": "Like a petal in the wind, the job you're looking for has drifted off.",
+      "cta": "Catch more opportunities",
+      "footer": "This job posting may have been removed or the link is incorrect."
+    },
     "loading": "Loading job posting...",
     "templates": {
       "chooseTemplate": "Choose a template",
@@ -970,7 +989,8 @@
     "status": "Status",
     "joined": "Joined",
     "actions": "Actions",
-    "member": "Member"
+    "member": "Member",
+    "confirmRemove": "Are you sure you want to remove this member?"
   },
   "invitations": {
     "title": "Invitations",
@@ -1026,6 +1046,7 @@
     "removing": "Removing...",
     "logoRequirements": "JPEG, PNG, GIF, WebP or SVG. Max {size}MB.",
     "logoUpdated": "Logo updated successfully",
+    "savedSuccessfully": "Settings saved successfully",
     "logoRemoved": "Logo removed successfully",
     "logoUploadFailed": "Failed to upload logo",
     "logoDeleteFailed": "Failed to delete logo",
@@ -1257,6 +1278,14 @@
           "title": "Build Your Pipeline",
           "description": "Add screening steps like CV analysis, AI phone screens, or video interviews. Drag to reorder anytime."
         },
+        "options": {
+          "title": "Control Your Pipeline",
+          "description": "Add checkpoints to your journey. Require manual execution before steps run, or review candidates before they're discarded.",
+          "manualExecution": "Manual Execution",
+          "manualExecutionDesc": "Pause for manual trigger before executing",
+          "humanReview": "Human Review",
+          "humanReviewDesc": "Review candidates before discarding"
+        },
         "notifications": {
           "title": "Keep Everyone Informed",
           "description": "Configure notifications at each step. Alert candidates, hiring managers, or your team on success or failure."
@@ -1272,6 +1301,71 @@
         "back": "Back",
         "next": "Next",
         "getStarted": "Get Started"
+      }
+    },
+    "stepOptionHelp": {
+      "example": "Example",
+      "waitingForApproval": "Waiting for Approval",
+      "needsReview": "Needs Review",
+      "youllSeeIn": "You'll see these candidates in your Applications view",
+      "insteadOfDiscard": "Instead of auto-discard, you decide their fate",
+      "running": "Running...",
+      "scoreLabel": "Score: {score}%",
+      "complete": "Complete",
+      "nextStep": "Next Step",
+      "locked": "Locked",
+      "approved": "Approved!",
+      "sampleCandidate1": "John D.",
+      "sampleCandidate2": "Sarah M.",
+      "approveWithIcon": "✓ Approve",
+      "rejectWithIcon": "✗ Reject",
+      "failed": "Failed",
+      "scoreBelowThreshold": "Score: {score}% (Below {threshold}%)",
+      "withoutReview": "Without Review",
+      "withReview": "With Review",
+      "discarded": "Discarded",
+      "review": "Review",
+      "waiting": "Waiting",
+      "keep": "Keep",
+      "discard": "Discard",
+      "manualExecution": {
+        "title": "Manual Execution",
+        "description": "Step pauses here before running. You decide when to execute or abandon.",
+        "howItWorks": "How it works",
+        "step1": "Step is ready to run",
+        "step2": "Waits for your trigger",
+        "step3": "You execute or abandon",
+        "outcomeApprove": "Execute → Step runs and continues",
+        "outcomeReject": "Abandon → Journey is stopped",
+        "exampleDescription": "Steps waiting for manual trigger before execution",
+        "approveScenario": "When you execute",
+        "rejectScenario": "When you abandon",
+        "waitingColumn": "Waiting",
+        "nextStepColumn": "Next Step",
+        "rejectedColumn": "Abandoned",
+        "continues": "Continues",
+        "approveSlideTitle": "When You Execute",
+        "rejectSlideTitle": "When You Abandon",
+        "stepColumnName": "CV Analysis",
+        "nextStepName": "AI Phone Screen",
+        "journeyUncompleted": "Journey Uncompleted",
+        "caption1": "Step is ready to run",
+        "caption2": "Waiting for your trigger",
+        "caption3Approve": "You click Execute",
+        "caption4Approve": "Step runs and continues",
+        "caption3Reject": "You click Abandon",
+        "caption4Reject": "Journey moves to Uncompleted",
+        "approveButton": "Execute",
+        "rejectButton": "Abandon"
+      },
+      "humanReview": {
+        "title": "Human Review for Non-Passing",
+        "description": "When enabled, candidates who don't meet the threshold are held for review instead of being automatically discarded.",
+        "howItWorks": "How it works",
+        "step1": "Candidate scores below threshold",
+        "step2": "Moved to 'Needs Review' instead of discarded",
+        "step3": "You decide to approve or reject",
+        "exampleDescription": "Candidates below the threshold, waiting for your decision"
       }
     },
     "copilot": {
@@ -1365,20 +1459,12 @@
       "weightsTotal": "Total: {total}%",
       "weightsMustEqual100": "Weights must equal 100% (currently {total}%)",
       "autoBalance": "Auto-balance",
-      "passThreshold": "Pass Threshold",
-      "inclusive": "Inclusive",
-      "balanced": "Balanced",
-      "selective": "Selective",
-      "thresholdDescription": "Candidates scoring below this threshold will not proceed to the next step",
       "showPromptInResults": "Show AI prompt in results",
       "showPromptDescription": "Enable transparency by showing reviewers the exact prompt used for analysis",
-      "passed": "Passed",
-      "failed": "Failed",
-      "thresholdLabel": "Threshold: {threshold}",
+      "humanReviewRequired": "Human review required",
       "criterion": "Criterion",
       "status": "Status",
       "score": "Score",
-      "contribution": "Contribution",
       "total": "Total",
       "weighted": "Weighted",
       "met": "Met",
@@ -1392,13 +1478,12 @@
       "modelInfo": "Model Info",
       "model": "Model",
       "duration": "Duration",
-      "importFromJob": "Import from Job",
+      "importFromJob": "Import from Description",
       "importing": "Importing...",
       "importError": "Failed to extract criteria from job description",
       "importSuccess": "Criteria imported successfully",
       "strengthsIdentified": "strengths identified",
       "concernsToReview": "concern(s) to review",
-      "minThreshold": "Min. {threshold} points required",
       "clickToInteract": "Click to interact",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
@@ -1483,16 +1568,18 @@
       "connectWorkspace": "Connect your Linear workspace in",
       "settingsIntegrations": "Settings → Integrations"
     },
-    "manualApproval": "Manual Approval Before Execution",
-    "requireManualApproval": "Require Manual Approval",
-    "manualApprovalDescription": "When enabled, this step will pause and wait for manual approval before executing.",
-    "requiresApproval": "Requires manual approval before running",
-    "manualApprovalRequired": "Manual approval required",
+    "manualExecution": "Manual Execution",
+    "requireManualExecution": "Require Manual Execution",
+    "manualExecutionDescription": "When enabled, this step will pause and wait for manual trigger before executing.",
+    "requiresManualExecution": "Requires manual trigger before running",
+    "manualExecutionRequired": "Manual execution required",
+    "humanReviewEnabled": "Human review enabled",
     "applications": {
       "title": "Applications",
       "editJourney": "Edit Journey",
       "noApplications": "No applications",
       "applicationReceived": "Application Received",
+      "manualExecutionRequired": "Manual execution required",
       "manualApprovalRequired": "Manual approval required",
       "stepFailed": "Step failed",
       "score": "Score",
@@ -1546,8 +1633,10 @@
       },
       "approveTitle": "Approve Application",
       "rejectTitle": "Reject Application",
+      "executeTitle": "Execute Step",
       "approveDescription": "Are you sure you want to approve {name}'s application to proceed?",
       "rejectDescription": "Are you sure you want to reject {name}'s application? This will end their journey.",
+      "executeDescription": "Are you sure you want to execute this step for {name}?",
       "notesLabel": "Notes (optional)",
       "notesPlaceholder": "Add any notes about this decision...",
       "approveSuccess": "Application approved successfully",
@@ -1567,7 +1656,11 @@
       "didNotPass": "Didn't pass screening",
       "timedOut": "Timed out",
       "cancelled": "Cancelled",
-      "systemError": "System error"
+      "systemError": "System error",
+      "needsReview": "Needs review",
+      "manualExecutionCaption": "Awaiting manual trigger before step execution",
+      "humanReviewCaption": "CV analysis complete - review results and make decision",
+      "executeStep": "Execute step"
     },
     "applicantHelp": {
       "navigation": {
@@ -1597,9 +1690,8 @@
         },
         "cvAnalysis": {
           "title": "AI-Powered Insights",
-          "description": "Our AI analyzes each CV against your job requirements. See scores, strengths, and potential concerns at a glance.",
-          "pass": "Pass",
-          "fail": "Fail",
+          "description": "Our AI analyzes each CV against your job requirements. See scores, strengths, and potential concerns - then you make the decision.",
+          "pendingReview": "Review",
           "strengths": "Strengths",
           "concerns": "Concerns",
           "badges": {
@@ -1645,11 +1737,16 @@
         "hiringManager": "Hiring Manager",
         "teamMembers": "Team Members",
         "customEmail": "Custom Email"
-      }
+      },
+      "executedBy": "Executed by {name}",
+      "approvedBy": "Approved by {name}",
+      "rejectedBy": "Rejected by {name}",
+      "overriddenBy": "Overridden by {name}"
     },
     "metrics": {
       "total": "Total",
       "inProgress": "In Progress",
+      "waiting": "Waiting",
       "completed": "Completed",
       "uncompleted": "Uncompleted"
     }
