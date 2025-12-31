@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.24.0 (2025-12-31)
+
+* Merge pull request #34 from crocova/feature/improve-ui-and-bussines-logic ([6576210](https://github.com/crocova/crocova/commit/6576210)), closes [#34](https://github.com/crocova/crocova/issues/34)
+* fix: fix comments ([2d38b41](https://github.com/crocova/crocova/commit/2d38b41))
+* feat(i18n): update translation keys and add new messages for manual execution and human review ([47b8369](https://github.com/crocova/crocova/commit/47b8369))
+
 ## 2.23.0 (2025-12-26)
 
 * Merge pull request #33 from crocova/feature/improve-ui-3 ([aaae955](https://github.com/crocova/crocova/commit/aaae955)), closes [#33](https://github.com/crocova/crocova/issues/33)
