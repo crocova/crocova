@@ -1,5 +1,6 @@
 export { SlideWelcome } from "./slide-welcome"
 export { SlideTrigger } from "./slide-trigger"
 export { SlideSteps } from "./slide-steps"
+export { SlideOptions } from "./slide-options"
 export { SlideNotifications } from "./slide-notifications"
 export { SlideActivate } from "./slide-activate"

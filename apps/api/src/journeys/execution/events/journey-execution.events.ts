@@ -103,12 +103,30 @@ export class JourneyStepTimedOutEvent {
 }
 
 /**
+ * Emitted to trigger execution of an approved step.
+ * Unlike ExecuteStepEvent which creates a new step execution,
+ * this is for step executions that already exist in WAITING state
+ * (created when a step requires manual approval before execution).
+ */
+export class ExecuteApprovedStepEvent {
+  static readonly eventName = "journey.execution.execute_approved_step" as const
+
+  constructor(
+    public readonly stepExecutionId: string,
+    public readonly executionId: string,
+    public readonly stepId: string,
+    public readonly timestamp: Date = new Date()
+  ) {}
+}
+
+/**
  * Event name constants for type-safe event registration
  */
 export const JourneyExecutionEventNames = {
   // Execution events
   EXECUTION_STARTED: JourneyExecutionStartedEvent.eventName,
   EXECUTE_STEP: ExecuteStepEvent.eventName,
+  EXECUTE_APPROVED_STEP: ExecuteApprovedStepEvent.eventName,
   // Step lifecycle events
   STEP_COMPLETED: JourneyStepCompletedEvent.eventName,
   STEP_FAILED: JourneyStepFailedEvent.eventName,

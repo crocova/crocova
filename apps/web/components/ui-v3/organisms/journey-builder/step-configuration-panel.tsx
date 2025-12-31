@@ -20,12 +20,14 @@ import type {
 } from "@/types/journey"
 import { STEP_TYPE_META, TRIGGER_TYPE_META } from "@/types/journey"
 
+import { Button } from "../../atoms/button"
 import { Checkbox } from "../../atoms/checkbox"
 import { Dropdown } from "../../atoms/dropdown"
 import { Heading } from "../../atoms/heading"
 import {
   BrainIcon,
   CheckCircleIcon,
+  HelpCircleIcon,
   InfoIcon,
   LockIcon,
   PhoneIcon,
@@ -43,9 +45,11 @@ import { FormField } from "../../molecules/form-field"
 import { JobPostingRadioList } from "../../molecules/job-posting-radio-list"
 import { CVAnalysisConfig } from "../cv-analysis-config"
 import { TRIGGER_ID } from "./horizontal-pipeline-bar"
+import { StepOptionHelpModal } from "./step-option-help-modal"
 
 // Icon mapping for step types
 const STEP_ICONS = {
+  APPLICATION_RECEIVED: TriggerIcon, // Internal trigger step
   ANALYZE_CV: BrainIcon,
   AI_SCREEN_CALL: PhoneIcon,
   AI_SCREEN_VIDEO: VideoIcon,
@@ -297,6 +301,11 @@ function StepConfigurationContent({
   const meta = STEP_TYPE_META[step.type]
   const Icon = STEP_ICONS[step.type]
 
+  // Help modal state
+  const [helpModalType, setHelpModalType] = React.useState<
+    "manualExecution" | "humanReview" | null
+  >(null)
+
   // Get linked job posting IDs for ANALYZE_CV step
   const linkedJobPostingIds = React.useMemo(() => {
     if (step.type !== "ANALYZE_CV") return undefined
@@ -375,31 +384,58 @@ function StepConfigurationContent({
           </div>
         </div>
 
-        {/* Right: Manual Approval Toggle */}
-        <div
-          onClick={() => builder.toggleStepApproval(step.id)}
-          className={cn(
-            "flex h-auto cursor-pointer items-center gap-2 rounded-sm border px-3 py-2 transition-all",
-            step.requiresApproval
-              ? "border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-50"
-              : "border-gray-200 bg-gray-50 text-gray-500 hover:border-gray-300 hover:bg-gray-100"
-          )}
-          title={t("journeys.manualApprovalDescription")}
-        >
-          <LockIcon
-            size="xs"
-            className={step.requiresApproval ? "text-purple-600" : "text-gray-400"}
-          />
-          <span className="text-sm font-medium">{t("journeys.manualApproval")}</span>
-          <div onClick={(e) => e.stopPropagation()}>
-            <Switch
-              checked={step.requiresApproval}
-              onChange={() => builder.toggleStepApproval(step.id)}
-              size="sm"
+        {/* Right: Execution Toggles Container */}
+        <div className="flex items-center gap-2">
+          {/* Manual Execution Toggle */}
+          <div
+            onClick={() => builder.toggleStepApproval(step.id)}
+            className={cn(
+              "flex h-auto cursor-pointer items-center gap-2 rounded-sm border px-3 py-2 transition-all",
+              step.requiresApproval
+                ? "border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-50"
+                : "border-gray-200 bg-gray-50 text-gray-500 hover:border-gray-300 hover:bg-gray-100"
+            )}
+            title={t("journeys.manualExecutionDescription")}
+          >
+            <LockIcon
+              size="xs"
+              className={step.requiresApproval ? "text-purple-600" : "text-gray-400"}
             />
+            <span className="text-sm font-medium">{t("journeys.manualExecution")}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation()
+                setHelpModalType("manualExecution")
+              }}
+              className="h-5 w-5 rounded-full p-0.5 hover:bg-purple-100"
+            >
+              <HelpCircleIcon
+                size="xs"
+                className={step.requiresApproval ? "text-purple-400" : "text-gray-400"}
+              />
+            </Button>
+            <div onClick={(e) => e.stopPropagation()}>
+              <Switch
+                checked={step.requiresApproval}
+                onChange={() => builder.toggleStepApproval(step.id)}
+                size="sm"
+              />
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Help Modal */}
+      {helpModalType && (
+        <StepOptionHelpModal
+          isOpen={!!helpModalType}
+          onClose={() => setHelpModalType(null)}
+          type={helpModalType}
+        />
+      )}
 
       {/* Panel Content - Two Column Layout */}
       <div className="flex flex-1 overflow-hidden">

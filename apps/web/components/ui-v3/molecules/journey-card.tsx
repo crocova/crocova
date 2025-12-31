@@ -1,5 +1,9 @@
 "use client"
 
+import { useEffect, useRef } from "react"
+
+import { motion, type Variants } from "framer-motion"
+
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { JourneyStatus, JourneyTriggerType } from "@/types/journey"
@@ -21,6 +25,23 @@ import {
 } from "../atoms/icons"
 import { TableCell, TableRow } from "../atoms/table"
 import { CardContainer } from "./card-container"
+
+// Animation for highlighted card glow effect
+const highlightGlowVariants: Variants = {
+  initial: {},
+  animate: {
+    boxShadow: [
+      "0 0 0 0 rgba(168, 0, 183, 0)",
+      "0 0 0 8px rgba(168, 0, 183, 0.25)",
+      "0 0 0 0 rgba(168, 0, 183, 0)",
+    ],
+    transition: {
+      duration: 1,
+      repeat: 3,
+      ease: "easeInOut",
+    },
+  },
+}
 
 // Job posting in journey summary
 export interface JourneyJobPosting {
@@ -49,6 +70,7 @@ interface JourneyCardProps {
   readonly onEdit: () => void
   readonly onDelete: () => void
   readonly canManage: boolean
+  readonly isHighlighted?: boolean
 }
 
 const statusVariantMap: Record<JourneyStatus, "success" | "warning" | "error" | "neutral"> = {
@@ -58,10 +80,30 @@ const statusVariantMap: Record<JourneyStatus, "success" | "warning" | "error" | 
   ARCHIVED: "error",
 }
 
-export function JourneyCard({ journey, onView, onEdit, onDelete, canManage }: JourneyCardProps) {
+export function JourneyCard({
+  journey,
+  onView,
+  onEdit,
+  onDelete,
+  canManage,
+  isHighlighted = false,
+}: JourneyCardProps) {
   const t = useTranslations()
   const statusMeta = JOURNEY_STATUS_META[journey.status]
   const triggerMeta = TRIGGER_TYPE_META[journey.triggerType]
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  // Auto-scroll to card when highlighted
+  useEffect(() => {
+    if (isHighlighted && cardRef.current) {
+      setTimeout(() => {
+        cardRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        })
+      }, 100)
+    }
+  }, [isHighlighted])
 
   const formatDate = (date: string | Date) => {
     return new Date(date).toLocaleDateString("en-US", {
@@ -72,122 +114,133 @@ export function JourneyCard({ journey, onView, onEdit, onDelete, canManage }: Jo
   }
 
   return (
-    <CardContainer
-      padding="md"
-      shadow="sm"
-      className="group cursor-pointer transition-all hover:shadow-md"
+    <motion.div
+      ref={cardRef}
+      variants={highlightGlowVariants}
+      initial="initial"
+      animate={isHighlighted ? "animate" : "initial"}
+      className="rounded-sm"
     >
-      <div
-        tabIndex={0}
-        onClick={onView}
-        onKeyDown={(e) => e.key === "Enter" && onView()}
-        className="flex h-auto w-full cursor-pointer flex-col items-stretch space-y-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
-      >
-        {/* Header with Status */}
-        <div className="flex items-start justify-between">
-          <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-purple-100 text-[#a800b7]">
-            <JourneyIcon size="md" />
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge variant={statusVariantMap[journey.status]}>{statusMeta.label}</Badge>
-            {canManage && (
-              <div
-                className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onEdit}
-                  className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-                  title={t("common.edit")}
-                >
-                  <EditIcon size="sm" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onDelete}
-                  className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
-                  title={t("common.delete")}
-                >
-                  <TrashIcon size="sm" />
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Title & Info */}
-        <div>
-          <Heading level={3} size="md" className="transition-colors group-hover:text-purple-700">
-            {journey.name}
-          </Heading>
-          {journey.description && (
-            <p className="mt-1 line-clamp-2 text-sm text-gray-500">{journey.description}</p>
-          )}
-        </div>
-
-        {/* Stats Row */}
-        <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
-          <div className="flex items-center gap-1.5">
-            <TriggerIcon size="xs" className="text-purple-500" />
-            <span>{triggerMeta.label}</span>
-          </div>
-          <span className="text-gray-300">•</span>
-          <div className="flex items-center gap-1.5">
-            <LayersIcon size="xs" className="text-blue-500" />
-            <span>
-              {journey.stepsCount}{" "}
-              {journey.stepsCount === 1 ? t("journeys.step") : t("journeys.steps")}
-            </span>
-          </div>
-          {journey.notificationCount > 0 && (
-            <>
-              <span className="text-gray-300">•</span>
-              <div className="flex items-center gap-1.5">
-                <BellIcon size="xs" className="text-amber-500" />
-                <span>
-                  {journey.notificationCount}{" "}
-                  {journey.notificationCount === 1
-                    ? t("journeys.notification")
-                    : t("journeys.notificationsPlural")}
-                </span>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Job Postings */}
-        {journey.jobPostings.length > 0 && (
-          <div className="flex items-start gap-2 text-sm text-gray-500">
-            <BriefcaseIcon size="xs" className="mt-0.5 shrink-0 text-green-500" />
-            <span className="line-clamp-1">
-              {journey.jobPostings.length === 1
-                ? journey.jobPostings[0].title
-                : `${journey.jobPostings.length} ${t("journeys.jobPositions")}`}
-            </span>
-          </div>
+      <CardContainer
+        padding="md"
+        shadow="sm"
+        className={cn(
+          "group cursor-pointer transition-all hover:shadow-md",
+          isHighlighted && "ring-2 ring-purple-400 ring-offset-2"
         )}
+      >
+        <div
+          tabIndex={0}
+          onClick={onView}
+          onKeyDown={(e) => e.key === "Enter" && onView()}
+          className="flex h-auto w-full cursor-pointer flex-col items-stretch space-y-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+        >
+          {/* Header with Status */}
+          <div className="flex items-start justify-between">
+            <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-purple-100 text-[#a800b7]">
+              <JourneyIcon size="md" />
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant={statusVariantMap[journey.status]}>{statusMeta.label}</Badge>
+              {canManage && (
+                <div
+                  className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onEdit}
+                    className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                    title={t("common.edit")}
+                  >
+                    <EditIcon size="sm" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onDelete}
+                    className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                    title={t("common.delete")}
+                  >
+                    <TrashIcon size="sm" />
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
 
-        {/* Divider */}
-        <div className="border-t border-gray-100 pt-3" />
-
-        {/* Footer - Dates */}
-        <div className="flex items-center gap-1.5 text-xs text-gray-400">
-          <CalendarIcon size="xs" />
-          <span>
-            {t("jobPostings.created")} {formatDate(journey.createdAt)}
-            {new Date(journey.updatedAt).getTime() !== new Date(journey.createdAt).getTime() && (
-              <span>
-                {" "}
-                • {t("journeys.updated")} {formatDate(journey.updatedAt)}
-              </span>
+          {/* Title & Info */}
+          <div>
+            <Heading level={3} size="md" className="transition-colors group-hover:text-purple-700">
+              {journey.name}
+            </Heading>
+            {journey.description && (
+              <p className="mt-1 line-clamp-2 text-sm text-gray-500">{journey.description}</p>
             )}
-          </span>
+          </div>
+
+          {/* Stats Row */}
+          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+            <div className="flex items-center gap-1.5">
+              <TriggerIcon size="xs" className="text-purple-500" />
+              <span>{triggerMeta.label}</span>
+            </div>
+            <span className="text-gray-300">•</span>
+            <div className="flex items-center gap-1.5">
+              <LayersIcon size="xs" className="text-blue-500" />
+              <span>
+                {journey.stepsCount}{" "}
+                {journey.stepsCount === 1 ? t("journeys.step") : t("journeys.steps")}
+              </span>
+            </div>
+            {journey.notificationCount > 0 && (
+              <>
+                <span className="text-gray-300">•</span>
+                <div className="flex items-center gap-1.5">
+                  <BellIcon size="xs" className="text-amber-500" />
+                  <span>
+                    {journey.notificationCount}{" "}
+                    {journey.notificationCount === 1
+                      ? t("journeys.notification")
+                      : t("journeys.notificationsPlural")}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Job Postings */}
+          {journey.jobPostings.length > 0 && (
+            <div className="flex items-start gap-2 text-sm text-gray-500">
+              <BriefcaseIcon size="xs" className="mt-0.5 shrink-0 text-green-500" />
+              <span className="line-clamp-1">
+                {journey.jobPostings.length === 1
+                  ? journey.jobPostings[0].title
+                  : `${journey.jobPostings.length} ${t("journeys.jobPositions")}`}
+              </span>
+            </div>
+          )}
+
+          {/* Divider */}
+          <div className="border-t border-gray-100 pt-3" />
+
+          {/* Footer - Dates */}
+          <div className="flex items-center gap-1.5 text-xs text-gray-400">
+            <CalendarIcon size="xs" />
+            <span>
+              {t("jobPostings.created")} {formatDate(journey.createdAt)}
+              {new Date(journey.updatedAt).getTime() !== new Date(journey.createdAt).getTime() && (
+                <span>
+                  {" "}
+                  • {t("journeys.updated")} {formatDate(journey.updatedAt)}
+                </span>
+              )}
+            </span>
+          </div>
         </div>
-      </div>
-    </CardContainer>
+      </CardContainer>
+    </motion.div>
   )
 }
 

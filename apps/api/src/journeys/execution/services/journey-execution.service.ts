@@ -1,17 +1,15 @@
 import {
   BadRequestException,
   ConflictException,
-  forwardRef,
   Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common"
 import { EventEmitter2 } from "@nestjs/event-emitter"
-import { JourneyExecutionStatus, JourneyStepType } from "@prisma/client"
+import { JourneyExecutionStatus, JourneyStepExecutionStatus, JourneyStepType } from "@prisma/client"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
-import { ApplicationsService } from "../../../applications/services/applications.service"
 import {
   ApproveExecutionDto,
   JourneyExecutionDto,
@@ -20,10 +18,19 @@ import {
 } from "../../dtos/journey-execution.dto"
 import { JourneyStepWithNotificationsDto } from "../../dtos/journey-step.dto"
 import { ApprovalDecisionsRepository } from "../../repositories/approval-decisions.repository"
-import { JourneyExecutionsRepository } from "../../repositories/journey-executions.repository"
+import {
+  ApplicationForExecution,
+  JourneyExecutionsRepository,
+} from "../../repositories/journey-executions.repository"
 import { JourneysRepository } from "../../repositories/journeys.repository"
 import { StepExecutionsRepository } from "../../repositories/step-executions.repository"
-import { ExecuteStepEvent, JourneyExecutionStartedEvent } from "../events/journey-execution.events"
+import {
+  ExecuteApprovedStepEvent,
+  ExecuteStepEvent,
+  JourneyExecutionStartedEvent,
+  JourneyStepCompletedEvent,
+  JourneyStepFailedEvent,
+} from "../events/journey-execution.events"
 import { StepExecutionContext } from "../interfaces"
 import { StepExecutionService } from "./step-execution.service"
 
@@ -32,7 +39,6 @@ export interface StartExecutionOptions {
   applicationId: string
   organizationId: string
   triggeredById?: string
-  triggerData?: Record<string, unknown>
 }
 
 /**
@@ -56,9 +62,7 @@ export class JourneyExecutionService {
     private readonly journeyExecutionsRepository: JourneyExecutionsRepository,
     private readonly stepExecutionsRepository: StepExecutionsRepository,
     private readonly approvalDecisionsRepository: ApprovalDecisionsRepository,
-    private readonly stepExecutionService: StepExecutionService,
-    @Inject(forwardRef(() => ApplicationsService))
-    private readonly applicationsService: ApplicationsService
+    private readonly stepExecutionService: StepExecutionService
   ) {}
 
   /**
@@ -90,25 +94,8 @@ export class JourneyExecutionService {
       )
     }
 
-    // Fetch application data for context
-    const application = await this.applicationsService.findById(
-      options.applicationId,
-      options.organizationId
-    )
-    const context = {
-      trigger: {
-        ...(options.triggerData || {}),
-        triggeredAt: new Date().toISOString(),
-      },
-      application: {
-        id: application.id,
-        applicantId: application.applicantId,
-        jobPostingId: application.jobPostingId,
-        organizationId: application.organizationId,
-        status: application.status,
-        resumeUrl: application.resumeUrl,
-        formResponses: application.evaluationData || {},
-      },
+    // Build initial context (application data is fetched via JOIN when needed)
+    const context: Record<string, unknown> = {
       steps: {},
     }
 
@@ -117,7 +104,6 @@ export class JourneyExecutionService {
       journeyId: options.journeyId,
       applicationId: options.applicationId,
       organizationId: options.organizationId,
-      journeyVersion: journey.version,
       triggeredById: options.triggeredById,
       context,
     })
@@ -135,11 +121,34 @@ export class JourneyExecutionService {
       return execution
     }
 
-    // Emit event to execute first step
-    this.eventEmitter.emit(
-      ExecuteStepEvent.eventName,
-      new ExecuteStepEvent(execution.id, firstStep.id, journey.steps, context)
-    )
+    // Check if first step requires manual approval
+    const firstStepConfig = (firstStep.config as Record<string, unknown>) || {}
+    const requiresApproval = firstStepConfig.requiresApproval === true
+
+    if (requiresApproval) {
+      // First step requires approval - create step execution in WAITING status
+      // The step will NOT execute until manually approved via approveExecution()
+      this.logger.log(
+        `First step "${firstStep.name}" requires manual approval - waiting for approval`,
+        { executionId: execution.id, stepId: firstStep.id }
+      )
+      await this.stepExecutionsRepository.create({
+        executionId: execution.id,
+        stepId: firstStep.id,
+        status: JourneyStepExecutionStatus.WAITING,
+      })
+      // Update execution to point to the waiting step
+      await this.journeyExecutionsRepository.update(execution.id, {
+        currentStepId: firstStep.id,
+        status: JourneyExecutionStatus.RUNNING,
+      })
+    } else {
+      // No approval required - emit event to execute first step immediately
+      this.eventEmitter.emit(
+        ExecuteStepEvent.eventName,
+        new ExecuteStepEvent(execution.id, firstStep.id, journey.steps, context)
+      )
+    }
 
     return execution
   }
@@ -212,17 +221,19 @@ export class JourneyExecutionService {
     })
 
     // 5. Create step execution record
-    const stepInput = {
-      trigger: context.trigger,
-      application: context.application,
-    }
     const stepExecution = await this.stepExecutionsRepository.create({
       executionId,
       stepId: step.id,
-      input: stepInput,
     })
 
-    // 6. Build step context
+    // 6. Fetch application data via JOIN
+    const applicationContext = await this.getApplicationForExecution(executionId)
+    if (!applicationContext) {
+      await this.failExecution(executionId, "Application not found for execution", "INTERNAL_ERROR")
+      return
+    }
+
+    // 7. Build step context
     const stepContext: StepExecutionContext = {
       stepExecutionId: stepExecution.id,
       executionId,
@@ -235,16 +246,8 @@ export class JourneyExecutionService {
         maxRetries: step.maxRetries,
         retryDelayMs: step.retryDelayMs,
       },
-      input: stepInput,
       journeyContext: context,
-      application: (context.application as StepExecutionContext["application"]) || {
-        id: execution.applicationId,
-        applicantId: "",
-        jobPostingId: "",
-        organizationId: execution.organizationId,
-        status: "PENDING",
-        formResponses: {},
-      },
+      application: applicationContext,
       retryAttempt: 0,
     }
 
@@ -380,6 +383,13 @@ export class JourneyExecutionService {
       return
     }
 
+    // Fetch application data via JOIN
+    const applicationContext = await this.getApplicationForExecution(executionId)
+    if (!applicationContext) {
+      this.logger.error("Application not found for retry", { executionId })
+      return
+    }
+
     const stepContext: StepExecutionContext = {
       stepExecutionId,
       executionId,
@@ -392,16 +402,8 @@ export class JourneyExecutionService {
         maxRetries: step.maxRetries,
         retryDelayMs: step.retryDelayMs,
       },
-      input: (stepExecution.input as Record<string, unknown>) || {},
       journeyContext: execution.context,
-      application: (execution.context.application as StepExecutionContext["application"]) || {
-        id: execution.applicationId,
-        applicantId: "",
-        jobPostingId: "",
-        organizationId: execution.organizationId,
-        status: "PENDING",
-        formResponses: {},
-      },
+      application: applicationContext,
       retryAttempt,
     }
 
@@ -505,12 +507,13 @@ export class JourneyExecutionService {
 
   /**
    * Find first enabled step by orderIndex
+   * Excludes trigger step (APPLICATION_RECEIVED) as it's not executable
    */
   private findFirstStep(
     steps: JourneyStepWithNotificationsDto[]
   ): JourneyStepWithNotificationsDto | null {
     const sorted = steps
-      .filter((s) => s.isEnabled)
+      .filter((s) => s.isEnabled && s.type !== JourneyStepType.APPLICATION_RECEIVED)
       .sort((a, b) => a.orderIndex.localeCompare(b.orderIndex, undefined, { numeric: true }))
     return sorted[0] || null
   }
@@ -539,6 +542,37 @@ export class JourneyExecutionService {
     }
   }
 
+  /**
+   * Build application object for StepExecutionContext from ApplicationForExecution
+   */
+  private buildApplicationContext(
+    application: ApplicationForExecution
+  ): StepExecutionContext["application"] {
+    return {
+      id: application.id,
+      applicantId: application.applicantId,
+      jobPostingId: application.jobPostingId,
+      organizationId: application.organizationId,
+      status: application.status,
+      resumeUrl: application.resumeUrl ?? undefined,
+      formResponses: (application.evaluationData as Record<string, unknown>) || {},
+    }
+  }
+
+  /**
+   * Get application data for step execution context via JOIN
+   */
+  private async getApplicationForExecution(
+    executionId: string
+  ): Promise<StepExecutionContext["application"] | null> {
+    const executionWithApp =
+      await this.journeyExecutionsRepository.findByIdWithApplication(executionId)
+    if (!executionWithApp) {
+      return null
+    }
+    return this.buildApplicationContext(executionWithApp.application)
+  }
+
   // ============================================================================
   // KANBAN & APPROVAL METHODS
   // ============================================================================
@@ -565,7 +599,7 @@ export class JourneyExecutionService {
   }
 
   /**
-   * Approve an execution that is waiting for manual approval
+   * Approve an execution that is waiting for manual approval or human review
    */
   async approveExecution(
     executionId: string,
@@ -594,18 +628,16 @@ export class JourneyExecutionService {
       throw new BadRequestException("No step is waiting for approval")
     }
 
-    // 3. Verify this step requires approval (race condition check)
-    const stepConfig = (currentStepExec.step.config as Record<string, unknown>) || {}
-    if (!stepConfig.requiresApproval) {
-      throw new BadRequestException("This step does not require approval")
-    }
+    // 3. Check if this step is waiting for human review (post-execution, e.g., CV analysis)
+    const stepOutput = (currentStepExec.output as Record<string, unknown>) || {}
+    const isHumanReview = stepOutput.requiresHumanReview === true
 
-    // 4. Check if decision already exists (idempotency guard)
+    // 4. Check if an approval decision already exists (idempotency guard)
     const decisionExists = await this.approvalDecisionsRepository.existsForStepExecution(
       currentStepExec.id
     )
     if (decisionExists) {
-      throw new BadRequestException("A decision has already been made for this step")
+      throw new BadRequestException("An approval decision has already been made for this step")
     }
 
     // 5. Create approval decision record
@@ -614,85 +646,77 @@ export class JourneyExecutionService {
       executionId,
       organizationId,
       decision: "APPROVED",
+      approvalType: isHumanReview ? "HUMAN_REVIEW" : "MANUAL_EXECUTION",
       notes: dto.notes || null,
       decidedById: userId,
     })
 
-    // 6. Update step execution status to RUNNING
-    await this.stepExecutionsRepository.markRunning(currentStepExec.id)
+    if (isHumanReview) {
+      // Human review flow (post-execution): Step already executed, just need to approve
+      // Mark step as COMPLETED and emit event to progress to next step
 
-    // 7. Get journey for steps
-    const journey = await this.journeysRepository.findById(execution.journeyId)
-    if (!journey) {
-      throw new NotFoundException(`Journey not found: ${execution.journeyId}`)
-    }
-
-    // 8. Find the step that was approved
-    const step = journey.steps.find((s) => s.id === currentStepExec.stepId)
-    if (!step) {
-      throw new NotFoundException(`Step not found: ${currentStepExec.stepId}`)
-    }
-
-    // 9. Get step execution with details for executing
-    const stepExecWithDetails = await this.stepExecutionsRepository.findByIdWithDetails(
-      currentStepExec.id
-    )
-    if (!stepExecWithDetails) {
-      throw new NotFoundException(`Step execution not found: ${currentStepExec.id}`)
-    }
-
-    // 10. Build step context and execute
-    const stepInput = (currentStepExec.input as Record<string, unknown>) || {}
-    const stepContext: StepExecutionContext = {
-      stepExecutionId: currentStepExec.id,
-      executionId,
-      step: {
-        id: step.id,
-        type: step.type as JourneyStepType,
-        name: step.name,
-        config: step.config as Record<string, unknown>,
-        timeoutSeconds: step.timeoutSeconds,
-        maxRetries: step.maxRetries,
-        retryDelayMs: step.retryDelayMs,
-      },
-      input: stepInput,
-      journeyContext: execution.context,
-      application: (execution.context.application as StepExecutionContext["application"]) || {
-        id: execution.applicationId,
-        applicantId: "",
-        jobPostingId: "",
-        organizationId: execution.organizationId,
-        status: "PENDING",
-        formResponses: {},
-      },
-      retryAttempt: 0,
-    }
-
-    // 11. Execute the step
-    const result = await this.stepExecutionService.executeStep(stepExecWithDetails, stepContext)
-
-    // 12. Handle result
-    if (result.success) {
-      const updatedContext = this.mergeStepOutput(
-        execution.context,
-        step.id,
-        step.name,
-        result.output || {}
+      await this.stepExecutionsRepository.markCompleted(
+        currentStepExec.id,
+        stepOutput,
+        (stepOutput.durationMs as number) || 0
       )
-      await this.journeyExecutionsRepository.updateContext(executionId, updatedContext)
-    }
-    // Note: Step completion/failure events will be emitted by StepExecutionService,
-    // which will trigger the StepCompletedListener to progress to next step
 
-    this.logger.log("Execution approved and step executed", {
+      // Get journey for context update
+      const journey = await this.journeysRepository.findById(execution.journeyId)
+      if (journey) {
+        const step = journey.steps.find((s) => s.id === currentStepExec.stepId)
+        if (step) {
+          const updatedContext = this.mergeStepOutput(
+            execution.context,
+            step.id,
+            step.name,
+            stepOutput
+          )
+          await this.journeyExecutionsRepository.updateContext(executionId, updatedContext)
+        }
+      }
+
+      // Emit completion event to trigger progression to next step
+      this.eventEmitter.emit(
+        JourneyStepCompletedEvent.eventName,
+        new JourneyStepCompletedEvent(
+          currentStepExec.id,
+          executionId,
+          currentStepExec.stepId,
+          stepOutput,
+          (stepOutput.durationMs as number) || 0
+        )
+      )
+
+      this.logger.log("Human review approved - proceeding to next step", {
+        executionId,
+        stepId: currentStepExec.stepId,
+      })
+      return
+    }
+
+    // Manual approval flow (pre-execution): Emit event to execute step asynchronously
+    const stepConfig = (currentStepExec.step.config as Record<string, unknown>) || {}
+    if (!stepConfig.requiresApproval) {
+      throw new BadRequestException("This step does not require approval")
+    }
+
+    // Emit event to execute the step asynchronously
+    // The StepApprovalListener will handle the actual execution
+    this.eventEmitter.emit(
+      ExecuteApprovedStepEvent.eventName,
+      new ExecuteApprovedStepEvent(currentStepExec.id, executionId, currentStepExec.stepId)
+    )
+
+    this.logger.log("Manual approval granted - step execution triggered via event", {
       executionId,
       stepId: currentStepExec.stepId,
-      success: result.success,
     })
+    // Return immediately - frontend will poll/refresh to see result
   }
 
   /**
-   * Reject an execution that is waiting for manual approval
+   * Reject an execution that is waiting for manual approval or human review
    */
   async rejectExecution(
     executionId: string,
@@ -721,18 +745,16 @@ export class JourneyExecutionService {
       throw new BadRequestException("No step is waiting for approval")
     }
 
-    // 3. Verify this step requires approval (race condition check)
-    const stepConfig = (currentStepExec.step.config as Record<string, unknown>) || {}
-    if (!stepConfig.requiresApproval) {
-      throw new BadRequestException("This step does not require approval")
-    }
+    // 3. Check if this is human review (post-execution) or manual approval (pre-execution)
+    const stepOutput = (currentStepExec.output as Record<string, unknown>) || {}
+    const isHumanReview = stepOutput.requiresHumanReview === true
 
-    // 4. Check if decision already exists (idempotency guard)
+    // 4. Check if an approval decision already exists (idempotency guard)
     const decisionExists = await this.approvalDecisionsRepository.existsForStepExecution(
       currentStepExec.id
     )
     if (decisionExists) {
-      throw new BadRequestException("A decision has already been made for this step")
+      throw new BadRequestException("An approval decision has already been made for this step")
     }
 
     // 5. Create rejection decision record
@@ -741,28 +763,172 @@ export class JourneyExecutionService {
       executionId,
       organizationId,
       decision: "REJECTED",
+      approvalType: isHumanReview ? "HUMAN_REVIEW" : "MANUAL_EXECUTION",
       notes: dto.notes || null,
       decidedById: userId,
     })
 
-    // 7. Mark step execution as failed
+    // 6. Mark step execution as failed
+    const rejectReason = isHumanReview
+      ? "Candidate rejected by human review"
+      : "Rejected by approver"
+
     await this.stepExecutionsRepository.markFailed(
       currentStepExec.id,
-      "Rejected by approver",
-      "APPROVAL_REJECTED"
+      rejectReason,
+      isHumanReview ? "HUMAN_REVIEW_REJECTED" : "APPROVAL_REJECTED"
+    )
+
+    // 7. Emit step failed event for notification dispatch
+    this.eventEmitter.emit(
+      JourneyStepFailedEvent.eventName,
+      new JourneyStepFailedEvent(
+        currentStepExec.id,
+        executionId,
+        currentStepExec.stepId,
+        rejectReason,
+        isHumanReview ? "HUMAN_REVIEW_REJECTED" : "APPROVAL_REJECTED",
+        false, // willRetry
+        0 // retryCount
+      )
     )
 
     // 8. Fail the entire journey execution
     await this.failExecution(
       executionId,
-      dto.notes ? `Rejected: ${dto.notes}` : "Rejected by approver",
-      "APPROVAL_REJECTED"
+      dto.notes ? `Rejected: ${dto.notes}` : rejectReason,
+      isHumanReview ? "HUMAN_REVIEW_REJECTED" : "APPROVAL_REJECTED"
     )
 
     this.logger.log("Execution rejected", {
       executionId,
       stepId: currentStepExec.stepId,
+      isHumanReview,
       reason: dto.notes,
     })
+  }
+
+  /**
+   * Execute a step that was approved via manual approval flow.
+   * This is called asynchronously by StepApprovalListener after approveExecution() emits an event.
+   * The step execution already exists in WAITING state.
+   */
+  async executeApprovedStep(
+    executionId: string,
+    stepExecutionId: string,
+    stepId: string
+  ): Promise<void> {
+    this.logger.log("Executing approved step", { executionId, stepExecutionId, stepId })
+
+    try {
+      // 1. Get execution
+      const execution = await this.journeyExecutionsRepository.findByIdWithDetails(executionId)
+      if (!execution) {
+        this.logger.error("Execution not found for approved step", { executionId })
+        return
+      }
+
+      // 2. Update step execution status to RUNNING
+      await this.stepExecutionsRepository.markRunning(stepExecutionId)
+
+      // 3. Get journey for steps
+      const journey = await this.journeysRepository.findById(execution.journeyId)
+      if (!journey) {
+        await this.failStepExecution(stepExecutionId, "Journey not found")
+        return
+      }
+
+      // 4. Find the step that was approved
+      const step = journey.steps.find((s) => s.id === stepId)
+      if (!step) {
+        await this.failStepExecution(stepExecutionId, "Step not found")
+        return
+      }
+
+      // 5. Get step execution with details for executing
+      const stepExecWithDetails =
+        await this.stepExecutionsRepository.findByIdWithDetails(stepExecutionId)
+      if (!stepExecWithDetails) {
+        await this.failStepExecution(stepExecutionId, "Step execution not found")
+        return
+      }
+
+      // 6. Fetch application data via JOIN
+      const applicationContext = await this.getApplicationForExecution(executionId)
+      if (!applicationContext) {
+        await this.failStepExecution(stepExecutionId, "Application not found")
+        return
+      }
+
+      // 7. Build step context
+      const stepContext: StepExecutionContext = {
+        stepExecutionId,
+        executionId,
+        step: {
+          id: step.id,
+          type: step.type as JourneyStepType,
+          name: step.name,
+          config: step.config as Record<string, unknown>,
+          timeoutSeconds: step.timeoutSeconds,
+          maxRetries: step.maxRetries,
+          retryDelayMs: step.retryDelayMs,
+        },
+        journeyContext: execution.context,
+        application: applicationContext,
+        retryAttempt: 0,
+      }
+
+      // 8. Execute the step
+      const result = await this.stepExecutionService.executeStep(stepExecWithDetails, stepContext)
+
+      // 9. Handle result
+      if (result.success) {
+        const updatedContext = this.mergeStepOutput(
+          execution.context,
+          step.id,
+          step.name,
+          result.output || {}
+        )
+        await this.journeyExecutionsRepository.updateContext(executionId, updatedContext)
+
+        this.logger.log("Approved step executed successfully", {
+          executionId,
+          stepId,
+          requiresHumanReview: (result.output as Record<string, unknown>)?.requiresHumanReview,
+        })
+        // Note: If step output has requiresHumanReview: true, the step is now WAITING
+        // for human review and will remain in that state until user approves/rejects.
+        // If requiresHumanReview: false, StepExecutionService has already emitted
+        // JourneyStepCompletedEvent which triggers progression to next step.
+      } else {
+        // Step execution failed
+        this.logger.error("Approved step execution failed", {
+          executionId,
+          stepId,
+          error: result.error,
+        })
+        // Note: StepExecutionService.handleFailure already emits JourneyStepFailedEvent
+        // and marks the step as failed, so no additional action needed here.
+      }
+    } catch (error) {
+      this.logger.error("Error executing approved step", {
+        error: error instanceof Error ? error.message : String(error),
+        executionId,
+        stepExecutionId,
+        stepId,
+      })
+      await this.failStepExecution(
+        stepExecutionId,
+        error instanceof Error ? error.message : "Unknown error"
+      )
+    }
+  }
+
+  /**
+   * Helper to fail a step execution
+   */
+  private async failStepExecution(stepExecutionId: string, reason: string): Promise<void> {
+    await this.stepExecutionsRepository.markFailed(stepExecutionId, reason, "INTERNAL_ERROR")
+    // Note: We don't fail the entire journey here - the step-failed listener will handle it
   }
 }

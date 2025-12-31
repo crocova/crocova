@@ -6,7 +6,14 @@ import type { JourneyStepType } from "@/types/journey"
 import { STEP_TYPE_META } from "@/types/journey"
 
 import { Button } from "../../atoms/button"
-import { BrainIcon, CheckCircleIcon, PhoneIcon, UsersIcon, VideoIcon } from "../../atoms/icons"
+import {
+  BrainIcon,
+  CheckCircleIcon,
+  PhoneIcon,
+  TriggerIcon,
+  UsersIcon,
+  VideoIcon,
+} from "../../atoms/icons"
 import { Modal } from "../../molecules/modal"
 
 interface StepTypeSelectorProps {
@@ -28,6 +35,7 @@ const StepIcons: Record<
   JourneyStepType,
   React.ComponentType<{ size?: "xs" | "sm" | "md" | "lg"; className?: string }>
 > = {
+  APPLICATION_RECEIVED: TriggerIcon, // Internal trigger step
   ANALYZE_CV: BrainIcon,
   AI_SCREEN_CALL: PhoneIcon,
   AI_SCREEN_VIDEO: VideoIcon,

@@ -17,7 +17,6 @@ import {
   SettingsIcon,
   TrendingUpIcon,
 } from "../atoms/icons"
-import { WeightBalanceBar } from "./weight-balance-indicator"
 
 // Icon size type for template icons
 type IconSize = "xs" | "sm" | "md" | "lg"
@@ -58,7 +57,6 @@ export function TemplateSelectorCard({
   onSelect,
   className,
 }: TemplateSelectorCardProps) {
-  const t = useTranslations()
   const Icon = TEMPLATE_ICONS[template.icon] || SettingsIcon
   const colors = CATEGORY_COLORS[template.category] || CATEGORY_COLORS.custom
 
@@ -99,25 +97,17 @@ export function TemplateSelectorCard({
         </div>
       </div>
 
-      {/* Weight Distribution Preview */}
-      <div className="mt-3 w-full">
-        <WeightBalanceBar criteria={template.criteria} />
-      </div>
-
       {/* Criteria Preview */}
-      <div className="mt-2 flex flex-wrap gap-1">
+      <div className="mt-3 flex flex-wrap gap-1">
         {template.criteria.map((criterion) => (
           <span
             key={criterion.id}
             className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs",
+              "inline-flex items-center rounded-full px-2 py-0.5 text-xs",
               isSelected ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-600"
             )}
           >
             {criterion.name}
-            <span className="text-gray-400">
-              {t("journeys.cvAnalysis.weightPercent", { weight: criterion.weight })}
-            </span>
           </span>
         ))}
       </div>

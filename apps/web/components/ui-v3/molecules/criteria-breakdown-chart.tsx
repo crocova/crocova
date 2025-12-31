@@ -7,16 +7,8 @@ import { cn } from "@/lib/utils"
 import type { CriterionScore } from "@/types/journey"
 
 import { Button } from "../atoms/button"
-import { ChartIcon, TableIcon, WarningIcon } from "../atoms/icons"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../atoms/table"
+import { ChartIcon, TableIcon } from "../atoms/icons"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../atoms/table"
 
 interface CriteriaBreakdownChartProps {
   readonly criteriaScores: CriterionScore[]
@@ -87,23 +79,16 @@ export function CriteriaBreakdownChart({
           <Table className="w-full table-fixed text-sm">
             <TableHeader className="bg-gray-50">
               <TableRow>
-                <TableHead className="w-[50%] px-3 py-2 font-medium text-gray-600">
+                <TableHead className="w-[70%] px-3 py-2 font-medium text-gray-600">
                   {t("journeys.cvAnalysis.criterion")}
                 </TableHead>
-                <TableHead align="center" className="w-[16%] px-3 py-2 font-medium text-gray-600">
+                <TableHead align="center" className="w-[30%] px-3 py-2 font-medium text-gray-600">
                   {t("journeys.cvAnalysis.score")}
-                </TableHead>
-                <TableHead align="center" className="w-[18%] px-3 py-2 font-medium text-gray-600">
-                  {t("journeys.cvAnalysis.contribution")}
-                </TableHead>
-                <TableHead align="center" className="w-[16%] px-3 py-2 font-medium text-gray-600">
-                  {t("journeys.cvAnalysis.weight")}
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {criteriaScores.map((criterion, index) => {
-                const isUnmetRequired = criterion.isRequired && !criterion.requirementMet
                 return (
                   <React.Fragment key={criterion.criterionId}>
                     <TableRow
@@ -152,53 +137,13 @@ export function CriteriaBreakdownChart({
                       <TableCell align="center" className="px-3 py-2">
                         <span className="text-gray-600">{criterion.score}</span>
                       </TableCell>
-                      {/* Contribution - weighted points added to final score */}
-                      <TableCell align="center" className="px-3 py-2">
-                        {(() => {
-                          const effectiveScore = isUnmetRequired ? 0 : criterion.score
-                          const contribution = (effectiveScore * criterion.weight) / 100
-                          return (
-                            <span
-                              className={cn(
-                                "font-semibold",
-                                isUnmetRequired
-                                  ? "text-red-600"
-                                  : contribution >= 7
-                                    ? "text-green-600"
-                                    : contribution >= 5
-                                      ? "text-amber-600"
-                                      : "text-gray-600"
-                              )}
-                            >
-                              {contribution.toFixed(1)}
-                            </span>
-                          )
-                        })()}
-                      </TableCell>
-                      <TableCell align="center" className="px-3 py-2 text-gray-500">
-                        {criterion.weight}%
-                      </TableCell>
                     </TableRow>
                     {expandedCriterion === criterion.criterionId && (
                       <TableRow>
                         <TableCell
-                          colSpan={4}
+                          colSpan={2}
                           className="border-l-2 border-[#8a0194] bg-gray-50/50 py-3 pr-4 pl-10"
                         >
-                          {isUnmetRequired && (
-                            <div className="mb-2 flex items-start gap-2 rounded border border-rose-200 bg-rose-50 p-2">
-                              <WarningIcon
-                                size="sm"
-                                className="mt-0.5 flex-shrink-0 text-rose-500"
-                              />
-                              <p className="text-sm text-rose-700">
-                                {t("journeys.cvAnalysis.unmetReasonText", {
-                                  score: criterion.score,
-                                  threshold: 50,
-                                })}
-                              </p>
-                            </div>
-                          )}
                           <p className="text-sm leading-relaxed text-gray-600">
                             {criterion.explanation}
                           </p>
@@ -209,26 +154,6 @@ export function CriteriaBreakdownChart({
                 )
               })}
             </TableBody>
-            <TableFooter className="border-t-2 border-gray-200 bg-gray-100">
-              <TableRow>
-                <TableCell className="px-3 py-2 font-semibold text-gray-700">
-                  {t("journeys.cvAnalysis.total")}
-                </TableCell>
-                <TableCell />
-                <TableCell align="center" className="px-3 py-2 font-bold text-purple-600">
-                  {criteriaScores
-                    .reduce((sum, criterion) => {
-                      const isUnmet = criterion.isRequired && !criterion.requirementMet
-                      const effective = isUnmet ? 0 : criterion.score
-                      return sum + (effective * criterion.weight) / 100
-                    }, 0)
-                    .toFixed(1)}
-                </TableCell>
-                <TableCell align="center" className="px-3 py-2 font-medium text-gray-500">
-                  100%
-                </TableCell>
-              </TableRow>
-            </TableFooter>
           </Table>
         </div>
       )}

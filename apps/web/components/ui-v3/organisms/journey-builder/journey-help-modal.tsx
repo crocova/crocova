@@ -13,6 +13,7 @@ import { Modal } from "../../molecules/modal"
 import {
   SlideActivate,
   SlideNotifications,
+  SlideOptions,
   SlideSteps,
   SlideTrigger,
   SlideWelcome,
@@ -24,7 +25,14 @@ interface JourneyHelpModalProps {
 }
 
 // Slide components array
-const SLIDES = [SlideWelcome, SlideTrigger, SlideSteps, SlideNotifications, SlideActivate]
+const SLIDES = [
+  SlideWelcome,
+  SlideTrigger,
+  SlideSteps,
+  SlideOptions,
+  SlideNotifications,
+  SlideActivate,
+]
 
 // Slide transition variants
 const slideVariants = {

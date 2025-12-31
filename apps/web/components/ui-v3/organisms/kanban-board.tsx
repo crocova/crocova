@@ -251,7 +251,7 @@ export function KanbanBoard({
 
                       {/* Lock icon for approval gate - centered at the gap (middle of entire dashed line) */}
                       {step.requiresApproval && (
-                        <div className="group/gate absolute top-full left-0 z-20 mt-1 -translate-x-1/2">
+                        <div className="group/gate absolute top-full left-1/2 z-20 mt-1 -translate-x-1/2">
                           <span
                             className={cn(
                               "pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2",
@@ -260,7 +260,7 @@ export function KanbanBoard({
                               "opacity-0 transition-opacity group-hover/gate:opacity-100"
                             )}
                           >
-                            {t("journeys.manualApprovalRequired")}
+                            {t("journeys.manualExecutionRequired")}
                           </span>
                           <div
                             className={cn(
@@ -331,7 +331,7 @@ export function KanbanBoard({
 
                     {/* Lock icon for approval gate - centered at the gap (middle of entire dashed line) */}
                     {endStep.requiresApproval && (
-                      <div className="group/gate absolute top-full left-0 z-20 mt-1 -translate-x-1/2">
+                      <div className="group/gate absolute top-full left-1/2 z-20 mt-1 -translate-x-1/2">
                         <span
                           className={cn(
                             "pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2",
@@ -340,7 +340,7 @@ export function KanbanBoard({
                             "opacity-0 transition-opacity group-hover/gate:opacity-100"
                           )}
                         >
-                          {t("journeys.manualApprovalRequired")}
+                          {t("journeys.manualExecutionRequired")}
                         </span>
                         <div
                           className={cn(

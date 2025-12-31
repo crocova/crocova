@@ -122,7 +122,7 @@ export function NotificationConfigEmail({ config, onUpdate }: NotificationConfig
           placeholder={t("journeys.email.senderPlaceholder")}
           size="md"
           fullWidth
-          disabled={isLoadingAccounts}
+          isLoading={isLoadingAccounts}
         />
         {connectedAccounts.length === 0 && !isLoadingAccounts && (
           <p className="mt-2 text-xs text-amber-600">{t("journeys.email.noConnectedAccounts")}</p>
@@ -161,7 +161,7 @@ export function NotificationConfigEmail({ config, onUpdate }: NotificationConfig
           placeholder={t("journeys.email.templatePlaceholder")}
           size="md"
           fullWidth
-          disabled={isLoadingTemplates}
+          isLoading={isLoadingTemplates}
         />
       </FormField>
 

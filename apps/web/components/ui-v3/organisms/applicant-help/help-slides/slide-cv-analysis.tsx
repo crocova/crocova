@@ -30,15 +30,13 @@ const badgePop: Variants = {
   },
 }
 
-// Animated score circle component
+// Animated score circle component - displays informational score with human review status
 function AnimatedScoreCircle({
   targetScore,
-  passLabel,
-  failLabel,
+  pendingReviewLabel,
 }: {
   targetScore: number
-  passLabel: string
-  failLabel: string
+  pendingReviewLabel: string
 }) {
   const [score, setScore] = useState(0)
 
@@ -61,7 +59,6 @@ function AnimatedScoreCircle({
     return () => clearInterval(timer)
   }, [targetScore])
 
-  const passed = score >= 70
   const circumference = 2 * Math.PI * 36
   const strokeDashoffset = circumference - (score / 100) * circumference
 
@@ -70,12 +67,12 @@ function AnimatedScoreCircle({
       <svg className="h-24 w-24 -rotate-90 transform">
         {/* Background circle */}
         <circle cx="48" cy="48" r="36" stroke="#e5e7eb" strokeWidth="8" fill="none" />
-        {/* Progress circle */}
+        {/* Progress circle - purple for human review */}
         <motion.circle
           cx="48"
           cy="48"
           r="36"
-          stroke={passed ? "#22c55e" : "#ef4444"}
+          stroke="#a855f7"
           strokeWidth="8"
           fill="none"
           strokeLinecap="round"
@@ -87,9 +84,7 @@ function AnimatedScoreCircle({
       </svg>
       <div className="absolute flex flex-col items-center">
         <span className="text-2xl font-bold text-gray-900">{score}</span>
-        <span className={`text-xs font-medium ${passed ? "text-green-600" : "text-red-600"}`}>
-          {passed ? passLabel : failLabel}
-        </span>
+        <span className="text-xs font-medium text-purple-600">{pendingReviewLabel}</span>
       </div>
     </div>
   )
@@ -103,11 +98,10 @@ export function SlideCvAnalysis() {
       {/* Animation Area */}
       <div className="mb-8 flex h-48 w-full items-center justify-center rounded-xl bg-gradient-to-br from-gray-50 to-purple-50/30 p-6">
         <div className="flex items-center gap-8">
-          {/* Score Circle */}
+          {/* Score Circle - informational only, requires human review */}
           <AnimatedScoreCircle
             targetScore={85}
-            passLabel={t("journeys.applicantHelp.slides.cvAnalysis.pass")}
-            failLabel={t("journeys.applicantHelp.slides.cvAnalysis.fail")}
+            pendingReviewLabel={t("journeys.applicantHelp.slides.cvAnalysis.pendingReview")}
           />
 
           {/* Badges */}

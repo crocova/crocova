@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { ApprovalDecision } from "@prisma/client"
+import { ApprovalDecision, ApprovalType } from "@prisma/client"
 
 import { PrismaService } from "../../prisma/prisma.service"
 
@@ -8,6 +8,7 @@ export interface CreateApprovalDecisionData {
   executionId: string
   organizationId: string
   decision: "APPROVED" | "REJECTED"
+  approvalType: "MANUAL_EXECUTION" | "HUMAN_REVIEW"
   notes?: string | null
   decidedById: string
 }
@@ -26,6 +27,7 @@ export class ApprovalDecisionsRepository {
         executionId: data.executionId,
         organizationId: data.organizationId,
         decision: data.decision as ApprovalDecision,
+        approvalType: data.approvalType as ApprovalType,
         notes: data.notes ?? null,
         decidedById: data.decidedById,
       },
@@ -33,11 +35,14 @@ export class ApprovalDecisionsRepository {
   }
 
   /**
-   * Check if a decision already exists for a step execution
+   * Check if a decision already exists for a step execution.
+   * @param stepExecutionId - The step execution to check
    */
   async existsForStepExecution(stepExecutionId: string): Promise<boolean> {
     const count = await this.prisma.journeyApprovalDecision.count({
-      where: { stepExecutionId },
+      where: {
+        stepExecutionId,
+      },
     })
     return count > 0
   }

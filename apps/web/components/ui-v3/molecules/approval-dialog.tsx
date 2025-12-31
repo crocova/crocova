@@ -18,6 +18,8 @@ interface ApprovalDialogProps {
   readonly action: ApprovalAction
   readonly applicantName: string
   readonly isLoading?: boolean
+  /** True for pre-execution approval (execute step), false for human review (approve application) */
+  readonly isExecuteMode?: boolean
 }
 
 export function ApprovalDialog({
@@ -27,6 +29,7 @@ export function ApprovalDialog({
   action,
   applicantName,
   isLoading = false,
+  isExecuteMode = false,
 }: ApprovalDialogProps) {
   const t = useTranslations()
   const [notes, setNotes] = React.useState("")
@@ -40,17 +43,24 @@ export function ApprovalDialog({
   }, [isOpen])
 
   const handleConfirm = () => {
+    console.log("[DEBUG] ApprovalDialog handleConfirm clicked", { notes, action, isLoading })
     onConfirm(notes)
   }
 
+  // Determine title based on action and mode
   const title =
     action === "approve"
-      ? t("journeys.applications.approveTitle")
+      ? isExecuteMode
+        ? t("journeys.applications.executeTitle")
+        : t("journeys.applications.approveTitle")
       : t("journeys.applications.rejectTitle")
 
+  // Determine description based on action and mode
   const description =
     action === "approve"
-      ? t("journeys.applications.approveDescription", { name: applicantName })
+      ? isExecuteMode
+        ? t("journeys.applications.executeDescription", { name: applicantName })
+        : t("journeys.applications.approveDescription", { name: applicantName })
       : t("journeys.applications.rejectDescription", { name: applicantName })
 
   return (
@@ -90,7 +100,9 @@ export function ApprovalDialog({
           {isLoading
             ? t("common.processing")
             : action === "approve"
-              ? t("common.approve")
+              ? isExecuteMode
+                ? t("common.execute")
+                : t("common.approve")
               : t("common.reject")}
         </Button>
       </ModalFooter>

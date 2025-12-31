@@ -27,6 +27,9 @@ interface EmailTemplatesListTemplateProps {
   readonly isLoading: boolean
   readonly canManageEmailTemplates: boolean
 
+  // Highlight newly created/edited template
+  readonly highlightedTemplateId?: string | null
+
   // Filters
   readonly searchQuery: string
   readonly viewMode: ViewMode
@@ -63,6 +66,7 @@ export function EmailTemplatesListTemplate({
   templates,
   isLoading,
   canManageEmailTemplates,
+  highlightedTemplateId,
   searchQuery,
   viewMode,
   sortColumn,
@@ -151,6 +155,7 @@ export function EmailTemplatesListTemplate({
           onEdit={onEditTemplate}
           onDelete={onDeleteTemplate}
           canManage={canManageEmailTemplates}
+          highlightedTemplateId={highlightedTemplateId}
           sortColumn={sortColumn}
           sortDirection={sortDirection}
           onSort={onSort}
@@ -199,6 +204,7 @@ export function EmailTemplatesListTemplate({
                 onEdit={() => onEditTemplate(template.id)}
                 onDelete={() => onDeleteTemplate(template)}
                 canManage={canManageEmailTemplates}
+                isHighlighted={template.id === highlightedTemplateId}
               />
             ))}
           </div>

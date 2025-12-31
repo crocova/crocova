@@ -29,7 +29,30 @@ const tableRowVariants: Variants = {
   visible: {
     opacity: 1,
     y: 0,
+    boxShadow: "none",
+    backgroundColor: "transparent",
     transition: { type: "spring", stiffness: 300, damping: 30 },
+  },
+}
+
+// Animation for highlighted row glow effect
+const highlightedRowVariants: Variants = {
+  initial: {
+    boxShadow: "inset 0 0 0 0 rgba(168, 0, 183, 0)",
+    backgroundColor: "rgba(168, 0, 183, 0)",
+  },
+  highlight: {
+    boxShadow: [
+      "inset 0 0 0 0 rgba(168, 0, 183, 0)",
+      "inset 0 0 0 2px rgba(168, 0, 183, 0.4)",
+      "inset 0 0 0 0 rgba(168, 0, 183, 0)",
+    ],
+    backgroundColor: ["rgba(168, 0, 183, 0)", "rgba(168, 0, 183, 0.08)", "rgba(168, 0, 183, 0)"],
+    transition: {
+      duration: 1,
+      repeat: 3,
+      ease: "easeInOut",
+    },
   },
 }
 
@@ -82,6 +105,7 @@ export function DataTable<T>({
   isLoading,
   isRefreshing,
   emptyState,
+  highlightedRowKey,
   // Toolbar settings
   tableId,
   visibleColumns,
@@ -184,6 +208,21 @@ export function DataTable<T>({
 
   // Track previous row count for skeleton display during refresh (cap at 5 for first load)
   const previousRowCountRef = useRef(Math.min(paginatedData.length || 5, 5))
+
+  // Ref for highlighted row scrolling
+  const highlightedRowRef = useRef<HTMLTableRowElement>(null)
+
+  // Auto-scroll to highlighted row
+  useEffect(() => {
+    if (highlightedRowKey && highlightedRowRef.current) {
+      setTimeout(() => {
+        highlightedRowRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        })
+      }, 100)
+    }
+  }, [highlightedRowKey])
 
   // Update ref when not refreshing (capture the "stable" count)
   useEffect(() => {
@@ -363,37 +402,45 @@ export function DataTable<T>({
               animate="visible"
               key={paginatedData.map(getRowKey).join("-")}
             >
-              {paginatedData.map((item) => (
-                <motion.tr
-                  key={getRowKey(item)}
-                  variants={tableRowVariants}
-                  className={cn(
-                    "border-b border-gray-100 transition-colors",
-                    onRowClick && "cursor-pointer hover:bg-gray-50",
-                    "group"
-                  )}
-                  onClick={() => onRowClick?.(item)}
-                >
-                  {displayedColumns.map((column) => (
-                    <TableCell
-                      key={column.key}
-                      className={cn(column.className, densityStyles[effectiveDensity])}
-                    >
-                      {column.render(item)}
-                    </TableCell>
-                  ))}
-                  {hasActions && (
-                    <TableCell align="right" className={densityStyles[effectiveDensity]}>
-                      <div
-                        className="flex items-center justify-end gap-1"
-                        onClick={(e) => e.stopPropagation()}
+              {paginatedData.map((item) => {
+                const rowKey = getRowKey(item)
+                const isHighlighted = rowKey === highlightedRowKey
+                return (
+                  <motion.tr
+                    key={rowKey}
+                    ref={isHighlighted ? highlightedRowRef : undefined}
+                    variants={isHighlighted ? highlightedRowVariants : tableRowVariants}
+                    initial={isHighlighted ? "initial" : "hidden"}
+                    animate={isHighlighted ? "highlight" : "visible"}
+                    className={cn(
+                      "border-b border-gray-100 transition-colors",
+                      onRowClick && "cursor-pointer hover:bg-gray-50",
+                      "group",
+                      isHighlighted && "ring-2 ring-purple-400 ring-inset"
+                    )}
+                    onClick={() => onRowClick?.(item)}
+                  >
+                    {displayedColumns.map((column) => (
+                      <TableCell
+                        key={column.key}
+                        className={cn(column.className, densityStyles[effectiveDensity])}
                       >
-                        {renderActions(item)}
-                      </div>
-                    </TableCell>
-                  )}
-                </motion.tr>
-              ))}
+                        {column.render(item)}
+                      </TableCell>
+                    ))}
+                    {hasActions && (
+                      <TableCell align="right" className={densityStyles[effectiveDensity]}>
+                        <div
+                          className="flex items-center justify-end gap-1"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {renderActions(item)}
+                        </div>
+                      </TableCell>
+                    )}
+                  </motion.tr>
+                )
+              })}
             </motion.tbody>
           )}
         </Table>

@@ -57,6 +57,21 @@ h6 {
   will-change: transform;
 }
 
+/* Highlight glow animation for newly created/edited items */
+@keyframes highlight-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(168, 0, 183, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(168, 0, 183, 0.2);
+  }
+}
+
+.highlight-glow {
+  animation: highlight-glow 1s ease-in-out 3;
+}
+
 /* Variable mention pills in rich text editor */
 .variable-mention {
   display: inline-flex;

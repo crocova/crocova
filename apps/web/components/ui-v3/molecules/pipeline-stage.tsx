@@ -37,6 +37,7 @@ const STEP_ICONS: Record<
   JourneyStepType,
   React.ComponentType<{ size?: "xs" | "sm" | "md" | "lg"; className?: string }>
 > = {
+  APPLICATION_RECEIVED: TriggerIcon, // Internal trigger step
   ANALYZE_CV: BrainIcon,
   AI_SCREEN_CALL: PhoneIcon,
   AI_SCREEN_VIDEO: VideoIcon,
@@ -107,15 +108,13 @@ export function PipelineStepStage({
   const linearCount = step.notifications.filter((n) => n.channel === "LINEAR").length
   const unconfiguredCount = step.notifications.filter((n) => !isNotificationConfigured(n)).length
 
-  // Check if ANALYZE_CV step needs setup (no criteria or weights ≠ 100%)
+  // Check if ANALYZE_CV step needs setup (no criteria configured)
   // Skip this check in read-only mode (applications view) where config isn't loaded
   const needsSetup = React.useMemo(() => {
     if (!showSetupBadge) return false
     if (step.type !== "ANALYZE_CV") return false
     const config = step.config as AnalyzeCVConfig
-    if (!config.criteria || config.criteria.length === 0) return true
-    const totalWeight = config.criteria.reduce((sum, c) => sum + (c.weight || 0), 0)
-    return totalWeight !== 100
+    return !config.criteria || config.criteria.length === 0
   }, [step.type, step.config, showSetupBadge])
 
   // Keyboard handler for accessibility (Enter/Space triggers click)
@@ -166,9 +165,11 @@ export function PipelineStepStage({
         {index + 1}
       </div>
 
-      {/* Icon */}
-      <div className={cn("flex h-9 w-9 items-center justify-center rounded-lg", meta.colorClass)}>
-        <Icon size="sm" />
+      {/* Icon with optional human review badge */}
+      <div className="relative">
+        <div className={cn("flex h-9 w-9 items-center justify-center rounded-lg", meta.colorClass)}>
+          <Icon size="sm" />
+        </div>
       </div>
 
       {/* Label */}

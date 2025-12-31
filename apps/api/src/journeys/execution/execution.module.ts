@@ -22,6 +22,7 @@ import { StepExecutorRegistry } from "./executors/step-executor-registry"
 // Listeners
 import { JourneyTriggerListener } from "./listeners/journey-trigger.listener"
 import { NotificationDispatchListener } from "./listeners/notification-dispatch.listener"
+import { StepApprovalListener } from "./listeners/step-approval.listener"
 import { StepCompletedListener } from "./listeners/step-completed.listener"
 import { StepExecutionListener } from "./listeners/step-execution.listener"
 import { StepFailedListener } from "./listeners/step-failed.listener"
@@ -77,6 +78,7 @@ import { StepProgressionService } from "./services/step-progression.service"
       "JourneyExecutionService",
       "JourneyTriggerListener",
       "StepExecutionListener",
+      "StepApprovalListener",
       "StepCompletedListener",
       "StepFailedListener",
       "StepTimeoutListener",
@@ -108,6 +110,7 @@ import { StepProgressionService } from "./services/step-progression.service"
     // Event Listeners
     JourneyTriggerListener,
     StepExecutionListener,
+    StepApprovalListener,
     StepCompletedListener,
     StepFailedListener,
     StepTimeoutListener,

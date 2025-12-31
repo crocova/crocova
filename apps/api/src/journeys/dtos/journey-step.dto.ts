@@ -26,6 +26,10 @@ export class JourneyStepDto {
   @Expose()
   isEnabled: boolean
 
+  @ApiProperty({ description: "Whether this is the trigger step (step 0)" })
+  @Expose()
+  isTriggerStep: boolean
+
   @ApiProperty({ description: "Step configuration (polymorphic based on type)" })
   @Expose()
   config: Record<string, unknown>

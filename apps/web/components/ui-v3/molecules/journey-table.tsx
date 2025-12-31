@@ -1,5 +1,8 @@
 "use client"
 
+import Link from "next/link"
+import { useParams } from "next/navigation"
+
 import { useTranslations } from "@/lib/i18n"
 import type { JourneyStatus } from "@/types/journey"
 import { JOURNEY_STATUS_META, TRIGGER_TYPE_META } from "@/types/journey"
@@ -42,6 +45,8 @@ interface JourneyTableProps {
   readonly isRefreshing?: boolean
   // Empty state
   readonly emptyState?: React.ReactNode
+  // Highlight newly created/edited journey
+  readonly highlightedJourneyId?: string | null
 }
 
 const statusVariantMap: Record<JourneyStatus, "success" | "warning" | "error" | "neutral"> = {
@@ -68,8 +73,11 @@ export function JourneyTable({
   onItemsPerPageChange,
   isRefreshing,
   emptyState,
+  highlightedJourneyId,
 }: JourneyTableProps) {
   const t = useTranslations()
+  const params = useParams()
+  const locale = params.locale as string
 
   const formatDate = (date: string | Date) => {
     return new Date(date).toLocaleDateString("en-US", {
@@ -166,11 +174,21 @@ export function JourneyTable({
         journey.jobPostings.length > 0 ? (
           <div className="flex items-center gap-1.5 text-sm text-gray-600">
             <BriefcaseIcon size="xs" className="shrink-0 text-green-500" />
-            <span className="truncate">
-              {journey.jobPostings.length === 1
-                ? journey.jobPostings[0].title
-                : `${journey.jobPostings.length} ${t("journeys.positions")}`}
-            </span>
+            {journey.jobPostings.length === 1 ? (
+              <Link
+                href={`/${locale}/jobs/${journey.jobPostings[0].id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="truncate text-gray-600 hover:text-purple-600 hover:underline"
+              >
+                {journey.jobPostings[0].title}
+              </Link>
+            ) : (
+              <span className="truncate">
+                {journey.jobPostings.length} {t("journeys.positions")}
+              </span>
+            )}
           </div>
         ) : (
           <span className="text-sm text-gray-400">—</span>
@@ -247,6 +265,7 @@ export function JourneyTable({
       onItemsPerPageChange={onItemsPerPageChange}
       isRefreshing={isRefreshing}
       emptyState={emptyState}
+      highlightedRowKey={highlightedJourneyId ?? undefined}
     />
   )
 }

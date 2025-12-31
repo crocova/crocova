@@ -27,6 +27,7 @@ interface JobPostingTableProps {
   readonly onEdit: (jobPostingId: string) => void
   readonly onDelete: (jobPosting: JobPostingSummaryDto) => void
   readonly canManage: boolean
+  readonly highlightedJobPostingId?: string | null
   readonly sortColumn: SortColumn | null
   readonly sortDirection: SortDirection
   readonly onSort: (column: SortColumn) => void
@@ -47,6 +48,7 @@ export function JobPostingTable({
   onEdit,
   onDelete,
   canManage,
+  highlightedJobPostingId,
   sortColumn,
   sortDirection,
   onSort,
@@ -263,6 +265,7 @@ export function JobPostingTable({
       onItemsPerPageChange={onItemsPerPageChange}
       isRefreshing={isRefreshing}
       emptyState={emptyState}
+      highlightedRowKey={highlightedJobPostingId ?? undefined}
     />
   )
 }

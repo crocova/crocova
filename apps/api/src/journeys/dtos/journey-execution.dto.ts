@@ -34,9 +34,6 @@ export class JourneyExecutionDto {
   @ApiPropertyOptional({ description: "Current step being executed" })
   currentStepId: string | null
 
-  @ApiProperty({ description: "Journey version at execution start" })
-  journeyVersion: number
-
   @ApiPropertyOptional({ description: "When execution started" })
   startedAt: Date | null
 
@@ -179,31 +176,20 @@ export class CriterionScoreDto {
   @ApiProperty({ description: "Raw score (0-100)" })
   score: number
 
-  @ApiProperty({ description: "Weight percentage" })
-  weight: number
-
-  @ApiProperty({
-    description: "Weighted contribution to final score (0 if required criterion not met)",
-  })
-  weightedScore: number
-
   @ApiProperty({ description: "AI explanation for this score" })
   explanation: string
 
   @ApiPropertyOptional({ description: "Keywords found in CV that matched this criterion" })
   matchedKeywords?: string[]
 
-  @ApiProperty({ description: "Whether this is a required criterion" })
+  @ApiProperty({ description: "Whether this is a required criterion (visual indicator)" })
   isRequired: boolean
 
   @ApiProperty({
     description:
-      "Whether the requirement was met (true for non-required, or score >= 50 for required)",
+      "Whether the requirement was met (informational - true for non-required, or score >= 50 for required)",
   })
   requirementMet: boolean
-
-  @ApiPropertyOptional({ description: "Explanation of why requirement was not met" })
-  unmetReason?: string
 }
 
 /**
@@ -286,12 +272,29 @@ export class IdentifiedConcernDto {
 }
 
 /**
+ * Approval decision data for timeline display
+ */
+export class ApprovalDecisionDto {
+  @ApiProperty({ description: "Decision type", enum: ["APPROVED", "REJECTED"] })
+  decision: "APPROVED" | "REJECTED"
+
+  @ApiProperty({ description: "When the decision was made" })
+  decidedAt: string
+
+  @ApiProperty({ description: "Name of user who made the decision" })
+  decidedByName: string
+
+  @ApiPropertyOptional({ description: "Email of user who made the decision" })
+  decidedByEmail?: string
+
+  @ApiPropertyOptional({ description: "Notes provided with the decision" })
+  notes?: string
+}
+
+/**
  * Step output data for kanban cards
  */
 export class StepOutputDto {
-  @ApiPropertyOptional({ description: "Score from AI analysis (0-100)" })
-  score?: number
-
   @ApiPropertyOptional({ description: "Duration in milliseconds" })
   duration?: number
 
@@ -299,15 +302,6 @@ export class StepOutputDto {
   scheduledAt?: string
 
   // CV Analysis specific fields
-  @ApiPropertyOptional({ description: "Whether candidate passed threshold" })
-  passed?: boolean
-
-  @ApiPropertyOptional({ description: "Score threshold used" })
-  threshold?: number
-
-  @ApiPropertyOptional({ description: "Scoring mode used", enum: ["weighted", "average"] })
-  scoringMode?: "weighted" | "average"
-
   @ApiPropertyOptional({
     description: "Per-criterion scores with explanations",
     type: [CriterionScoreDto],
@@ -334,6 +328,17 @@ export class StepOutputDto {
 
   @ApiPropertyOptional({ description: "Processing duration in milliseconds" })
   durationMs?: number
+
+  // Human review field
+  @ApiPropertyOptional({ description: "Whether this step requires human review" })
+  requiresHumanReview?: boolean
+
+  // Approval decision data
+  @ApiPropertyOptional({
+    description: "Approval decision data including who approved and notes",
+    type: ApprovalDecisionDto,
+  })
+  approvalDecision?: ApprovalDecisionDto
 }
 
 /**
@@ -427,6 +432,10 @@ export class JourneyExecutionForKanbanDto {
 
   @ApiPropertyOptional({ description: "Original resume file name" })
   resumeFileName?: string
+
+  // Human review field
+  @ApiPropertyOptional({ description: "Whether this execution requires human review" })
+  requiresHumanReview?: boolean
 }
 
 /**

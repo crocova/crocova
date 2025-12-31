@@ -45,13 +45,6 @@ export function CriterionCard({
   }
   const [keywordInput, setKeywordInput] = React.useState("")
 
-  const handleWeightChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value, 10)
-    if (!isNaN(value) && value >= 0 && value <= 100) {
-      onUpdate({ weight: value })
-    }
-  }
-
   const handleAddKeyword = () => {
     const trimmed = keywordInput.trim()
     if (trimmed && !criterion.keywords?.includes(trimmed)) {
@@ -107,19 +100,6 @@ export function CriterionCard({
             placeholder={t("journeys.cvAnalysis.criterionName")}
             className="h-8 border-0 bg-transparent px-0 text-sm font-medium shadow-none focus:ring-0"
           />
-        </div>
-
-        {/* Weight Input */}
-        <div className="flex items-center gap-1">
-          <Input
-            type="number"
-            min={0}
-            max={100}
-            value={criterion.weight}
-            onChange={handleWeightChange}
-            className="h-8 w-20 text-center text-sm"
-          />
-          <span className="text-sm text-gray-500">%</span>
         </div>
 
         {/* Required Checkbox */}
@@ -213,20 +193,6 @@ export function CriterionCard({
                 {t("journeys.cvAnalysis.keywordsHelp")}
               </p>
             </div>
-
-            {/* Weight Slider Visual */}
-            <div>
-              <div className="flex items-center justify-between">
-                <Label className="text-xs text-gray-500">{t("journeys.cvAnalysis.weight")}</Label>
-                <span className="text-xs font-medium text-gray-700">{criterion.weight}%</span>
-              </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-gray-100">
-                <div
-                  className="h-full bg-purple-500 transition-all"
-                  style={{ width: `${criterion.weight}%` }}
-                />
-              </div>
-            </div>
           </div>
         </div>
       )}
@@ -261,7 +227,6 @@ export function CriterionCardCompact({
           </span>
         )}
       </div>
-      <span className="text-sm font-medium text-purple-600">{criterion.weight}%</span>
     </div>
   )
 }

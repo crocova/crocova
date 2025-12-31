@@ -19,17 +19,14 @@ import {
 } from "@dnd-kit/sortable"
 
 import { useTranslations } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
 import type { AnalyzeCVConfig, CriterionConfig } from "@/types/journey"
 
 import { Button } from "../../atoms/button"
 import { Checkbox } from "../../atoms/checkbox"
 import { Heading } from "../../atoms/heading"
 import { InfoIcon, SparklesIcon } from "../../atoms/icons"
-import { Input } from "../../atoms/input"
 import { Label } from "../../atoms/label"
 import { CriterionCard } from "../../molecules/criterion-card"
-import { WeightBalanceIndicator } from "../../molecules/weight-balance-indicator"
 
 interface CVAnalysisConfigProps {
   readonly config: AnalyzeCVConfig
@@ -132,7 +129,6 @@ export function CVAnalysisConfig({
     const newCriterion: CriterionConfig = {
       id: `criterion-${Date.now()}`,
       name: t("journeys.cvAnalysis.newCriterion"),
-      weight: 0,
       isRequired: false,
     }
     onUpdate({
@@ -140,25 +136,6 @@ export function CVAnalysisConfig({
       criteria: [...currentCriteria, newCriterion],
     })
     setExpandedCriterionId(newCriterion.id)
-  }
-
-  // Auto-balance weights
-  const handleAutoBalance = () => {
-    const count = currentCriteria.length
-    if (count === 0) return
-
-    const baseWeight = Math.floor(100 / count)
-    const remainder = 100 - baseWeight * count
-
-    const newCriteria = currentCriteria.map((c, index) => ({
-      ...c,
-      weight: baseWeight + (index < remainder ? 1 : 0),
-    }))
-
-    onUpdate({
-      ...config,
-      criteria: newCriteria,
-    })
   }
 
   return (
@@ -284,67 +261,9 @@ export function CVAnalysisConfig({
               >
                 + {t("journeys.cvAnalysis.addCriterion")}
               </Button>
-
-              {/* Weight Balance Indicator */}
-              <div className="mt-4 rounded-lg bg-gray-50 p-3">
-                <WeightBalanceIndicator
-                  criteria={currentCriteria}
-                  onAutoBalance={handleAutoBalance}
-                />
-              </div>
             </>
           )}
         </div>
-      </div>
-
-      {/* Threshold Configuration */}
-      <div className="border-t border-gray-200 pt-4">
-        <div className="flex items-center gap-4">
-          <div className="flex-1">
-            <Label className="mb-1.5 block text-sm font-medium text-gray-700">
-              {t("journeys.cvAnalysis.passThreshold")}
-            </Label>
-            <div className="flex items-center gap-2">
-              <Input
-                type="number"
-                min={0}
-                max={100}
-                value={config.scoreThreshold || 70}
-                onChange={(e) =>
-                  onUpdate({ ...config, scoreThreshold: parseInt(e.target.value, 10) || 70 })
-                }
-                className="h-8 w-20 text-center text-sm"
-              />
-              <span className="text-xs text-gray-500">/ 100</span>
-            </div>
-          </div>
-
-          {/* Threshold Presets */}
-          <div className="flex gap-2">
-            {[
-              { min: 60, max: 69, value: 65, label: t("journeys.cvAnalysis.inclusive") },
-              { min: 70, max: 79, value: 75, label: t("journeys.cvAnalysis.balanced") },
-              { min: 80, max: 100, value: 85, label: t("journeys.cvAnalysis.selective") },
-            ].map((preset) => {
-              const threshold = config.scoreThreshold ?? 70
-              const isActive = threshold >= preset.min && threshold <= preset.max
-              return (
-                <Button
-                  key={preset.value}
-                  variant={isActive ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => onUpdate({ ...config, scoreThreshold: preset.value })}
-                  className={cn("text-xs", isActive && "bg-purple-600")}
-                >
-                  {preset.label} ({preset.min}-{preset.max})
-                </Button>
-              )
-            })}
-          </div>
-        </div>
-        <p className="mt-2 text-xs text-gray-500">
-          {t("journeys.cvAnalysis.thresholdDescription")}
-        </p>
       </div>
 
       {/* Transparency Setting */}

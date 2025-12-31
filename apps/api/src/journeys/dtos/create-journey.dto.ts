@@ -70,7 +70,10 @@ export class CreateJourneyStepDto {
 
   @ApiProperty({
     description: "Step configuration (polymorphic based on type)",
-    example: { scoreThreshold: 70, criteria: ["experience", "skills"] },
+    example: {
+      criteria: [{ id: "skills", name: "Skills", isRequired: false }],
+      showPromptInResults: false,
+    },
   })
   @IsObject({ message: "Config must be an object" })
   config: Record<string, unknown>

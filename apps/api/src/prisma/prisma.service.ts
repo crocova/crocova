@@ -106,9 +106,6 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get journeyStepNotification() {
     return this.prismaClient.journeyStepNotification
   }
-  get journeyTriggerNotification() {
-    return this.prismaClient.journeyTriggerNotification
-  }
   get journeyExecution() {
     return this.prismaClient.journeyExecution
   }

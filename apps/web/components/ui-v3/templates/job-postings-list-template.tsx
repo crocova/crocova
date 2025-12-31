@@ -28,6 +28,9 @@ interface JobPostingsListTemplateProps {
   readonly isLoading: boolean
   readonly canManageJobPostings: boolean
 
+  // Highlight newly created/edited job posting
+  readonly highlightedJobPostingId?: string | null
+
   // Filters
   readonly searchQuery: string
   readonly viewMode: ViewMode
@@ -64,6 +67,7 @@ export function JobPostingsListTemplate({
   jobPostings,
   isLoading,
   canManageJobPostings,
+  highlightedJobPostingId,
   searchQuery,
   viewMode,
   sortColumn,
@@ -153,6 +157,7 @@ export function JobPostingsListTemplate({
           onEdit={onEditJobPosting}
           onDelete={onDeleteJobPosting}
           canManage={canManageJobPostings}
+          highlightedJobPostingId={highlightedJobPostingId}
           sortColumn={sortColumn}
           sortDirection={sortDirection}
           onSort={onSort}
@@ -209,6 +214,7 @@ export function JobPostingsListTemplate({
                 onEdit={() => onEditJobPosting(jobPosting.id)}
                 onDelete={() => onDeleteJobPosting(jobPosting)}
                 canManage={canManageJobPostings}
+                isHighlighted={jobPosting.id === highlightedJobPostingId}
               />
             ))}
           </div>

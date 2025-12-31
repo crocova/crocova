@@ -38,9 +38,9 @@ interface UseJourneyExecutionsResult {
  * Transform API response to kanban columns format
  */
 function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanColumnData[] {
-  // Filter out END step - it's not a column in kanban
+  // Filter out END step and APPLICATION_RECEIVED (trigger step) - they're not columns in kanban
   const stepColumns: KanbanColumnData[] = response.steps
-    .filter((step) => step.type !== "END")
+    .filter((step) => step.type !== "END" && step.type !== "APPLICATION_RECEIVED")
     .map((step) => ({
       id: step.id,
       name: step.name,
@@ -85,6 +85,7 @@ function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanCo
       requiresApproval: exec.requiresApproval,
       resumeUrl: exec.resumeUrl,
       resumeFileName: exec.resumeFileName,
+      requiresHumanReview: exec.requiresHumanReview,
     }
 
     // Determine which column this execution belongs to
@@ -249,13 +250,19 @@ export function useJourneyExecutions(
   // Approve execution
   const approve = useCallback(
     async (executionId: string, notes?: string) => {
+      console.log("[DEBUG] approve() called", { organizationId, journeyId, executionId, notes })
+
       if (!organizationId || !journeyId) {
+        console.error("[DEBUG] approve() - missing org or journey ID")
         throw new Error("Organization or journey not available")
       }
 
+      console.log("[DEBUG] Calling apiClient.approveExecution...")
       await apiClient.approveExecution(organizationId, journeyId, executionId, { notes })
+      console.log("[DEBUG] apiClient.approveExecution completed, refreshing...")
       // Refresh after approval
       await fetchExecutions()
+      console.log("[DEBUG] fetchExecutions completed")
     },
     [organizationId, journeyId, fetchExecutions]
   )
@@ -263,13 +270,19 @@ export function useJourneyExecutions(
   // Reject execution
   const reject = useCallback(
     async (executionId: string, notes?: string) => {
+      console.log("[DEBUG] reject() called", { organizationId, journeyId, executionId, notes })
+
       if (!organizationId || !journeyId) {
+        console.error("[DEBUG] reject() - missing org or journey ID")
         throw new Error("Organization or journey not available")
       }
 
+      console.log("[DEBUG] Calling apiClient.rejectExecution...")
       await apiClient.rejectExecution(organizationId, journeyId, executionId, { notes })
+      console.log("[DEBUG] apiClient.rejectExecution completed, refreshing...")
       // Refresh after rejection
       await fetchExecutions()
+      console.log("[DEBUG] fetchExecutions completed")
     },
     [organizationId, journeyId, fetchExecutions]
   )

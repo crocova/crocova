@@ -10,6 +10,7 @@ export type JourneyTriggerType = "APPLICATION_RECEIVED" | "APPLICATION_STATUS_CH
 
 // Step types (AI-powered screening flow)
 export type JourneyStepType =
+  | "APPLICATION_RECEIVED" // Internal: trigger step (step 0) - not user-creatable
   | "ANALYZE_CV"
   | "AI_SCREEN_CALL"
   | "AI_SCREEN_VIDEO"
@@ -63,7 +64,7 @@ export type TriggerConfig =
 // =============================================================================
 
 /**
- * Individual criterion configuration with weight
+ * Individual criterion configuration
  */
 export interface CriterionConfig {
   /** Unique identifier for the criterion */
@@ -72,8 +73,6 @@ export interface CriterionConfig {
   name: string
   /** Optional description/tooltip for what to evaluate */
   description?: string
-  /** Weight as percentage (0-100), all weights should sum to 100 */
-  weight: number
   /** Optional keywords to look for in the CV */
   keywords?: string[]
   /** If true, failing this criterion (score < 50) fails the candidate regardless of total */
@@ -94,18 +93,14 @@ export interface CVAnalysisTemplate {
   category: "technical" | "creative" | "executive" | "entry_level" | "sales" | "custom"
   /** Icon identifier */
   icon: string
-  /** Pre-configured criteria with weights */
+  /** Pre-configured criteria */
   criteria: CriterionConfig[]
   /** Whether this is a system template */
   isSystemTemplate: boolean
 }
 
 export interface AnalyzeCVConfig {
-  /** Minimum score to pass (0-100) */
-  scoreThreshold?: number
-  /** Scoring mode: 'weighted' calculates weighted average, 'average' treats all equally */
-  scoringMode?: "weighted" | "average"
-  /** Criteria with individual weights to evaluate */
+  /** Criteria to evaluate */
   criteria?: CriterionConfig[]
   /** ID of a preset template being used */
   templateId?: string
@@ -120,17 +115,12 @@ export interface CriterionScore {
   criterionId: string
   criterionName: string
   score: number
-  weight: number
-  /** Weighted contribution to final score (0 if required criterion not met) */
-  weightedScore: number
   explanation: string
   matchedKeywords?: string[]
-  /** Whether this is a required criterion */
+  /** Whether this is a required criterion (visual indicator) */
   isRequired: boolean
-  /** Whether the requirement was met (true for non-required, or score >= 50 for required) */
+  /** Whether the requirement was met (informational - true for non-required, or score >= 50 for required) */
   requirementMet: boolean
-  /** Explanation of why requirement was not met (only present if requirementMet is false) */
-  unmetReason?: string
 }
 
 /**
@@ -190,10 +180,6 @@ export interface IdentifiedConcern {
  * Enhanced output from CV analysis
  */
 export interface AnalyzeCVOutput {
-  score: number
-  passed: boolean
-  threshold: number
-  scoringMode: "weighted" | "average"
   criteriaScores: CriterionScore[]
   summary: string
   strengths: IdentifiedStrength[]
@@ -348,6 +334,14 @@ export interface StepTypeMeta {
 }
 
 export const STEP_TYPE_META: Record<JourneyStepType, StepTypeMeta> = {
+  APPLICATION_RECEIVED: {
+    type: "APPLICATION_RECEIVED",
+    label: "Application Received",
+    description: "Trigger step - fires when a new application is submitted",
+    icon: "zap",
+    color: "#8B5CF6",
+    colorClass: "bg-purple-100 text-purple-700",
+  },
   ANALYZE_CV: {
     type: "ANALYZE_CV",
     label: "Analyze CV",
@@ -544,10 +538,11 @@ export const initialJourneyFormState: JourneyFormState = {
 
 export const createDefaultStepConfig = (type: JourneyStepType): StepConfig => {
   switch (type) {
+    case "APPLICATION_RECEIVED":
+      // Trigger step has no config - it's auto-created
+      return {} as StepConfig
     case "ANALYZE_CV":
       return {
-        scoreThreshold: 70,
-        scoringMode: "weighted",
         criteria: [],
         showPromptInResults: true,
       } as AnalyzeCVConfig
@@ -753,16 +748,25 @@ export type ExecutionStatus =
   | "CANCELLED"
   | "TIMED_OUT"
 
+// Type of approval decision (pre-execution vs post-execution)
+export type ApprovalType = "MANUAL_EXECUTION" | "HUMAN_REVIEW"
+
+// Approval decision data for timeline display
+export interface ApprovalDecision {
+  decision: "APPROVED" | "REJECTED"
+  approvalType: ApprovalType
+  decidedAt: string
+  decidedByName: string
+  decidedByEmail?: string
+  notes?: string
+}
+
 // Step output data for kanban cards (includes full CV analysis data)
 export interface StepOutput {
   // Base fields
-  score?: number
   duration?: number
   scheduledAt?: string
   // CV Analysis specific fields
-  passed?: boolean
-  threshold?: number
-  scoringMode?: "weighted" | "average"
   criteriaScores?: CriterionScore[]
   summary?: string
   strengths?: IdentifiedStrength[]
@@ -771,6 +775,10 @@ export interface StepOutput {
   modelUsed?: string
   analyzedAt?: string
   durationMs?: number
+  // Human review field
+  requiresHumanReview?: boolean
+  // Approval decision data
+  approvalDecision?: ApprovalDecision
 }
 
 // Notification summary for step display
@@ -809,6 +817,8 @@ export interface JourneyExecutionForKanban {
   createdAt: string
   resumeUrl?: string
   resumeFileName?: string
+  // Human review field
+  requiresHumanReview?: boolean
 }
 
 // Response from GET /executions endpoint

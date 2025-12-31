@@ -24,6 +24,7 @@ interface EmailTemplateTableProps {
   readonly onEdit: (templateId: string) => void
   readonly onDelete: (template: EmailTemplateWithDetailsDto) => void
   readonly canManage: boolean
+  readonly highlightedTemplateId?: string | null
   readonly sortColumn: EmailTemplateSortColumn | null
   readonly sortDirection: SortDirection
   readonly onSort: (column: EmailTemplateSortColumn) => void
@@ -44,6 +45,7 @@ export function EmailTemplateTable({
   onEdit,
   onDelete,
   canManage,
+  highlightedTemplateId,
   sortColumn,
   sortDirection,
   onSort,
@@ -229,6 +231,7 @@ export function EmailTemplateTable({
       onItemsPerPageChange={onItemsPerPageChange}
       isRefreshing={isRefreshing}
       emptyState={emptyState}
+      highlightedRowKey={highlightedTemplateId ?? undefined}
     />
   )
 }

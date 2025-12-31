@@ -1,4 +1,10 @@
 {
+  "public404": {
+    "title": "¡Ups! Esta página se escapó",
+    "subtitle": "La página que buscas parece haberse ido. Vamos a ayudarte a volver.",
+    "cta": "Ir a Crocova",
+    "footer": "¿Perdido? Estamos aquí para ayudar."
+  },
   "common": {
     "brand": "Crocova",
     "copyright": "© 2025 Crocova. Todos los derechos reservados.",
@@ -41,7 +47,6 @@
     "email": "Correo electrónico",
     "slack": "Slack",
     "linear": "Linear",
-    "continue": "Continuar",
     "incomplete": "Incompleto",
     "duplicate": "Duplicado",
     "help": "Ayuda",
@@ -50,6 +55,9 @@
     "archiving": "Archivando...",
     "approve": "Aprobar",
     "reject": "Rechazar",
+    "execute": "Ejecutar",
+    "continue": "Ejecutar paso",
+    "abandon": "Abandonar",
     "preview": "Vista Previa",
     "download": "Descargar",
     "processing": "Procesando...",
@@ -315,6 +323,11 @@
       "applicationsLabel": "solicitudes",
       "scoreLabel": "Puntuación",
       "passThreshold": "Umbral de aprobación ({threshold})"
+    },
+    "notFound": {
+      "title": "Página no encontrada",
+      "subtitle": "La página que buscas no existe o ha sido movida.",
+      "backButton": "Volver al Panel"
     }
   },
   "auth": {
@@ -646,6 +659,12 @@
       "title": "Oferta de Empleo No Encontrada",
       "description": "La oferta de empleo que buscas no existe.",
       "backToList": "Volver a Ofertas de Empleo"
+    },
+    "public404": {
+      "title": "Esta pagina se fue volando",
+      "subtitle": "Como un petalo en el viento, el empleo que buscas se ha ido.",
+      "cta": "Descubre mas oportunidades",
+      "footer": "Esta oferta de empleo pudo haber sido eliminada o el enlace es incorrecto."
     },
     "loading": "Cargando oferta de empleo...",
     "templates": {
@@ -1257,6 +1276,14 @@
           "title": "Construye tu Pipeline",
           "description": "Agrega pasos de selección como análisis de CV, entrevistas telefónicas IA o entrevistas en video. Arrastra para reordenar."
         },
+        "options": {
+          "title": "Controla tu Pipeline",
+          "description": "Agrega puntos de control a tu proceso. Requiere ejecución manual antes de ejecutar pasos, o revisa candidatos antes de descartarlos.",
+          "manualExecution": "Ejecución Manual",
+          "manualExecutionDesc": "Pausar para activación manual antes de ejecutar",
+          "humanReview": "Revisión Humana",
+          "humanReviewDesc": "Revisar candidatos antes de descartar"
+        },
         "notifications": {
           "title": "Mantén a Todos Informados",
           "description": "Configura notificaciones en cada paso. Alerta a candidatos, managers o tu equipo en caso de éxito o fallo."
@@ -1272,6 +1299,70 @@
         "back": "Atrás",
         "next": "Siguiente",
         "getStarted": "Comenzar"
+      }
+    },
+    "stepOptionHelp": {
+      "example": "Ejemplo",
+      "waitingForApproval": "Esperando Aprobación",
+      "needsReview": "Necesita Revisión",
+      "youllSeeIn": "Verás estos candidatos en tu vista de Aplicaciones",
+      "insteadOfDiscard": "En lugar de descarte automático, tú decides su destino",
+      "running": "Ejecutando...",
+      "scoreLabel": "Puntuación: {score}%",
+      "complete": "Completo",
+      "nextStep": "Siguiente Paso",
+      "locked": "Bloqueado",
+      "approved": "¡Aprobado!",
+      "sampleCandidate1": "Juan D.",
+      "sampleCandidate2": "Sara M.",
+      "approveWithIcon": "✓ Aprobar",
+      "rejectWithIcon": "✗ Rechazar",
+      "failed": "Fallido",
+      "scoreBelowThreshold": "Puntuación: {score}% (Bajo {threshold}%)",
+      "withoutReview": "Sin Revisión",
+      "withReview": "Con Revisión",
+      "discarded": "Descartado",
+      "review": "Revisión",
+      "waiting": "Esperando",
+      "keep": "Mantener",
+      "manualExecution": {
+        "title": "Ejecución Manual",
+        "description": "El paso se pausa aquí antes de ejecutarse. Tú decides cuándo ejecutar o abandonar.",
+        "howItWorks": "Cómo funciona",
+        "step1": "El paso está listo para ejecutarse",
+        "step2": "Espera tu activación",
+        "step3": "Ejecutas o abandonas",
+        "outcomeApprove": "Ejecutar → El paso se ejecuta y continúa",
+        "outcomeReject": "Abandonar → El proceso se detiene",
+        "exampleDescription": "Pasos esperando activación manual antes de ejecutarse",
+        "approveScenario": "Cuando ejecutas",
+        "rejectScenario": "Cuando abandonas",
+        "waitingColumn": "Esperando",
+        "nextStepColumn": "Siguiente Paso",
+        "rejectedColumn": "Abandonado",
+        "continues": "Continúa",
+        "approveSlideTitle": "Cuando Ejecutas",
+        "rejectSlideTitle": "Cuando Abandonas",
+        "stepColumnName": "Análisis CV",
+        "nextStepName": "Llamada IA",
+        "journeyUncompleted": "Proceso Incompleto",
+        "caption1": "El paso está listo para ejecutarse",
+        "caption2": "Esperando tu activación",
+        "caption3Approve": "Haces clic en Ejecutar",
+        "caption4Approve": "El paso se ejecuta y continúa",
+        "caption3Reject": "Haces clic en Abandonar",
+        "caption4Reject": "El proceso va a Incompleto",
+        "approveButton": "Ejecutar",
+        "rejectButton": "Abandonar"
+      },
+      "humanReview": {
+        "title": "Revisión Humana para No Aprobados",
+        "description": "Cuando está activado, los candidatos que no cumplen el umbral se retienen para revisión en lugar de ser descartados automáticamente.",
+        "howItWorks": "Cómo funciona",
+        "step1": "El candidato puntúa bajo el umbral",
+        "step2": "Se mueve a 'Necesita Revisión' en lugar de descartarse",
+        "step3": "Tú decides aprobar o rechazar",
+        "exampleDescription": "Candidatos bajo el umbral, esperando tu decisión"
       }
     },
     "copilot": {
@@ -1365,20 +1456,12 @@
       "weightsTotal": "Total: {total}%",
       "weightsMustEqual100": "Los pesos deben sumar 100% (actualmente {total}%)",
       "autoBalance": "Auto-balancear",
-      "passThreshold": "Umbral de Aprobación",
-      "inclusive": "Inclusivo",
-      "balanced": "Balanceado",
-      "selective": "Selectivo",
-      "thresholdDescription": "Los candidatos con puntuación inferior a este umbral no avanzarán al siguiente paso",
       "showPromptInResults": "Mostrar prompt de IA en resultados",
       "showPromptDescription": "Habilita transparencia mostrando a los revisores el prompt exacto usado para el análisis",
-      "passed": "Aprobado",
-      "failed": "No Aprobado",
-      "thresholdLabel": "Umbral: {threshold}",
+      "humanReviewRequired": "Revisión humana requerida",
       "criterion": "Criterio",
       "status": "Estado",
       "score": "Puntuación",
-      "contribution": "Contribución",
       "total": "Total",
       "weighted": "Ponderado",
       "met": "Cumplido",
@@ -1392,13 +1475,12 @@
       "modelInfo": "Info del Modelo",
       "model": "Modelo",
       "duration": "Duración",
-      "importFromJob": "Importar del Trabajo",
+      "importFromJob": "Importar desde la Descripción",
       "importing": "Importando...",
       "importError": "Error al extraer criterios de la descripción del trabajo",
       "importSuccess": "Criterios importados exitosamente",
       "strengthsIdentified": "fortalezas identificadas",
       "concernsToReview": "preocupación(es) a revisar",
-      "minThreshold": "Mín. {threshold} puntos requeridos",
       "clickToInteract": "Haz clic para interactuar",
       "zoomIn": "Acercar",
       "zoomOut": "Alejar",
@@ -1483,17 +1565,19 @@
       "connectWorkspace": "Conecta tu espacio de Linear en",
       "settingsIntegrations": "Configuración → Integraciones"
     },
-    "manualApproval": "Aprobación Manual Antes de Ejecución",
-    "requireManualApproval": "Requerir Aprobación Manual",
-    "manualApprovalDescription": "Cuando está activado, este paso se pausará y esperará la aprobación manual antes de ejecutarse.",
-    "requiresApproval": "Requiere aprobación manual antes de ejecutarse",
-    "manualApprovalRequired": "Aprobación manual requerida",
+    "manualExecution": "Ejecución Manual",
+    "requireManualExecution": "Requerir Ejecución Manual",
+    "manualExecutionDescription": "Cuando está activado, este paso se pausará y esperará activación manual antes de ejecutarse.",
+    "requiresManualExecution": "Requiere activación manual antes de ejecutarse",
+    "manualExecutionRequired": "Ejecución manual requerida",
+    "humanReviewEnabled": "Revisión humana habilitada",
     "applications": {
       "title": "Aplicaciones",
       "editJourney": "Editar Proceso",
       "noApplications": "Sin aplicaciones",
       "applicationReceived": "Aplicación Recibida",
-      "manualApprovalRequired": "Requiere aprobación manual",
+      "manualExecutionRequired": "Ejecución manual requerida",
+      "manualApprovalRequired": "Aprobación manual requerida",
       "stepFailed": "Paso fallido",
       "score": "Puntuación",
       "scoreLabel": "Puntuación:",
@@ -1546,8 +1630,10 @@
       },
       "approveTitle": "Aprobar Solicitud",
       "rejectTitle": "Rechazar Solicitud",
+      "executeTitle": "Ejecutar Paso",
       "approveDescription": "¿Estás seguro de aprobar la solicitud de {name} para continuar?",
       "rejectDescription": "¿Estás seguro de rechazar la solicitud de {name}? Esto terminará su proceso.",
+      "executeDescription": "¿Estás seguro de ejecutar este paso para {name}?",
       "notesLabel": "Notas (opcional)",
       "notesPlaceholder": "Agrega notas sobre esta decisión...",
       "approveSuccess": "Solicitud aprobada exitosamente",
@@ -1567,7 +1653,11 @@
       "didNotPass": "No pasó el filtro",
       "timedOut": "Tiempo agotado",
       "cancelled": "Cancelado",
-      "systemError": "Error del sistema"
+      "systemError": "Error del sistema",
+      "needsReview": "Necesita revisión",
+      "manualExecutionCaption": "Esperando activación manual antes de ejecutar el paso",
+      "humanReviewCaption": "Análisis de CV completado - revisar resultados y tomar decisión",
+      "executeStep": "Ejecutar paso"
     },
     "applicantHelp": {
       "navigation": {
@@ -1597,9 +1687,8 @@
         },
         "cvAnalysis": {
           "title": "Información Impulsada por IA",
-          "description": "Nuestra IA analiza cada CV según los requisitos de tu puesto. Ve puntuaciones, fortalezas y posibles preocupaciones de un vistazo.",
-          "pass": "Aprobado",
-          "fail": "Reprobado",
+          "description": "Nuestra IA analiza cada CV según los requisitos de tu puesto. Ve puntuaciones, fortalezas y posibles preocupaciones - luego tú tomas la decisión.",
+          "pendingReview": "Revisión",
           "strengths": "Fortalezas",
           "concerns": "Preocupaciones",
           "badges": {
@@ -1645,11 +1734,16 @@
         "hiringManager": "Gerente de Contratación",
         "teamMembers": "Miembros del Equipo",
         "customEmail": "Email Personalizado"
-      }
+      },
+      "executedBy": "Ejecutado por {name}",
+      "approvedBy": "Aprobado por {name}",
+      "rejectedBy": "Rechazado por {name}",
+      "overriddenBy": "Aprobado manualmente por {name}"
     },
     "metrics": {
       "total": "Total",
       "inProgress": "En Progreso",
+      "waiting": "En Espera",
       "completed": "Completados",
       "uncompleted": "Incompletos"
     }

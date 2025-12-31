@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common"
+import { BadRequestException, ConflictException, Inject, Injectable } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { EventEmitter2 } from "@nestjs/event-emitter"
 import { ApplicationStatus } from "@prisma/client"
@@ -15,7 +9,7 @@ import { ApplicantsRepository } from "../../applicants/repositories/applicants.r
 import { JobPostingsService } from "../../job-postings/services/job-postings.service"
 import { ApplicationCreatedEvent } from "../../journeys/execution/events/domain-events"
 import { ApplicationAnalyticsDto } from "../dtos/analytics.dto"
-import { ApplicationDto, ApplicationWithDetailsDto } from "../dtos/application.dto"
+import { ApplicationDto } from "../dtos/application.dto"
 import { CreateApplicationDto } from "../dtos/create-application.dto"
 import { ApplicationTimeSeriesDto } from "../dtos/time-series.dto"
 import { ApplicationsRepository } from "../repositories/applications.repository"
@@ -168,19 +162,6 @@ export class ApplicationsService {
       ApplicationCreatedEvent.eventName,
       new ApplicationCreatedEvent(application.id, applicant.id, data.jobPostingId, organizationId)
     )
-
-    return application
-  }
-
-  async findById(
-    applicationId: string,
-    organizationId: string
-  ): Promise<ApplicationWithDetailsDto> {
-    const application = await this.applicationsRepository.findById(applicationId, organizationId)
-
-    if (!application) {
-      throw new NotFoundException("Application not found")
-    }
 
     return application
   }
