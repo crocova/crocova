@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.25.0 (2026-01-05)
+
+* Merge pull request #35 from crocova/feature/add-scheduler-version-beta-1 ([598c8c9](https://github.com/crocova/crocova/commit/598c8c9)), closes [#35](https://github.com/crocova/crocova/issues/35)
+* fix: fix comments ([ac6d95b](https://github.com/crocova/crocova/commit/ac6d95b))
+* fix: fix comments ([4c8fb00](https://github.com/crocova/crocova/commit/4c8fb00))
+* feat: add scheduler version beta 1 ([98c06de](https://github.com/crocova/crocova/commit/98c06de))
+
 ## 2.24.0 (2025-12-31)
 
 * Merge pull request #34 from crocova/feature/improve-ui-and-bussines-logic ([6576210](https://github.com/crocova/crocova/commit/6576210)), closes [#34](https://github.com/crocova/crocova/issues/34)
