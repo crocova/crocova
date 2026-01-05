@@ -15,12 +15,12 @@ import { Avatar } from "../atoms/avatar"
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
 import {
-  AdminIcon,
   ChevronUpIcon,
   InvitationsIcon,
   LogoutIcon,
   MembersIcon,
   OrganizationIcon,
+  SuperadminIcon,
   TeamsIcon,
   UsersIcon,
 } from "../atoms/icons"
@@ -127,9 +127,15 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
     },
   ]
 
-  const adminItems: MenuItem[] =
+  const superadminItems: MenuItem[] =
     user?.role === "SUPERADMIN"
-      ? [{ href: `/${locale}/admin`, icon: <AdminIcon size="sm" />, label: t("navigation.admin") }]
+      ? [
+          {
+            href: `/${locale}/superadmin`,
+            icon: <SuperadminIcon size="sm" />,
+            label: t("navigation.superadmin"),
+          },
+        ]
       : []
 
   const isActive = (href: string) => pathname === href || pathname?.startsWith(href + "/")
@@ -206,7 +212,7 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
           {/* Settings Section */}
           <div className="border-b border-gray-100 p-2">
             {settingsItems.map(renderMenuItem)}
-            {adminItems.map(renderMenuItem)}
+            {superadminItems.map(renderMenuItem)}
           </div>
 
           {/* Sign Out */}

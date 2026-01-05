@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { Heading } from "../atoms/heading"
 import {
   BrainIcon,
+  CalendarIcon,
   CheckCircleIcon,
   MailIcon,
   PhoneIcon,
@@ -48,6 +49,7 @@ export const STEP_ICONS: Record<
   AI_SCREEN_CALL: PhoneIcon,
   AI_SCREEN_VIDEO: VideoIcon,
   HIRING_MANAGER_SCREEN: UsersIcon,
+  SCHEDULE_INTERVIEW: CalendarIcon,
   END: CheckCircleIcon,
   TRIGGER: PlayIcon,
   COMPLETED: CheckCircleIcon,

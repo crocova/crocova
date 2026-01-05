@@ -1,96 +1,172 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-import { BriefcaseIcon, DashboardIcon, JourneyIcon, MailIcon } from "../atoms/icons"
+import { Button } from "../atoms/button"
+import {
+  BriefcaseIcon,
+  ChevronIcon,
+  DashboardIcon,
+  InterviewersIcon,
+  JourneyIcon,
+  MailIcon,
+} from "../atoms/icons"
 import { Aside, Nav } from "../atoms/semantic"
 import { BrandIdentity } from "../molecules/brand-identity"
-import { SidebarNavSection } from "../molecules/sidebar-nav-section"
+import { SidebarNavItem } from "../molecules/sidebar-nav-item"
 import { SidebarUserSection } from "./sidebar-user-section"
 
 interface SidebarProps {
   readonly className?: string
 }
 
+const STORAGE_KEY = "sidebar-collapsed"
+
 export function Sidebar({ className }: SidebarProps) {
   const t = useTranslations()
   const params = useParams()
   const locale = (params?.locale as string) || "en"
 
-  // Sidebar is always collapsed
-  const collapsed = true
+  // Collapsible state with localStorage persistence
+  const [collapsed, setCollapsed] = useState(false)
+  const [mounted, setMounted] = useState(false)
+
+  // Load collapsed state from localStorage on mount
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    if (stored !== null) {
+      setCollapsed(stored === "true")
+    }
+    setMounted(true)
+  }, [])
+
+  // Save collapsed state to localStorage
+  const toggleCollapsed = () => {
+    const newState = !collapsed
+    setCollapsed(newState)
+    localStorage.setItem(STORAGE_KEY, String(newState))
+  }
+
+  // Prevent hydration mismatch
+  if (!mounted) {
+    return (
+      <Aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex w-[240px] flex-col",
+          "bg-[#8a0194]",
+          className
+        )}
+      />
+    )
+  }
 
   return (
     <Aside
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex w-[92px] flex-col",
+        "fixed inset-y-0 left-0 z-50 flex flex-col",
         "bg-[#8a0194]",
+        "transition-all duration-300 ease-in-out",
+        collapsed ? "w-[72px]" : "w-[240px]",
         className
       )}
     >
-      {/* Logo - centered */}
-      <div className="flex shrink-0 items-center justify-center py-6">
+      {/* Header - Logo & Toggle */}
+      <div
+        className={cn(
+          "flex shrink-0 items-center",
+          collapsed ? "justify-center px-3 py-5" : "justify-between px-4 py-5"
+        )}
+      >
         <BrandIdentity
           size="sidebar"
           theme="dark"
           href={`/${locale}/dashboard`}
-          className="[&>span]:hidden"
+          className={cn(collapsed && "[&>span]:hidden")}
         />
+        {!collapsed && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={toggleCollapsed}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+            aria-label={t("navigation.collapseSidebar")}
+          >
+            <ChevronIcon size="sm" direction="left" />
+          </Button>
+        )}
       </div>
 
-      {/* Navigation - vertically centered */}
-      <Nav className="flex flex-1 flex-col items-center justify-center">
-        <div className="space-y-2 px-3">
-          {/* Dashboard */}
-          <SidebarNavSection
-            id="dashboard"
+      {/* Navigation - Flat list, no sections */}
+      <Nav className="flex flex-1 flex-col overflow-y-auto py-4">
+        <div className={cn("space-y-1", collapsed ? "px-2" : "px-3")}>
+          <SidebarNavItem
             icon={<DashboardIcon size="sm" />}
             label={t("navigation.overview")}
             href={`/${locale}/dashboard`}
-            sidebarCollapsed={collapsed}
+            collapsed={collapsed}
             exactMatch
           />
 
-          {/* Journeys */}
-          <SidebarNavSection
-            id="journeys"
+          <SidebarNavItem
             icon={<JourneyIcon size="sm" />}
             label={t("navigation.journeys")}
             href={`/${locale}/dashboard/journeys`}
-            sidebarCollapsed={collapsed}
+            collapsed={collapsed}
           />
 
-          {/* Job Postings */}
-          <SidebarNavSection
-            id="job-postings"
+          <SidebarNavItem
             icon={<BriefcaseIcon size="sm" />}
             label={t("navigation.jobPostings")}
             href={`/${locale}/dashboard/job-postings`}
-            sidebarCollapsed={collapsed}
+            collapsed={collapsed}
           />
 
-          {/* Email Templates */}
-          <SidebarNavSection
-            id="email-templates"
+          <SidebarNavItem
             icon={<MailIcon size="sm" />}
             label={t("navigation.emailTemplates")}
             href={`/${locale}/dashboard/email-templates`}
-            sidebarCollapsed={collapsed}
+            collapsed={collapsed}
+          />
+
+          <SidebarNavItem
+            icon={<InterviewersIcon size="sm" />}
+            label={t("navigation.interviewers")}
+            href={`/${locale}/dashboard/interviewers`}
+            collapsed={collapsed}
           />
         </div>
       </Nav>
 
-      {/* User Section */}
-      <div className="shrink-0 px-3 py-6">
-        <SidebarUserSection collapsed={collapsed} />
+      {/* Footer - User Section & Expand Button */}
+      <div className="shrink-0">
+        {/* Expand button when collapsed */}
+        {collapsed && (
+          <div className="flex justify-center py-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={toggleCollapsed}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+              aria-label={t("navigation.expandSidebar")}
+            >
+              <ChevronIcon size="sm" direction="right" />
+            </Button>
+          </div>
+        )}
+
+        {/* User section */}
+        <div className={cn(collapsed ? "px-2 py-3" : "px-3 py-4")}>
+          <SidebarUserSection collapsed={collapsed} />
+        </div>
       </div>
     </Aside>
   )
 }
 
-// Sidebar width (always collapsed)
-export const SIDEBAR_WIDTH = 92
-export const SIDEBAR_COLLAPSED_WIDTH = 92
+// Sidebar widths
+export const SIDEBAR_WIDTH = 240
+export const SIDEBAR_COLLAPSED_WIDTH = 72

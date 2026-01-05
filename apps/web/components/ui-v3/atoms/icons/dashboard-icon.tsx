@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils"
 interface DashboardIconProps {
   readonly size?: "xs" | "sm" | "md" | "lg"
   readonly className?: string
+  readonly filled?: boolean
 }
 
 const sizeMap = {
@@ -12,7 +13,23 @@ const sizeMap = {
   lg: "h-8 w-8",
 }
 
-export function DashboardIcon({ size = "sm", className }: DashboardIconProps) {
+export function DashboardIcon({ size = "sm", className, filled = false }: DashboardIconProps) {
+  if (filled) {
+    return (
+      <svg
+        className={cn(sizeMap[size], className)}
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path d="M4 5a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H6a2 2 0 01-2-2V5z" />
+        <path d="M13 5a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2h-3a2 2 0 01-2-2V5z" />
+        <path d="M4 14a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3z" />
+        <path d="M13 14a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2h-3a2 2 0 01-2-2v-3z" />
+      </svg>
+    )
+  }
+
   return (
     <svg
       className={cn(sizeMap[size], className)}

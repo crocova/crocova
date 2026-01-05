@@ -161,7 +161,6 @@ export function JourneyEditorTemplate({
       <EditorHeader
         title={mode === "create" ? t("journeys.createNew") : t("journeys.edit")}
         subtitle={t("journeys.editor.subtitle")}
-        sidebarAware
         status={
           mode === "edit" && statusConfig ? { value: status, config: statusConfig } : undefined
         }

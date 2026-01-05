@@ -381,7 +381,6 @@ export function JobPostingFormTemplate({
       <EditorHeader
         title={title}
         subtitle={subtitle}
-        sidebarAware
         status={
           mode === "edit" && status && statusConfig
             ? { value: status, config: statusConfig }

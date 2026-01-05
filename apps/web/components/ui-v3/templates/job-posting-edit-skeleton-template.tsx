@@ -1,6 +1,5 @@
 "use client"
 
-import { useSidebar } from "@/contexts/sidebar"
 import { usePreviewWindow } from "@/hooks/usePreviewWindow"
 import { useTranslations } from "@/lib/i18n"
 import { initialJobPostingFormState } from "@/types/job-posting"
@@ -12,29 +11,19 @@ import { ApplicationPreview } from "../molecules/application-preview"
 import { JobPostingFormSkeleton } from "../molecules/job-posting-form-skeleton"
 import { SkeletonBox } from "../molecules/loading-skeleton"
 import { PreviewWindowContainer } from "../organisms/preview-window-container"
-import { SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH } from "../organisms/sidebar"
 
 /**
  * Skeleton template for the job posting edit page.
  * Shows a loading state that matches the structure of JobPostingFormTemplate.
  */
 export function JobPostingEditSkeletonTemplate() {
-  const { collapsed: sidebarCollapsed } = useSidebar()
   const t = useTranslations()
   const previewWindow = usePreviewWindow()
-
-  const sidebarWidth = sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH
 
   return (
     <div className="h-screen overflow-hidden bg-gray-50">
       {/* Header - matches JobPostingFormTemplate header */}
-      <div
-        className="sticky top-0 z-10 border-b border-gray-200 bg-white transition-all duration-300"
-        style={{
-          marginLeft: -sidebarWidth,
-          paddingLeft: sidebarWidth + 24,
-        }}
-      >
+      <div className="sticky top-0 z-10 border-b border-gray-200 bg-white">
         <div className="px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-start justify-between">
             <div>

@@ -1,7 +1,6 @@
 "use client"
 
 import { useAuth } from "@/contexts/auth"
-import { useSidebar } from "@/contexts/sidebar"
 import { usePreviewWindow } from "@/hooks/usePreviewWindow"
 import { useTranslations } from "@/lib/i18n"
 import { initialTemplatePreviewData } from "@/types/email-template"
@@ -13,30 +12,20 @@ import { EmailPreview } from "../molecules/email-preview"
 import { EmailTemplateFormSkeleton } from "../molecules/email-template-form-skeleton"
 import { SkeletonBox } from "../molecules/loading-skeleton"
 import { PreviewWindowContainer } from "../organisms/preview-window-container"
-import { SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH } from "../organisms/sidebar"
 
 /**
  * Skeleton template for the email template edit page.
  * Shows a loading state that matches the structure of EmailTemplateFormTemplate.
  */
 export function EmailTemplateEditSkeletonTemplate() {
-  const { collapsed: sidebarCollapsed } = useSidebar()
   const { user } = useAuth()
   const t = useTranslations()
   const previewWindow = usePreviewWindow()
 
-  const sidebarWidth = sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH
-
   return (
     <div className="h-screen overflow-hidden bg-gray-50">
       {/* Header - matches EmailTemplateFormTemplate header */}
-      <div
-        className="sticky top-0 z-10 border-b border-gray-200 bg-white transition-all duration-300"
-        style={{
-          marginLeft: -sidebarWidth,
-          paddingLeft: sidebarWidth + 24,
-        }}
-      >
+      <div className="sticky top-0 z-10 border-b border-gray-200 bg-white">
         <div className="px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-start justify-between">
             <div>

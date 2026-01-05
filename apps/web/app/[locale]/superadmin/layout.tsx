@@ -3,28 +3,10 @@
 import { useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 
-import {
-  Sidebar,
-  SIDEBAR_COLLAPSED_WIDTH,
-  SIDEBAR_WIDTH,
-} from "@/components/ui-v3/organisms/sidebar"
+import { TOP_NAV_HEIGHT, TopNavigation } from "@/components/ui-v3/organisms/top-navigation"
 import { useAuth } from "@/contexts/auth"
-import { SidebarProvider, useSidebar } from "@/contexts/sidebar"
 
-function AdminContent({ children }: { children: React.ReactNode }) {
-  const { collapsed } = useSidebar()
-
-  return (
-    <main
-      className="min-h-screen transition-all duration-300"
-      style={{ marginLeft: collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH }}
-    >
-      {children}
-    </main>
-  )
-}
-
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function SuperadminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const params = useParams()
   const locale = (params?.locale as string) || "en"
@@ -54,11 +36,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen bg-gray-50">
-        <Sidebar />
-        <AdminContent>{children}</AdminContent>
-      </div>
-    </SidebarProvider>
+    <div className="min-h-screen bg-gray-50">
+      <TopNavigation />
+      <main style={{ paddingTop: TOP_NAV_HEIGHT }}>{children}</main>
+    </div>
   )
 }

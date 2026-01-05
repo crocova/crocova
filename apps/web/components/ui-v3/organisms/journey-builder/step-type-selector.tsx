@@ -8,6 +8,7 @@ import { STEP_TYPE_META } from "@/types/journey"
 import { Button } from "../../atoms/button"
 import {
   BrainIcon,
+  CalendarIcon,
   CheckCircleIcon,
   PhoneIcon,
   TriggerIcon,
@@ -27,9 +28,12 @@ const STEP_TYPES: JourneyStepType[] = [
   "ANALYZE_CV",
   "AI_SCREEN_CALL",
   "AI_SCREEN_VIDEO",
-  "HIRING_MANAGER_SCREEN",
+  "SCHEDULE_INTERVIEW",
   "END",
 ]
+
+// Step types that are disabled (coming soon)
+const DISABLED_STEP_TYPES: JourneyStepType[] = ["AI_SCREEN_CALL", "AI_SCREEN_VIDEO"]
 
 const StepIcons: Record<
   JourneyStepType,
@@ -40,6 +44,7 @@ const StepIcons: Record<
   AI_SCREEN_CALL: PhoneIcon,
   AI_SCREEN_VIDEO: VideoIcon,
   HIRING_MANAGER_SCREEN: UsersIcon,
+  SCHEDULE_INTERVIEW: CalendarIcon,
   END: CheckCircleIcon,
 }
 
@@ -58,33 +63,48 @@ export function StepTypeSelector({ isOpen, onClose, onSelect, hasEndStep }: Step
         {availableStepTypes.map((type) => {
           const meta = STEP_TYPE_META[type]
           const Icon = StepIcons[type]
+          const isDisabled = DISABLED_STEP_TYPES.includes(type)
 
           return (
             <Button
               type="button"
               variant="ghost"
               key={type}
+              disabled={isDisabled}
               onClick={() => {
-                onSelect(type)
-                onClose()
+                if (!isDisabled) {
+                  onSelect(type)
+                  onClose()
+                }
               }}
               className={cn(
-                "flex h-auto flex-col items-start gap-3 rounded-sm border border-gray-200 p-4 text-left",
+                "relative flex h-auto flex-col items-start gap-3 rounded-sm border border-gray-200 p-4 text-left",
                 "transition-all duration-150",
-                "hover:border-purple-300 hover:bg-purple-50 hover:shadow-md",
+                isDisabled
+                  ? "cursor-not-allowed opacity-60"
+                  : "hover:border-purple-300 hover:bg-purple-50 hover:shadow-md",
                 "focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:outline-none"
               )}
             >
+              {/* Coming Soon badge */}
+              {isDisabled && (
+                <span className="absolute top-2 right-2 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-500">
+                  {t("common.comingSoon")}
+                </span>
+              )}
               <div
                 className={cn(
                   "flex h-10 w-10 items-center justify-center rounded-sm",
-                  meta.colorClass
+                  meta.colorClass,
+                  isDisabled && "opacity-50"
                 )}
               >
                 <Icon size="md" />
               </div>
               <div>
-                <p className="font-medium text-gray-900">{meta.label}</p>
+                <p className={cn("font-medium", isDisabled ? "text-gray-500" : "text-gray-900")}>
+                  {meta.label}
+                </p>
                 <p className="mt-0.5 text-xs text-gray-500">{meta.description}</p>
               </div>
             </Button>

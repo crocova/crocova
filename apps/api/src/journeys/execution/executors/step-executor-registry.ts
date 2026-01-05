@@ -6,6 +6,7 @@ import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 import { IStepExecutor } from "../interfaces"
 import { AnalyzeCVExecutor } from "./analyze-cv.executor"
 import { EndStepExecutor } from "./end-step.executor"
+import { ScheduleInterviewExecutor } from "./schedule-interview.executor"
 
 /**
  * Registry for step executors
@@ -22,7 +23,8 @@ export class StepExecutorRegistry implements OnModuleInit {
     @Inject(getLoggerToken(StepExecutorRegistry.name))
     private readonly logger: CrocovaLogger,
     private readonly analyzeCVExecutor: AnalyzeCVExecutor,
-    private readonly endStepExecutor: EndStepExecutor
+    private readonly endStepExecutor: EndStepExecutor,
+    private readonly scheduleInterviewExecutor: ScheduleInterviewExecutor
   ) {}
 
   /**
@@ -33,6 +35,7 @@ export class StepExecutorRegistry implements OnModuleInit {
 
     // Register implemented executors
     this.register(JourneyStepType.ANALYZE_CV, this.analyzeCVExecutor)
+    this.register(JourneyStepType.SCHEDULE_INTERVIEW, this.scheduleInterviewExecutor)
     this.register(JourneyStepType.END, this.endStepExecutor)
 
     // Future executors will be added here:

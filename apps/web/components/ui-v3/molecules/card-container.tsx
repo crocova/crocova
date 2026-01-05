@@ -4,6 +4,7 @@ interface CardContainerProps {
   readonly shadow?: "none" | "sm" | "md" | "lg" | "xl"
   readonly border?: boolean
   readonly className?: string
+  readonly onClick?: () => void
 }
 
 export function CardContainer({
@@ -12,6 +13,7 @@ export function CardContainer({
   shadow = "xl",
   border = true,
   className = "",
+  onClick,
 }: CardContainerProps) {
   const paddingClass = {
     none: "",
@@ -33,6 +35,7 @@ export function CardContainer({
   return (
     <div
       className={`rounded-sm bg-white ${paddingClass} ${shadowClass} ${borderClass} ${className}`}
+      onClick={onClick}
     >
       {children}
     </div>

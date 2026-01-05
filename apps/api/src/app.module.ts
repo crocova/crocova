@@ -18,6 +18,7 @@ import { DocumentsModule } from "./documents/documents.module"
 import { EmailTemplatesModule } from "./email-templates/email-templates.module"
 import { EmailModule } from "./email/email.module"
 import { HealthModule } from "./health/health.module"
+import { InterviewerPoolsModule } from "./interviewer-pools/interviewer-pools.module"
 import { InvitationsModule } from "./invitations/invitations.module"
 import { JobPostingsModule } from "./job-postings/job-postings.module"
 import { JourneysModule } from "./journeys/journeys.module"
@@ -26,6 +27,7 @@ import { OrganizationInvitationsModule } from "./organization-invitations/organi
 import { OrganizationMembersModule } from "./organization-members/organization-members.module"
 import { OrganizationsModule } from "./organizations/organizations.module"
 import { PrismaModule } from "./prisma/prisma.module"
+import { SchedulingModule } from "./scheduling/scheduling.module"
 import { TeamMembersModule } from "./team-members/team-members.module"
 import { TeamsModule } from "./teams/teams.module"
 import { UsersModule } from "./users/users.module"
@@ -69,6 +71,9 @@ import { UsersModule } from "./users/users.module"
     // Team management
     TeamsModule,
     TeamMembersModule,
+    // Interviewer pools and scheduling
+    InterviewerPoolsModule,
+    SchedulingModule,
     // Platform admin
     AdminModule,
   ],

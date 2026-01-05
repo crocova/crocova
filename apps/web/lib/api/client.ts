@@ -1,4 +1,5 @@
 import type {
+  AddPoolMemberDto,
   AdminOrganizationDto,
   AdminStatsDto,
   ApplicationAnalyticsDto,
@@ -51,6 +52,14 @@ import type {
   ValidateTokenResponseDto,
 } from "@crocova/types"
 
+import type {
+  CreateInterviewerPoolDto,
+  InterviewerPoolMemberDto,
+  InterviewerPoolWithDetailsDto,
+  InterviewerPoolWithMembersDto,
+  UpdateInterviewerPoolDto,
+  UpdatePoolMemberDto,
+} from "../../types/interview-template"
 import type {
   ApproveExecutionRequest,
   JourneyExecutionsResponse,
@@ -868,6 +877,119 @@ class ApiClient {
   ): Promise<Blob> {
     return this.requestBlob(
       `/organizations/${organizationId}/journeys/${journeyId}/executions/${executionId}/resume`
+    )
+  }
+
+  // ========================================
+  // Interviewer Pool endpoints
+  // ========================================
+
+  async getInterviewerPools(organizationId: string): Promise<InterviewerPoolWithDetailsDto[]> {
+    return this.request<InterviewerPoolWithDetailsDto[]>(
+      `/organizations/${organizationId}/interviewer-pools`
+    )
+  }
+
+  async getInterviewerPool(
+    organizationId: string,
+    poolId: string
+  ): Promise<InterviewerPoolWithMembersDto> {
+    return this.request<InterviewerPoolWithMembersDto>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}`
+    )
+  }
+
+  async createInterviewerPool(
+    organizationId: string,
+    data: CreateInterviewerPoolDto
+  ): Promise<InterviewerPoolWithDetailsDto> {
+    return this.request<InterviewerPoolWithDetailsDto>(
+      `/organizations/${organizationId}/interviewer-pools`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async updateInterviewerPool(
+    organizationId: string,
+    poolId: string,
+    data: UpdateInterviewerPoolDto
+  ): Promise<InterviewerPoolWithDetailsDto> {
+    return this.request<InterviewerPoolWithDetailsDto>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async deleteInterviewerPool(organizationId: string, poolId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  // Pool member management
+  // eslint-disable-next-line crocova/require-dto-in-api-client -- Simple response type
+  async addPoolMembers(
+    organizationId: string,
+    poolId: string,
+    members: AddPoolMemberDto[]
+  ): Promise<{ added: number; skipped: number }> {
+    return this.request<{ added: number; skipped: number }>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}/members`,
+      {
+        method: "POST",
+        body: JSON.stringify({ members }),
+      }
+    )
+  }
+
+  async updatePoolMember(
+    organizationId: string,
+    poolId: string,
+    memberId: string,
+    data: UpdatePoolMemberDto
+  ): Promise<InterviewerPoolMemberDto> {
+    return this.request<InterviewerPoolMemberDto>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}/members/${memberId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async removePoolMember(
+    organizationId: string,
+    poolId: string,
+    userId: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}/members/${userId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  // Pool selection - used during interview scheduling
+  // eslint-disable-next-line crocova/no-unused-api-client-methods -- Used when scheduling is implemented
+  async selectNextInterviewer(
+    organizationId: string,
+    poolId: string
+  ): Promise<InterviewerPoolMemberDto | null> {
+    return this.request<InterviewerPoolMemberDto | null>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}/select`,
+      {
+        method: "POST",
+      }
     )
   }
 }

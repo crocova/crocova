@@ -77,9 +77,6 @@ export interface EditorHeaderProps {
   // LAYOUT OPTIONS
   // ============================================
 
-  // Positioning - if true, uses sidebar context for dynamic positioning
-  readonly sidebarAware?: boolean
-
   // Heading customization
   readonly headingSize?: "lg" | "xl"
 

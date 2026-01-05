@@ -1,6 +1,5 @@
 "use client"
 
-import { useSidebar } from "@/contexts/sidebar"
 import { cn } from "@/lib/utils"
 
 import { Button } from "../../atoms/button"
@@ -8,7 +7,6 @@ import { HeaderDivider } from "../../atoms/header-divider"
 import { Heading } from "../../atoms/heading"
 import { ChevronRightIcon } from "../../atoms/icons"
 import { EditorStatusBadge } from "../../molecules/editor-status-badge"
-import { SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH } from "../sidebar"
 import type { ButtonAction, EditorHeaderProps, LinkAction } from "./types"
 
 // Copy icon component
@@ -98,36 +96,15 @@ export function EditorHeader({
   dangerAction,
   saveAction,
   primaryAction,
-  sidebarAware = false,
   headingSize = "xl",
   className,
 }: EditorHeaderProps) {
-  const { collapsed: sidebarCollapsed } = useSidebar()
-
-  // Calculate sidebar width for positioning
-  const sidebarWidth = sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH
-
-  // Calculate sidebar-aware styles
-  const positionStyles = sidebarAware
-    ? {
-        marginLeft: -sidebarWidth,
-        paddingLeft: sidebarWidth + 24,
-      }
-    : undefined
-
   // Check if we have any link actions
   const hasLinkActions = copyLinkAction || openLinkAction
 
   return (
-    <div
-      className={cn(
-        "sticky top-0 z-10 border-b border-gray-200 bg-white",
-        sidebarAware && "transition-all duration-300",
-        className
-      )}
-      style={positionStyles}
-    >
-      <div className={cn(sidebarAware ? "px-4 py-4 sm:px-6 lg:px-8" : "px-6 py-4")}>
+    <div className={cn("sticky top-0 z-10 border-b border-gray-200 bg-white", className)}>
+      <div className="px-6 py-4">
         <div className="flex items-start justify-between">
           {/* Left: Title Section */}
           <div>

@@ -119,6 +119,20 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     return this.prismaClient.journeyApprovalDecision
   }
 
+  // Interviewer pool models
+  get interviewerPool() {
+    return this.prismaClient.interviewerPool
+  }
+  get interviewerPoolMember() {
+    return this.prismaClient.interviewerPoolMember
+  }
+  get scheduledInterview() {
+    return this.prismaClient.scheduledInterview
+  }
+  get interviewParticipant() {
+    return this.prismaClient.interviewParticipant
+  }
+
   // Prisma client methods
   get $connect() {
     return this.prismaClient.$connect.bind(this.prismaClient)

@@ -1,25 +1,7 @@
 "use client"
 
-import {
-  Sidebar,
-  SIDEBAR_COLLAPSED_WIDTH,
-  SIDEBAR_WIDTH,
-} from "@/components/ui-v3/organisms/sidebar"
-import { SidebarProvider, useSidebar } from "@/contexts/sidebar"
+import { TOP_NAV_HEIGHT, TopNavigation } from "@/components/ui-v3/organisms/top-navigation"
 import { useRequireAuth } from "@/hooks/use-require-auth"
-
-function DashboardContent({ children }: { children: React.ReactNode }) {
-  const { collapsed } = useSidebar()
-
-  return (
-    <main
-      className="min-h-screen transition-all duration-300"
-      style={{ marginLeft: collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH }}
-    >
-      {children}
-    </main>
-  )
-}
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   // Protect all dashboard pages - auto-redirect if not authenticated
@@ -37,11 +19,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen bg-gray-50">
-        <Sidebar />
-        <DashboardContent>{children}</DashboardContent>
-      </div>
-    </SidebarProvider>
+    <div className="min-h-screen bg-gray-50">
+      <TopNavigation />
+      <main style={{ paddingTop: TOP_NAV_HEIGHT }}>{children}</main>
+    </div>
   )
 }

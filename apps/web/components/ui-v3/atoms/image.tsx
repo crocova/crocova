@@ -12,6 +12,7 @@ interface ImageProps {
   readonly sizes?: string
   readonly priority?: boolean
   readonly quality?: number
+  readonly onError?: () => void
 }
 
 export function Image({
@@ -24,6 +25,7 @@ export function Image({
   sizes,
   priority,
   quality,
+  onError,
 }: ImageProps) {
   if (fill) {
     return (
@@ -35,6 +37,7 @@ export function Image({
         sizes={sizes}
         priority={priority}
         quality={quality}
+        onError={onError}
       />
     )
   }
@@ -49,6 +52,7 @@ export function Image({
       sizes={sizes}
       priority={priority}
       quality={quality}
+      onError={onError}
     />
   )
 }

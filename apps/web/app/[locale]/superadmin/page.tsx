@@ -9,12 +9,12 @@ import type {
   CreateOrganizationWithOwnerDto,
 } from "@crocova/types"
 
-import { AdminTemplate } from "@/components/ui-v3/templates/admin-template"
+import { SuperadminTemplate } from "@/components/ui-v3/templates/superadmin-template"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 
-export default function AdminPage() {
+export default function SuperadminPage() {
   const notify = useNotification()
   const t = useTranslations()
 
@@ -47,7 +47,7 @@ export default function AdminPage() {
       setStats(statsData)
       setOrganizations(orgsData)
     } catch (err) {
-      console.error("Failed to fetch admin data:", err)
+      console.error("Failed to fetch superadmin data:", err)
     } finally {
       setIsLoading(false)
     }
@@ -114,7 +114,7 @@ export default function AdminPage() {
   }
 
   return (
-    <AdminTemplate
+    <SuperadminTemplate
       stats={stats}
       organizations={organizations}
       isLoading={isLoading}

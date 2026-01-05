@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils"
 interface ChartIconProps {
   readonly size?: "xs" | "sm" | "md" | "lg"
   readonly className?: string
+  readonly filled?: boolean
 }
 
 const sizeMap = {
@@ -12,7 +13,22 @@ const sizeMap = {
   lg: "h-8 w-8",
 }
 
-export function BarChartIcon({ size = "sm", className }: ChartIconProps) {
+export function BarChartIcon({ size = "sm", className, filled = false }: ChartIconProps) {
+  if (filled) {
+    return (
+      <svg
+        className={cn(sizeMap[size], className)}
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <rect x="4" y="13" width="4" height="8" rx="1" />
+        <rect x="10" y="9" width="4" height="12" rx="1" />
+        <rect x="16" y="4" width="4" height="17" rx="1" />
+      </svg>
+    )
+  }
+
   return (
     <svg
       className={cn(sizeMap[size], className)}

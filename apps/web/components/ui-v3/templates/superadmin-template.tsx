@@ -34,7 +34,7 @@ function BuildingIcon({ className }: { className?: string }) {
   )
 }
 
-interface AdminTemplateProps {
+interface SuperadminTemplateProps {
   readonly stats: AdminStatsDto | null
   readonly organizations: AdminOrganizationDto[]
   readonly isLoading: boolean
@@ -59,7 +59,7 @@ interface AdminTemplateProps {
   readonly onCreateOrganization: (e: React.FormEvent) => void
 }
 
-export function AdminTemplate({
+export function SuperadminTemplate({
   stats,
   organizations,
   isLoading,
@@ -82,7 +82,7 @@ export function AdminTemplate({
   onCountryIdChange,
   onDefaultLocaleChange,
   onCreateOrganization,
-}: AdminTemplateProps) {
+}: SuperadminTemplateProps) {
   const t = useTranslations()
 
   const countryOptions: SearchableSelectOption[] = useMemo(
@@ -126,12 +126,12 @@ export function AdminTemplate({
     <div className="p-8">
       {/* Header */}
       <PageHeader
-        title={t("admin.title")}
-        subtitle={t("admin.subtitle")}
+        title={t("superadmin.title")}
+        subtitle={t("superadmin.subtitle")}
         actions={
           <Button onClick={onOpenCreateModal}>
             <PlusIcon size="sm" className="mr-2" />
-            {t("admin.createOrganization")}
+            {t("superadmin.createOrganization")}
           </Button>
         }
       />
@@ -150,7 +150,7 @@ export function AdminTemplate({
               <BuildingIcon className="h-6 w-6 text-[#a800b7]" />
             </div>
             <div>
-              <p className="text-sm text-gray-500">{t("admin.totalOrganizations")}</p>
+              <p className="text-sm text-gray-500">{t("superadmin.totalOrganizations")}</p>
               <p className="text-2xl font-bold text-gray-900">{stats?.totalOrganizations || 0}</p>
             </div>
           </div>
@@ -162,7 +162,7 @@ export function AdminTemplate({
               <UsersIcon size="md" className="text-blue-600" />
             </div>
             <div>
-              <p className="text-sm text-gray-500">{t("admin.totalUsers")}</p>
+              <p className="text-sm text-gray-500">{t("superadmin.totalUsers")}</p>
               <p className="text-2xl font-bold text-gray-900">{stats?.totalUsers || 0}</p>
             </div>
           </div>
@@ -174,7 +174,7 @@ export function AdminTemplate({
               <CheckIcon size="md" className="text-green-600" />
             </div>
             <div>
-              <p className="text-sm text-gray-500">{t("admin.activeUsers")}</p>
+              <p className="text-sm text-gray-500">{t("superadmin.activeUsers")}</p>
               <p className="text-2xl font-bold text-gray-900">{stats?.totalActiveUsers || 0}</p>
             </div>
           </div>
@@ -185,21 +185,21 @@ export function AdminTemplate({
       <CardContainer padding="sm" shadow="sm">
         <div className="mb-4 px-4 pt-4">
           <Heading level={2} size="md">
-            {t("admin.organizations")}
+            {t("superadmin.organizations")}
           </Heading>
-          <p className="text-sm text-gray-500">{t("admin.organizationsSubtitle")}</p>
+          <p className="text-sm text-gray-500">{t("superadmin.organizationsSubtitle")}</p>
         </div>
 
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("admin.organization")}</TableHead>
-                <TableHead>{t("admin.owner")}</TableHead>
-                <TableHead>{t("admin.membersColumn")}</TableHead>
-                <TableHead>{t("admin.plan")}</TableHead>
-                <TableHead>{t("admin.status")}</TableHead>
-                <TableHead>{t("admin.created")}</TableHead>
+                <TableHead>{t("superadmin.organization")}</TableHead>
+                <TableHead>{t("superadmin.owner")}</TableHead>
+                <TableHead>{t("superadmin.membersColumn")}</TableHead>
+                <TableHead>{t("superadmin.plan")}</TableHead>
+                <TableHead>{t("superadmin.status")}</TableHead>
+                <TableHead>{t("superadmin.created")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -217,7 +217,9 @@ export function AdminTemplate({
                     </div>
                   </TableCell>
                   <TableCell>
-                    <p className="text-sm text-gray-900">{org.owner?.name || t("admin.noName")}</p>
+                    <p className="text-sm text-gray-900">
+                      {org.owner?.name || t("superadmin.noName")}
+                    </p>
                     <p className="text-xs text-gray-500">{org.owner?.email}</p>
                   </TableCell>
                   <TableCell>
@@ -243,9 +245,9 @@ export function AdminTemplate({
         {organizations.length === 0 && (
           <div className="py-12 text-center">
             <BuildingIcon className="mx-auto h-12 w-12 text-gray-400" />
-            <p className="mt-4 text-gray-500">{t("admin.noOrganizations")}</p>
+            <p className="mt-4 text-gray-500">{t("superadmin.noOrganizations")}</p>
             <Button className="mt-4" onClick={onOpenCreateModal}>
-              {t("admin.createFirst")}
+              {t("superadmin.createFirst")}
             </Button>
           </div>
         )}
@@ -255,35 +257,35 @@ export function AdminTemplate({
       <Modal
         isOpen={showCreateModal}
         onClose={onCloseCreateModal}
-        title={t("admin.createOrganization")}
+        title={t("superadmin.createOrganization")}
         size="md"
       >
         <Form onSubmit={onCreateOrganization} spacing="md">
-          <FormField label={t("admin.organizationName")} required>
+          <FormField label={t("superadmin.organizationName")} required>
             <Input
               type="text"
               value={orgName}
               onChange={(e) => onOrgNameChange(e.target.value)}
-              placeholder={t("admin.organizationNamePlaceholder")}
+              placeholder={t("superadmin.organizationNamePlaceholder")}
               required
             />
           </FormField>
-          <FormField label={t("admin.ownerEmail")} required>
+          <FormField label={t("superadmin.ownerEmail")} required>
             <Input
               type="email"
               value={ownerEmail}
               onChange={(e) => onOwnerEmailChange(e.target.value)}
-              placeholder={t("admin.ownerEmailPlaceholder")}
+              placeholder={t("superadmin.ownerEmailPlaceholder")}
               required
             />
-            <p className="mt-1 text-xs text-gray-500">{t("admin.ownerEmailHint")}</p>
+            <p className="mt-1 text-xs text-gray-500">{t("superadmin.ownerEmailHint")}</p>
           </FormField>
-          <FormField label={t("admin.ownerNameOptional")}>
+          <FormField label={t("superadmin.ownerNameOptional")}>
             <Input
               type="text"
               value={ownerName}
               onChange={(e) => onOwnerNameChange(e.target.value)}
-              placeholder={t("admin.ownerNamePlaceholder")}
+              placeholder={t("superadmin.ownerNamePlaceholder")}
             />
           </FormField>
 
@@ -336,7 +338,7 @@ export function AdminTemplate({
                 isCreating || !orgName.trim() || !ownerEmail.trim() || !countryId || !defaultLocale
               }
             >
-              {isCreating ? t("admin.creating") : t("admin.createOrganization")}
+              {isCreating ? t("superadmin.creating") : t("superadmin.createOrganization")}
             </Button>
           </ModalFooter>
         </Form>
