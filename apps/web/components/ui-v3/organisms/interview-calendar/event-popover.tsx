@@ -217,9 +217,13 @@ export function EventPopover({
   // Copy meeting link
   const handleCopyLink = useCallback(async () => {
     if (interview.meetingLink) {
-      await navigator.clipboard.writeText(interview.meetingLink)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      try {
+        await navigator.clipboard.writeText(interview.meetingLink)
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+      } catch {
+        // Clipboard API not available or permission denied
+      }
     }
   }, [interview.meetingLink])
 

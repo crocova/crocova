@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "../../atoms/button"
 import { Heading } from "../../atoms/heading"
 import { CloseIcon } from "../../atoms/icons"
+import { Link } from "../../atoms/link"
 import { getInterviewerColor } from "./constants"
 import type { CalendarInterview } from "./types"
 import { formatDateFull, formatTime, getInterviewDuration } from "./utils"
@@ -157,15 +158,14 @@ function InterviewCard({ interview, onClick }: InterviewCardProps) {
         <div className="mt-1.5 flex items-center gap-2 text-[10px] text-gray-400">
           <span>{formatIcon}</span>
           {interview.meetingLink && (
-            <span
+            <Link
+              href={interview.meetingLink}
+              external
               className="text-primary opacity-0 transition-opacity group-hover:opacity-100"
-              onClick={(e) => {
-                e.stopPropagation()
-                window.open(interview.meetingLink, "_blank")
-              }}
+              onClick={(e) => e.stopPropagation()}
             >
               {t("calendar.join")} →
-            </span>
+            </Link>
           )}
         </div>
       </div>

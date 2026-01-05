@@ -274,6 +274,10 @@ export class SchedulingService {
   }
 
   async markBookingLinkSent(interviewId: string): Promise<void> {
+    const interview = await this.schedulingRepository.findById(interviewId)
+    if (!interview) {
+      throw new NotFoundException("Interview not found")
+    }
     await this.schedulingRepository.markBookingLinkSent(interviewId)
     this.logger.log("Booking link marked as sent", { interviewId })
   }
