@@ -118,9 +118,6 @@ CREATE INDEX "scheduled_interviews_organization_id_idx" ON "scheduled_interviews
 CREATE INDEX "scheduled_interviews_journey_execution_id_idx" ON "scheduled_interviews"("journey_execution_id");
 
 -- CreateIndex
-CREATE INDEX "scheduled_interviews_booking_token_idx" ON "scheduled_interviews"("booking_token");
-
--- CreateIndex
 CREATE INDEX "scheduled_interviews_status_idx" ON "scheduled_interviews"("status");
 
 -- CreateIndex
@@ -161,3 +158,6 @@ ALTER TABLE "interview_participants" ADD CONSTRAINT "interview_participants_inte
 
 -- AddForeignKey
 ALTER TABLE "interview_participants" ADD CONSTRAINT "interview_participants_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "scheduled_interviews" ADD CONSTRAINT "scheduled_interviews_journey_execution_id_fkey" FOREIGN KEY ("journey_execution_id") REFERENCES "journey_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;

@@ -48,6 +48,7 @@ const ALLOWED_IMPORTS = [
   "PoolSelectionMode",
   "InterviewFormat",
   "InterviewStatus",
+  "ParticipantStatus",
 ]
 
 const BLOCKED_METHODS = ["$transaction", "$queryRaw", "$executeRaw", "$connect", "$disconnect"]

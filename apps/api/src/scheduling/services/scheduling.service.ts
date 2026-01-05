@@ -258,9 +258,10 @@ export class SchedulingService {
 
   async getUpcomingForUser(
     userId: string,
+    organizationId: string,
     limit: number = 10
   ): Promise<ScheduledInterviewWithParticipantsDto[]> {
-    return this.schedulingRepository.getUpcomingInterviewsForUser(userId, limit)
+    return this.schedulingRepository.getUpcomingInterviewsForUser(userId, organizationId, limit)
   }
 
   async getBookingUrl(interviewId: string, baseUrl: string): Promise<string> {

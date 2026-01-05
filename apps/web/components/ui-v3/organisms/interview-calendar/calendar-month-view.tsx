@@ -1,8 +1,7 @@
 "use client"
 
-import React from "react"
-
 import { Button } from "@/components/ui-v3/atoms/button"
+import { useTranslations } from "@/lib/i18n"
 
 import { getInterviewerColor } from "./constants"
 import type { CalendarInterview, DayData } from "./types"
@@ -15,7 +14,7 @@ interface CalendarMonthViewProps {
   readonly onDayClick?: (date: Date, interviews: CalendarInterview[]) => void
 }
 
-const DAY_HEADERS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const
 
 export function CalendarMonthView({
   currentDate,
@@ -23,6 +22,8 @@ export function CalendarMonthView({
   selectedInterviewerIds,
   onDayClick,
 }: CalendarMonthViewProps) {
+  const t = useTranslations()
+
   // Filter interviews based on selected interviewers
   const filteredInterviews =
     selectedInterviewerIds && selectedInterviewerIds.length > 0
@@ -39,14 +40,14 @@ export function CalendarMonthView({
     <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
       {/* Day headers */}
       <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50">
-        {DAY_HEADERS.map((day, index) => (
+        {DAY_KEYS.map((dayKey, index) => (
           <div
-            key={day}
+            key={dayKey}
             className={`px-2 py-3 text-center text-xs font-semibold tracking-wide uppercase ${
               index >= 5 ? "text-gray-400" : "text-gray-600"
             }`}
           >
-            {day}
+            {t(`calendar.days.${dayKey}`)}
           </div>
         ))}
       </div>

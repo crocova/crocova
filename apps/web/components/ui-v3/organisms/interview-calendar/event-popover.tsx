@@ -432,7 +432,7 @@ export function EventPopover({
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm font-medium text-gray-500">
                   <UsersIcon size="sm" />
-                  <span>{attendeeCount} attendees</span>
+                  <span>{t("calendar.attendeesCount", { count: attendeeCount })}</span>
                 </div>
                 {onEmail && (
                   <Button

@@ -69,6 +69,7 @@
     "minutesAgo": "há {count}m",
     "hoursAgo": "há {count}h",
     "daysAgo": "há {count}d",
+    "countTimes": "{count, plural, =1 {1 vez} other {# vezes}}",
     "none": "Nenhum",
     "settings": "Configurações",
     "copy": "Copiar",
@@ -1152,6 +1153,17 @@
       "videoCall": "Videochamada",
       "phone": "Chamada Telefônica",
       "inPerson": "Presencial"
+    },
+    "today": "Hoje",
+    "attendeesCount": "{count, plural, =1 {1 participante} other {# participantes}}",
+    "days": {
+      "mon": "Seg",
+      "tue": "Ter",
+      "wed": "Qua",
+      "thu": "Qui",
+      "fri": "Sex",
+      "sat": "Sáb",
+      "sun": "Dom"
     }
   },
   "scheduling": {

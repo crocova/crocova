@@ -1151,9 +1151,10 @@ model JourneyExecution {
   journey           Journey                    @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   application       Application                @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   organization      Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  triggeredBy       User?                      @relation("journey_executions_triggered_by", fields: [triggeredById], references: [id])
-  stepExecutions    JourneyStepExecution[]
-  approvalDecisions JourneyApprovalDecision[]  @relation("execution_approval_decisions")
+  triggeredBy         User?                      @relation("journey_executions_triggered_by", fields: [triggeredById], references: [id])
+  stepExecutions      JourneyStepExecution[]
+  approvalDecisions   JourneyApprovalDecision[]  @relation("execution_approval_decisions")
+  scheduledInterviews ScheduledInterview[]
 
   // One execution per journey/application (soft-delete aware)
   @@unique([journeyId, applicationId, deletedAt])
@@ -1416,12 +1417,12 @@ model ScheduledInterview {
   updatedAt          DateTime        @updatedAt @map("updated_at")
   deletedAt          DateTime?       @map("deleted_at")
 
-  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  participants InterviewParticipant[]
+  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  journeyExecution JourneyExecution?      @relation(fields: [journeyExecutionId], references: [id], onDelete: SetNull)
+  participants     InterviewParticipant[]
 
   @@index([organizationId])
   @@index([journeyExecutionId])
-  @@index([bookingToken])
   @@index([status])
   @@index([scheduledAt])
   @@index([deletedAt])

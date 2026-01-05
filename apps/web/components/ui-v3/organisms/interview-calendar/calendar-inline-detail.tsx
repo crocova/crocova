@@ -134,7 +134,7 @@ function InterviewCard({ interview, onClick }: InterviewCardProps) {
           )}
           {isCancelled && (
             <span className="rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-medium text-gray-600">
-              Cancelled
+              {t("calendar.status.cancelled")}
             </span>
           )}
         </div>

@@ -318,10 +318,12 @@ export class SchedulingRepository {
 
   async getUpcomingInterviewsForUser(
     userId: string,
+    organizationId: string,
     limit: number = 10
   ): Promise<ScheduledInterviewWithParticipantsDto[]> {
     const interviews = await this.prisma.scheduledInterview.findMany({
       where: {
+        organizationId,
         deletedAt: null,
         status: { in: [InterviewStatus.SCHEDULED, InterviewStatus.RESCHEDULED] },
         scheduledAt: { gte: new Date() },

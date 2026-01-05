@@ -69,6 +69,7 @@
     "minutesAgo": "hace {count}m",
     "hoursAgo": "hace {count}h",
     "daysAgo": "hace {count}d",
+    "countTimes": "{count, plural, =1 {1 vez} other {# veces}}",
     "none": "Ninguno",
     "settings": "Configuración",
     "copy": "Copiar",
@@ -1152,6 +1153,17 @@
       "videoCall": "Videollamada",
       "phone": "Llamada Telefónica",
       "inPerson": "Presencial"
+    },
+    "today": "Hoy",
+    "attendeesCount": "{count, plural, =1 {1 asistente} other {# asistentes}}",
+    "days": {
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mié",
+      "thu": "Jue",
+      "fri": "Vie",
+      "sat": "Sáb",
+      "sun": "Dom"
     }
   },
   "scheduling": {

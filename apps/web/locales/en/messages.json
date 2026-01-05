@@ -69,6 +69,7 @@
     "minutesAgo": "{count}m ago",
     "hoursAgo": "{count}h ago",
     "daysAgo": "{count}d ago",
+    "countTimes": "{count, plural, =1 {1 time} other {# times}}",
     "none": "None",
     "settings": "Settings",
     "copy": "Copy",
@@ -1152,6 +1153,17 @@
       "videoCall": "Video Call",
       "phone": "Phone Call",
       "inPerson": "In Person"
+    },
+    "today": "Today",
+    "attendeesCount": "{count, plural, =1 {1 attendee} other {# attendees}}",
+    "days": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
     }
   },
   "scheduling": {

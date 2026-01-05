@@ -250,7 +250,7 @@ export function CalendarCompact({
             onClick={handleToday}
             className="rounded-lg px-2 py-1 text-xs font-medium text-gray-500 transition-all hover:bg-gray-100 hover:text-gray-700"
           >
-            Today
+            {t("calendar.today")}
           </Button>
 
           <Button

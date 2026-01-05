@@ -117,7 +117,7 @@ export class SchedulingController {
       OrganizationRole.VIEWER,
     ])
 
-    return this.schedulingService.getUpcomingForUser(req.user.id, limit || 10)
+    return this.schedulingService.getUpcomingForUser(req.user.id, organizationId, limit || 10)
   }
 
   @Get(":interviewId")

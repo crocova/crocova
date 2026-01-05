@@ -1215,7 +1215,7 @@ function ScheduleInterviewStepConfig({
               />
             </div>
             <span className="min-w-[4.5rem] text-sm text-gray-700">
-              {config.maxReschedules || 2} {(config.maxReschedules || 2) === 1 ? "time" : "times"}
+              {t("common.countTimes", { count: config.maxReschedules || 2 })}
             </span>
           </div>
         )}
