@@ -778,6 +778,35 @@ export class JourneyExecutionsRepository {
   }
 
   /**
+   * Get applicant info for an application
+   * Used by ScheduleInterviewExecutor to get candidate contact details
+   */
+  async getApplicantInfo(applicationId: string): Promise<{
+    firstName: string
+    lastName: string
+    email: string
+    phone: string | null
+  } | null> {
+    const application = await this.prisma.application.findFirst({
+      where: { id: applicationId, deletedAt: null },
+      include: {
+        applicant: {
+          select: {
+            firstName: true,
+            lastName: true,
+            email: true,
+            phone: true,
+          },
+        },
+      },
+    })
+
+    if (!application?.applicant) return null
+
+    return application.applicant
+  }
+
+  /**
    * Get resume info for an execution
    */
   async getResumeInfo(

@@ -288,6 +288,23 @@ export {
   JourneyEventAction,
 } from "@crocova/api/types"
 
+// Interviewer Pool enums
+export { PoolSelectionMode } from "@crocova/api/types"
+
+// Interviewer Pool DTOs
+export type {
+  InterviewerPoolDto,
+  InterviewerPoolMemberDto,
+  InterviewerPoolMemberWithUserDto,
+  InterviewerPoolWithDetailsDto,
+  InterviewerPoolWithMembersDto,
+  CreateInterviewerPoolDto,
+  UpdateInterviewerPoolDto,
+  AddPoolMemberDto,
+  AddPoolMembersDto,
+  UpdatePoolMemberDto,
+} from "@crocova/api/types"
+
 // ==============================================
 // Frontend-specific types
 // ==============================================

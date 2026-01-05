@@ -25,6 +25,8 @@ export {
   JourneyExecutionStatus,
   JourneyStepExecutionStatus,
   JourneyEventAction,
+  // Interviewer pool enums
+  PoolSelectionMode,
 } from "@prisma/client"
 
 // Common DTOs
@@ -193,3 +195,16 @@ export type {
 export type { JourneyQueryDto } from "../journeys/dtos"
 export type { JourneyEventDto, JourneyEventsResponseDto } from "../journeys/dtos"
 export type { ExtractCriteriaResponseDto, ExtractedCriterionDto } from "../journeys/dtos"
+
+// Interviewer Pool DTOs
+export type {
+  InterviewerPoolDto,
+  InterviewerPoolMemberDto,
+  InterviewerPoolMemberWithUserDto,
+  InterviewerPoolWithDetailsDto,
+  InterviewerPoolWithMembersDto,
+} from "../interviewer-pools/dto/pool.dto"
+export type { CreateInterviewerPoolDto } from "../interviewer-pools/dto/create-pool.dto"
+export type { UpdateInterviewerPoolDto } from "../interviewer-pools/dto/update-pool.dto"
+export type { AddPoolMemberDto, AddPoolMembersDto } from "../interviewer-pools/dto/add-members.dto"
+export type { UpdatePoolMemberDto } from "../interviewer-pools/dto/update-member.dto"

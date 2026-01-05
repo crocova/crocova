@@ -355,7 +355,6 @@ export function EmailTemplateFormTemplate({
       <EditorHeader
         title={title}
         subtitle={subtitle}
-        sidebarAware
         status={
           mode === "edit" && status && statusConfig
             ? { value: status, config: statusConfig }

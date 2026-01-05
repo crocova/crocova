@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "JourneyStepType" ADD VALUE 'SCHEDULE_INTERVIEW';

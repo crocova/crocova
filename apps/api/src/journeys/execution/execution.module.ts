@@ -9,6 +9,7 @@ import { EmailTemplatesModule } from "../../email-templates/email-templates.modu
 import { EmailModule } from "../../email/email.module"
 import { OrganizationsModule } from "../../organizations/organizations.module"
 import { PrismaModule } from "../../prisma/prisma.module"
+import { SchedulingModule } from "../../scheduling/scheduling.module"
 import { ApprovalDecisionsRepository } from "../repositories/approval-decisions.repository"
 import { JourneyEventsRepository } from "../repositories/journey-events.repository"
 // Repositories
@@ -17,6 +18,7 @@ import { JourneysRepository } from "../repositories/journeys.repository"
 import { StepExecutionsRepository } from "../repositories/step-executions.repository"
 import { AnalyzeCVExecutor } from "./executors/analyze-cv.executor"
 import { EndStepExecutor } from "./executors/end-step.executor"
+import { ScheduleInterviewExecutor } from "./executors/schedule-interview.executor"
 // Executors
 import { StepExecutorRegistry } from "./executors/step-executor-registry"
 // Listeners
@@ -62,6 +64,7 @@ import { StepProgressionService } from "./services/step-progression.service"
     DocumentsModule,
     EmailModule,
     EmailTemplatesModule,
+    forwardRef(() => SchedulingModule),
     EventEmitterModule.forRoot({
       // Use wildcards for flexibility
       wildcard: true,
@@ -86,6 +89,7 @@ import { StepProgressionService } from "./services/step-progression.service"
       "NotificationDispatchListener",
       "AnalyzeCVExecutor",
       "EndStepExecutor",
+      "ScheduleInterviewExecutor",
     ]),
   ],
   providers: [
@@ -106,6 +110,7 @@ import { StepProgressionService } from "./services/step-progression.service"
     StepExecutorRegistry,
     AnalyzeCVExecutor,
     EndStepExecutor,
+    ScheduleInterviewExecutor,
 
     // Event Listeners
     JourneyTriggerListener,

@@ -1,0 +1,253 @@
+import { Inject, Injectable } from "@nestjs/common"
+import { ConfigService } from "@nestjs/config"
+import { InterviewFormat } from "@prisma/client"
+
+import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
+
+import { SchedulingService } from "../../../scheduling/services/scheduling.service"
+import { JourneyExecutionsRepository } from "../../repositories/journey-executions.repository"
+import {
+  ConfigValidationResult,
+  StepErrorCode,
+  StepExecutionContext,
+  StepExecutionResult,
+} from "../interfaces"
+import { BaseStepExecutor } from "./base-step-executor"
+
+/**
+ * Configuration for SCHEDULE_INTERVIEW step
+ */
+export interface ScheduleInterviewStepConfig {
+  /** Interview title (default: "Interview for {jobTitle}") */
+  title?: string
+  /** Interview description */
+  description?: string
+  /** Duration in minutes (default: 60) */
+  duration?: number
+  /** Interview format (default: VIDEO_CALL) */
+  format?: InterviewFormat
+  /** Pool ID to select interviewer from */
+  poolId?: string
+  /** Specific interviewer user IDs (if not using pool) */
+  interviewerIds?: string[]
+  /** Maximum allowed reschedules (default: 2) */
+  maxReschedules?: number
+  /** Send booking link to candidate automatically (default: true) */
+  sendBookingLink?: boolean
+}
+
+/**
+ * Output from SCHEDULE_INTERVIEW step
+ */
+export interface ScheduleInterviewStepOutput {
+  /** Created interview ID */
+  interviewId: string
+  /** Booking token for self-scheduling */
+  bookingToken: string
+  /** Full booking URL */
+  bookingUrl: string
+  /** Interview title */
+  title: string
+  /** Interview duration in minutes */
+  duration: number
+  /** Interview format */
+  format: InterviewFormat
+  /** Selected interviewer names */
+  interviewers: string[]
+  /** Whether booking link was sent */
+  bookingLinkSent: boolean
+  /** Timestamp when step completed */
+  createdAt: string
+}
+
+/**
+ * SCHEDULE_INTERVIEW Step Executor
+ * Creates an interview and sends booking link to the candidate
+ */
+@Injectable()
+export class ScheduleInterviewExecutor extends BaseStepExecutor {
+  protected readonly stepTypeName = "SCHEDULE_INTERVIEW"
+
+  constructor(
+    @Inject(getLoggerToken(ScheduleInterviewExecutor.name))
+    protected readonly logger: CrocovaLogger,
+    private readonly configService: ConfigService,
+    private readonly schedulingService: SchedulingService,
+    private readonly journeyExecutionsRepository: JourneyExecutionsRepository
+  ) {
+    super()
+  }
+
+  /**
+   * Execute interview scheduling
+   */
+  protected async executeInternal(context: StepExecutionContext): Promise<StepExecutionResult> {
+    const config = context.step.config as ScheduleInterviewStepConfig
+
+    this.logger.log("Scheduling interview for candidate", {
+      executionId: context.executionId,
+      applicationId: context.application.id,
+      poolId: config.poolId,
+    })
+
+    try {
+      // Get applicant info
+      const applicantInfo = await this.journeyExecutionsRepository.getApplicantInfo(
+        context.application.id
+      )
+
+      if (!applicantInfo) {
+        return this.failure(
+          StepErrorCode.VALIDATION_ERROR,
+          "Could not retrieve applicant information for scheduling",
+          false,
+          { applicationId: context.application.id }
+        )
+      }
+
+      // Get job posting info for title
+      const jobPosting = await this.journeyExecutionsRepository.getJobPostingContextForAnalysis(
+        context.application.id
+      )
+
+      // Build interview title
+      const title = config.title || `Interview for ${jobPosting?.title || "Open Position"}`
+
+      // Get organization ID from execution
+      const execution = await this.journeyExecutionsRepository.findById(context.executionId)
+      if (!execution) {
+        return this.failure(
+          StepErrorCode.INTERNAL_ERROR,
+          "Could not retrieve execution information",
+          false
+        )
+      }
+
+      // Create the interview
+      const interview = await this.schedulingService.create(execution.organizationId, {
+        title,
+        description: config.description,
+        duration: config.duration || 60,
+        format: config.format || InterviewFormat.VIDEO_CALL,
+        candidateEmail: applicantInfo.email,
+        candidateName: `${applicantInfo.firstName} ${applicantInfo.lastName}`,
+        journeyExecutionId: context.executionId,
+        poolId: config.poolId,
+        participants: config.interviewerIds?.map((userId) => ({
+          userId,
+          isRequired: true,
+        })),
+        maxReschedules: config.maxReschedules ?? 2,
+      })
+
+      // Get booking URL
+      const baseUrl = this.configService.get<string>("APP_URL") || "https://app.crocova.com"
+      const bookingUrl = await this.schedulingService.getBookingUrl(interview.id, baseUrl)
+
+      // Send booking link if configured (default: true)
+      const shouldSendBookingLink = config.sendBookingLink !== false
+      if (shouldSendBookingLink) {
+        // Mark as sent (actual email sending would be done via notification system)
+        await this.schedulingService.markBookingLinkSent(interview.id)
+      }
+
+      // Build output
+      const output: ScheduleInterviewStepOutput = {
+        interviewId: interview.id,
+        bookingToken: interview.bookingToken,
+        bookingUrl,
+        title: interview.title,
+        duration: interview.duration,
+        format: interview.format,
+        interviewers: interview.participants.map((p) => p.user.name || p.user.email),
+        bookingLinkSent: shouldSendBookingLink,
+        createdAt: new Date().toISOString(),
+      }
+
+      this.logger.log("Interview scheduled successfully", {
+        executionId: context.executionId,
+        interviewId: interview.id,
+        bookingToken: interview.bookingToken,
+        interviewerCount: interview.participants.length,
+      })
+
+      return this.success(output as unknown as Record<string, unknown>)
+    } catch (error) {
+      this.logger.error("Failed to schedule interview", {
+        executionId: context.executionId,
+        error: error instanceof Error ? error.message : String(error),
+      })
+
+      return this.failure(
+        StepErrorCode.INTERNAL_ERROR,
+        `Failed to schedule interview: ${error instanceof Error ? error.message : String(error)}`,
+        true // Retryable
+      )
+    }
+  }
+
+  /**
+   * Validate SCHEDULE_INTERVIEW step configuration
+   */
+  validateConfig(config: Record<string, unknown>): ConfigValidationResult {
+    const errors: string[] = []
+
+    // duration must be a positive number if provided
+    if (config.duration !== undefined) {
+      if (typeof config.duration !== "number" || config.duration < 15 || config.duration > 480) {
+        errors.push("duration must be a number between 15 and 480 minutes")
+      }
+    }
+
+    // format must be a valid InterviewFormat if provided
+    if (config.format !== undefined) {
+      const validFormats = ["VIDEO_CALL", "PHONE", "IN_PERSON"]
+      if (!validFormats.includes(config.format as string)) {
+        errors.push(`format must be one of: ${validFormats.join(", ")}`)
+      }
+    }
+
+    // maxReschedules must be a non-negative number if provided
+    if (config.maxReschedules !== undefined) {
+      if (
+        typeof config.maxReschedules !== "number" ||
+        config.maxReschedules < 0 ||
+        config.maxReschedules > 5
+      ) {
+        errors.push("maxReschedules must be a number between 0 and 5")
+      }
+    }
+
+    // Either poolId or interviewerIds should be provided (but not required)
+    if (config.poolId !== undefined && typeof config.poolId !== "string") {
+      errors.push("poolId must be a string")
+    }
+
+    if (config.interviewerIds !== undefined) {
+      if (!Array.isArray(config.interviewerIds)) {
+        errors.push("interviewerIds must be an array")
+      } else if (config.interviewerIds.some((id) => typeof id !== "string")) {
+        errors.push("all interviewerIds must be strings")
+      }
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors: errors.length > 0 ? errors : undefined,
+    }
+  }
+
+  /**
+   * Default timeout for interview scheduling
+   */
+  getDefaultTimeout(): number {
+    return 30 // 30 seconds
+  }
+
+  /**
+   * Description of this step type
+   */
+  getDescription(): string {
+    return "Schedules an interview with the candidate using an interviewer pool or specific interviewers"
+  }
+}

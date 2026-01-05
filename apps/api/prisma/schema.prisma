@@ -124,6 +124,10 @@ model User {
   journeyEvents            JourneyEvent[]           @relation("journey_events_user")
   triggeredExecutions      JourneyExecution[]       @relation("journey_executions_triggered_by")
   approvalDecisions        JourneyApprovalDecision[] @relation("approval_decisions_decided_by")
+  // Interviewer pool relations
+  createdInterviewerPools  InterviewerPool[]        @relation("interviewer_pools_created_by")
+  interviewerPoolMembers   InterviewerPoolMember[]  @relation("interviewer_pool_members")
+  interviewParticipations  InterviewParticipant[]   @relation("interview_participants")
 
   @@index([deletedAt])
   @@map("users")
@@ -279,6 +283,9 @@ model Organization {
   journeyEvents       JourneyEvent[]
   journeyExecutions   JourneyExecution[]
   approvalDecisions   JourneyApprovalDecision[]
+  // Interviewer pool relations
+  interviewerPools    InterviewerPool[]
+  scheduledInterviews ScheduledInterview[]
 
   @@index([deletedAt])
   @@index([ownerId])
@@ -773,6 +780,7 @@ enum JourneyStepType {
   AI_SCREEN_CALL          // AI voice screening
   AI_SCREEN_VIDEO         // AI video interview
   HIRING_MANAGER_SCREEN   // Human interview
+  SCHEDULE_INTERVIEW      // Schedule interview with candidate
   END                     // Terminal step
 }
 
@@ -1282,4 +1290,166 @@ model JourneyEvent {
   @@index([createdAt])
   @@index([deletedAt])
   @@map("journey_events")
+}
+
+// ============================================================================
+// INTERVIEWER POOL ENUMS
+// ============================================================================
+
+enum PoolSelectionMode {
+  ROUND_ROBIN     // Take turns: A → B → C → A
+  LOAD_BALANCED   // Assign to least busy
+  RANDOM          // Random selection
+  MANUAL          // Explicit selection required
+}
+
+enum InterviewStatus {
+  PENDING_SCHEDULING  // Booking link sent, awaiting candidate
+  SCHEDULED           // Time confirmed
+  RESCHEDULED         // Time changed
+  CANCELLED           // Interview cancelled
+  COMPLETED           // Interview finished
+  NO_SHOW             // Candidate didn't show up
+}
+
+enum InterviewFormat {
+  VIDEO_CALL
+  PHONE
+  IN_PERSON
+}
+
+enum ParticipantStatus {
+  PENDING     // Awaiting response
+  ACCEPTED    // Confirmed attendance
+  DECLINED    // Cannot attend
+  TENTATIVE   // Might attend
+}
+
+// ============================================================================
+// INTERVIEWER POOL MODEL
+// ============================================================================
+
+model InterviewerPool {
+  id             String            @id @default(uuid(7))
+  organizationId String            @map("organization_id")
+  name           String
+  description    String?           @db.Text
+  selectionMode  PoolSelectionMode @default(LOAD_BALANCED) @map("selection_mode")
+  createdById    String            @map("created_by_id")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  deletedAt      DateTime?         @map("deleted_at")
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User                    @relation("interviewer_pools_created_by", fields: [createdById], references: [id])
+  members      InterviewerPoolMember[]
+
+  @@unique([organizationId, name, deletedAt])
+  @@index([organizationId])
+  @@index([deletedAt])
+  @@map("interviewer_pools")
+}
+
+// ============================================================================
+// INTERVIEWER POOL MEMBER MODEL
+// ============================================================================
+
+model InterviewerPoolMember {
+  id                   String    @id @default(uuid(7))
+  poolId               String    @map("pool_id")
+  userId               String    @map("user_id")
+  maxInterviewsPerDay  Int       @default(4) @map("max_interviews_per_day")
+  maxInterviewsPerWeek Int       @default(15) @map("max_interviews_per_week")
+  isAvailable          Boolean   @default(true) @map("is_available")
+  assignmentCount      Int       @default(0) @map("assignment_count")
+  lastAssignedAt       DateTime? @map("last_assigned_at")
+  joinedAt             DateTime  @default(now()) @map("joined_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+  deletedAt            DateTime? @map("deleted_at")
+
+  pool InterviewerPool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user User            @relation("interviewer_pool_members", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([poolId, userId])
+  @@index([poolId])
+  @@index([userId])
+  @@index([deletedAt])
+  @@map("interviewer_pool_members")
+}
+
+// ============================================================================
+// SCHEDULED INTERVIEW MODEL
+// ============================================================================
+
+model ScheduledInterview {
+  id                 String          @id @default(uuid(7))
+  organizationId     String          @map("organization_id")
+  journeyExecutionId String?         @map("journey_execution_id")
+
+  // Interview details
+  title              String
+  description        String?         @db.Text
+  duration           Int             // minutes
+  format             InterviewFormat
+  status             InterviewStatus @default(PENDING_SCHEDULING)
+
+  // Scheduling
+  scheduledAt        DateTime?       @map("scheduled_at")
+  timezone           String?
+  meetingLink        String?         @map("meeting_link")
+  bookingToken       String          @unique @default(uuid(7)) @map("booking_token")
+
+  // Candidate info
+  candidateEmail     String          @map("candidate_email")
+  candidateName      String          @map("candidate_name")
+
+  // Tracking
+  bookingLinkSentAt  DateTime?       @map("booking_link_sent_at")
+  confirmedAt        DateTime?       @map("confirmed_at")
+  completedAt        DateTime?       @map("completed_at")
+  rescheduleCount    Int             @default(0) @map("reschedule_count")
+  maxReschedules     Int             @default(2) @map("max_reschedules")
+
+  // Audit fields
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+  deletedAt          DateTime?       @map("deleted_at")
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  participants InterviewParticipant[]
+
+  @@index([organizationId])
+  @@index([journeyExecutionId])
+  @@index([bookingToken])
+  @@index([status])
+  @@index([scheduledAt])
+  @@index([deletedAt])
+  @@map("scheduled_interviews")
+}
+
+// ============================================================================
+// INTERVIEW PARTICIPANT MODEL
+// ============================================================================
+
+model InterviewParticipant {
+  id              String            @id @default(uuid(7))
+  interviewId     String            @map("interview_id")
+  userId          String            @map("user_id")
+  isRequired      Boolean           @default(true) @map("is_required")
+  status          ParticipantStatus @default(PENDING)
+  declineReason   String?           @map("decline_reason")
+  calendarEventId String?           @map("calendar_event_id") // External calendar ID
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  deletedAt       DateTime?         @map("deleted_at")
+
+  interview ScheduledInterview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  user      User               @relation("interview_participants", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, userId])
+  @@index([interviewId])
+  @@index([userId])
+  @@index([deletedAt])
+  @@map("interview_participants")
 }

@@ -2,6 +2,8 @@
 // JOURNEY TYPES - Frontend Form State and UI Types
 // =============================================================================
 
+import type { InterviewFormat } from "./interview-template"
+
 // Journey status enum (mirroring backend)
 export type JourneyStatus = "DRAFT" | "ACTIVE" | "PAUSED" | "ARCHIVED"
 
@@ -15,6 +17,7 @@ export type JourneyStepType =
   | "AI_SCREEN_CALL"
   | "AI_SCREEN_VIDEO"
   | "HIRING_MANAGER_SCREEN"
+  | "SCHEDULE_INTERVIEW" // 1:1 or panel interview with self-scheduling (1-5 interviewers)
   | "END"
 
 // Notification channels
@@ -208,6 +211,48 @@ export interface HiringManagerScreenConfig {
   meetingType?: "in_person" | "video_call" | "phone"
 }
 
+/**
+ * Per-slot interviewer assignment
+ * Each interviewer slot can independently be assigned from a pool or a specific person
+ */
+export interface InterviewerSlotAssignment {
+  /** Assignment type: auto-assign from pool or specific person */
+  type: "POOL" | "SPECIFIC"
+  /** Pool ID when type is POOL */
+  poolId?: string
+  /** User ID when type is SPECIFIC */
+  interviewerId?: string
+}
+
+export interface ScheduleInterviewConfig {
+  // Interview identification
+  interviewName?: string // Name of the interview (e.g., "Technical Screen Round 1")
+  departmentId?: string // Optional department for the interview
+
+  // Interview details
+  duration: number // Interview duration in minutes (15, 30, 45, 60, 90, 120)
+  format: InterviewFormat // VIDEO_CALL | PHONE | IN_PERSON
+
+  // Number of interviewers (1 = 1:1, 2-5 = panel)
+  interviewerCount: number // 1-5, default 1
+
+  // Per-slot interviewer assignments (one per interviewerCount)
+  interviewerSlots: InterviewerSlotAssignment[]
+
+  // Scheduling settings
+  enableSelfScheduling: boolean // Allow candidate to pick time
+  schedulingWindowDays: number // Days into future for scheduling
+  bufferMinutes: number // Buffer between interviews
+  allowReschedule: boolean
+  maxReschedules: number
+  rescheduleDeadlineHours: number // Hours before interview reschedule is allowed
+  reminders: { hoursBefore: number }[] // Reminder times
+
+  // Calendar & Notification
+  meetingDescription?: string // Description for Google Calendar invite
+  emailTemplateId?: string // Selected email template for scheduling notification
+}
+
 // No configuration needed - marks the end of the journey
 export type EndStepConfig = Record<string, never>
 
@@ -216,6 +261,7 @@ export type StepConfig =
   | AIScreenCallConfig
   | AIScreenVideoConfig
   | HiringManagerScreenConfig
+  | ScheduleInterviewConfig
   | EndStepConfig
 
 // =============================================================================
@@ -286,6 +332,8 @@ export interface JourneyStepFormState {
   isExpanded: boolean
   requiresApproval: boolean
   notifications: JourneyNotificationFormState[]
+  /** Optional display name override. When set, this is shown instead of the default step type label. */
+  overrideName?: string
 }
 
 // =============================================================================
@@ -373,6 +421,14 @@ export const STEP_TYPE_META: Record<JourneyStepType, StepTypeMeta> = {
     icon: "users",
     color: "#10B981",
     colorClass: "bg-green-100 text-green-700",
+  },
+  SCHEDULE_INTERVIEW: {
+    type: "SCHEDULE_INTERVIEW",
+    label: "Schedule Interview",
+    description: "1:1 or panel interview with self-scheduling",
+    icon: "calendar",
+    color: "#0EA5E9",
+    colorClass: "bg-sky-100 text-sky-700",
   },
   END: {
     type: "END",
@@ -563,6 +619,20 @@ export const createDefaultStepConfig = (type: JourneyStepType): StepConfig => {
         duration: 30,
         meetingType: "video_call",
       } as HiringManagerScreenConfig
+    case "SCHEDULE_INTERVIEW":
+      return {
+        duration: 45,
+        format: "VIDEO_CALL",
+        interviewerCount: 1, // 1 = 1:1, 2-5 = panel
+        interviewerSlots: [{ type: "POOL" }], // One slot per interviewer
+        enableSelfScheduling: true,
+        schedulingWindowDays: 14,
+        bufferMinutes: 15,
+        allowReschedule: true,
+        maxReschedules: 2,
+        rescheduleDeadlineHours: 24,
+        reminders: [{ hoursBefore: 24 }, { hoursBefore: 2 }],
+      } as ScheduleInterviewConfig
     case "END":
       return {} as EndStepConfig
     default:
@@ -801,6 +871,31 @@ export interface JourneyStepSummary {
   notifications: StepNotificationSummary[]
 }
 
+// Interview status for scheduled interviews
+export type ScheduledInterviewStatus =
+  | "PENDING_SCHEDULING"
+  | "SCHEDULED"
+  | "RESCHEDULED"
+  | "CANCELLED"
+  | "COMPLETED"
+  | "NO_SHOW"
+
+// Scheduled interview data for kanban cards
+export interface ScheduledInterviewData {
+  id: string
+  status: ScheduledInterviewStatus
+  scheduledAt?: string
+  timezone?: string
+  interviewerName?: string
+  interviewerEmail?: string
+  interviewerAvatarUrl?: string
+  meetingLink?: string
+  duration?: number
+  bookingLinkSentAt?: string
+  rescheduleCount?: number
+  maxReschedules?: number
+}
+
 // Execution data for kanban card display
 export interface JourneyExecutionForKanban {
   id: string
@@ -819,6 +914,8 @@ export interface JourneyExecutionForKanban {
   resumeFileName?: string
   // Human review field
   requiresHumanReview?: boolean
+  // Scheduled interview data (for SCHEDULE_INTERVIEW and PANEL_INTERVIEW steps)
+  scheduledInterview?: ScheduledInterviewData
 }
 
 // Response from GET /executions endpoint

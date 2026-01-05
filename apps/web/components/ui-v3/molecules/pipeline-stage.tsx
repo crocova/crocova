@@ -19,6 +19,7 @@ import { isNotificationConfigured, STEP_TYPE_META, TRIGGER_TYPE_META } from "@/t
 import { Button } from "../atoms/button"
 import {
   BrainIcon,
+  CalendarIcon,
   CheckCircleIcon,
   EmailIcon,
   LinearIcon,
@@ -42,6 +43,7 @@ const STEP_ICONS: Record<
   AI_SCREEN_CALL: PhoneIcon,
   AI_SCREEN_VIDEO: VideoIcon,
   HIRING_MANAGER_SCREEN: UsersIcon,
+  SCHEDULE_INTERVIEW: CalendarIcon,
   END: CheckCircleIcon,
 }
 
@@ -174,7 +176,7 @@ export function PipelineStepStage({
 
       {/* Label */}
       <div className="text-center">
-        <p className="text-sm font-medium text-gray-700">{meta.label}</p>
+        <p className="text-sm font-medium text-gray-700">{step.overrideName || meta.label}</p>
       </div>
 
       {/* Action badges */}

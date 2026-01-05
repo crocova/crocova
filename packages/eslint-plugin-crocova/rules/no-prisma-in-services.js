@@ -43,6 +43,10 @@ const ALLOWED_IMPORTS = [
   "JourneyExecutionStatus",
   "JourneyStepExecutionStatus",
   "JourneyEventAction",
+  // Scheduler enums
+  "PoolSelectionMode",
+  "InterviewFormat",
+  "InterviewStatus",
 ]
 
 const BLOCKED_METHODS = ["$transaction", "$queryRaw", "$executeRaw", "$connect", "$disconnect"]

@@ -2,10 +2,20 @@
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import type { InterviewStatus } from "@/types/interview-template"
 import type { StepOutput } from "@/types/journey"
 
 import { Button } from "../atoms/button"
-import { ClockIcon, EyeIcon, LockIcon, WarningIcon } from "../atoms/icons"
+import {
+  CalendarIcon,
+  ClockIcon,
+  EyeIcon,
+  LockIcon,
+  RotateCcwIcon,
+  UsersIcon,
+  WarningIcon,
+} from "../atoms/icons"
+import { Image } from "../atoms/image"
 
 // Execution status for visual styling
 export type ExecutionStatus =
@@ -24,7 +34,24 @@ export type StepType =
   | "AI_SCREEN_CALL"
   | "AI_SCREEN_VIDEO"
   | "HIRING_MANAGER_SCREEN"
+  | "SCHEDULE_INTERVIEW" // 1:1 or panel interview (1-5 interviewers)
   | "END"
+
+// Scheduled interview information for kanban display
+export interface ScheduledInterviewInfo {
+  status: InterviewStatus
+  scheduledAt?: string | null
+  interviewerName?: string | null
+  interviewerAvatarUrl?: string | null
+  interviewerTitle?: string | null
+  meetingLink?: string | null
+  duration?: number // minutes
+  rescheduleCount?: number
+  maxReschedules?: number
+  bookingExpiresAt?: string | null
+  isPanel?: boolean
+  participantCount?: number
+}
 
 export interface ApplicationCardData {
   id: string
@@ -41,6 +68,8 @@ export interface ApplicationCardData {
   errorMessage?: string
   // Human review field (for CV analysis)
   requiresHumanReview?: boolean
+  // Scheduled interview info (for SCHEDULE_INTERVIEW steps)
+  scheduledInterview?: ScheduledInterviewInfo
 }
 
 interface ApplicationCardProps {
@@ -49,6 +78,10 @@ interface ApplicationCardProps {
   readonly onReject?: (id: string) => void
   readonly onClick?: (id: string) => void
   readonly index?: number // For staggered entry animations
+  // Scheduling actions
+  readonly onResendSchedulingLink?: (id: string) => void
+  readonly onReschedule?: (id: string) => void
+  readonly onViewMeeting?: (id: string) => void
 }
 
 // Status badge styles
@@ -87,9 +120,16 @@ export function ApplicationCard({
   onReject,
   onClick,
   index = 0,
+  onResendSchedulingLink,
+  onReschedule,
+  onViewMeeting,
 }: ApplicationCardProps) {
   const t = useTranslations()
   const statusStyle = STATUS_STYLES[application.status]
+
+  // Check if this is a scheduling step
+  const isSchedulingStep = application.stepType === "SCHEDULE_INTERVIEW"
+  const scheduledInterview = application.scheduledInterview
 
   // Format relative time with translations
   const formatRelativeTime = (dateString?: string): string => {
@@ -122,6 +162,34 @@ export function ApplicationCard({
   const handleReject = (e: React.MouseEvent) => {
     e.stopPropagation()
     onReject?.(application.id)
+  }
+
+  const handleResendLink = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onResendSchedulingLink?.(application.id)
+  }
+
+  const handleReschedule = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onReschedule?.(application.id)
+  }
+
+  const handleViewMeeting = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onViewMeeting?.(application.id)
+  }
+
+  // Format scheduled date/time for display
+  const formatScheduledTime = (dateString?: string | null): string => {
+    if (!dateString) return ""
+    const date = new Date(dateString)
+    return date.toLocaleString(undefined, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    })
   }
 
   // Check if this card needs human review (CV analysis)
@@ -232,6 +300,153 @@ export function ApplicationCard({
         <div className="mt-2 flex items-center gap-1 text-xs text-blue-600">
           <EyeIcon size="xs" />
           <span>{t("journeys.applications.needsReview")}</span>
+        </div>
+      )}
+
+      {/* Scheduled Interview Info */}
+      {isSchedulingStep && scheduledInterview && (
+        <div className="mt-2 space-y-1.5">
+          {/* Pending Scheduling State */}
+          {scheduledInterview.status === "PENDING_SCHEDULING" && (
+            <div className="flex items-center gap-1.5 text-xs text-amber-600">
+              <CalendarIcon size="xs" />
+              <span>{t("scheduling.awaitingBooking")}</span>
+            </div>
+          )}
+
+          {/* Scheduled/Rescheduled State */}
+          {(scheduledInterview.status === "SCHEDULED" ||
+            scheduledInterview.status === "RESCHEDULED") &&
+            scheduledInterview.scheduledAt && (
+              <div className="space-y-1.5">
+                {/* Date/Time */}
+                <div className="flex items-center gap-1.5 text-xs text-blue-600">
+                  <CalendarIcon size="xs" />
+                  <span>{formatScheduledTime(scheduledInterview.scheduledAt)}</span>
+                  {scheduledInterview.status === "RESCHEDULED" && (
+                    <span className="rounded bg-purple-100 px-1 py-0.5 text-[9px] font-medium text-purple-700">
+                      {t("scheduling.rescheduled")}
+                    </span>
+                  )}
+                </div>
+
+                {/* Interviewer Info */}
+                {scheduledInterview.interviewerName && (
+                  <div className="flex items-center gap-1.5">
+                    {scheduledInterview.interviewerAvatarUrl ? (
+                      <Image
+                        src={scheduledInterview.interviewerAvatarUrl}
+                        alt={scheduledInterview.interviewerName}
+                        width={16}
+                        height={16}
+                        className="h-4 w-4 rounded-full"
+                      />
+                    ) : (
+                      <div className="flex h-4 w-4 items-center justify-center rounded-full bg-gray-200 text-[8px] font-medium text-gray-600">
+                        {scheduledInterview.interviewerName.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <span className="text-xs text-gray-600">
+                      {scheduledInterview.interviewerName}
+                    </span>
+                  </div>
+                )}
+
+                {/* Panel Interview Indicator */}
+                {scheduledInterview.isPanel && scheduledInterview.participantCount && (
+                  <div className="flex items-center gap-1 text-xs text-purple-600">
+                    <UsersIcon size="xs" />
+                    <span>
+                      {t("scheduling.panelInterviewers", {
+                        count: scheduledInterview.participantCount,
+                      })}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+          {/* Completed State */}
+          {scheduledInterview.status === "COMPLETED" && (
+            <div className="flex items-center gap-1.5 text-xs text-green-600">
+              <CalendarIcon size="xs" />
+              <span>{t("scheduling.completed")}</span>
+              {scheduledInterview.duration && (
+                <span>
+                  ({t("scheduling.durationMinutes", { duration: scheduledInterview.duration })})
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* No Show State */}
+          {scheduledInterview.status === "NO_SHOW" && (
+            <div className="flex items-center gap-1.5 text-xs text-red-600">
+              <WarningIcon size="xs" />
+              <span>{t("scheduling.noShow")}</span>
+            </div>
+          )}
+
+          {/* Cancelled State */}
+          {scheduledInterview.status === "CANCELLED" && (
+            <div className="flex items-center gap-1.5 text-xs text-gray-500">
+              <CalendarIcon size="xs" />
+              <span>{t("scheduling.cancelled")}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Scheduling Actions */}
+      {isSchedulingStep && scheduledInterview && (
+        <div className="mt-3 border-t border-gray-100 pt-3">
+          <div className="flex flex-col gap-2">
+            {/* Resend Link (for pending scheduling) */}
+            {scheduledInterview.status === "PENDING_SCHEDULING" && onResendSchedulingLink && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleResendLink}
+                className="w-full"
+              >
+                <CalendarIcon size="xs" className="mr-1.5" />
+                {t("scheduling.resendLink")}
+              </Button>
+            )}
+
+            {/* View Meeting / Reschedule (for scheduled) */}
+            {(scheduledInterview.status === "SCHEDULED" ||
+              scheduledInterview.status === "RESCHEDULED") && (
+              <>
+                {scheduledInterview.meetingLink && onViewMeeting && (
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    onClick={handleViewMeeting}
+                    className="w-full"
+                  >
+                    {t("scheduling.viewMeeting")}
+                  </Button>
+                )}
+                {onReschedule &&
+                  (scheduledInterview.rescheduleCount ?? 0) <
+                    (scheduledInterview.maxReschedules ?? 1) && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleReschedule}
+                      className="w-full"
+                    >
+                      <RotateCcwIcon size="xs" className="mr-1.5" />
+                      {t("calendar.reschedule")}
+                    </Button>
+                  )}
+              </>
+            )}
+          </div>
         </div>
       )}
 
