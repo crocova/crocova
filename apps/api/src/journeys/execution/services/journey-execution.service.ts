@@ -21,6 +21,7 @@ import { ApprovalDecisionsRepository } from "../../repositories/approval-decisio
 import {
   ApplicationForExecution,
   JourneyExecutionsRepository,
+  OrphanedExecutionWithStepDetails,
 } from "../../repositories/journey-executions.repository"
 import { JourneysRepository } from "../../repositories/journeys.repository"
 import { StepExecutionsRepository } from "../../repositories/step-executions.repository"
@@ -444,7 +445,11 @@ export class JourneyExecutionService {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private recoverPendingRetries(execution: any): number {
     const pendingRetries = execution.stepExecutions.filter(
-      (se: { status: JourneyStepExecutionStatus; retryCount: number; step: { maxRetries: number } }) =>
+      (se: {
+        status: JourneyStepExecutionStatus
+        retryCount: number
+        step: { maxRetries: number }
+      }) =>
         se.status === JourneyStepExecutionStatus.PENDING &&
         se.retryCount > 0 &&
         se.retryCount < se.step.maxRetries
@@ -479,10 +484,12 @@ export class JourneyExecutionService {
    * Check WAITING steps for timeout and fail if exceeded
    * Returns { timedOut: number, hasActiveWaiting: boolean }
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private async checkWaitingStepsTimeout(execution: any): Promise<{ timedOut: number; hasActiveWaiting: boolean }> {
+  private async checkWaitingStepsTimeout(
+    execution: OrphanedExecutionWithStepDetails
+  ): Promise<{ timedOut: number; hasActiveWaiting: boolean }> {
     const waitingSteps = execution.stepExecutions.filter(
-      (se: { status: JourneyStepExecutionStatus }) => se.status === JourneyStepExecutionStatus.WAITING
+      (se: { status: JourneyStepExecutionStatus }) =>
+        se.status === JourneyStepExecutionStatus.WAITING
     )
 
     let timedOut = 0

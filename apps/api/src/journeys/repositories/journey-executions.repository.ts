@@ -69,6 +69,30 @@ export interface UpdateExecutionData {
   retryCount?: number
 }
 
+export interface OrphanedExecutionWithStepDetails {
+  id: string
+  journeyId: string
+  status: JourneyExecutionStatus
+  currentStepId: string | null
+  context: Record<string, unknown>
+  startedAt: Date | null
+  createdAt: Date
+  stepExecutions: Array<{
+    id: string
+    stepId: string
+    status: JourneyStepExecutionStatus
+    retryCount: number
+    lastRetryAt: Date | null
+    startedAt: Date | null
+    step: {
+      id: string
+      name: string
+      maxRetries: number
+      orderIndex: string
+    }
+  }>
+}
+
 @Injectable()
 export class JourneyExecutionsRepository {
   constructor(
@@ -394,31 +418,7 @@ export class JourneyExecutionsRepository {
    * - WAITING steps (async callbacks, manual approval, human review)
    * - PENDING steps with retryCount > 0 (lost retry timers)
    */
-  async findOrphanedExecutionsWithStepDetails(): Promise<
-    Array<{
-      id: string
-      journeyId: string
-      status: JourneyExecutionStatus
-      currentStepId: string | null
-      context: Record<string, unknown>
-      startedAt: Date | null
-      createdAt: Date
-      stepExecutions: Array<{
-        id: string
-        stepId: string
-        status: JourneyStepExecutionStatus
-        retryCount: number
-        lastRetryAt: Date | null
-        startedAt: Date | null
-        step: {
-          id: string
-          name: string
-          maxRetries: number
-          orderIndex: string
-        }
-      }>
-    }>
-  > {
+  async findOrphanedExecutionsWithStepDetails(): Promise<OrphanedExecutionWithStepDetails[]> {
     const executions = await this.prisma.journeyExecution.findMany({
       where: {
         status: { in: [JourneyExecutionStatus.RUNNING, JourneyExecutionStatus.PENDING] },
