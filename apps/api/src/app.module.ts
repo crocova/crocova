@@ -1,3 +1,4 @@
+import { BullModule } from "@nestjs/bull"
 import { MiddlewareConsumer, Module, NestModule } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
 import { EventEmitterModule } from "@nestjs/event-emitter"
@@ -10,6 +11,7 @@ import { AppService } from "./app.service"
 import { ApplicantsModule } from "./applicants/applicants.module"
 import { ApplicationsModule } from "./applications/applications.module"
 import { AuthModule } from "./auth/auth.module"
+import { AvailabilityModule } from "./availability/availability.module"
 import { CommonModule } from "./common/common.module"
 import configuration from "./config/configuration"
 import { validate } from "./config/env.validation"
@@ -27,9 +29,11 @@ import { OrganizationInvitationsModule } from "./organization-invitations/organi
 import { OrganizationMembersModule } from "./organization-members/organization-members.module"
 import { OrganizationsModule } from "./organizations/organizations.module"
 import { PrismaModule } from "./prisma/prisma.module"
+import { RemindersModule } from "./reminders/reminders.module"
 import { SchedulingModule } from "./scheduling/scheduling.module"
 import { TeamMembersModule } from "./team-members/team-members.module"
 import { TeamsModule } from "./teams/teams.module"
+import { TimezonesModule } from "./timezones/timezones.module"
 import { UsersModule } from "./users/users.module"
 
 @Module({
@@ -47,6 +51,13 @@ import { UsersModule } from "./users/users.module"
       maxListeners: 10,
       // Verbose mode for debugging
       verboseMemoryLeak: true,
+    }),
+    // Bull queue for durable job scheduling (retries, scheduled tasks)
+    BullModule.forRoot({
+      redis: process.env.REDIS_URL || {
+        host: process.env.REDIS_HOST || "localhost",
+        port: parseInt(process.env.REDIS_PORT || "6379", 10),
+      },
     }),
     CommonModule,
     PrismaModule,
@@ -74,6 +85,10 @@ import { UsersModule } from "./users/users.module"
     // Interviewer pools and scheduling
     InterviewerPoolsModule,
     SchedulingModule,
+    AvailabilityModule,
+    RemindersModule,
+    // Timezones
+    TimezonesModule,
     // Platform admin
     AdminModule,
   ],

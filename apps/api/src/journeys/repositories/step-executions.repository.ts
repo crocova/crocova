@@ -302,10 +302,16 @@ export class StepExecutionsRepository {
 
   /**
    * Increment retry count and update last retry timestamp
+   * Uses conditional update to prevent race conditions - only updates if step is still FAILED
    */
   async incrementRetryCount(stepExecutionId: string): Promise<StepExecutionDto | null> {
-    const stepExecution = await this.prisma.journeyStepExecution.update({
-      where: { id: stepExecutionId },
+    // Use updateMany with state validation to prevent race conditions
+    // Only update if the step is still in FAILED state
+    const updateResult = await this.prisma.journeyStepExecution.updateMany({
+      where: {
+        id: stepExecutionId,
+        status: JourneyStepExecutionStatus.FAILED, // Only if still failed
+      },
       data: {
         retryCount: { increment: 1 },
         lastRetryAt: new Date(),
@@ -317,6 +323,20 @@ export class StepExecutionsRepository {
         completedAt: null,
       },
     })
+
+    // If no rows were updated, the step was already changed (race condition avoided)
+    if (updateResult.count === 0) {
+      return null
+    }
+
+    // Fetch the updated record
+    const stepExecution = await this.prisma.journeyStepExecution.findUnique({
+      where: { id: stepExecutionId },
+    })
+
+    if (!stepExecution) {
+      return null
+    }
 
     const result = this.toDto(stepExecution)
     const ctx = await this.getExecutionContext(result.executionId)
@@ -396,5 +416,74 @@ export class StepExecutionsRepository {
         },
       },
     })
+  }
+
+  /**
+   * Find step execution in WAITING status by callback ID
+   * Used for async callback processing (e.g., interview booking)
+   * The callbackId is stored in the step output when the step enters WAITING state
+   */
+  async findWaitingByCallbackId(callbackId: string): Promise<{
+    id: string
+    executionId: string
+    stepId: string
+    output: Prisma.JsonValue
+    step: {
+      id: string
+      name: string
+      type: string
+      config: Prisma.JsonValue
+    }
+    execution: {
+      journeyId: string
+    }
+  } | null> {
+    return this.prisma.journeyStepExecution.findFirst({
+      where: {
+        status: JourneyStepExecutionStatus.WAITING,
+        deletedAt: null,
+        output: {
+          path: ["callbackId"],
+          equals: callbackId,
+        },
+      },
+      select: {
+        id: true,
+        executionId: true,
+        stepId: true,
+        output: true,
+        step: {
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            config: true,
+          },
+        },
+        execution: {
+          select: {
+            journeyId: true,
+          },
+        },
+      },
+    })
+  }
+
+  /**
+   * Update step execution output without changing status
+   * Used for async callbacks that update output while keeping WAITING status
+   */
+  async updateOutput(
+    stepExecutionId: string,
+    output: Record<string, unknown>
+  ): Promise<StepExecutionDto | null> {
+    const stepExecution = await this.prisma.journeyStepExecution.update({
+      where: { id: stepExecutionId },
+      data: {
+        output: output as Prisma.InputJsonValue,
+      },
+    })
+
+    return this.toDto(stepExecution)
   }
 }

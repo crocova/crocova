@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -15,6 +16,7 @@ import { EmailTemplateDto, EmailTemplateWithDetailsDto } from "../dtos/email-tem
 import { UpdateEmailTemplateDto } from "../dtos/update-email-template.dto"
 import { EmailTemplatesRepository } from "../repositories/email-templates.repository"
 import { EmailTemplateEventsService } from "./email-template-events.service"
+import { TemplateReferenceRegistry } from "./template-reference-registry"
 
 @Injectable()
 export class EmailTemplatesService {
@@ -22,7 +24,8 @@ export class EmailTemplatesService {
     @Inject(getLoggerToken(EmailTemplatesService.name))
     private readonly logger: CrocovaLogger,
     private readonly templatesRepository: EmailTemplatesRepository,
-    private readonly eventsService: EmailTemplateEventsService
+    private readonly eventsService: EmailTemplateEventsService,
+    private readonly templateReferenceRegistry: TemplateReferenceRegistry
   ) {}
 
   async create(
@@ -165,6 +168,30 @@ export class EmailTemplatesService {
     // Verify the template belongs to the specified organization
     if (template.organizationId !== organizationId) {
       throw new ForbiddenException("Template does not belong to this organization")
+    }
+
+    // Check if template is in use by any other entities
+    const { canDelete, references } = await this.templateReferenceRegistry.canDelete(
+      templateId,
+      organizationId
+    )
+
+    if (!canDelete) {
+      this.logger.warn("Attempted to delete template that is in use", {
+        templateId,
+        templateName: template.name,
+        referenceCount: references.length,
+        references: references.map((r) => ({ type: r.type, displayName: r.displayName })),
+      })
+
+      throw new ConflictException({
+        message: `Cannot delete "${template.name}" - it is in use`,
+        code: "TEMPLATE_IN_USE",
+        references: references.map((r) => ({
+          type: r.type,
+          displayName: r.displayName,
+        })),
+      })
     }
 
     // Soft delete template

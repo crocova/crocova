@@ -87,47 +87,49 @@ model VerificationToken {
 }
 
 model User {
-  id                      String                   @id @default(uuid(7))
+  id                      String                    @id @default(uuid(7))
   name                    String?
-  email                   String                   @unique
-  emailVerified           DateTime?                @map("email_verified")
+  email                   String                    @unique
+  emailVerified           DateTime?                 @map("email_verified")
   image                   String?
-  role                    UserRole                 @default(PENDING)
-  status                  UserStatus               @default(PENDING)
-  currentOrganizationId   String?                  @map("current_organization_id")
-  invitationId            String?                  @unique @map("invitation_id")
-  createdAt               DateTime                 @default(now()) @map("created_at")
-  updatedAt               DateTime                 @updatedAt @map("updated_at")
-  deletedAt               DateTime?                @map("deleted_at")
-  lastLoginAt             DateTime?                @map("last_login_at")
+  role                    UserRole                  @default(PENDING)
+  status                  UserStatus                @default(PENDING)
+  currentOrganizationId   String?                   @map("current_organization_id")
+  invitationId            String?                   @unique @map("invitation_id")
+  createdAt               DateTime                  @default(now()) @map("created_at")
+  updatedAt               DateTime                  @updatedAt @map("updated_at")
+  deletedAt               DateTime?                 @map("deleted_at")
+  lastLoginAt             DateTime?                 @map("last_login_at")
+  timezoneId              String                    @map("timezone_id")
+  timezone                Timezone                  @relation(fields: [timezoneId], references: [id])
   accounts                Account[]
-  sentInvitations         Invitation[]             @relation("SentInvitations")
+  sentInvitations         Invitation[]              @relation("SentInvitations")
   organizationInvitations OrganizationInvitation[]
   organizationMembers     OrganizationMember[]
-  ownedOrganizations      Organization[]           @relation("organizations_owner_idTousers")
+  ownedOrganizations      Organization[]            @relation("organizations_owner_idTousers")
   sessions                Session[]
   teamMembers             TeamMember[]
   createdTeams            Team[]
-  createdJobPostings       JobPosting[]             @relation("job_postings_created_by")
-  updatedJobPostings       JobPosting[]             @relation("job_postings_updated_by")
-  jobPostingEvents         JobPostingEvent[]
-  applicationEvents        ApplicationEvent[]
-  createdEmailTemplates    EmailTemplate[]          @relation("email_templates_created_by")
-  updatedEmailTemplates    EmailTemplate[]          @relation("email_templates_updated_by")
-  sentEmailTemplateUsages  EmailTemplateUsage[]
-  emailTemplateEvents      EmailTemplateEvent[]
-  currentOrganization      Organization?            @relation("users_current_organization_idToorganizations", fields: [currentOrganizationId], references: [id])
-  invitation               Invitation?              @relation(fields: [invitationId], references: [id])
+  createdJobPostings      JobPosting[]              @relation("job_postings_created_by")
+  updatedJobPostings      JobPosting[]              @relation("job_postings_updated_by")
+  jobPostingEvents        JobPostingEvent[]
+  applicationEvents       ApplicationEvent[]
+  createdEmailTemplates   EmailTemplate[]           @relation("email_templates_created_by")
+  updatedEmailTemplates   EmailTemplate[]           @relation("email_templates_updated_by")
+  sentEmailTemplateUsages EmailTemplateUsage[]
+  emailTemplateEvents     EmailTemplateEvent[]
+  currentOrganization     Organization?             @relation("users_current_organization_idToorganizations", fields: [currentOrganizationId], references: [id])
+  invitation              Invitation?               @relation(fields: [invitationId], references: [id])
   // Journey relations
-  createdJourneys          Journey[]                @relation("journeys_created_by")
-  updatedJourneys          Journey[]                @relation("journeys_updated_by")
-  journeyEvents            JourneyEvent[]           @relation("journey_events_user")
-  triggeredExecutions      JourneyExecution[]       @relation("journey_executions_triggered_by")
-  approvalDecisions        JourneyApprovalDecision[] @relation("approval_decisions_decided_by")
+  createdJourneys         Journey[]                 @relation("journeys_created_by")
+  updatedJourneys         Journey[]                 @relation("journeys_updated_by")
+  journeyEvents           JourneyEvent[]            @relation("journey_events_user")
+  triggeredExecutions     JourneyExecution[]        @relation("journey_executions_triggered_by")
+  approvalDecisions       JourneyApprovalDecision[] @relation("approval_decisions_decided_by")
   // Interviewer pool relations
-  createdInterviewerPools  InterviewerPool[]        @relation("interviewer_pools_created_by")
-  interviewerPoolMembers   InterviewerPoolMember[]  @relation("interviewer_pool_members")
-  interviewParticipations  InterviewParticipant[]   @relation("interview_participants")
+  createdInterviewerPools InterviewerPool[]         @relation("interviewer_pools_created_by")
+  interviewerPoolMembers  InterviewerPoolMember[]   @relation("interviewer_pool_members")
+  interviewParticipations InterviewParticipant[]    @relation("interview_participants")
 
   @@index([deletedAt])
   @@map("users")
@@ -209,6 +211,7 @@ model OrganizationInvitation {
   status         InvitationStatus @default(PENDING)
   message        String?
   invitedBy      String           @map("invited_by")
+  timezoneId     String           @map("timezone_id")
   expiresAt      DateTime         @map("expires_at")
   acceptedAt     DateTime?        @map("accepted_at")
   createdAt      DateTime         @default(now()) @map("created_at")
@@ -216,6 +219,7 @@ model OrganizationInvitation {
   deletedAt      DateTime?        @map("deleted_at")
   inviter        User             @relation(fields: [invitedBy], references: [id])
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  timezone       Timezone         @relation(fields: [timezoneId], references: [id])
 
   @@index([deletedAt])
   @@index([email])
@@ -249,27 +253,27 @@ model OrganizationMember {
 }
 
 model Organization {
-  id                  String                   @id @default(uuid(7))
+  id                  String                    @id @default(uuid(7))
   name                String
-  slug                String                   @unique
+  slug                String                    @unique
   description         String?
   logo                String?
   website             String?
-  billingEmail        String?                  @map("billing_email")
-  plan                OrganizationPlan         @default(FREE)
-  planValidUntil      DateTime?                @map("plan_valid_until")
-  status              OrganizationStatus       @default(ACTIVE)
-  settings            Json                     @default("{}")
-  ownerId             String                   @map("owner_id")
-  countryId           String                   @map("country_id")
-  defaultLocale       String                   @default("en") @map("default_locale")
-  createdAt           DateTime                 @default(now()) @map("created_at")
-  updatedAt           DateTime                 @updatedAt @map("updated_at")
-  deletedAt           DateTime?                @map("deleted_at")
+  billingEmail        String?                   @map("billing_email")
+  plan                OrganizationPlan          @default(FREE)
+  planValidUntil      DateTime?                 @map("plan_valid_until")
+  status              OrganizationStatus        @default(ACTIVE)
+  settings            Json                      @default("{}")
+  ownerId             String                    @map("owner_id")
+  countryId           String                    @map("country_id")
+  defaultLocale       String                    @default("en") @map("default_locale")
+  createdAt           DateTime                  @default(now()) @map("created_at")
+  updatedAt           DateTime                  @updatedAt @map("updated_at")
+  deletedAt           DateTime?                 @map("deleted_at")
   invitations         OrganizationInvitation[]
   members             OrganizationMember[]
-  owner               User                     @relation("organizations_owner_idTousers", fields: [ownerId], references: [id])
-  country             Country                  @relation(fields: [countryId], references: [id])
+  owner               User                      @relation("organizations_owner_idTousers", fields: [ownerId], references: [id])
+  country             Country                   @relation(fields: [countryId], references: [id])
   teams               Team[]
   departments         Department[]
   jobPostings         JobPosting[]
@@ -277,7 +281,7 @@ model Organization {
   emailTemplates      EmailTemplate[]
   emailTemplateUsages EmailTemplateUsage[]
   emailTemplateEvents EmailTemplateEvent[]
-  usersWithCurrentOrg User[]                   @relation("users_current_organization_idToorganizations")
+  usersWithCurrentOrg User[]                    @relation("users_current_organization_idToorganizations")
   // Journey relations
   journeys            Journey[]
   journeyEvents       JourneyEvent[]
@@ -550,13 +554,13 @@ model JobPosting {
   updatedAt        DateTime         @updatedAt @map("updated_at")
   deletedAt        DateTime?        @map("deleted_at")
 
-  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  department   Department?          @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  createdBy    User                 @relation("job_postings_created_by", fields: [createdById], references: [id])
-  updatedBy    User?                @relation("job_postings_updated_by", fields: [updatedById], references: [id])
-  locations    JobPostingLocation[]
-  events       JobPostingEvent[]
-  applications Application[]
+  organization       Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department         Department?          @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdBy          User                 @relation("job_postings_created_by", fields: [createdById], references: [id])
+  updatedBy          User?                @relation("job_postings_updated_by", fields: [updatedById], references: [id])
+  locations          JobPostingLocation[]
+  events             JobPostingEvent[]
+  applications       Application[]
   // Journey relations
   journeyJobPostings JourneyJobPosting[]
 
@@ -760,28 +764,28 @@ enum EmailTemplateEventAction {
 
 // Journey lifecycle status
 enum JourneyStatus {
-  DRAFT     // Being edited, not triggerable
-  ACTIVE    // Running, will trigger on events
-  PAUSED    // Temporarily stopped
-  ARCHIVED  // Soft-archived
+  DRAFT // Being edited, not triggerable
+  ACTIVE // Running, will trigger on events
+  PAUSED // Temporarily stopped
+  ARCHIVED // Soft-archived
 }
 
 // Trigger event types (extensible)
 enum JourneyTriggerType {
-  APPLICATION_RECEIVED        // New application submitted
-  APPLICATION_STATUS_CHANGED  // Application status changes
-  MANUAL                      // Manually triggered
+  APPLICATION_RECEIVED // New application submitted
+  APPLICATION_STATUS_CHANGED // Application status changes
+  MANUAL // Manually triggered
 }
 
 // Step types (extensible via enum + Json config)
 enum JourneyStepType {
-  APPLICATION_RECEIVED    // Trigger step (step 0) - represents application received event
-  ANALYZE_CV              // AI resume analysis
-  AI_SCREEN_CALL          // AI voice screening
-  AI_SCREEN_VIDEO         // AI video interview
-  HIRING_MANAGER_SCREEN   // Human interview
-  SCHEDULE_INTERVIEW      // Schedule interview with candidate
-  END                     // Terminal step
+  APPLICATION_RECEIVED // Trigger step (step 0) - represents application received event
+  ANALYZE_CV // AI resume analysis
+  AI_SCREEN_CALL // AI voice screening
+  AI_SCREEN_VIDEO // AI video interview
+  HIRING_MANAGER_SCREEN // Human interview
+  SCHEDULE_INTERVIEW // Schedule interview with candidate
+  END // Terminal step
 }
 
 // Notification channels
@@ -795,30 +799,38 @@ enum JourneyNotificationChannel {
 enum NotificationTriggerCondition {
   ON_SUCCESS
   ON_FAILURE
+  ON_WAITING // Trigger when async step enters WAITING state (e.g., booking link email)
   ALWAYS
+}
+
+// Notification dispatch status (for idempotency tracking)
+enum NotificationDispatchStatus {
+  PENDING // Record created, email not yet sent
+  SENT // Email sent successfully
+  FAILED // Email send failed
 }
 
 // Execution status
 enum JourneyExecutionStatus {
-  PENDING      // Queued
-  RUNNING      // In progress
-  PAUSED       // Manually paused
-  COMPLETED    // Success
-  FAILED       // Error
-  CANCELLED    // Manually cancelled
-  TIMED_OUT    // Exceeded time limit
+  PENDING // Queued
+  RUNNING // In progress
+  PAUSED // Manually paused
+  COMPLETED // Success
+  FAILED // Error
+  CANCELLED // Manually cancelled
+  TIMED_OUT // Exceeded time limit
 }
 
 // Step execution status
 enum JourneyStepExecutionStatus {
-  PENDING      // Not started
-  RUNNING      // In progress
-  WAITING      // Awaiting external action
-  COMPLETED    // Success
-  FAILED       // Error
-  SKIPPED      // Conditional skip
-  CANCELLED    // Cancelled
-  TIMED_OUT    // Exceeded time limit
+  PENDING // Not started
+  RUNNING // In progress
+  WAITING // Awaiting external action
+  COMPLETED // Success
+  FAILED // Error
+  SKIPPED // Conditional skip
+  CANCELLED // Cancelled
+  TIMED_OUT // Exceeded time limit
 }
 
 // Manual approval decision
@@ -830,7 +842,7 @@ enum ApprovalDecision {
 // Type of approval decision (pre-execution vs post-execution)
 enum ApprovalType {
   MANUAL_EXECUTION // Pre-execution: User approved step to run
-  HUMAN_REVIEW     // Post-execution: User approved/rejected AI analysis results
+  HUMAN_REVIEW // Post-execution: User approved/rejected AI analysis results
 }
 
 // Audit event actions
@@ -888,9 +900,9 @@ model EmailTemplate {
   deletedAt   DateTime? @map("deleted_at")
 
   // Relations
-  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  createdBy    User                   @relation("email_templates_created_by", fields: [createdById], references: [id])
-  updatedBy    User?                  @relation("email_templates_updated_by", fields: [updatedById], references: [id])
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User                 @relation("email_templates_created_by", fields: [createdById], references: [id])
+  updatedBy    User?                @relation("email_templates_updated_by", fields: [updatedById], references: [id])
   usages       EmailTemplateUsage[]
   events       EmailTemplateEvent[]
 
@@ -914,7 +926,7 @@ model EmailTemplateUsage {
   recipientEmail  String    @map("recipient_email")
   recipientName   String?   @map("recipient_name")
   renderedSubject String    @map("rendered_subject")
-  renderedBody    String    @db.Text @map("rendered_body")
+  renderedBody    String    @map("rendered_body") @db.Text
   sentById        String    @map("sent_by_id")
   sentAt          DateTime  @default(now()) @map("sent_at")
   metadata        Json?
@@ -975,36 +987,36 @@ model EmailTemplateEvent {
 // ============================================================================
 
 model Journey {
-  id             String             @id @default(uuid(7))
-  organizationId String             @map("organization_id")
+  id             String @id @default(uuid(7))
+  organizationId String @map("organization_id")
 
   // Metadata
-  name           String
-  description    String?            @db.Text
-  status         JourneyStatus      @default(DRAFT)
+  name        String
+  description String?       @db.Text
+  status      JourneyStatus @default(DRAFT)
 
   // Trigger configuration (polymorphic via Json)
   // APPLICATION_RECEIVED: { jobPostingIds?: string[], allJobPostings: boolean }
   // APPLICATION_STATUS_CHANGED: { statusFrom?: string, statusTo?: string }
   // MANUAL: {}
-  triggerType    JourneyTriggerType
-  triggerConfig  Json               @default("{}") @map("trigger_config")
+  triggerType   JourneyTriggerType
+  triggerConfig Json               @default("{}") @map("trigger_config")
 
   // Audit fields
-  createdById    String             @map("created_by_id")
-  updatedById    String?            @map("updated_by_id")
-  createdAt      DateTime           @default(now()) @map("created_at")
-  updatedAt      DateTime           @updatedAt @map("updated_at")
-  deletedAt      DateTime?          @map("deleted_at")
+  createdById String    @map("created_by_id")
+  updatedById String?   @map("updated_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
 
   // Relations
-  organization         Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  createdBy            User                         @relation("journeys_created_by", fields: [createdById], references: [id])
-  updatedBy            User?                        @relation("journeys_updated_by", fields: [updatedById], references: [id])
-  steps                JourneyStep[]
-  executions           JourneyExecution[]
-  events               JourneyEvent[]
-  jobPostings          JourneyJobPosting[]
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User                @relation("journeys_created_by", fields: [createdById], references: [id])
+  updatedBy    User?               @relation("journeys_updated_by", fields: [updatedById], references: [id])
+  steps        JourneyStep[]
+  executions   JourneyExecution[]
+  events       JourneyEvent[]
+  jobPostings  JourneyJobPosting[]
 
   @@unique([organizationId, name, deletedAt])
   @@index([organizationId, status])
@@ -1040,8 +1052,8 @@ model JourneyJobPosting {
 // ============================================================================
 
 model JourneyStep {
-  id        String          @id @default(uuid(7))
-  journeyId String          @map("journey_id")
+  id        String @id @default(uuid(7))
+  journeyId String @map("journey_id")
 
   // Step metadata
   name          String
@@ -1055,21 +1067,21 @@ model JourneyStep {
   // AI_SCREEN_VIDEO: { duration?: number, questions?: string[], recordVideo?: boolean }
   // HIRING_MANAGER_SCREEN: { hiringManagerId?: string, duration?: number, meetingType?: string }
   // END: {}
-  config    Json            @default("{}")
+  config Json @default("{}")
 
   // Fractional indexing for O(1) ordering
   // Format: "a0", "a1", "aV" (lexicographic)
-  orderIndex String         @map("order_index")
+  orderIndex String @map("order_index")
 
   // Execution configuration
-  timeoutSeconds Int?       @map("timeout_seconds")
-  maxRetries     Int        @default(0) @map("max_retries")
-  retryDelayMs   Int        @default(1000) @map("retry_delay_ms")
+  timeoutSeconds Int? @map("timeout_seconds")
+  maxRetries     Int  @default(0) @map("max_retries")
+  retryDelayMs   Int  @default(1000) @map("retry_delay_ms")
 
   // Audit fields
-  createdAt DateTime        @default(now()) @map("created_at")
-  updatedAt DateTime        @updatedAt @map("updated_at")
-  deletedAt DateTime?       @map("deleted_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   // Relations
   journey       Journey                   @relation(fields: [journeyId], references: [id], onDelete: Cascade)
@@ -1087,8 +1099,8 @@ model JourneyStep {
 // ============================================================================
 
 model JourneyStepNotification {
-  id        String                       @id @default(uuid(7))
-  stepId    String                       @map("step_id")
+  id     String @id @default(uuid(7))
+  stepId String @map("step_id")
 
   channel   JourneyNotificationChannel
   triggerOn NotificationTriggerCondition @default(ALWAYS) @map("trigger_on")
@@ -1098,63 +1110,93 @@ model JourneyStepNotification {
   // EMAIL: { recipient: string, templateId: string, customEmail?: string, senderAccountId: string }
   // SLACK: { workspaceId: string, channelId: string, messageTemplate?: string }
   // LINEAR: { teamId: string, projectId?: string, priority?: number }
-  config    Json                         @default("{}")
+  config Json @default("{}")
 
-  createdAt DateTime                     @default(now()) @map("created_at")
-  updatedAt DateTime                     @updatedAt @map("updated_at")
-  deletedAt DateTime?                    @map("deleted_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
-  step JourneyStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  step         JourneyStep               @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  dispatchLogs NotificationDispatchLog[]
 
   @@index([stepId])
   @@index([channel])
   @@map("journey_step_notifications")
 }
 
+// ============================================================================
+// NOTIFICATION DISPATCH LOG MODEL - Idempotency tracking for notifications
+// ============================================================================
+
+model NotificationDispatchLog {
+  id               String                       @id @default(uuid(7))
+  notificationId   String                       @map("notification_id")
+  executionId      String                       @map("execution_id")
+  stepExecutionId  String?                      @map("step_execution_id")
+  triggerCondition NotificationTriggerCondition @map("trigger_condition")
+  recipientEmail   String                       @map("recipient_email")
+  status           NotificationDispatchStatus   @default(PENDING)
+  messageId        String?                      @map("message_id")
+  errorMessage     String?                      @map("error_message") @db.Text
+  sentAt           DateTime?                    @map("sent_at")
+  createdAt        DateTime                     @default(now()) @map("created_at")
+  updatedAt        DateTime                     @updatedAt @map("updated_at")
+  deletedAt        DateTime?                    @map("deleted_at")
+
+  notification JourneyStepNotification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  execution    JourneyExecution        @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  // Prevent duplicate sends: one notification per execution
+  @@unique([notificationId, executionId])
+  @@index([executionId])
+  @@index([status])
+  @@map("notification_dispatch_log")
+}
 
 // ============================================================================
 // JOURNEY EXECUTION MODEL - Runtime instance for an application
 // ============================================================================
 
 model JourneyExecution {
-  id             String                 @id @default(uuid(7))
-  journeyId      String                 @map("journey_id")
-  applicationId  String                 @map("application_id")
-  organizationId String                 @map("organization_id")
+  id             String @id @default(uuid(7))
+  journeyId      String @map("journey_id")
+  applicationId  String @map("application_id")
+  organizationId String @map("organization_id")
 
-  status         JourneyExecutionStatus @default(PENDING)
-  currentStepId  String?                @map("current_step_id")
+  status        JourneyExecutionStatus @default(PENDING)
+  currentStepId String?                @map("current_step_id")
 
   // Timing
-  startedAt      DateTime?              @map("started_at")
-  completedAt    DateTime?              @map("completed_at")
+  startedAt   DateTime? @map("started_at")
+  completedAt DateTime? @map("completed_at")
 
   // Error tracking
-  error          String?                @db.Text
-  errorCode      String?                @map("error_code")
+  error     String? @db.Text
+  errorCode String? @map("error_code")
 
   // Execution context
-  context        Json                   @default("{}") @map("context")
+  context Json @default("{}") @map("context")
 
   // Retry tracking
-  retryCount     Int                    @default(0) @map("retry_count")
+  retryCount Int @default(0) @map("retry_count")
 
   // Who/what triggered
-  triggeredById  String?                @map("triggered_by_id")
+  triggeredById String? @map("triggered_by_id")
 
   // Audit fields
-  createdAt      DateTime               @default(now()) @map("created_at")
-  updatedAt      DateTime               @updatedAt @map("updated_at")
-  deletedAt      DateTime?              @map("deleted_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   // Relations
-  journey           Journey                    @relation(fields: [journeyId], references: [id], onDelete: Cascade)
-  application       Application                @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  organization      Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  triggeredBy         User?                      @relation("journey_executions_triggered_by", fields: [triggeredById], references: [id])
+  journey             Journey                   @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  application         Application               @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  organization        Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  triggeredBy         User?                     @relation("journey_executions_triggered_by", fields: [triggeredById], references: [id])
   stepExecutions      JourneyStepExecution[]
-  approvalDecisions   JourneyApprovalDecision[]  @relation("execution_approval_decisions")
+  approvalDecisions   JourneyApprovalDecision[] @relation("execution_approval_decisions")
   scheduledInterviews ScheduledInterview[]
+  dispatchLogs        NotificationDispatchLog[]
 
   // One execution per journey/application (soft-delete aware)
   @@unique([journeyId, applicationId, deletedAt])
@@ -1175,36 +1217,36 @@ model JourneyExecution {
 // ============================================================================
 
 model JourneyStepExecution {
-  id          String                     @id @default(uuid(7))
-  executionId String                     @map("execution_id")
-  stepId      String                     @map("step_id")
+  id          String @id @default(uuid(7))
+  executionId String @map("execution_id")
+  stepId      String @map("step_id")
 
-  status      JourneyStepExecutionStatus @default(PENDING)
+  status JourneyStepExecutionStatus @default(PENDING)
 
   // Timing
-  startedAt   DateTime?                  @map("started_at")
-  completedAt DateTime?                  @map("completed_at")
+  startedAt   DateTime? @map("started_at")
+  completedAt DateTime? @map("completed_at")
 
   // Output (Json for flexibility)
   // ANALYZE_CV output: { score: 85, matchedCriteria: [...], summary: "..." }
   // AI_SCREEN_CALL output: { transcript: "...", sentiment: "positive" }
-  output      Json?                      @map("output")
+  output Json? @map("output")
 
   // Error tracking
-  error       String?                    @db.Text
-  errorCode   String?                    @map("error_code")
+  error     String? @db.Text
+  errorCode String? @map("error_code")
 
   // Retry tracking
-  retryCount  Int                        @default(0) @map("retry_count")
-  lastRetryAt DateTime?                  @map("last_retry_at")
+  retryCount  Int       @default(0) @map("retry_count")
+  lastRetryAt DateTime? @map("last_retry_at")
 
   // Duration (milliseconds, for analytics)
-  durationMs  Int?                       @map("duration_ms")
+  durationMs Int? @map("duration_ms")
 
   // Audit fields
-  createdAt   DateTime                   @default(now()) @map("created_at")
-  updatedAt   DateTime                   @updatedAt @map("updated_at")
-  deletedAt   DateTime?                  @map("deleted_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   // Relations
   execution         JourneyExecution          @relation(fields: [executionId], references: [id], onDelete: Cascade)
@@ -1224,29 +1266,29 @@ model JourneyStepExecution {
 // ============================================================================
 
 model JourneyApprovalDecision {
-  id              String           @id @default(uuid(7))
-  stepExecutionId String           @map("step_execution_id")
-  executionId     String           @map("execution_id")
-  organizationId  String           @map("organization_id")
+  id              String @id @default(uuid(7))
+  stepExecutionId String @map("step_execution_id")
+  executionId     String @map("execution_id")
+  organizationId  String @map("organization_id")
 
-  decision        ApprovalDecision
-  approvalType    ApprovalType     @default(MANUAL_EXECUTION) @map("approval_type")
-  notes           String?          @db.Text
+  decision     ApprovalDecision
+  approvalType ApprovalType     @default(MANUAL_EXECUTION) @map("approval_type")
+  notes        String?          @db.Text
 
   // Who made the decision
-  decidedById     String           @map("decided_by_id")
-  decidedAt       DateTime         @default(now()) @map("decided_at")
+  decidedById String   @map("decided_by_id")
+  decidedAt   DateTime @default(now()) @map("decided_at")
 
   // Audit fields
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
-  deletedAt       DateTime?        @map("deleted_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   // Relations
-  stepExecution   JourneyStepExecution @relation("step_execution_approval_decisions", fields: [stepExecutionId], references: [id], onDelete: Cascade)
-  execution       JourneyExecution     @relation("execution_approval_decisions", fields: [executionId], references: [id], onDelete: Cascade)
-  decidedBy       User                 @relation("approval_decisions_decided_by", fields: [decidedById], references: [id])
-  organization    Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stepExecution JourneyStepExecution @relation("step_execution_approval_decisions", fields: [stepExecutionId], references: [id], onDelete: Cascade)
+  execution     JourneyExecution     @relation("execution_approval_decisions", fields: [executionId], references: [id], onDelete: Cascade)
+  decidedBy     User                 @relation("approval_decisions_decided_by", fields: [decidedById], references: [id])
+  organization  Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   // One decision per step execution
   @@unique([stepExecutionId])
@@ -1261,23 +1303,23 @@ model JourneyApprovalDecision {
 // ============================================================================
 
 model JourneyEvent {
-  id             String             @id @default(uuid(7))
-  action         JourneyEventAction
+  id     String             @id @default(uuid(7))
+  action JourneyEventAction
 
   // Target entities (only relevant ones populated)
-  journeyId      String?            @map("journey_id")
-  executionId    String?            @map("execution_id")
-  stepId         String?            @map("step_id")
+  journeyId   String? @map("journey_id")
+  executionId String? @map("execution_id")
+  stepId      String? @map("step_id")
 
-  organizationId String             @map("organization_id")
-  userId         String?            @map("user_id")
+  organizationId String  @map("organization_id")
+  userId         String? @map("user_id")
 
   // Event details
-  metadata       Json?
+  metadata Json?
 
-  createdAt      DateTime           @default(now()) @map("created_at")
-  updatedAt      DateTime           @updatedAt @map("updated_at")
-  deletedAt      DateTime?          @map("deleted_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   // Relations
   journey      Journey?     @relation(fields: [journeyId], references: [id], onDelete: Cascade)
@@ -1298,19 +1340,19 @@ model JourneyEvent {
 // ============================================================================
 
 enum PoolSelectionMode {
-  ROUND_ROBIN     // Take turns: A → B → C → A
-  LOAD_BALANCED   // Assign to least busy
-  RANDOM          // Random selection
-  MANUAL          // Explicit selection required
+  ROUND_ROBIN // Take turns: A → B → C → A
+  LOAD_BALANCED // Assign to least busy
+  RANDOM // Random selection
+  MANUAL // Explicit selection required
 }
 
 enum InterviewStatus {
-  PENDING_SCHEDULING  // Booking link sent, awaiting candidate
-  SCHEDULED           // Time confirmed
-  RESCHEDULED         // Time changed
-  CANCELLED           // Interview cancelled
-  COMPLETED           // Interview finished
-  NO_SHOW             // Candidate didn't show up
+  PENDING_SCHEDULING // Booking link sent, awaiting candidate
+  SCHEDULED // Time confirmed
+  RESCHEDULED // Time changed
+  CANCELLED // Interview cancelled
+  COMPLETED // Interview finished
+  NO_SHOW // Candidate didn't show up
 }
 
 enum InterviewFormat {
@@ -1320,10 +1362,28 @@ enum InterviewFormat {
 }
 
 enum ParticipantStatus {
-  PENDING     // Awaiting response
-  ACCEPTED    // Confirmed attendance
-  DECLINED    // Cannot attend
-  TENTATIVE   // Might attend
+  PENDING // Awaiting response
+  ACCEPTED // Confirmed attendance
+  DECLINED // Cannot attend
+  TENTATIVE // Might attend
+}
+
+enum ReminderType {
+  REMINDER_24H
+  REMINDER_1H
+  REMINDER_15M
+}
+
+enum ReminderRecipientType {
+  CANDIDATE
+  INTERVIEWER
+}
+
+enum ReminderStatus {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
 }
 
 // ============================================================================
@@ -1369,8 +1429,10 @@ model InterviewerPoolMember {
   updatedAt            DateTime  @updatedAt @map("updated_at")
   deletedAt            DateTime? @map("deleted_at")
 
-  pool InterviewerPool @relation(fields: [poolId], references: [id], onDelete: Cascade)
-  user User            @relation("interviewer_pool_members", fields: [userId], references: [id], onDelete: Cascade)
+  pool           InterviewerPool           @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user           User                      @relation("interviewer_pool_members", fields: [userId], references: [id], onDelete: Cascade)
+  availabilities InterviewerAvailability[]
+  blockedTimes   InterviewerBlockedTime[]
 
   @@unique([poolId, userId])
   @@index([poolId])
@@ -1384,42 +1446,43 @@ model InterviewerPoolMember {
 // ============================================================================
 
 model ScheduledInterview {
-  id                 String          @id @default(uuid(7))
-  organizationId     String          @map("organization_id")
-  journeyExecutionId String?         @map("journey_execution_id")
+  id                 String  @id @default(uuid(7))
+  organizationId     String  @map("organization_id")
+  journeyExecutionId String? @map("journey_execution_id")
 
   // Interview details
-  title              String
-  description        String?         @db.Text
-  duration           Int             // minutes
-  format             InterviewFormat
-  status             InterviewStatus @default(PENDING_SCHEDULING)
+  title       String
+  description String?         @db.Text
+  duration    Int // minutes
+  format      InterviewFormat
+  status      InterviewStatus @default(PENDING_SCHEDULING)
 
   // Scheduling
-  scheduledAt        DateTime?       @map("scheduled_at")
-  timezone           String?
-  meetingLink        String?         @map("meeting_link")
-  bookingToken       String          @unique @default(uuid(7)) @map("booking_token")
+  scheduledAt  DateTime? @map("scheduled_at")
+  timezone     String?
+  meetingLink  String?   @map("meeting_link")
+  bookingToken String    @unique @default(uuid(7)) @map("booking_token")
 
   // Candidate info
-  candidateEmail     String          @map("candidate_email")
-  candidateName      String          @map("candidate_name")
+  candidateEmail String @map("candidate_email")
+  candidateName  String @map("candidate_name")
 
   // Tracking
-  bookingLinkSentAt  DateTime?       @map("booking_link_sent_at")
-  confirmedAt        DateTime?       @map("confirmed_at")
-  completedAt        DateTime?       @map("completed_at")
-  rescheduleCount    Int             @default(0) @map("reschedule_count")
-  maxReschedules     Int             @default(2) @map("max_reschedules")
+  bookingLinkSentAt DateTime? @map("booking_link_sent_at")
+  confirmedAt       DateTime? @map("confirmed_at")
+  completedAt       DateTime? @map("completed_at")
+  rescheduleCount   Int       @default(0) @map("reschedule_count")
+  maxReschedules    Int       @default(2) @map("max_reschedules")
 
   // Audit fields
-  createdAt          DateTime        @default(now()) @map("created_at")
-  updatedAt          DateTime        @updatedAt @map("updated_at")
-  deletedAt          DateTime?       @map("deleted_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   journeyExecution JourneyExecution?      @relation(fields: [journeyExecutionId], references: [id], onDelete: SetNull)
   participants     InterviewParticipant[]
+  reminders        InterviewReminder[]
 
   @@index([organizationId])
   @@index([journeyExecutionId])
@@ -1441,6 +1504,7 @@ model InterviewParticipant {
   status          ParticipantStatus @default(PENDING)
   declineReason   String?           @map("decline_reason")
   calendarEventId String?           @map("calendar_event_id") // External calendar ID
+  responseToken   String?           @unique @map("response_token") // Token for accept/decline links
   createdAt       DateTime          @default(now()) @map("created_at")
   updatedAt       DateTime          @updatedAt @map("updated_at")
   deletedAt       DateTime?         @map("deleted_at")
@@ -1453,4 +1517,98 @@ model InterviewParticipant {
   @@index([userId])
   @@index([deletedAt])
   @@map("interview_participants")
+}
+
+// ============================================================================
+// INTERVIEWER AVAILABILITY MODEL
+// ============================================================================
+
+model InterviewerAvailability {
+  id            String    @id @default(uuid(7))
+  memberId      String    @map("member_id")
+  dayOfWeek     Int       @map("day_of_week") // 0-6 (Sunday-Saturday)
+  startTime     String    @map("start_time") // "09:00" (HH:mm format)
+  endTime       String    @map("end_time") // "17:00" (HH:mm format)
+  timezone      String
+  isRecurring   Boolean   @default(true) @map("is_recurring")
+  effectiveFrom DateTime? @map("effective_from")
+  effectiveTo   DateTime? @map("effective_to")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  member InterviewerPoolMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([deletedAt])
+  @@map("interviewer_availabilities")
+}
+
+// ============================================================================
+// INTERVIEWER BLOCKED TIME MODEL
+// ============================================================================
+
+model InterviewerBlockedTime {
+  id        String    @id @default(uuid(7))
+  memberId  String    @map("member_id")
+  startTime DateTime  @map("start_time")
+  endTime   DateTime  @map("end_time")
+  reason    String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  member InterviewerPoolMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([startTime, endTime])
+  @@index([deletedAt])
+  @@map("interviewer_blocked_times")
+}
+
+// ============================================================================
+// INTERVIEW REMINDER MODEL
+// ============================================================================
+
+model InterviewReminder {
+  id             String                @id @default(uuid(7))
+  interviewId    String                @map("interview_id")
+  reminderType   ReminderType          @map("reminder_type")
+  scheduledFor   DateTime              @map("scheduled_for")
+  recipientEmail String                @map("recipient_email")
+  recipientType  ReminderRecipientType @map("recipient_type")
+  status         ReminderStatus        @default(PENDING)
+  sentAt         DateTime?             @map("sent_at")
+  error          String?
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+  deletedAt      DateTime?             @map("deleted_at")
+
+  interview ScheduledInterview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, reminderType, recipientEmail])
+  @@index([scheduledFor, status])
+  @@index([deletedAt])
+  @@map("interview_reminders")
+}
+
+// ============================================================================
+// TIMEZONE MODEL
+// ============================================================================
+
+model Timezone {
+  id        String   @id @default(uuid(7))
+  code      String   @unique // IANA timezone code: "America/New_York"
+  label     String // Human-readable label: "Eastern Time (US & Canada)"
+  utcOffset String   @map("utc_offset") // UTC offset: "-05:00"
+  region    String // Region for grouping: "America"
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  users                   User[]
+  organizationInvitations OrganizationInvitation[]
+
+  @@index([region])
+  @@map("timezones")
 }

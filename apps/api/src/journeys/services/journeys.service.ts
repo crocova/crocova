@@ -15,6 +15,7 @@ import { CreateJourneyDto } from "../dtos/create-journey.dto"
 import { JourneyQueryDto } from "../dtos/journey-query.dto"
 import { JourneyDto, JourneySummaryDto, JourneyWithDetailsDto } from "../dtos/journey.dto"
 import { UpdateJourneyDto } from "../dtos/update-journey.dto"
+import { StepExecutorRegistry } from "../execution/executors/step-executor-registry"
 import { JourneysRepository } from "../repositories/journeys.repository"
 
 @Injectable()
@@ -22,7 +23,8 @@ export class JourneysService {
   constructor(
     @Inject(getLoggerToken(JourneysService.name))
     private readonly logger: CrocovaLogger,
-    private readonly journeysRepository: JourneysRepository
+    private readonly journeysRepository: JourneysRepository,
+    private readonly stepExecutorRegistry: StepExecutorRegistry
   ) {}
 
   // CRUD Operations
@@ -146,6 +148,21 @@ export class JourneysService {
       }
     }
 
+    // If journey is ACTIVE, validate that step configs are complete
+    // Cannot save incomplete configurations for an active journey
+    if (journey.status === JourneyStatus.ACTIVE && data.steps) {
+      for (const step of data.steps) {
+        if (step.type && step.config) {
+          const result = this.isStepConfigComplete(step.type, step.config)
+          if (!result.complete) {
+            throw new BadRequestException(
+              `Cannot save incomplete step configuration for active journey: ${result.reason}`
+            )
+          }
+        }
+      }
+    }
+
     // Prevent removing all steps from an active journey
     if (
       data.steps !== undefined &&
@@ -240,6 +257,14 @@ export class JourneysService {
     if (!journey.steps || journey.steps.length === 0) {
       throw new BadRequestException("Cannot activate a journey without steps")
     }
+
+    // Validate journey is fully configured for activation
+    this.validateJourneyConfigForActivation(
+      journey.steps.map((s) => ({
+        type: s.type,
+        config: s.config as Record<string, unknown> | undefined,
+      }))
+    )
 
     const updated = await this.journeysRepository.updateStatus(
       journeyId,
@@ -344,11 +369,93 @@ export class JourneysService {
       case JourneyStepType.HIRING_MANAGER_SCREEN:
         // Config can have: { hiringManagerId?: string, duration?: number, meetingType?: string }
         break
+      case JourneyStepType.SCHEDULE_INTERVIEW:
+        // Config can have: { interviewerSlots?: InterviewerSlot[], emailTemplateId?: string }
+        break
       case JourneyStepType.END:
         // No config needed
         break
       default:
         throw new BadRequestException(`Invalid step type: ${type}`)
+    }
+  }
+
+  /**
+   * Checks if a step configuration is complete (has all required fields).
+   * Returns { complete: true } if the step is ready for activation,
+   * or { complete: false, reason: string } if configuration is incomplete.
+   */
+  private isStepConfigComplete(
+    type: JourneyStepType,
+    config?: Record<string, unknown>
+  ): { complete: boolean; reason?: string } {
+    switch (type) {
+      case JourneyStepType.ANALYZE_CV: {
+        const criteria = config?.criteria as unknown[] | undefined
+        if (!criteria || !Array.isArray(criteria) || criteria.length === 0) {
+          return { complete: false, reason: "ANALYZE_CV requires at least one criterion" }
+        }
+        return { complete: true }
+      }
+      case JourneyStepType.SCHEDULE_INTERVIEW: {
+        const slots = config?.interviewerSlots as
+          | { type: string; poolId?: string; interviewerId?: string }[]
+          | undefined
+        const emailTemplateId = config?.emailTemplateId as string | undefined
+
+        if (!slots || !Array.isArray(slots) || slots.length === 0) {
+          return { complete: false, reason: "SCHEDULE_INTERVIEW requires interviewer assignments" }
+        }
+        const allSlotsFilled = slots.every((slot) =>
+          slot.type === "POOL" ? !!slot.poolId : !!slot.interviewerId
+        )
+        if (!allSlotsFilled) {
+          return { complete: false, reason: "All interviewer slots must be assigned" }
+        }
+        if (!emailTemplateId) {
+          return { complete: false, reason: "SCHEDULE_INTERVIEW requires an email template" }
+        }
+        return { complete: true }
+      }
+      // Other step types have no required config
+      default:
+        return { complete: true }
+    }
+  }
+
+  /**
+   * Validates that a journey is fully configured and ready for activation.
+   * Throws BadRequestException if validation fails.
+   */
+  private validateJourneyConfigForActivation(
+    steps: { type: JourneyStepType; config?: Record<string, unknown> }[]
+  ): void {
+    // Check for END step
+    const hasEndStep = steps.some((s) => s.type === JourneyStepType.END)
+    if (!hasEndStep) {
+      throw new BadRequestException("Journey must have an END step to be activated")
+    }
+
+    // Check that all step types have implemented executors
+    // This prevents activating journeys with unimplemented step types (AI_SCREEN_VIDEO, etc.)
+    const executableStepTypes = steps
+      .map((s) => s.type)
+      .filter((type) => type !== JourneyStepType.APPLICATION_RECEIVED)
+
+    const { valid, missingTypes } = this.stepExecutorRegistry.validateStepTypes(executableStepTypes)
+    if (!valid) {
+      throw new BadRequestException(
+        `Journey contains step types that are not yet available: ${missingTypes.join(", ")}. ` +
+          `Available step types: ${this.stepExecutorRegistry.getRegisteredTypes().join(", ")}`
+      )
+    }
+
+    // Check all step configs are complete
+    for (const step of steps) {
+      const result = this.isStepConfigComplete(step.type, step.config)
+      if (!result.complete) {
+        throw new BadRequestException(`Step configuration incomplete: ${result.reason}`)
+      }
     }
   }
 

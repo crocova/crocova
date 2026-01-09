@@ -120,6 +120,59 @@ export class ExecuteApprovedStepEvent {
 }
 
 /**
+ * Emitted when a step completes but requires human review before proceeding.
+ * Used to notify reviewers that a decision is needed (e.g., CV analysis complete).
+ */
+export class JourneyStepReadyForReviewEvent {
+  static readonly eventName = "journey.step.ready_for_review" as const
+
+  constructor(
+    public readonly stepExecutionId: string,
+    public readonly executionId: string,
+    public readonly stepId: string,
+    public readonly journeyId: string,
+    public readonly output: Record<string, unknown>,
+    public readonly timestamp: Date = new Date()
+  ) {}
+}
+
+/**
+ * Emitted when an async step receives its callback (e.g., candidate books interview).
+ * Triggers the step to process the callback and potentially complete or enter human review.
+ */
+export class JourneyStepCallbackReceivedEvent {
+  static readonly eventName = "journey.step.callback_received" as const
+
+  constructor(
+    public readonly callbackId: string,
+    public readonly callbackType: string,
+    public readonly payload: Record<string, unknown>,
+    public readonly timestamp: Date = new Date()
+  ) {}
+}
+
+/**
+ * Emitted when an async step enters WAITING state (awaiting external callback).
+ * Used to trigger ON_WAITING notifications like booking link emails.
+ *
+ * This event fires BEFORE the callback is received (e.g., when interview is created
+ * and booking link needs to be sent to candidate).
+ */
+export class JourneyStepEnteredWaitingEvent {
+  static readonly eventName = "journey.step.entered_waiting" as const
+
+  constructor(
+    public readonly stepExecutionId: string,
+    public readonly executionId: string,
+    public readonly stepId: string,
+    public readonly journeyId: string,
+    public readonly callbackId: string,
+    public readonly output: Record<string, unknown>,
+    public readonly timestamp: Date = new Date()
+  ) {}
+}
+
+/**
  * Event name constants for type-safe event registration
  */
 export const JourneyExecutionEventNames = {
@@ -132,4 +185,7 @@ export const JourneyExecutionEventNames = {
   STEP_FAILED: JourneyStepFailedEvent.eventName,
   STEP_RETRYING: JourneyStepRetryingEvent.eventName,
   STEP_TIMED_OUT: JourneyStepTimedOutEvent.eventName,
+  STEP_READY_FOR_REVIEW: JourneyStepReadyForReviewEvent.eventName,
+  STEP_CALLBACK_RECEIVED: JourneyStepCallbackReceivedEvent.eventName,
+  STEP_ENTERED_WAITING: JourneyStepEnteredWaitingEvent.eventName,
 } as const

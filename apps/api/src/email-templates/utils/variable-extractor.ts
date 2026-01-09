@@ -10,13 +10,22 @@ const VARIABLE_REGEX = /\{\{(\w+)\}\}/g
  * These match the frontend's EMAIL_VARIABLES constant.
  */
 export const VALID_VARIABLES = [
+  // Applicant variables
   "applicantName",
   "applicantEmail",
+  // Job variables
   "jobTitle",
   "jobDepartment",
   "jobLocation",
+  // Organization variables
   "organizationName",
+  // System variables
   "currentDate",
+  // Interview variables
+  "interviewDateTime",
+  "interviewMeetingLink",
+  "interviewBookingLink",
+  "interviewerNames",
 ] as const
 
 export type ValidVariable = (typeof VALID_VARIABLES)[number]

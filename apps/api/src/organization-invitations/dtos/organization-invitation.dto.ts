@@ -3,6 +3,7 @@ import { InvitationStatus, OrganizationRole } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
+import { TimezoneDto } from "../../timezones/dto/timezone.dto"
 
 export class OrganizationSummaryDto {
   @ApiProperty({ description: "Organization ID" })
@@ -70,6 +71,15 @@ export class OrganizationInvitationDto {
   @ApiProperty({ description: "Last update date" })
   @Expose()
   updatedAt: Date
+
+  @ApiProperty({ description: "Timezone ID for the invited user" })
+  @Expose()
+  timezoneId: string
+
+  @ApiProperty({ description: "Timezone for the invited user", type: () => TimezoneDto })
+  @Expose()
+  @Type(() => TimezoneDto)
+  timezone: TimezoneDto
 }
 
 export class OrganizationInvitationWithDetailsDto extends OrganizationInvitationDto {

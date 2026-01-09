@@ -8,7 +8,9 @@ import { StepExecutionWithDetailsDto } from "../../dtos/step-execution.dto"
 import { StepExecutionsRepository } from "../../repositories/step-executions.repository"
 import {
   JourneyStepCompletedEvent,
+  JourneyStepEnteredWaitingEvent,
   JourneyStepFailedEvent,
+  JourneyStepReadyForReviewEvent,
   JourneyStepRetryingEvent,
 } from "../events"
 import { StepExecutorRegistry } from "../executors"
@@ -151,6 +153,26 @@ export class StepExecutionService {
     // Handle async steps differently
     if (result.isAsync && result.callbackId) {
       await this.stepExecutionsRepository.markWaiting(stepExecutionId, result.callbackId)
+
+      // Emit event to trigger ON_WAITING notifications (e.g., booking link email)
+      this.logger.log("Async step entered waiting state - emitting STEP_ENTERED_WAITING", {
+        stepExecutionId,
+        executionId: context.executionId,
+        callbackId: result.callbackId,
+      })
+
+      this.eventEmitter.emit(
+        JourneyStepEnteredWaitingEvent.eventName,
+        new JourneyStepEnteredWaitingEvent(
+          stepExecutionId,
+          context.executionId,
+          context.step.id,
+          context.journeyId,
+          result.callbackId,
+          result.output
+        )
+      )
+
       return result
     }
 
@@ -162,6 +184,7 @@ export class StepExecutionService {
       this.logger.log("Step requires human review - marking as WAITING", {
         stepExecutionId,
         executionId: context.executionId,
+        journeyId: context.journeyId,
         stepType: context.step.type,
       })
 
@@ -170,6 +193,19 @@ export class StepExecutionService {
         stepExecutionId,
         result.output,
         durationMs
+      )
+
+      // Emit STEP_READY_FOR_REVIEW event to notify reviewers
+      // This allows notifications to be sent to reviewers when a decision is needed
+      this.eventEmitter.emit(
+        JourneyStepReadyForReviewEvent.eventName,
+        new JourneyStepReadyForReviewEvent(
+          stepExecutionId,
+          context.executionId,
+          context.step.id,
+          context.journeyId,
+          result.output
+        )
       )
 
       // Do NOT emit JourneyStepCompletedEvent - step is waiting for human decision

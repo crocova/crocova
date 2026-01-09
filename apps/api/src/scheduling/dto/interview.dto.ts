@@ -32,6 +32,10 @@ export class InterviewParticipantDto {
   @ApiPropertyOptional({ description: "External calendar event ID" })
   @Expose()
   calendarEventId: string | null
+
+  @ApiPropertyOptional({ description: "Response token for accept/decline links" })
+  @Expose()
+  responseToken: string | null
 }
 
 export class InterviewParticipantWithUserDto extends InterviewParticipantDto {

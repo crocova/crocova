@@ -80,6 +80,7 @@ export class OrganizationInvitationsService {
       invitedBy: invitedByUserId,
       expiresAt,
       message: data.message,
+      timezoneId: data.timezoneId,
     })
     this.logger.log("Organization invitation created", {
       organizationId,

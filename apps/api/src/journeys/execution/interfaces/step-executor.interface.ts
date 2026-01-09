@@ -53,6 +53,8 @@ export interface StepExecutionContext {
   stepExecutionId: string
   /** Journey execution ID */
   executionId: string
+  /** Journey ID (for event emission) */
+  journeyId: string
   /** Step definition */
   step: {
     id: string

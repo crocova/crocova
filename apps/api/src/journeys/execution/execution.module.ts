@@ -1,3 +1,4 @@
+import { BullModule } from "@nestjs/bull"
 import { forwardRef, Inject, Module, OnModuleInit } from "@nestjs/common"
 import { EventEmitterModule } from "@nestjs/event-emitter"
 
@@ -15,6 +16,7 @@ import { JourneyEventsRepository } from "../repositories/journey-events.reposito
 // Repositories
 import { JourneyExecutionsRepository } from "../repositories/journey-executions.repository"
 import { JourneysRepository } from "../repositories/journeys.repository"
+import { NotificationDispatchLogRepository } from "../repositories/notification-dispatch-log.repository"
 import { StepExecutionsRepository } from "../repositories/step-executions.repository"
 import { AnalyzeCVExecutor } from "./executors/analyze-cv.executor"
 import { EndStepExecutor } from "./executors/end-step.executor"
@@ -25,11 +27,14 @@ import { StepExecutorRegistry } from "./executors/step-executor-registry"
 import { JourneyTriggerListener } from "./listeners/journey-trigger.listener"
 import { NotificationDispatchListener } from "./listeners/notification-dispatch.listener"
 import { StepApprovalListener } from "./listeners/step-approval.listener"
+import { StepCallbackListener } from "./listeners/step-callback.listener"
 import { StepCompletedListener } from "./listeners/step-completed.listener"
 import { StepExecutionListener } from "./listeners/step-execution.listener"
 import { StepFailedListener } from "./listeners/step-failed.listener"
 import { StepRetryListener } from "./listeners/step-retry.listener"
 import { StepTimeoutListener } from "./listeners/step-timeout.listener"
+// Processors
+import { RetryQueueProcessor } from "./processors/retry-queue.processor"
 // Services
 import { JourneyExecutionService } from "./services/journey-execution.service"
 import { RetryStrategyService } from "./services/retry-strategy.service"
@@ -44,17 +49,13 @@ import { StepProgressionService } from "./services/step-progression.service"
  * - Linear step progression
  * - Event-driven triggers and progression
  * - Executor registry for different step types
+ * - Durable retry scheduling via Bull/Redis
  *
  * Follows Dependency Inversion Principle - depends on abstractions (interfaces)
  *
- * !! MVP LIMITATIONS !!
- * Uses NestJS EventEmitter with known limitations:
- * - Single instance only (no horizontal scaling)
- * - Events/retries lost on server restart (mitigated by orphan recovery)
- * - No dead-letter queue for failed events
- *
- * Production scaling requires migration to Bull/Redis.
- * See: docs/JOURNEY_EXECUTION_ENGINE_ISSUES.md (Issue #6)
+ * Uses Bull/Redis for durable job scheduling:
+ * - Step retries survive server restarts
+ * - Redis required for Bull queue persistence
  */
 @Module({
   imports: [
@@ -73,6 +74,14 @@ import { StepProgressionService } from "./services/step-progression.service"
       // Verbose mode for debugging
       verboseMemoryLeak: true,
     }),
+    // Bull queue for durable retry scheduling
+    BullModule.registerQueue({
+      name: "journey-retry",
+      defaultJobOptions: {
+        removeOnComplete: true,
+        removeOnFail: 100, // Keep last 100 failed jobs for debugging
+      },
+    }),
     CrocovaLoggerModule.forFeature([
       "ExecutionModule",
       "StepExecutorRegistry",
@@ -82,11 +91,13 @@ import { StepProgressionService } from "./services/step-progression.service"
       "JourneyTriggerListener",
       "StepExecutionListener",
       "StepApprovalListener",
+      "StepCallbackListener",
       "StepCompletedListener",
       "StepFailedListener",
       "StepTimeoutListener",
       "StepRetryListener",
       "NotificationDispatchListener",
+      "RetryQueueProcessor",
       "AnalyzeCVExecutor",
       "EndStepExecutor",
       "ScheduleInterviewExecutor",
@@ -99,6 +110,7 @@ import { StepProgressionService } from "./services/step-progression.service"
     JourneysRepository,
     JourneyEventsRepository,
     ApprovalDecisionsRepository,
+    NotificationDispatchLogRepository,
 
     // Core Services
     JourneyExecutionService,
@@ -116,11 +128,15 @@ import { StepProgressionService } from "./services/step-progression.service"
     JourneyTriggerListener,
     StepExecutionListener,
     StepApprovalListener,
+    StepCallbackListener,
     StepCompletedListener,
     StepFailedListener,
     StepTimeoutListener,
     StepRetryListener,
     NotificationDispatchListener,
+
+    // Queue Processors
+    RetryQueueProcessor,
   ],
   exports: [
     // Export services for use by other modules

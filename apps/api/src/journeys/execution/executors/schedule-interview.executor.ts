@@ -58,6 +58,14 @@ export interface ScheduleInterviewStepOutput {
   bookingLinkSent: boolean
   /** Timestamp when step completed */
   createdAt: string
+  /** Current booking status - starts as PENDING, updated to BOOKED when candidate books */
+  bookingStatus: "PENDING" | "BOOKED" | "COMPLETED" | "NO_SHOW" | "CANCELLED"
+  /** Scheduled date/time if booked (ISO string) */
+  scheduledAt?: string
+  /** Timezone of scheduled interview */
+  scheduledTimezone?: string
+  /** Meeting link if available */
+  meetingLink?: string
 }
 
 /**
@@ -162,16 +170,19 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
         interviewers: interview.participants.map((p) => p.user.name || p.user.email),
         bookingLinkSent: shouldSendBookingLink,
         createdAt: new Date().toISOString(),
+        bookingStatus: "PENDING", // Will be updated to "BOOKED" when candidate books
       }
 
-      this.logger.log("Interview scheduled successfully", {
+      this.logger.log("Interview created, waiting for candidate booking", {
         executionId: context.executionId,
         interviewId: interview.id,
         bookingToken: interview.bookingToken,
         interviewerCount: interview.participants.length,
       })
 
-      return this.success(output as unknown as Record<string, unknown>)
+      // Return async result - step enters WAITING state until candidate books
+      // The bookingToken is used as callbackId for correlation when booking occurs
+      return this.async_(interview.bookingToken, output as unknown as Record<string, unknown>)
     } catch (error) {
       this.logger.error("Failed to schedule interview", {
         executionId: context.executionId,
