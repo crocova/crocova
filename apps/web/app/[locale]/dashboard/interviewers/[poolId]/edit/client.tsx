@@ -29,6 +29,7 @@ function EditInterviewerPoolContent() {
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [availableMembers, setAvailableMembers] = useState<UserSummaryDto[]>([])
+  const [originalMemberIds, setOriginalMemberIds] = useState<string[]>([])
 
   // Form state
   const [formState, setFormState] = useState<InterviewerPoolFormState>({
@@ -36,6 +37,8 @@ function EditInterviewerPoolContent() {
     description: "",
     selectionMode: "ROUND_ROBIN",
     memberIds: [],
+    defaultMaxPerDay: 4,
+    defaultMaxPerWeek: 15,
   })
   const [errors, setErrors] = useState<InterviewerPoolFormErrors>({})
 
@@ -63,12 +66,17 @@ function EditInterviewerPoolContent() {
       )
 
       // Initialize form state with pool data
+      const currentMemberIds = poolResponse.members.map((m) => m.userId)
       setFormState({
         name: poolResponse.name,
         description: poolResponse.description || "",
         selectionMode: poolResponse.selectionMode,
-        memberIds: poolResponse.members.map((m) => m.userId),
+        memberIds: currentMemberIds,
+        defaultMaxPerDay: 4,
+        defaultMaxPerWeek: 15,
       })
+      // Track original members to detect changes on submit
+      setOriginalMemberIds(currentMemberIds)
     } catch (error) {
       console.error("Failed to fetch pool:", error)
       notify.error(t("interviewerPools.notifications.fetchFailed"))
@@ -113,11 +121,30 @@ function EditInterviewerPoolContent() {
 
     setIsSaving(true)
     try {
+      // Update pool metadata
       await apiClient.updateInterviewerPool(currentOrganization.id, pool.id, {
         name: formState.name.trim(),
         description: formState.description.trim() || undefined,
         selectionMode: formState.selectionMode,
       })
+
+      // Calculate member changes
+      const addedMemberIds = formState.memberIds.filter((id) => !originalMemberIds.includes(id))
+      const removedMemberIds = originalMemberIds.filter((id) => !formState.memberIds.includes(id))
+
+      // Add new members
+      if (addedMemberIds.length > 0) {
+        await apiClient.addPoolMembers(
+          currentOrganization.id,
+          pool.id,
+          addedMemberIds.map((userId) => ({ userId }))
+        )
+      }
+
+      // Remove old members
+      for (const userId of removedMemberIds) {
+        await apiClient.removePoolMember(currentOrganization.id, pool.id, userId)
+      }
 
       notify.success(t("interviewerPools.notifications.updated"))
       router.push(`/${locale}/dashboard/interviewers/${poolId}`)

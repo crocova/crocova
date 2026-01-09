@@ -38,6 +38,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       status: user.status,
       image: user.image,
       currentOrganizationId: user.currentOrganizationId,
+      timezone: user.timezone,
+      timezoneId: user.timezoneId,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     }

@@ -67,6 +67,10 @@ export class InterviewerPoolMemberDto {
   @Expose()
   assignmentCount: number
 
+  @ApiProperty({ description: "Number of interviews scheduled for current week", default: 0 })
+  @Expose()
+  currentWeekLoad: number
+
   @ApiPropertyOptional({ description: "Last time assigned to an interview" })
   @Expose()
   lastAssignedAt: Date | null
@@ -87,11 +91,29 @@ export class InterviewerPoolWithDetailsDto extends InterviewerPoolDto {
   @ApiPropertyOptional({ type: UserSummaryDto, description: "User who created the pool" })
   @Expose()
   @Type(() => UserSummaryDto)
-  createdBy?: UserSummaryDto
+  creator?: UserSummaryDto
 
   @ApiPropertyOptional({ description: "Number of members in the pool" })
   @Expose()
   memberCount?: number
+
+  @ApiPropertyOptional({ description: "Number of available members (isAvailable = true)" })
+  @Expose()
+  availableMemberCount?: number
+
+  @ApiPropertyOptional({ description: "Total interviews scheduled this week across all members" })
+  @Expose()
+  scheduledThisWeek?: number
+
+  @ApiPropertyOptional({ description: "Total interviews completed this week across all members" })
+  @Expose()
+  finishedThisWeek?: number
+
+  @ApiPropertyOptional({
+    description: "Remaining interview capacity this week (total slots - scheduled)",
+  })
+  @Expose()
+  openSlotsThisWeek?: number
 }
 
 export class InterviewerPoolWithMembersDto extends InterviewerPoolWithDetailsDto {

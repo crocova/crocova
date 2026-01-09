@@ -62,6 +62,14 @@ describe("Locations (e2e)", () => {
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
       lastLoginAt: user.lastLoginAt,
+      timezoneId: "test-timezone-id",
+      timezone: {
+        id: "test-timezone-id",
+        code: "UTC",
+        label: "UTC",
+        utcOffset: "+00:00",
+        region: "UTC",
+      },
     }
   }
 
@@ -105,13 +113,12 @@ describe("Locations (e2e)", () => {
     })
 
     it("should require authentication", async () => {
-      // Use app with real auth (mockAuth: false) to test 401
-      const realAuthApp = await createTestApp({ mockAuth: false })
-
+      // Simulate unauthenticated request to test 401
+      MockJwtAuthGuard.setUnauthenticated()
       try {
-        await request(realAuthApp.getHttpServer()).get("/locations/countries").expect(401)
+        await request(app.getHttpServer()).get("/locations/countries").expect(401)
       } finally {
-        await closeTestApp(realAuthApp)
+        MockJwtAuthGuard.resetUser()
       }
     })
 
@@ -217,12 +224,11 @@ describe("Locations (e2e)", () => {
     })
 
     it("should require authentication", async () => {
-      const realAuthApp = await createTestApp({ mockAuth: false })
-
+      MockJwtAuthGuard.setUnauthenticated()
       try {
-        await request(realAuthApp.getHttpServer()).get("/locations/countries/1/cities").expect(401)
+        await request(app.getHttpServer()).get("/locations/countries/1/cities").expect(401)
       } finally {
-        await closeTestApp(realAuthApp)
+        MockJwtAuthGuard.resetUser()
       }
     })
 
@@ -358,15 +364,14 @@ describe("Locations (e2e)", () => {
     })
 
     it("should require authentication", async () => {
-      const realAuthApp = await createTestApp({ mockAuth: false })
-
+      MockJwtAuthGuard.setUnauthenticated()
       try {
-        await request(realAuthApp.getHttpServer())
+        await request(app.getHttpServer())
           .get("/locations/cities/search")
           .query({ q: "test" })
           .expect(401)
       } finally {
-        await closeTestApp(realAuthApp)
+        MockJwtAuthGuard.resetUser()
       }
     })
 

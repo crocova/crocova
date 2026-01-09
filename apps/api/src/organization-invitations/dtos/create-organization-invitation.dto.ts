@@ -21,4 +21,8 @@ export class CreateOrganizationInvitationDto {
   @IsString({ message: "Message must be a string" })
   @MaxLength(500, { message: "Message must be at most 500 characters" })
   message?: string
+
+  @ApiProperty({ description: "Timezone ID for the invited user" })
+  @IsString({ message: "Timezone ID must be a string" })
+  timezoneId: string
 }

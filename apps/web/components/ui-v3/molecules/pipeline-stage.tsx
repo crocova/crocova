@@ -13,8 +13,14 @@ import type {
   JourneyStepFormState,
   JourneyStepType,
   JourneyTriggerType,
+  ScheduleInterviewConfig,
 } from "@/types/journey"
-import { isNotificationConfigured, STEP_TYPE_META, TRIGGER_TYPE_META } from "@/types/journey"
+import {
+  isNotificationConfigured,
+  isScheduleInterviewConfigured,
+  STEP_TYPE_META,
+  TRIGGER_TYPE_META,
+} from "@/types/journey"
 
 import { Button } from "../atoms/button"
 import {
@@ -110,13 +116,22 @@ export function PipelineStepStage({
   const linearCount = step.notifications.filter((n) => n.channel === "LINEAR").length
   const unconfiguredCount = step.notifications.filter((n) => !isNotificationConfigured(n)).length
 
-  // Check if ANALYZE_CV step needs setup (no criteria configured)
+  // Check if step needs setup (missing required configuration)
   // Skip this check in read-only mode (applications view) where config isn't loaded
   const needsSetup = React.useMemo(() => {
     if (!showSetupBadge) return false
-    if (step.type !== "ANALYZE_CV") return false
-    const config = step.config as AnalyzeCVConfig
-    return !config.criteria || config.criteria.length === 0
+
+    if (step.type === "ANALYZE_CV") {
+      const config = step.config as AnalyzeCVConfig
+      return !config.criteria || config.criteria.length === 0
+    }
+
+    if (step.type === "SCHEDULE_INTERVIEW") {
+      const config = step.config as ScheduleInterviewConfig
+      return !isScheduleInterviewConfigured(config)
+    }
+
+    return false
   }, [step.type, step.config, showSetupBadge])
 
   // Keyboard handler for accessibility (Enter/Space triggers click)

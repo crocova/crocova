@@ -30,6 +30,7 @@ import {
   JourneyExecutionStartedEvent,
   JourneyStepCompletedEvent,
   JourneyStepFailedEvent,
+  JourneyStepRetryingEvent,
 } from "../events/journey-execution.events"
 import { StepExecutionContext } from "../interfaces"
 import { StepExecutionService } from "./step-execution.service"
@@ -237,6 +238,7 @@ export class JourneyExecutionService {
     const stepContext: StepExecutionContext = {
       stepExecutionId: stepExecution.id,
       executionId,
+      journeyId: execution.journeyId,
       step: {
         id: step.id,
         type: step.type as JourneyStepType,
@@ -393,6 +395,7 @@ export class JourneyExecutionService {
     const stepContext: StepExecutionContext = {
       stepExecutionId,
       executionId,
+      journeyId: execution.journeyId,
       step: {
         id: step.id,
         type: step.type as JourneyStepType,
@@ -430,26 +433,142 @@ export class JourneyExecutionService {
     }
   }
 
+  // Constants for orphan recovery
+  private readonly WAITING_STEP_TIMEOUT_MS = 72 * 60 * 60 * 1000 // 72 hours for human review
+  private readonly RECOVERY_RETRY_DELAY_MS = 5000 // 5 seconds delay for retry recovery
+
+  /**
+   * Recover PENDING steps with retryCount > 0 (lost retry timers)
+   * Returns count of retries rescheduled
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private recoverPendingRetries(execution: any): number {
+    const pendingRetries = execution.stepExecutions.filter(
+      (se: { status: JourneyStepExecutionStatus; retryCount: number; step: { maxRetries: number } }) =>
+        se.status === JourneyStepExecutionStatus.PENDING &&
+        se.retryCount > 0 &&
+        se.retryCount < se.step.maxRetries
+    )
+
+    for (const pendingRetry of pendingRetries) {
+      this.logger.log("Recovering lost retry timer", {
+        executionId: execution.id,
+        stepExecutionId: pendingRetry.id,
+        stepName: pendingRetry.step.name,
+        retryCount: pendingRetry.retryCount,
+        maxRetries: pendingRetry.step.maxRetries,
+      })
+
+      this.eventEmitter.emit(
+        JourneyStepRetryingEvent.eventName,
+        new JourneyStepRetryingEvent(
+          pendingRetry.id,
+          execution.id,
+          pendingRetry.stepId,
+          pendingRetry.retryCount,
+          pendingRetry.step.maxRetries,
+          this.RECOVERY_RETRY_DELAY_MS
+        )
+      )
+    }
+
+    return pendingRetries.length
+  }
+
+  /**
+   * Check WAITING steps for timeout and fail if exceeded
+   * Returns { timedOut: number, hasActiveWaiting: boolean }
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private async checkWaitingStepsTimeout(execution: any): Promise<{ timedOut: number; hasActiveWaiting: boolean }> {
+    const waitingSteps = execution.stepExecutions.filter(
+      (se: { status: JourneyStepExecutionStatus }) => se.status === JourneyStepExecutionStatus.WAITING
+    )
+
+    let timedOut = 0
+    let hasActiveWaiting = false
+
+    for (const waitingStep of waitingSteps) {
+      const waitDuration = waitingStep.startedAt
+        ? Date.now() - waitingStep.startedAt.getTime()
+        : Date.now() - execution.createdAt.getTime()
+
+      if (waitDuration > this.WAITING_STEP_TIMEOUT_MS) {
+        this.logger.warn("WAITING step exceeded timeout, failing execution", {
+          executionId: execution.id,
+          stepName: waitingStep.step.name,
+          waitDurationMs: waitDuration,
+          timeoutMs: this.WAITING_STEP_TIMEOUT_MS,
+        })
+        await this.failExecution(
+          execution.id,
+          `Step "${waitingStep.step.name}" waiting timeout exceeded (${Math.round(waitDuration / (60 * 60 * 1000))}h)`,
+          "WAITING_TIMEOUT"
+        )
+        timedOut++
+      } else {
+        this.logger.debug("WAITING step still within timeout, skipping recovery", {
+          executionId: execution.id,
+          stepName: waitingStep.step.name,
+          waitDurationMs: waitDuration,
+          remainingMs: this.WAITING_STEP_TIMEOUT_MS - waitDuration,
+        })
+        hasActiveWaiting = true
+      }
+    }
+
+    return { timedOut, hasActiveWaiting }
+  }
+
   /**
    * Recover orphaned executions after server restart
+   *
+   * Handles:
+   * 1. RUNNING executions with checkpoint - resume from checkpoint
+   * 2. WAITING steps (async callbacks, human review) - check timeout
+   * 3. PENDING steps with retryCount > 0 - reschedule via Bull queue
+   * 4. RUNNING steps without checkpoint - re-execute from first step
    */
+  // eslint-disable-next-line sonarjs/cognitive-complexity -- Complex recovery logic handling multiple execution states and recovery paths
   async recoverOrphanedExecutions(): Promise<void> {
-    this.logger.log("Starting orphan recovery...")
+    this.logger.log("Starting comprehensive orphan recovery...")
 
-    const orphaned = await this.journeyExecutionsRepository.findByStatus([
-      JourneyExecutionStatus.RUNNING,
-      JourneyExecutionStatus.PENDING,
-    ])
+    const orphaned = await this.journeyExecutionsRepository.findOrphanedExecutionsWithStepDetails()
 
     if (orphaned.length === 0) {
-      this.logger.log("No orphaned executions")
+      this.logger.log("No orphaned executions found")
       return
     }
 
-    this.logger.warn(`Found ${orphaned.length} orphaned executions`)
+    this.logger.warn(`Found ${orphaned.length} orphaned executions to process`)
+
+    let recovered = 0
+    let failed = 0
+    let retriesRescheduled = 0
+    let waitingTimedOut = 0
 
     for (const execution of orphaned) {
       try {
+        // Check for PENDING steps with retryCount > 0 (lost retry timers)
+        const retriesRecovered = this.recoverPendingRetries(execution)
+        retriesRescheduled += retriesRecovered
+
+        // If we rescheduled retries, skip checkpoint-based recovery
+        if (retriesRecovered > 0) {
+          recovered++
+          continue
+        }
+
+        // Check for WAITING steps (human review, async callbacks)
+        const waitingResult = await this.checkWaitingStepsTimeout(execution)
+        waitingTimedOut += waitingResult.timedOut
+
+        // If there's an active waiting step, don't do checkpoint recovery
+        if (waitingResult.hasActiveWaiting) {
+          continue
+        }
+
+        // Standard checkpoint-based recovery for RUNNING/PENDING executions
         const fullExecution = await this.journeyExecutionsRepository.findByIdWithDetails(
           execution.id
         )
@@ -462,6 +581,7 @@ export class JourneyExecutionService {
         const journey = await this.journeysRepository.findById(fullExecution.journeyId)
         if (!journey) {
           await this.failExecution(execution.id, "Journey not found during recovery", "NOT_FOUND")
+          failed++
           continue
         }
 
@@ -494,15 +614,26 @@ export class JourneyExecutionService {
             ExecuteStepEvent.eventName,
             new ExecuteStepEvent(execution.id, stepToExecute, journey.steps, fullExecution.context)
           )
+          recovered++
         } else {
           await this.completeExecution(execution.id)
+          recovered++
         }
       } catch (error) {
         this.logger.error(`Recovery failed for ${execution.id}`, {
           error: error instanceof Error ? error.message : String(error),
         })
+        failed++
       }
     }
+
+    this.logger.log("Orphan recovery completed", {
+      total: orphaned.length,
+      recovered,
+      failed,
+      retriesRescheduled,
+      waitingTimedOut,
+    })
   }
 
   /**
@@ -779,26 +910,24 @@ export class JourneyExecutionService {
       isHumanReview ? "HUMAN_REVIEW_REJECTED" : "APPROVAL_REJECTED"
     )
 
-    // 7. Emit step failed event for notification dispatch
+    // 7. Emit step failed event - StepFailedListener will handle journey failure
+    // Note: We use the rejection reason with notes for the event, so the failure error message is descriptive
+    const failureMessage = dto.notes ? `Rejected: ${dto.notes}` : rejectReason
     this.eventEmitter.emit(
       JourneyStepFailedEvent.eventName,
       new JourneyStepFailedEvent(
         currentStepExec.id,
         executionId,
         currentStepExec.stepId,
-        rejectReason,
+        failureMessage,
         isHumanReview ? "HUMAN_REVIEW_REJECTED" : "APPROVAL_REJECTED",
         false, // willRetry
         0 // retryCount
       )
     )
 
-    // 8. Fail the entire journey execution
-    await this.failExecution(
-      executionId,
-      dto.notes ? `Rejected: ${dto.notes}` : rejectReason,
-      isHumanReview ? "HUMAN_REVIEW_REJECTED" : "APPROVAL_REJECTED"
-    )
+    // Note: Journey failure is handled by StepFailedListener when willRetry=false
+    // We don't call failExecution() directly to avoid double failure
 
     this.logger.log("Execution rejected", {
       executionId,
@@ -834,14 +963,14 @@ export class JourneyExecutionService {
       // 3. Get journey for steps
       const journey = await this.journeysRepository.findById(execution.journeyId)
       if (!journey) {
-        await this.failStepExecution(stepExecutionId, "Journey not found")
+        await this.failStepExecution(stepExecutionId, executionId, stepId, "Journey not found")
         return
       }
 
       // 4. Find the step that was approved
       const step = journey.steps.find((s) => s.id === stepId)
       if (!step) {
-        await this.failStepExecution(stepExecutionId, "Step not found")
+        await this.failStepExecution(stepExecutionId, executionId, stepId, "Step not found")
         return
       }
 
@@ -849,14 +978,19 @@ export class JourneyExecutionService {
       const stepExecWithDetails =
         await this.stepExecutionsRepository.findByIdWithDetails(stepExecutionId)
       if (!stepExecWithDetails) {
-        await this.failStepExecution(stepExecutionId, "Step execution not found")
+        await this.failStepExecution(
+          stepExecutionId,
+          executionId,
+          stepId,
+          "Step execution not found"
+        )
         return
       }
 
       // 6. Fetch application data via JOIN
       const applicationContext = await this.getApplicationForExecution(executionId)
       if (!applicationContext) {
-        await this.failStepExecution(stepExecutionId, "Application not found")
+        await this.failStepExecution(stepExecutionId, executionId, stepId, "Application not found")
         return
       }
 
@@ -864,6 +998,7 @@ export class JourneyExecutionService {
       const stepContext: StepExecutionContext = {
         stepExecutionId,
         executionId,
+        journeyId: execution.journeyId,
         step: {
           id: step.id,
           type: step.type as JourneyStepType,
@@ -919,16 +1054,37 @@ export class JourneyExecutionService {
       })
       await this.failStepExecution(
         stepExecutionId,
+        executionId,
+        stepId,
         error instanceof Error ? error.message : "Unknown error"
       )
     }
   }
 
   /**
-   * Helper to fail a step execution
+   * Helper to fail a step execution and emit failure event
+   * The StepFailedListener will handle failing the entire journey
    */
-  private async failStepExecution(stepExecutionId: string, reason: string): Promise<void> {
+  private async failStepExecution(
+    stepExecutionId: string,
+    executionId: string,
+    stepId: string,
+    reason: string
+  ): Promise<void> {
     await this.stepExecutionsRepository.markFailed(stepExecutionId, reason, "INTERNAL_ERROR")
-    // Note: We don't fail the entire journey here - the step-failed listener will handle it
+
+    // Emit failure event so StepFailedListener can fail the journey
+    this.eventEmitter.emit(
+      JourneyStepFailedEvent.eventName,
+      new JourneyStepFailedEvent(
+        stepExecutionId,
+        executionId,
+        stepId,
+        reason,
+        "INTERNAL_ERROR",
+        false, // willRetry - internal errors don't retry
+        0 // retryCount
+      )
+    )
   }
 }

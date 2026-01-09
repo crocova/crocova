@@ -59,6 +59,14 @@ describe("Organization Members (e2e)", () => {
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
       lastLoginAt: user.lastLoginAt,
+      timezoneId: "test-timezone-id",
+      timezone: {
+        id: "test-timezone-id",
+        code: "UTC",
+        label: "UTC",
+        utcOffset: "+00:00",
+        region: "UTC",
+      },
     }
   }
 

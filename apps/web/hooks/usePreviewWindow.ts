@@ -6,6 +6,49 @@ import { useMotionWindowAnimations } from "./useMotionWindowAnimations"
 
 export type AnimationState = "idle" | "minimizing" | "maximizing" | "restoring" | "closing"
 
+// Types for the animation execution helper
+type AnimationFn = (el: HTMLDivElement) => { finished: Promise<void> }
+
+interface ExecuteAnimationParams {
+  windowRef: React.RefObject<HTMLDivElement | null>
+  isMountedRef: React.RefObject<boolean>
+  animationFn: AnimationFn
+  animationState: AnimationState
+  successState: PreviewWindowState
+  setAnimationState: (state: AnimationState) => void
+  setPreviewWindowState: (state: PreviewWindowState) => void
+}
+
+/**
+ * Execute a window animation with proper state management and cleanup.
+ * Handles try-catch and mounted checks to reduce complexity in individual handlers.
+ */
+async function executeWindowAnimation({
+  windowRef,
+  isMountedRef,
+  animationFn,
+  animationState,
+  successState,
+  setAnimationState,
+  setPreviewWindowState,
+}: ExecuteAnimationParams): Promise<void> {
+  if (!windowRef.current) return
+
+  setAnimationState(animationState)
+  try {
+    await animationFn(windowRef.current).finished
+    if (isMountedRef.current) {
+      setPreviewWindowState(successState)
+      setAnimationState("idle")
+    }
+  } catch {
+    // Animation was cancelled or component unmounted
+    if (isMountedRef.current) {
+      setAnimationState("idle")
+    }
+  }
+}
+
 export interface UsePreviewWindowReturn {
   // State
   previewWindowState: PreviewWindowState
@@ -74,21 +117,15 @@ export function usePreviewWindow(): UsePreviewWindowReturn {
    * Triggers closing animation, then sets state to "closed" after completion
    */
   const handleWindowClose = useCallback(async () => {
-    if (!windowRef.current) return
-
-    setAnimationState("closing")
-    try {
-      await motionAnimations.closeWindow(windowRef.current).finished
-      if (isMountedRef.current) {
-        setPreviewWindowState("closed")
-        setAnimationState("idle")
-      }
-    } catch {
-      // Animation was cancelled or component unmounted
-      if (isMountedRef.current) {
-        setAnimationState("idle")
-      }
-    }
+    await executeWindowAnimation({
+      windowRef,
+      isMountedRef,
+      animationFn: motionAnimations.closeWindow,
+      animationState: "closing",
+      successState: "closed",
+      setAnimationState,
+      setPreviewWindowState,
+    })
   }, [motionAnimations])
 
   /**
@@ -96,21 +133,15 @@ export function usePreviewWindow(): UsePreviewWindowReturn {
    * Triggers minimizing animation with 3D perspective, then sets state to "minimized"
    */
   const handleWindowMinimize = useCallback(async () => {
-    if (!windowRef.current) return
-
-    setAnimationState("minimizing")
-    try {
-      await motionAnimations.minimizeWindow(windowRef.current).finished
-      if (isMountedRef.current) {
-        setPreviewWindowState("minimized")
-        setAnimationState("idle")
-      }
-    } catch {
-      // Animation was cancelled or component unmounted
-      if (isMountedRef.current) {
-        setAnimationState("idle")
-      }
-    }
+    await executeWindowAnimation({
+      windowRef,
+      isMountedRef,
+      animationFn: motionAnimations.minimizeWindow,
+      animationState: "minimizing",
+      successState: "minimized",
+      setAnimationState,
+      setPreviewWindowState,
+    })
   }, [motionAnimations])
 
   /**
@@ -119,37 +150,16 @@ export function usePreviewWindow(): UsePreviewWindowReturn {
    * If normal, expands to fullscreen with subtle zoom + settle
    */
   const handleWindowMaximize = useCallback(async () => {
-    if (!windowRef.current) return
-
-    if (previewWindowState === "fullscreen") {
-      // Restore from fullscreen
-      setAnimationState("restoring")
-      try {
-        await motionAnimations.maximizeWindow(windowRef.current).finished
-        if (isMountedRef.current) {
-          setPreviewWindowState("normal")
-          setAnimationState("idle")
-        }
-      } catch {
-        if (isMountedRef.current) {
-          setAnimationState("idle")
-        }
-      }
-    } else {
-      // Go to fullscreen
-      setAnimationState("maximizing")
-      try {
-        await motionAnimations.maximizeWindow(windowRef.current).finished
-        if (isMountedRef.current) {
-          setPreviewWindowState("fullscreen")
-          setAnimationState("idle")
-        }
-      } catch {
-        if (isMountedRef.current) {
-          setAnimationState("idle")
-        }
-      }
-    }
+    const isFullscreen = previewWindowState === "fullscreen"
+    await executeWindowAnimation({
+      windowRef,
+      isMountedRef,
+      animationFn: motionAnimations.maximizeWindow,
+      animationState: isFullscreen ? "restoring" : "maximizing",
+      successState: isFullscreen ? "normal" : "fullscreen",
+      setAnimationState,
+      setPreviewWindowState,
+    })
   }, [previewWindowState, motionAnimations])
 
   /**
@@ -159,36 +169,25 @@ export function usePreviewWindow(): UsePreviewWindowReturn {
    * Closed: Shows opening animation with scale + fade
    */
   const handleWindowRestore = useCallback(async () => {
-    if (!windowRef.current) return
+    // Determine animation function based on current state
+    const animationFn =
+      previewWindowState === "minimized"
+        ? motionAnimations.restoreWindow
+        : previewWindowState === "closed"
+          ? motionAnimations.openWindow
+          : null
 
-    if (previewWindowState === "minimized") {
-      setAnimationState("restoring")
-      try {
-        await motionAnimations.restoreWindow(windowRef.current).finished
-        if (isMountedRef.current) {
-          setPreviewWindowState("normal")
-          setAnimationState("idle")
-        }
-      } catch {
-        if (isMountedRef.current) {
-          setAnimationState("idle")
-        }
-      }
-    } else if (previewWindowState === "closed") {
-      // Animate opening from closed state
-      setAnimationState("restoring")
-      try {
-        await motionAnimations.openWindow(windowRef.current).finished
-        if (isMountedRef.current) {
-          setPreviewWindowState("normal")
-          setAnimationState("idle")
-        }
-      } catch {
-        if (isMountedRef.current) {
-          setAnimationState("idle")
-        }
-      }
-    }
+    if (!animationFn) return
+
+    await executeWindowAnimation({
+      windowRef,
+      isMountedRef,
+      animationFn,
+      animationState: "restoring",
+      successState: "normal",
+      setAnimationState,
+      setPreviewWindowState,
+    })
   }, [previewWindowState, motionAnimations])
 
   return {

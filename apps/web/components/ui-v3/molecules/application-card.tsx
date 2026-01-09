@@ -114,6 +114,201 @@ function getRelativeTimeDiff(dateString?: string): {
   return { type: "days", count: diffDays }
 }
 
+// Avatar style lookup - replaces nested ternaries
+const AVATAR_STYLES: Record<string, string> = {
+  FAILED: "bg-red-100 text-red-700",
+  CANCELLED: "bg-gray-100 text-gray-700",
+  TIMED_OUT: "bg-orange-100 text-orange-700",
+}
+const DEFAULT_AVATAR_STYLE = "bg-purple-100 text-purple-700"
+
+function getAvatarStyle(status: ExecutionStatus): string {
+  return AVATAR_STYLES[status] || DEFAULT_AVATAR_STYLE
+}
+
+// Error indicator style lookup - replaces nested ternaries
+function getErrorIndicatorStyle(status: ExecutionStatus, errorCode?: string): string {
+  if (status === "TIMED_OUT") return "text-orange-600"
+  if (status === "CANCELLED") return "text-gray-600"
+  if (errorCode) return "text-red-600"
+  return "text-red-500"
+}
+
+// Error message lookup - replaces nested ternaries
+function getErrorMessageKey(status: ExecutionStatus, errorCode?: string): string {
+  if (status === "TIMED_OUT") return "journeys.applications.timedOut"
+  if (status === "CANCELLED") return "journeys.applications.cancelled"
+  if (errorCode) return "journeys.applications.systemError"
+  return "journeys.applications.didNotPass"
+}
+
+// Format scheduled date/time for display
+function formatScheduledTime(dateString?: string | null): string {
+  if (!dateString) return ""
+  const date = new Date(dateString)
+  return date.toLocaleString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  })
+}
+
+// Sub-component: Interview Status Display - reduces complexity in main component
+interface InterviewStatusDisplayProps {
+  readonly interview: ScheduledInterviewInfo
+  readonly t: (key: string, params?: Record<string, string | number>) => string
+}
+
+function InterviewStatusDisplay({ interview, t }: InterviewStatusDisplayProps) {
+  switch (interview.status) {
+    case "PENDING_SCHEDULING":
+      return (
+        <div className="flex items-center gap-1.5 text-xs text-amber-600">
+          <CalendarIcon size="xs" />
+          <span>{t("scheduling.awaitingBooking")}</span>
+        </div>
+      )
+
+    case "SCHEDULED":
+    case "RESCHEDULED":
+      if (!interview.scheduledAt) return null
+      return (
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5 text-xs text-blue-600">
+            <CalendarIcon size="xs" />
+            <span>{formatScheduledTime(interview.scheduledAt)}</span>
+            {interview.status === "RESCHEDULED" && (
+              <span className="rounded bg-purple-100 px-1 py-0.5 text-[9px] font-medium text-purple-700">
+                {t("scheduling.rescheduled")}
+              </span>
+            )}
+          </div>
+          {interview.interviewerName && (
+            <div className="flex items-center gap-1.5">
+              {interview.interviewerAvatarUrl ? (
+                <Image
+                  src={interview.interviewerAvatarUrl}
+                  alt={interview.interviewerName}
+                  width={16}
+                  height={16}
+                  className="h-4 w-4 rounded-full"
+                />
+              ) : (
+                <div className="flex h-4 w-4 items-center justify-center rounded-full bg-gray-200 text-[8px] font-medium text-gray-600">
+                  {interview.interviewerName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <span className="text-xs text-gray-600">{interview.interviewerName}</span>
+            </div>
+          )}
+          {interview.isPanel && interview.participantCount && (
+            <div className="flex items-center gap-1 text-xs text-purple-600">
+              <UsersIcon size="xs" />
+              <span>
+                {t("scheduling.panelInterviewers", { count: interview.participantCount })}
+              </span>
+            </div>
+          )}
+        </div>
+      )
+
+    case "COMPLETED":
+      return (
+        <div className="flex items-center gap-1.5 text-xs text-green-600">
+          <CalendarIcon size="xs" />
+          <span>{t("scheduling.completed")}</span>
+          {interview.duration && (
+            <span>({t("scheduling.durationMinutes", { duration: interview.duration })})</span>
+          )}
+        </div>
+      )
+
+    case "NO_SHOW":
+      return (
+        <div className="flex items-center gap-1.5 text-xs text-red-600">
+          <WarningIcon size="xs" />
+          <span>{t("scheduling.noShow")}</span>
+        </div>
+      )
+
+    case "CANCELLED":
+      return (
+        <div className="flex items-center gap-1.5 text-xs text-gray-500">
+          <CalendarIcon size="xs" />
+          <span>{t("scheduling.cancelled")}</span>
+        </div>
+      )
+
+    default:
+      return null
+  }
+}
+
+// Sub-component: Scheduling Actions - reduces complexity in main component
+interface SchedulingActionsProps {
+  readonly interview: ScheduledInterviewInfo
+  readonly onResendLink?: (e: React.MouseEvent) => void
+  readonly onViewMeeting?: (e: React.MouseEvent) => void
+  readonly onReschedule?: (e: React.MouseEvent) => void
+  readonly t: (key: string) => string
+}
+
+function SchedulingActions({
+  interview,
+  onResendLink,
+  onViewMeeting,
+  onReschedule,
+  t,
+}: SchedulingActionsProps) {
+  const isScheduledOrRescheduled =
+    interview.status === "SCHEDULED" || interview.status === "RESCHEDULED"
+  const canReschedule = (interview.rescheduleCount ?? 0) < (interview.maxReschedules ?? 1)
+
+  return (
+    <div className="mt-3 border-t border-gray-100 pt-3">
+      <div className="flex flex-col gap-2">
+        {interview.status === "PENDING_SCHEDULING" && onResendLink && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onResendLink}
+            className="w-full"
+          >
+            <CalendarIcon size="xs" className="mr-1.5" />
+            {t("scheduling.resendLink")}
+          </Button>
+        )}
+        {isScheduledOrRescheduled && interview.meetingLink && onViewMeeting && (
+          <Button
+            type="button"
+            variant="default"
+            size="sm"
+            onClick={onViewMeeting}
+            className="w-full"
+          >
+            {t("scheduling.viewMeeting")}
+          </Button>
+        )}
+        {isScheduledOrRescheduled && onReschedule && canReschedule && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onReschedule}
+            className="w-full"
+          >
+            <RotateCcwIcon size="xs" className="mr-1.5" />
+            {t("calendar.reschedule")}
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function ApplicationCard({
   application,
   onApprove,
@@ -179,19 +374,6 @@ export function ApplicationCard({
     onViewMeeting?.(application.id)
   }
 
-  // Format scheduled date/time for display
-  const formatScheduledTime = (dateString?: string | null): string => {
-    if (!dateString) return ""
-    const date = new Date(dateString)
-    return date.toLocaleString(undefined, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    })
-  }
-
   // Check if this card needs human review (CV analysis)
   const needsHumanReview =
     application.requiresHumanReview &&
@@ -228,13 +410,7 @@ export function ApplicationCard({
         <div
           className={cn(
             "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-medium",
-            application.status === "FAILED"
-              ? "bg-red-100 text-red-700"
-              : application.status === "CANCELLED"
-                ? "bg-gray-100 text-gray-700"
-                : application.status === "TIMED_OUT"
-                  ? "bg-orange-100 text-orange-700"
-                  : "bg-purple-100 text-purple-700"
+            getAvatarStyle(application.status)
           )}
         >
           {initials}
@@ -306,149 +482,22 @@ export function ApplicationCard({
       {/* Scheduled Interview Info */}
       {isSchedulingStep && scheduledInterview && (
         <div className="mt-2 space-y-1.5">
-          {/* Pending Scheduling State */}
-          {scheduledInterview.status === "PENDING_SCHEDULING" && (
-            <div className="flex items-center gap-1.5 text-xs text-amber-600">
-              <CalendarIcon size="xs" />
-              <span>{t("scheduling.awaitingBooking")}</span>
-            </div>
-          )}
-
-          {/* Scheduled/Rescheduled State */}
-          {(scheduledInterview.status === "SCHEDULED" ||
-            scheduledInterview.status === "RESCHEDULED") &&
-            scheduledInterview.scheduledAt && (
-              <div className="space-y-1.5">
-                {/* Date/Time */}
-                <div className="flex items-center gap-1.5 text-xs text-blue-600">
-                  <CalendarIcon size="xs" />
-                  <span>{formatScheduledTime(scheduledInterview.scheduledAt)}</span>
-                  {scheduledInterview.status === "RESCHEDULED" && (
-                    <span className="rounded bg-purple-100 px-1 py-0.5 text-[9px] font-medium text-purple-700">
-                      {t("scheduling.rescheduled")}
-                    </span>
-                  )}
-                </div>
-
-                {/* Interviewer Info */}
-                {scheduledInterview.interviewerName && (
-                  <div className="flex items-center gap-1.5">
-                    {scheduledInterview.interviewerAvatarUrl ? (
-                      <Image
-                        src={scheduledInterview.interviewerAvatarUrl}
-                        alt={scheduledInterview.interviewerName}
-                        width={16}
-                        height={16}
-                        className="h-4 w-4 rounded-full"
-                      />
-                    ) : (
-                      <div className="flex h-4 w-4 items-center justify-center rounded-full bg-gray-200 text-[8px] font-medium text-gray-600">
-                        {scheduledInterview.interviewerName.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <span className="text-xs text-gray-600">
-                      {scheduledInterview.interviewerName}
-                    </span>
-                  </div>
-                )}
-
-                {/* Panel Interview Indicator */}
-                {scheduledInterview.isPanel && scheduledInterview.participantCount && (
-                  <div className="flex items-center gap-1 text-xs text-purple-600">
-                    <UsersIcon size="xs" />
-                    <span>
-                      {t("scheduling.panelInterviewers", {
-                        count: scheduledInterview.participantCount,
-                      })}
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-
-          {/* Completed State */}
-          {scheduledInterview.status === "COMPLETED" && (
-            <div className="flex items-center gap-1.5 text-xs text-green-600">
-              <CalendarIcon size="xs" />
-              <span>{t("scheduling.completed")}</span>
-              {scheduledInterview.duration && (
-                <span>
-                  ({t("scheduling.durationMinutes", { duration: scheduledInterview.duration })})
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* No Show State */}
-          {scheduledInterview.status === "NO_SHOW" && (
-            <div className="flex items-center gap-1.5 text-xs text-red-600">
-              <WarningIcon size="xs" />
-              <span>{t("scheduling.noShow")}</span>
-            </div>
-          )}
-
-          {/* Cancelled State */}
-          {scheduledInterview.status === "CANCELLED" && (
-            <div className="flex items-center gap-1.5 text-xs text-gray-500">
-              <CalendarIcon size="xs" />
-              <span>{t("scheduling.cancelled")}</span>
-            </div>
-          )}
+          <InterviewStatusDisplay interview={scheduledInterview} t={t} />
         </div>
       )}
 
       {/* Scheduling Actions */}
-      {isSchedulingStep && scheduledInterview && (
-        <div className="mt-3 border-t border-gray-100 pt-3">
-          <div className="flex flex-col gap-2">
-            {/* Resend Link (for pending scheduling) */}
-            {scheduledInterview.status === "PENDING_SCHEDULING" && onResendSchedulingLink && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleResendLink}
-                className="w-full"
-              >
-                <CalendarIcon size="xs" className="mr-1.5" />
-                {t("scheduling.resendLink")}
-              </Button>
-            )}
-
-            {/* View Meeting / Reschedule (for scheduled) */}
-            {(scheduledInterview.status === "SCHEDULED" ||
-              scheduledInterview.status === "RESCHEDULED") && (
-              <>
-                {scheduledInterview.meetingLink && onViewMeeting && (
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="sm"
-                    onClick={handleViewMeeting}
-                    className="w-full"
-                  >
-                    {t("scheduling.viewMeeting")}
-                  </Button>
-                )}
-                {onReschedule &&
-                  (scheduledInterview.rescheduleCount ?? 0) <
-                    (scheduledInterview.maxReschedules ?? 1) && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleReschedule}
-                      className="w-full"
-                    >
-                      <RotateCcwIcon size="xs" className="mr-1.5" />
-                      {t("calendar.reschedule")}
-                    </Button>
-                  )}
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {isSchedulingStep &&
+        scheduledInterview &&
+        (onResendSchedulingLink || onViewMeeting || onReschedule) && (
+          <SchedulingActions
+            interview={scheduledInterview}
+            onResendLink={onResendSchedulingLink ? handleResendLink : undefined}
+            onViewMeeting={onViewMeeting ? handleViewMeeting : undefined}
+            onReschedule={onReschedule ? handleReschedule : undefined}
+            t={t}
+          />
+        )}
 
       {/* Approval Actions (for manual approval or human review) */}
       {((application.requiresApproval && application.status === "WAITING") || needsHumanReview) && (
@@ -483,25 +532,11 @@ export function ApplicationCard({
         <div
           className={cn(
             "mt-2 flex items-center gap-1 text-xs",
-            application.status === "TIMED_OUT"
-              ? "text-orange-600"
-              : application.status === "CANCELLED"
-                ? "text-gray-600"
-                : application.errorCode
-                  ? "text-red-600"
-                  : "text-red-500"
+            getErrorIndicatorStyle(application.status, application.errorCode)
           )}
         >
           <WarningIcon size="xs" />
-          <span>
-            {application.status === "TIMED_OUT"
-              ? t("journeys.applications.timedOut")
-              : application.status === "CANCELLED"
-                ? t("journeys.applications.cancelled")
-                : application.errorCode
-                  ? t("journeys.applications.systemError")
-                  : t("journeys.applications.didNotPass")}
-          </span>
+          <span>{t(getErrorMessageKey(application.status, application.errorCode))}</span>
         </div>
       )}
     </div>

@@ -13,12 +13,34 @@ export interface CreateUserFixtureInput {
 }
 
 /**
+ * Ensure test timezone exists and return its ID
+ */
+async function ensureTestTimezone(): Promise<string> {
+  const prisma = getTestPrismaClient()
+  const timezone = await prisma.timezone.upsert({
+    where: { code: "UTC" },
+    update: {},
+    create: {
+      id: "test-utc-timezone",
+      code: "UTC",
+      label: "UTC",
+      utcOffset: "+00:00",
+      region: "UTC",
+    },
+  })
+  return timezone.id
+}
+
+/**
  * Create a user in the test database
  */
 export async function createUserFixture(input: CreateUserFixtureInput = {}) {
   const prisma = getTestPrismaClient()
 
   const uniqueSuffix = `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`
+
+  // Ensure timezone exists first
+  const timezoneId = await ensureTestTimezone()
 
   return prisma.user.create({
     data: {
@@ -29,6 +51,10 @@ export async function createUserFixture(input: CreateUserFixtureInput = {}) {
       status: input.status ?? UserStatus.ACTIVE,
       currentOrganizationId: input.currentOrganizationId ?? null,
       emailVerified: new Date(),
+      timezoneId,
+    },
+    include: {
+      timezone: true,
     },
   })
 }

@@ -50,7 +50,7 @@ export default function RootLayout({
 }>) {
   return (
     <html className={`${spaceGrotesk.variable} ${inter.variable}`}>
-      <body className="font-secondary antialiased">
+      <body className="font-secondary antialiased" suppressHydrationWarning>
         <ClientBanner />
         <ThemeProvider>{children}</ThemeProvider>
       </body>

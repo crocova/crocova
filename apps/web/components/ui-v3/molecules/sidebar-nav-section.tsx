@@ -30,6 +30,51 @@ interface SidebarNavSectionProps {
   readonly exactMatch?: boolean
 }
 
+// Style constants for active/inactive states
+const COLLAPSED_ICON_ACTIVE = [
+  "relative h-12 w-12 bg-white text-[#8a0194] shadow-lg [&>svg]:scale-125",
+  "after:content-['']",
+  "after:absolute after:top-1/2 after:-translate-y-1/2",
+  "after:-right-[15px]",
+  "after:h-0 after:w-0",
+  "after:border-y-8 after:border-y-transparent",
+  "after:border-l-8 after:border-l-white",
+]
+
+const COLLAPSED_ICON_INACTIVE =
+  "h-10 w-10 bg-white/90 text-[#8a0194] group-hover:bg-white group-hover:shadow-sm"
+
+const COLLAPSED_LABEL_ACTIVE = "text-[11px] font-semibold text-white"
+const COLLAPSED_LABEL_INACTIVE = "text-white/70 group-hover:text-white"
+
+const EXPANDED_BUTTON_ACTIVE = [
+  "text-[#a800b7]",
+  "before:content-[''] before:absolute before:top-1/2 before:left-0 before:-translate-y-1/2",
+  "before:h-5 before:w-1 before:rounded-full before:bg-[#a800b7]",
+]
+
+const EXPANDED_BUTTON_INACTIVE = "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+
+const EXPANDED_ICON_ACTIVE = "bg-purple-100 text-[#a800b7]"
+const EXPANDED_ICON_INACTIVE = "bg-gray-100 text-gray-500 group-hover:bg-gray-200"
+
+// Style helper functions
+function getCollapsedIconStyles(isActive: boolean): string | string[] {
+  return isActive ? COLLAPSED_ICON_ACTIVE : COLLAPSED_ICON_INACTIVE
+}
+
+function getCollapsedLabelStyles(isActive: boolean): string {
+  return isActive ? COLLAPSED_LABEL_ACTIVE : COLLAPSED_LABEL_INACTIVE
+}
+
+function getExpandedButtonStyles(isActive: boolean): string | string[] {
+  return isActive ? EXPANDED_BUTTON_ACTIVE : EXPANDED_BUTTON_INACTIVE
+}
+
+function getExpandedIconStyles(isActive: boolean): string {
+  return isActive ? EXPANDED_ICON_ACTIVE : EXPANDED_ICON_INACTIVE
+}
+
 export function SidebarNavSection({
   id,
   icon,
@@ -73,18 +118,7 @@ export function SidebarNavSection({
           <span
             className={cn(
               "flex items-center justify-center rounded-sm transition-all duration-300 ease-out",
-              isSectionActive
-                ? [
-                    "relative h-12 w-12 bg-white text-[#8a0194] shadow-lg [&>svg]:scale-125",
-                    // Triangle pointing right, vertically centered with icon
-                    "after:content-['']",
-                    "after:absolute after:top-1/2 after:-translate-y-1/2",
-                    "after:-right-[15px]",
-                    "after:h-0 after:w-0",
-                    "after:border-y-8 after:border-y-transparent",
-                    "after:border-l-8 after:border-l-white",
-                  ]
-                : "h-10 w-10 bg-white/90 text-[#8a0194] group-hover:bg-white group-hover:shadow-sm"
+              getCollapsedIconStyles(isSectionActive)
             )}
           >
             {icon}
@@ -92,9 +126,7 @@ export function SidebarNavSection({
           <span
             className={cn(
               "text-center text-[10px] leading-tight font-medium transition-all duration-300 ease-out",
-              isSectionActive
-                ? "text-[11px] font-semibold text-white"
-                : "text-white/70 group-hover:text-white"
+              getCollapsedLabelStyles(isSectionActive)
             )}
           >
             {label}
@@ -127,7 +159,7 @@ export function SidebarNavSection({
                 "flex items-center justify-center rounded-sm transition-all duration-300 ease-out",
                 isSectionActive
                   ? "h-12 w-12 bg-white text-[#8a0194] shadow-lg"
-                  : "h-10 w-10 bg-white/90 text-[#8a0194] group-hover:bg-white group-hover:shadow-sm"
+                  : COLLAPSED_ICON_INACTIVE
               )}
             >
               {icon}
@@ -135,9 +167,7 @@ export function SidebarNavSection({
             <span
               className={cn(
                 "text-center text-[10px] leading-tight font-medium transition-all duration-300 ease-out",
-                isSectionActive
-                  ? "text-[11px] font-semibold text-white"
-                  : "text-white/70 group-hover:text-white"
+                getCollapsedLabelStyles(isSectionActive)
               )}
             >
               {label}
@@ -168,13 +198,7 @@ export function SidebarNavSection({
         className={cn(
           "group relative flex h-auto w-full items-center justify-start gap-3 rounded-sm px-3 py-2.5 text-sm font-medium",
           "transition-colors duration-200",
-          isSectionActive
-            ? [
-                "text-[#a800b7]",
-                "before:absolute before:top-1/2 before:left-0 before:-translate-y-1/2",
-                "before:h-5 before:w-1 before:rounded-full before:bg-[#a800b7]",
-              ]
-            : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+          getExpandedButtonStyles(isSectionActive)
         )}
         aria-expanded={isExpanded}
         aria-controls={`section-${id}-content`}
@@ -182,9 +206,7 @@ export function SidebarNavSection({
         <span
           className={cn(
             "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm transition-colors duration-200",
-            isSectionActive
-              ? "bg-purple-100 text-[#a800b7]"
-              : "bg-gray-100 text-gray-500 group-hover:bg-gray-200"
+            getExpandedIconStyles(isSectionActive)
           )}
         >
           {icon}

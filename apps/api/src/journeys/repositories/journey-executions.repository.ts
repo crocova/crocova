@@ -386,6 +386,95 @@ export class JourneyExecutionsRepository {
   }
 
   /**
+   * Find orphaned executions with their step execution details
+   * Used for comprehensive orphan recovery that considers step-level state
+   *
+   * Returns executions that are RUNNING or PENDING, along with their step executions
+   * to detect:
+   * - WAITING steps (async callbacks, manual approval, human review)
+   * - PENDING steps with retryCount > 0 (lost retry timers)
+   */
+  async findOrphanedExecutionsWithStepDetails(): Promise<
+    Array<{
+      id: string
+      journeyId: string
+      status: JourneyExecutionStatus
+      currentStepId: string | null
+      context: Record<string, unknown>
+      startedAt: Date | null
+      createdAt: Date
+      stepExecutions: Array<{
+        id: string
+        stepId: string
+        status: JourneyStepExecutionStatus
+        retryCount: number
+        lastRetryAt: Date | null
+        startedAt: Date | null
+        step: {
+          id: string
+          name: string
+          maxRetries: number
+          orderIndex: string
+        }
+      }>
+    }>
+  > {
+    const executions = await this.prisma.journeyExecution.findMany({
+      where: {
+        status: { in: [JourneyExecutionStatus.RUNNING, JourneyExecutionStatus.PENDING] },
+        deletedAt: null,
+      },
+      include: {
+        stepExecutions: {
+          where: { deletedAt: null },
+          select: {
+            id: true,
+            stepId: true,
+            status: true,
+            retryCount: true,
+            lastRetryAt: true,
+            startedAt: true,
+            step: {
+              select: {
+                id: true,
+                name: true,
+                maxRetries: true,
+                orderIndex: true,
+              },
+            },
+          },
+          orderBy: { createdAt: "asc" },
+        },
+      },
+      orderBy: { createdAt: "asc" },
+    })
+
+    return executions.map((e) => ({
+      id: e.id,
+      journeyId: e.journeyId,
+      status: e.status,
+      currentStepId: e.currentStepId,
+      context: (e.context as Record<string, unknown>) || {},
+      startedAt: e.startedAt,
+      createdAt: e.createdAt,
+      stepExecutions: e.stepExecutions.map((se) => ({
+        id: se.id,
+        stepId: se.stepId,
+        status: se.status,
+        retryCount: se.retryCount,
+        lastRetryAt: se.lastRetryAt,
+        startedAt: se.startedAt,
+        step: {
+          id: se.step.id,
+          name: se.step.name,
+          maxRetries: se.step.maxRetries,
+          orderIndex: se.step.orderIndex,
+        },
+      })),
+    }))
+  }
+
+  /**
    * Find execution with all data needed for email template rendering
    * Used by notification dispatch listener to populate template variables
    */
@@ -623,6 +712,7 @@ export class JourneyExecutionsRepository {
     })
 
     // Transform executions to kanban DTOs
+    // eslint-disable-next-line sonarjs/cognitive-complexity -- Complex DTO mapping with multiple conditional fields for kanban view
     const kanbanExecutions: JourneyExecutionForKanbanDto[] = executions.map((exec) => {
       // Type assertion for included relations
       const execWithRelations = exec as typeof exec & {

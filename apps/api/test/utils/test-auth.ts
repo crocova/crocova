@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common"
+import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common"
 import { UserRole, UserStatus } from "@prisma/client"
 
 import { UserDto } from "../../src/users/dtos/user.dto"
@@ -18,6 +18,14 @@ export const DEFAULT_TEST_USER: UserDto = {
   createdAt: new Date(),
   updatedAt: new Date(),
   lastLoginAt: new Date(),
+  timezoneId: "test-timezone-id",
+  timezone: {
+    id: "test-timezone-id",
+    code: "UTC",
+    label: "UTC",
+    utcOffset: "+00:00",
+    region: "UTC",
+  },
 }
 
 /**
@@ -44,10 +52,12 @@ export const SUPERADMIN_TEST_USER: UserDto = {
 
 /**
  * Mocked JWT Auth Guard that injects a configurable test user
+ * Supports simulating unauthenticated requests for testing auth requirements
  */
 @Injectable()
 export class MockJwtAuthGuard implements CanActivate {
   private static currentUser: UserDto = DEFAULT_TEST_USER
+  private static simulateUnauthenticated = false
 
   static setUser(user: UserDto): void {
     MockJwtAuthGuard.currentUser = user
@@ -55,13 +65,25 @@ export class MockJwtAuthGuard implements CanActivate {
 
   static resetUser(): void {
     MockJwtAuthGuard.currentUser = DEFAULT_TEST_USER
+    MockJwtAuthGuard.simulateUnauthenticated = false
   }
 
   static getUser(): UserDto {
     return MockJwtAuthGuard.currentUser
   }
 
+  /**
+   * Enable simulation of unauthenticated requests (returns 401)
+   * Call resetUser() to disable after the test
+   */
+  static setUnauthenticated(): void {
+    MockJwtAuthGuard.simulateUnauthenticated = true
+  }
+
   canActivate(context: ExecutionContext): boolean {
+    if (MockJwtAuthGuard.simulateUnauthenticated) {
+      throw new UnauthorizedException()
+    }
     const request = context.switchToHttp().getRequest()
     request.user = MockJwtAuthGuard.currentUser
     return true

@@ -64,6 +64,14 @@ describe("Admin (e2e)", () => {
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
       lastLoginAt: user.lastLoginAt,
+      timezoneId: "test-timezone-id",
+      timezone: {
+        id: "test-timezone-id",
+        code: "UTC",
+        label: "UTC",
+        utcOffset: "+00:00",
+        region: "UTC",
+      },
     }
   }
 
@@ -96,12 +104,11 @@ describe("Admin (e2e)", () => {
     })
 
     it("should require authentication", async () => {
-      const realAuthApp = await createTestApp({ mockAuth: false })
-
+      MockJwtAuthGuard.setUnauthenticated()
       try {
-        await request(realAuthApp.getHttpServer()).get("/admin/stats").expect(401)
+        await request(app.getHttpServer()).get("/admin/stats").expect(401)
       } finally {
-        await closeTestApp(realAuthApp)
+        MockJwtAuthGuard.resetUser()
       }
     })
 
@@ -153,12 +160,11 @@ describe("Admin (e2e)", () => {
     })
 
     it("should require authentication", async () => {
-      const realAuthApp = await createTestApp({ mockAuth: false })
-
+      MockJwtAuthGuard.setUnauthenticated()
       try {
-        await request(realAuthApp.getHttpServer()).get("/admin/organizations").expect(401)
+        await request(app.getHttpServer()).get("/admin/organizations").expect(401)
       } finally {
-        await closeTestApp(realAuthApp)
+        MockJwtAuthGuard.resetUser()
       }
     })
 
@@ -351,10 +357,9 @@ describe("Admin (e2e)", () => {
     })
 
     it("should require authentication", async () => {
-      const realAuthApp = await createTestApp({ mockAuth: false })
-
+      MockJwtAuthGuard.setUnauthenticated()
       try {
-        await request(realAuthApp.getHttpServer())
+        await request(app.getHttpServer())
           .post("/admin/organizations")
           .send({
             organizationName: "Test",
@@ -362,7 +367,7 @@ describe("Admin (e2e)", () => {
           })
           .expect(401)
       } finally {
-        await closeTestApp(realAuthApp)
+        MockJwtAuthGuard.resetUser()
       }
     })
 

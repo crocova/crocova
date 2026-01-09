@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { UserRole, UserStatus } from "@prisma/client"
-import { Expose } from "class-transformer"
+import { Expose, Type } from "class-transformer"
+
+import { TimezoneDto } from "../../timezones/dto/timezone.dto"
 
 export class UserDto {
   @ApiProperty({ description: "User unique identifier" })
@@ -46,4 +48,13 @@ export class UserDto {
   @ApiPropertyOptional({ description: "Last login date", nullable: true })
   @Expose()
   lastLoginAt: Date | null
+
+  @ApiProperty({ description: "Timezone ID" })
+  @Expose()
+  timezoneId: string
+
+  @ApiProperty({ description: "User timezone", type: () => TimezoneDto })
+  @Expose()
+  @Type(() => TimezoneDto)
+  timezone: TimezoneDto
 }

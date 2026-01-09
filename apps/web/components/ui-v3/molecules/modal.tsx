@@ -14,7 +14,7 @@ export interface ModalProps {
   readonly isOpen: boolean
   readonly onClose: () => void
   readonly title?: string
-  readonly size?: "sm" | "md" | "lg" | "xl"
+  readonly size?: "sm" | "md" | "lg" | "xl" | "2xl"
   readonly children: React.ReactNode
   readonly className?: string
   readonly showCloseButton?: boolean
@@ -27,6 +27,7 @@ const sizeMap = {
   md: "max-w-md",
   lg: "max-w-lg",
   xl: "max-w-xl",
+  "2xl": "max-w-2xl",
 }
 
 export function Modal({

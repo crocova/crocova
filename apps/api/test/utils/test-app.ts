@@ -102,6 +102,9 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     get emailTemplateUsage() {
       return prisma.emailTemplateUsage
     },
+    get timezone() {
+      return prisma.timezone
+    },
     // Prisma client methods
     $connect: () => prisma.$connect(),
     $disconnect: () => prisma.$disconnect(),
@@ -137,6 +140,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
 
 /**
  * Close and cleanup test application
+ * NestJS handles Bull/Redis cleanup through module lifecycle
  */
 export async function closeTestApp(app: INestApplication): Promise<void> {
   await app.close()

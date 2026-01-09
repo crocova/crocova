@@ -9,6 +9,7 @@ import { useOrganization } from "@/contexts/organization"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
+import type { TimezoneDto } from "@/types/timezone"
 
 export function InvitationsClient() {
   const { currentOrganization, canManageMembers } = useOrganization()
@@ -24,6 +25,7 @@ export function InvitationsClient() {
   const [inviteEmail, setInviteEmail] = useState("")
   const [inviteRole, setInviteRole] = useState<OrganizationRole>(OrganizationRole.MEMBER)
   const [inviteMessage, setInviteMessage] = useState("")
+  const [inviteTimezoneId, setInviteTimezoneId] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -55,7 +57,7 @@ export function InvitationsClient() {
 
   const handleSendInvitation = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!currentOrganization || !inviteEmail.trim()) return
+    if (!currentOrganization || !inviteEmail.trim() || !inviteTimezoneId) return
 
     setIsSending(true)
     setError(null)
@@ -65,10 +67,12 @@ export function InvitationsClient() {
         email: inviteEmail.trim(),
         role: inviteRole,
         message: inviteMessage.trim() || undefined,
+        timezoneId: inviteTimezoneId,
       })
       setInviteEmail("")
       setInviteRole(OrganizationRole.MEMBER)
       setInviteMessage("")
+      setInviteTimezoneId(null)
       setShowInviteModal(false)
       await fetchInvitations()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -77,6 +81,10 @@ export function InvitationsClient() {
     } finally {
       setIsSending(false)
     }
+  }
+
+  const handleTimezoneChange = (timezoneId: string, _timezone: TimezoneDto) => {
+    setInviteTimezoneId(timezoneId)
   }
 
   const handleResend = async (invitationId: string) => {
@@ -116,6 +124,7 @@ export function InvitationsClient() {
   const handleCloseInviteModal = () => {
     setShowInviteModal(false)
     setError(null)
+    setInviteTimezoneId(null)
   }
 
   const handleCloseRevokeModal = () => {
@@ -161,6 +170,7 @@ export function InvitationsClient() {
       inviteEmail={inviteEmail}
       inviteRole={inviteRole}
       inviteMessage={inviteMessage}
+      inviteTimezoneId={inviteTimezoneId}
       isSending={isSending}
       error={error}
       showRevokeModal={showRevokeModal}
@@ -172,6 +182,7 @@ export function InvitationsClient() {
       onInviteEmailChange={setInviteEmail}
       onInviteRoleChange={setInviteRole}
       onInviteMessageChange={setInviteMessage}
+      onInviteTimezoneChange={handleTimezoneChange}
       onSendInvitation={handleSendInvitation}
       onResend={handleResend}
       onOpenRevokeModal={openRevokeModal}

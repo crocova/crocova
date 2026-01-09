@@ -1,8 +1,11 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common"
-import { PoolSelectionMode } from "@prisma/client"
+import { InterviewStatus, PoolSelectionMode } from "@prisma/client"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
+import { AvailabilityRepository } from "../../availability/repositories/availability.repository"
+import { ScheduledInterviewWithParticipantsDto } from "../../scheduling/dto/interview.dto"
+import { SchedulingRepository } from "../../scheduling/repositories/scheduling.repository"
 import { AddPoolMemberDto } from "../dto/add-members.dto"
 import { CreateInterviewerPoolDto } from "../dto/create-pool.dto"
 import {
@@ -21,7 +24,9 @@ export class InterviewerPoolsService {
   constructor(
     @Inject(getLoggerToken(InterviewerPoolsService.name))
     private readonly logger: CrocovaLogger,
-    private readonly poolsRepository: InterviewerPoolsRepository
+    private readonly poolsRepository: InterviewerPoolsRepository,
+    private readonly availabilityRepository: AvailabilityRepository,
+    private readonly schedulingRepository: SchedulingRepository
   ) {}
 
   async create(
@@ -72,7 +77,49 @@ export class InterviewerPoolsService {
   }
 
   async findAll(organizationId: string): Promise<InterviewerPoolWithDetailsDto[]> {
-    return this.poolsRepository.findAll(organizationId)
+    const pools = await this.poolsRepository.findAll(organizationId)
+
+    // Compute weekly stats for each pool
+    const today = new Date()
+    return Promise.all(
+      pools.map(async (pool) => {
+        const weeklyStats = await this.computePoolWeeklyStats(pool.id, today)
+        return { ...pool, ...weeklyStats }
+      })
+    )
+  }
+
+  private async computePoolWeeklyStats(
+    poolId: string,
+    today: Date
+  ): Promise<{ scheduledThisWeek: number; finishedThisWeek: number; openSlotsThisWeek: number }> {
+    // Get pool with members to compute weekly stats
+    const poolWithMembers = await this.poolsRepository.findById(poolId)
+    if (!poolWithMembers || poolWithMembers.members.length === 0) {
+      return { scheduledThisWeek: 0, finishedThisWeek: 0, openSlotsThisWeek: 0 }
+    }
+
+    // Compute stats for all members in parallel
+    const memberStats = await Promise.all(
+      poolWithMembers.members.map(async (member) => {
+        const [scheduled, completed] = await Promise.all([
+          this.availabilityRepository.getMemberInterviewCountForWeek(member.id, today),
+          this.availabilityRepository.getMemberCompletedInterviewCountForWeek(member.id, today),
+        ])
+        return {
+          scheduled,
+          completed,
+          maxPerWeek: member.maxInterviewsPerWeek,
+        }
+      })
+    )
+
+    const scheduledThisWeek = memberStats.reduce((sum, s) => sum + s.scheduled, 0)
+    const finishedThisWeek = memberStats.reduce((sum, s) => sum + s.completed, 0)
+    const totalCapacity = memberStats.reduce((sum, s) => sum + s.maxPerWeek, 0)
+    const openSlotsThisWeek = Math.max(0, totalCapacity - scheduledThisWeek - finishedThisWeek)
+
+    return { scheduledThisWeek, finishedThisWeek, openSlotsThisWeek }
   }
 
   async findById(poolId: string): Promise<InterviewerPoolWithMembersDto> {
@@ -82,7 +129,22 @@ export class InterviewerPoolsService {
       throw new NotFoundException("Interviewer pool not found")
     }
 
-    return pool
+    // Calculate current week load for each member
+    const today = new Date()
+    const membersWithLoad = await Promise.all(
+      pool.members.map(async (member) => {
+        const currentWeekLoad = await this.availabilityRepository.getMemberInterviewCountForWeek(
+          member.id,
+          today
+        )
+        return { ...member, currentWeekLoad }
+      })
+    )
+
+    // Compute scheduledThisWeek from enriched members
+    const scheduledThisWeek = membersWithLoad.reduce((sum, m) => sum + m.currentWeekLoad, 0)
+
+    return { ...pool, members: membersWithLoad, scheduledThisWeek }
   }
 
   async update(poolId: string, data: UpdateInterviewerPoolDto): Promise<InterviewerPoolDto> {
@@ -304,5 +366,58 @@ export class InterviewerPoolsService {
     })
 
     return member
+  }
+
+  // Get scheduled interviews for pool members
+  async getPoolInterviews(
+    organizationId: string,
+    poolId: string,
+    fromDate?: Date,
+    toDate?: Date
+  ): Promise<ScheduledInterviewWithParticipantsDto[]> {
+    const pool = await this.poolsRepository.findById(poolId)
+
+    if (!pool) {
+      throw new NotFoundException("Interviewer pool not found")
+    }
+
+    // Get all member user IDs
+    const memberUserIds = pool.members.map((m) => m.userId)
+
+    if (memberUserIds.length === 0) {
+      return []
+    }
+
+    // Fetch all scheduled/rescheduled interviews for the org in date range
+    const allInterviews = await this.schedulingRepository.findAllByOrganization(organizationId, {
+      status: InterviewStatus.SCHEDULED,
+      fromDate,
+      toDate,
+    })
+
+    // Also fetch rescheduled interviews
+    const rescheduledInterviews = await this.schedulingRepository.findAllByOrganization(
+      organizationId,
+      {
+        status: InterviewStatus.RESCHEDULED,
+        fromDate,
+        toDate,
+      }
+    )
+
+    const interviews = [...allInterviews, ...rescheduledInterviews]
+
+    // Filter to only interviews where at least one participant is a pool member
+    const poolInterviews = interviews.filter((interview) =>
+      interview.participants.some((p) => memberUserIds.includes(p.userId))
+    )
+
+    // Sort by scheduled date
+    poolInterviews.sort((a, b) => {
+      if (!a.scheduledAt || !b.scheduledAt) return 0
+      return new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()
+    })
+
+    return poolInterviews
   }
 }

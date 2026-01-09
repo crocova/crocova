@@ -132,6 +132,106 @@ const CHANNEL_CONFIG = {
   },
 }
 
+// Notification styles by channel and state
+const NOTIFICATION_STYLES = {
+  SLACK: {
+    sent: {
+      container: "border-purple-100 bg-purple-50/50",
+      iconBg: "bg-purple-100",
+      iconColor: "text-purple-600",
+      badge: "bg-purple-100 text-purple-700",
+    },
+    pending: {
+      container: "border-gray-100 bg-gray-50/50",
+      iconBg: "bg-gray-100",
+      iconColor: "text-gray-400",
+      badge: "bg-gray-100 text-gray-500",
+    },
+    sentLabel: "journeys.timeline.sent",
+    pendingLabel: "journeys.timeline.pending",
+  },
+  LINEAR: {
+    sent: {
+      container: "border-indigo-100 bg-indigo-50/50",
+      iconBg: "bg-indigo-100",
+      iconColor: "text-indigo-600",
+      badge: "bg-indigo-100 text-indigo-700",
+    },
+    pending: {
+      container: "border-gray-100 bg-gray-50/50",
+      iconBg: "bg-gray-100",
+      iconColor: "text-gray-400",
+      badge: "bg-gray-100 text-gray-500",
+    },
+    sentLabel: "journeys.timeline.created",
+    pendingLabel: "journeys.timeline.pending",
+  },
+  EMAIL: {
+    sent: {
+      container: "border-blue-100 bg-blue-50/30",
+      iconBg: "bg-blue-100",
+      iconColor: "text-blue-600",
+      badge: "bg-green-100 text-green-700",
+    },
+    pending: {
+      container: "border-gray-100 bg-gray-50/50",
+      iconBg: "bg-gray-100",
+      iconColor: "text-gray-400",
+      badge: "bg-gray-100 text-gray-500",
+    },
+    sentLabel: "journeys.timeline.sent",
+    pendingLabel: "journeys.timeline.pending",
+  },
+}
+
+function getNotificationStyles(channel: NotificationChannel, wasSent: boolean) {
+  const config = NOTIFICATION_STYLES[channel]
+  return wasSent ? config.sent : config.pending
+}
+
+function getNotificationLabel(channel: NotificationChannel, wasSent: boolean): string {
+  const config = NOTIFICATION_STYLES[channel]
+  return wasSent ? config.sentLabel : config.pendingLabel
+}
+
+// Timeline step status colors
+const STEP_STATUS_COLORS = {
+  completed: "bg-green-400",
+  current: "bg-purple-300",
+  pending: "bg-gray-200",
+  failed: "bg-red-500",
+}
+
+function getStepLineColor(status: TimelineStepStatus): string {
+  return STEP_STATUS_COLORS[status] || STEP_STATUS_COLORS.pending
+}
+
+// Concern severity colors
+const SEVERITY_COLORS = {
+  high: "bg-red-400",
+  medium: "bg-amber-400",
+  low: "bg-gray-400",
+}
+
+function getConcernSeverityColor(severity: string): string {
+  return SEVERITY_COLORS[severity as keyof typeof SEVERITY_COLORS] || SEVERITY_COLORS.low
+}
+
+// Approval decision message helper
+function getApprovalMessage(
+  decision: TimelineApprovalDecision,
+  t: ReturnType<typeof useTranslations>
+): string {
+  if (decision.approvalType === "MANUAL_EXECUTION") {
+    return t("journeys.timeline.executedBy", { name: decision.approvedBy })
+  }
+  const key =
+    decision.decision === "APPROVED"
+      ? "journeys.timeline.approvedBy"
+      : "journeys.timeline.rejectedBy"
+  return t(key, { name: decision.approvedBy })
+}
+
 // Get human-readable recipient name
 function getRecipientLabel(recipient: string, t: ReturnType<typeof useTranslations>): string {
   switch (recipient) {
@@ -239,80 +339,32 @@ function NotificationCard({
   const templateName = notification.templateName || t("journeys.timeline.defaultTemplate")
   const sentTime = notification.sentAt || stepCompletedAt
 
-  // Different display for different channels
-  if (notification.channel === "SLACK") {
-    return (
-      <div
-        className={cn(
-          "flex items-center gap-3 rounded-sm border px-3 py-2",
-          wasSent ? "border-purple-100 bg-purple-50/50" : "border-gray-100 bg-gray-50/50"
-        )}
-      >
-        <div
-          className={cn(
-            "flex h-7 w-7 items-center justify-center rounded-sm",
-            wasSent ? "bg-purple-100" : "bg-gray-100"
-          )}
-        >
-          <Icon size="sm" className={wasSent ? "text-purple-600" : "text-gray-400"} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span
-              className={cn("text-sm font-medium", wasSent ? "text-gray-900" : "text-gray-500")}
-            >
-              #{notification.channelName || "general"}
-            </span>
-            {wasSent ? (
-              <span className="rounded-sm bg-purple-100 px-1.5 py-0.5 text-[10px] font-medium text-purple-700">
-                {t("journeys.timeline.sent")}
-              </span>
-            ) : (
-              <span className="rounded-sm bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
-                {t("journeys.timeline.pending")}
-              </span>
-            )}
-          </div>
-        </div>
-        {wasSent && sentTime && (
-          <span className="text-xs text-gray-400">{formatNotificationDate(sentTime)}</span>
-        )}
-      </div>
-    )
-  }
+  // Get styles based on channel and state
+  const styles = getNotificationStyles(notification.channel, wasSent)
+  const statusLabel = t(getNotificationLabel(notification.channel, wasSent))
 
-  if (notification.channel === "LINEAR") {
+  // Slack and Linear use inline layout
+  if (notification.channel === "SLACK" || notification.channel === "LINEAR") {
+    const displayName =
+      notification.channel === "SLACK"
+        ? `#${notification.channelName || "general"}`
+        : notification.teamName || "Team"
+
     return (
-      <div
-        className={cn(
-          "flex items-center gap-3 rounded-sm border px-3 py-2",
-          wasSent ? "border-indigo-100 bg-indigo-50/50" : "border-gray-100 bg-gray-50/50"
-        )}
-      >
-        <div
-          className={cn(
-            "flex h-7 w-7 items-center justify-center rounded-sm",
-            wasSent ? "bg-indigo-100" : "bg-gray-100"
-          )}
-        >
-          <Icon size="sm" className={wasSent ? "text-indigo-600" : "text-gray-400"} />
+      <div className={cn("flex items-center gap-3 rounded-sm border px-3 py-2", styles.container)}>
+        <div className={cn("flex h-7 w-7 items-center justify-center rounded-sm", styles.iconBg)}>
+          <Icon size="sm" className={styles.iconColor} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span
               className={cn("text-sm font-medium", wasSent ? "text-gray-900" : "text-gray-500")}
             >
-              {notification.teamName || "Team"}
+              {displayName}
             </span>
-            {wasSent ? (
-              <span className="rounded-sm bg-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700">
-                {t("journeys.timeline.created")}
-              </span>
-            ) : (
-              <span className="rounded-sm bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
-                {t("journeys.timeline.pending")}
-              </span>
-            )}
+            <span className={cn("rounded-sm px-1.5 py-0.5 text-[10px] font-medium", styles.badge)}>
+              {statusLabel}
+            </span>
           </div>
         </div>
         {wasSent && sentTime && (
@@ -324,22 +376,17 @@ function NotificationCard({
 
   // Email notification card (default)
   return (
-    <div
-      className={cn(
-        "rounded-sm border px-3 py-2.5",
-        wasSent ? "border-blue-100 bg-blue-50/30" : "border-gray-100 bg-gray-50/50"
-      )}
-    >
+    <div className={cn("rounded-sm border px-3 py-2.5", styles.container)}>
       {/* Header: Template name and status */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <div
             className={cn(
               "flex h-6 w-6 shrink-0 items-center justify-center rounded-sm",
-              wasSent ? "bg-blue-100" : "bg-gray-100"
+              styles.iconBg
             )}
           >
-            <Icon size="xs" className={wasSent ? "text-blue-600" : "text-gray-400"} />
+            <Icon size="xs" className={styles.iconColor} />
           </div>
           <span
             className={cn(
@@ -351,15 +398,9 @@ function NotificationCard({
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {wasSent ? (
-            <span className="rounded-sm bg-green-100 px-1.5 py-0.5 text-[10px] font-medium text-green-700">
-              {t("journeys.timeline.sent")}
-            </span>
-          ) : (
-            <span className="rounded-sm bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
-              {t("journeys.timeline.pending")}
-            </span>
-          )}
+          <span className={cn("rounded-sm px-1.5 py-0.5 text-[10px] font-medium", styles.badge)}>
+            {statusLabel}
+          </span>
         </div>
       </div>
 
@@ -446,11 +487,7 @@ export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
                 <div
                   className={cn(
                     "absolute top-6 left-3 h-full w-0.5 -translate-x-1/2",
-                    step.status === "completed"
-                      ? "bg-green-400"
-                      : step.status === "current"
-                        ? "bg-purple-300"
-                        : "bg-gray-200"
+                    getStepLineColor(step.status)
                   )}
                 />
               )}
@@ -608,11 +645,7 @@ export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
                                     <span
                                       className={cn(
                                         "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full",
-                                        c.severity === "high"
-                                          ? "bg-red-400"
-                                          : c.severity === "medium"
-                                            ? "bg-amber-400"
-                                            : "bg-gray-400"
+                                        getConcernSeverityColor(c.severity)
                                       )}
                                     />
                                     <span>
@@ -642,17 +675,7 @@ export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
                       )}
                       <div className="min-w-0 flex-1 text-xs">
                         <p className="font-medium text-gray-700">
-                          {step.approvalDecision.approvalType === "MANUAL_EXECUTION"
-                            ? t("journeys.timeline.executedBy", {
-                                name: step.approvalDecision.approvedBy,
-                              })
-                            : step.approvalDecision.decision === "APPROVED"
-                              ? t("journeys.timeline.approvedBy", {
-                                  name: step.approvalDecision.approvedBy,
-                                })
-                              : t("journeys.timeline.rejectedBy", {
-                                  name: step.approvalDecision.approvedBy,
-                                })}
+                          {getApprovalMessage(step.approvalDecision, t)}
                         </p>
                         <p className="text-gray-500">
                           {formatNotificationDate(step.approvalDecision.approvedAt)}

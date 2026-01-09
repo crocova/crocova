@@ -101,6 +101,16 @@ jobs:
           --health-timeout 5s
           --health-retries 5
 
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
       minio:
         image: fclairamb/minio-github-actions
         env:
@@ -161,6 +171,7 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
           DATABASE_URL: postgresql://crocova_test:test_password@localhost:5433/crocova_test
+          REDIS_URL: redis://localhost:6379
           JWT_SECRET: test-jwt-secret-key-for-e2e-testing
           JWT_REFRESH_SECRET: test-jwt-refresh-secret-key-for-e2e-testing
           GOOGLE_CLIENT_ID: test-client-id

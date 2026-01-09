@@ -6,6 +6,7 @@ const prettier = require("eslint-config-prettier")
 const nextPlugin = require("@next/eslint-plugin-next")
 const reactPlugin = require("eslint-plugin-react")
 const reactHooksPlugin = require("eslint-plugin-react-hooks")
+const sonarjsPlugin = require("eslint-plugin-sonarjs")
 const crocovaPlugin = require("./packages/eslint-plugin-crocova")
 
 module.exports = [
@@ -77,6 +78,7 @@ module.exports = [
       "@next/next": nextPlugin,
       react: reactPlugin,
       "react-hooks": reactHooksPlugin,
+      sonarjs: sonarjsPlugin,
       crocova: crocovaPlugin,
     },
     languageOptions: {
@@ -110,6 +112,8 @@ module.exports = [
       "crocova/no-role-button-on-non-buttons": "error",
       "crocova/require-readonly-props": "error",
       "crocova/no-unused-api-client-methods": "error",
+      "crocova/require-locale-compare-in-sort": "warn",
+      "sonarjs/cognitive-complexity": ["warn", 15],
     },
   },
 
@@ -173,6 +177,7 @@ module.exports = [
     },
     plugins: {
       "@typescript-eslint": typescript,
+      sonarjs: sonarjsPlugin,
       crocova: crocovaPlugin,
     },
     rules: {
@@ -204,6 +209,8 @@ module.exports = [
             "POST /invitations/:token/accept",
             "DELETE /invitations/:id",
             "PATCH /invitations/:id/resend",
+            // Calendar integration (lint rule can't parse multi-line return types)
+            "GET /users/me/calendar-status",
             // Team members (to be removed in future cleanup)
             "GET /teams/:teamId/members",
             "POST /teams/:teamId/members",
@@ -220,15 +227,25 @@ module.exports = [
             "seedDefaults",
             "seedDefaultTemplates",
             "check",
+            // Future use - interview participant response flow
+            "respondToInterviewAuthenticated",
           ],
         },
       ],
       "crocova/no-unused-repository-methods": [
         "warn",
         {
-          whitelist: [],
+          whitelist: [
+            // Journey execution tracking - useful for debugging/monitoring
+            "findByStatus",
+            // Notification dispatch log - useful for retry logic and debugging
+            "upsert",
+            "findByExecutionId",
+            "findFailed",
+          ],
         },
       ],
+      "sonarjs/cognitive-complexity": ["warn", 15],
     },
   },
 

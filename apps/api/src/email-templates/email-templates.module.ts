@@ -9,11 +9,16 @@ import { EmailTemplateUsagesRepository } from "./repositories/email-template-usa
 import { EmailTemplatesRepository } from "./repositories/email-templates.repository"
 import { EmailTemplateEventsService } from "./services/email-template-events.service"
 import { EmailTemplatesService } from "./services/email-templates.service"
+import { TemplateReferenceRegistry } from "./services/template-reference-registry"
 
 @Module({
   imports: [
     forwardRef(() => OrganizationsModule),
-    CrocovaLoggerModule.forFeature(["EmailTemplatesService", "EmailTemplateEventsService"]),
+    CrocovaLoggerModule.forFeature([
+      "EmailTemplatesService",
+      "EmailTemplateEventsService",
+      "TemplateReferenceRegistry",
+    ]),
   ],
   controllers: [EmailTemplatesController],
   providers: [
@@ -22,7 +27,8 @@ import { EmailTemplatesService } from "./services/email-templates.service"
     EmailTemplateEventsService,
     EmailTemplateEventsRepository,
     EmailTemplateUsagesRepository,
+    TemplateReferenceRegistry,
   ],
-  exports: [EmailTemplatesService, EmailTemplateUsagesRepository],
+  exports: [EmailTemplatesService, EmailTemplateUsagesRepository, TemplateReferenceRegistry],
 })
 export class EmailTemplatesModule {}

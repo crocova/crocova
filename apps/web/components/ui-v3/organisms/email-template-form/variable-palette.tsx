@@ -3,7 +3,13 @@
 import { useEffect, useRef, useState } from "react"
 
 import { Heading } from "@/components/ui-v3/atoms/heading"
-import { BriefcaseIcon, BuildingIcon, ClockIcon, UsersIcon } from "@/components/ui-v3/atoms/icons"
+import {
+  BriefcaseIcon,
+  BuildingIcon,
+  CalendarIcon,
+  ClockIcon,
+  UsersIcon,
+} from "@/components/ui-v3/atoms/icons"
 import { Input } from "@/components/ui-v3/atoms/input"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -110,6 +116,7 @@ export function VariablePalette({
     [VariableCategory.JOB]: <BriefcaseIcon size="sm" className="text-gray-400" />,
     [VariableCategory.ORGANIZATION]: <BuildingIcon size="sm" className="text-gray-400" />,
     [VariableCategory.SYSTEM]: <ClockIcon size="sm" className="text-gray-400" />,
+    [VariableCategory.INTERVIEW]: <CalendarIcon size="sm" className="text-gray-400" />,
   }
 
   const categoryLabels: Record<VariableCategory, string> = {
@@ -117,6 +124,7 @@ export function VariablePalette({
     [VariableCategory.JOB]: t("emailTemplates.variables.categories.job"),
     [VariableCategory.ORGANIZATION]: t("emailTemplates.variables.categories.organization"),
     [VariableCategory.SYSTEM]: t("emailTemplates.variables.categories.system"),
+    [VariableCategory.INTERVIEW]: t("emailTemplates.variables.categories.interview"),
   }
 
   return (

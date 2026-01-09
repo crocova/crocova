@@ -1,5 +1,7 @@
+import { InjectQueue } from "@nestjs/bull"
 import { Inject, Injectable } from "@nestjs/common"
 import { OnEvent } from "@nestjs/event-emitter"
+import { Queue } from "bull"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
@@ -7,47 +9,65 @@ import {
   JourneyExecutionEventNames,
   JourneyStepRetryingEvent,
 } from "../events/journey-execution.events"
-import { JourneyExecutionService } from "../services/journey-execution.service"
+import { RetryStepJobData } from "../processors/retry-queue.processor"
 
 /**
  * Listener for JourneyStepRetryingEvent
- * Schedules retry after delay
+ * Schedules retry using Bull queue for durability
+ *
+ * Uses Redis-backed Bull queue instead of setTimeout to ensure
+ * retries survive server restarts.
  */
 @Injectable()
 export class StepRetryListener {
   constructor(
     @Inject(getLoggerToken(StepRetryListener.name))
     private readonly logger: CrocovaLogger,
-    private readonly journeyExecutionService: JourneyExecutionService
+    @InjectQueue("journey-retry")
+    private readonly retryQueue: Queue<RetryStepJobData>
   ) {}
 
   @OnEvent(JourneyExecutionEventNames.STEP_RETRYING)
   async handle(event: JourneyStepRetryingEvent): Promise<void> {
-    this.logger.log("Handling step retrying", {
+    this.logger.log("Scheduling retry via Bull queue", {
       executionId: event.executionId,
       stepId: event.stepId,
       retryAttempt: event.retryAttempt,
       delayMs: event.delayMs,
     })
 
-    // Schedule retry after delay
-    setTimeout(async () => {
-      try {
-        this.logger.log("Executing retry", {
+    try {
+      // Add job to Bull queue with delay
+      const job = await this.retryQueue.add(
+        "retry-step",
+        {
           executionId: event.executionId,
+          stepExecutionId: event.stepExecutionId,
+          stepId: event.stepId,
+          journeyId: "", // Will be fetched by processor if needed
           retryAttempt: event.retryAttempt,
-        })
-        await this.journeyExecutionService.retryStep(
-          event.executionId,
-          event.stepExecutionId,
-          event.retryAttempt
-        )
-      } catch (retryError) {
-        this.logger.error("Retry failed", {
-          error: retryError instanceof Error ? retryError.message : String(retryError),
-          executionId: event.executionId,
-        })
-      }
-    }, event.delayMs)
+        },
+        {
+          delay: event.delayMs,
+          attempts: 1, // Don't retry the retry - our own retry logic handles this
+          removeOnComplete: true,
+          removeOnFail: false, // Keep failed jobs for debugging
+        }
+      )
+
+      this.logger.log("Retry job queued successfully", {
+        jobId: job.id,
+        executionId: event.executionId,
+        stepId: event.stepId,
+        delayMs: event.delayMs,
+      })
+    } catch (error) {
+      this.logger.error("Failed to queue retry job", {
+        error: error instanceof Error ? error.message : String(error),
+        executionId: event.executionId,
+        stepId: event.stepId,
+      })
+      // Don't throw - step is already marked for retry, it will be recovered by orphan recovery
+    }
   }
 }

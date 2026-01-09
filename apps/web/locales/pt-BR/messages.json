@@ -19,6 +19,7 @@
     "save": "Salvar",
     "saveChanges": "Salvar Alterações",
     "saving": "Salvando...",
+    "submitting": "Enviando...",
     "create": "Criar",
     "creating": "Criando...",
     "delete": "Excluir",
@@ -39,6 +40,9 @@
     "remote": "Remoto",
     "optional": "opcional",
     "noResults": "Nenhum resultado encontrado",
+    "timezone": "Fuso horário",
+    "selectTimezone": "Selecionar fuso horário...",
+    "detectTimezone": "Detectar do navegador",
     "organization": "Organização",
     "more": "mais",
     "selectAll": "Selecionar tudo",
@@ -55,6 +59,7 @@
     "notFound": "Não Encontrado",
     "unavailable": "Indisponível",
     "available": "Disponível",
+    "inactive": "Inativo",
     "archive": "Arquivar",
     "archiving": "Arquivando...",
     "approve": "Aprovar",
@@ -67,6 +72,8 @@
     "processing": "Processando...",
     "justNow": "Agora mesmo",
     "minutesAgo": "há {count}m",
+    "minutes": "min",
+    "cancelling": "Cancelando...",
     "hoursAgo": "há {count}h",
     "daysAgo": "há {count}d",
     "countTimes": "{count, plural, =1 {1 vez} other {# vezes}}",
@@ -120,7 +127,8 @@
     "saveFailed": "Falha ao salvar alterações. Por favor tente novamente.",
     "deleteFailed": "Falha ao excluir. Por favor tente novamente.",
     "updateFailed": "Falha ao atualizar. Por favor tente novamente.",
-    "signOutFailed": "Falha ao sair. Por favor tente novamente."
+    "signOutFailed": "Falha ao sair. Por favor tente novamente.",
+    "detectTimezoneFailed": "Não foi possível detectar o fuso horário. Por favor selecione manualmente."
   },
   "departments": {
     "addNew": "Adicionar novo departamento",
@@ -380,6 +388,7 @@
     "jobPostings": "Vagas",
     "emailTemplates": "Modelos de Email",
     "interviewers": "Entrevistadores",
+    "interviews": "Entrevistas",
     "analytics": "Análises",
     "people": "Pessoas",
     "teams": "Equipes",
@@ -860,7 +869,8 @@
         "applicant": "Candidato",
         "job": "Vaga",
         "organization": "Organização",
-        "system": "Sistema"
+        "system": "Sistema",
+        "interview": "Entrevista"
       },
       "applicantName": "Nome do Candidato",
       "applicantEmail": "Email do Candidato",
@@ -868,7 +878,11 @@
       "jobDepartment": "Departamento da Vaga",
       "jobLocation": "Localização da Vaga",
       "organizationName": "Nome da Organização",
-      "currentDate": "Data Atual"
+      "currentDate": "Data Atual",
+      "interviewDateTime": "Data e Horário da Entrevista",
+      "interviewMeetingLink": "Link da Reunião",
+      "interviewBookingLink": "Link de Agendamento",
+      "interviewerNames": "Nomes dos Entrevistadores"
     },
     "previewValues": {
       "title": "Valores de Visualização",
@@ -1036,10 +1050,14 @@
     "removeMember": "Remover do grupo",
     "removeMemberConfirm": "Tem certeza de que deseja remover {name} deste grupo?",
     "memberSettings": "Configurações do Membro",
+    "memberSettingsPoolNote": "Estes limites se aplicam apenas a este pool. O mesmo membro pode ter limites diferentes em outros pools.",
     "maxPerDay": "Máximo de entrevistas por dia",
-    "maxPerDayHint": "Máximo de entrevistas que este membro pode realizar por dia",
+    "maxPerDayHint": "Limite diário por membro",
     "maxPerWeek": "Máximo de entrevistas por semana",
-    "maxPerWeekHint": "Máximo de entrevistas que este membro pode realizar por semana",
+    "maxPerWeekHint": "Limite semanal por membro",
+    "memberDefaults": "Valores Padrão",
+    "memberDefaultsHint": "Limites padrão aplicados a todos os membros quando adicionados a este pool",
+    "memberDefaultsPoolNote": "Os membros podem ter limites diferentes em cada pool ao qual pertencem.",
     "availability": "Disponível para entrevistas",
     "availabilityHint": "Desative para excluir temporariamente do agendamento",
     "workload": "Carga de Trabalho",
@@ -1088,14 +1106,15 @@
     "stats": {
       "totalMembers": "Total de Membros",
       "availableMembers": "Disponíveis",
-      "active": "Ativos",
+      "active": "Entrevistadores Ativos",
       "thisWeek": "Esta Semana",
       "thisWeekShort": "Semana",
       "avgWorkload": "Carga Média",
       "members": "Membros",
       "available": "Disponíveis",
       "mode": "Modo",
-      "weeklyInterviews": "entrevistas/semana"
+      "weeklyInterviews": "entrevistas/semana",
+      "scheduled": "Reservadas Esta Semana"
     },
     "table": {
       "name": "Nome",
@@ -1113,6 +1132,74 @@
     "tabs": {
       "overview": "Visão Geral",
       "schedule": "Agenda"
+    }
+  },
+  "interviews": {
+    "title": "Entrevistas",
+    "subtitle": "Visualize e gerencie todas as entrevistas agendadas",
+    "searchPlaceholder": "Buscar por nome do candidato, email ou título da entrevista...",
+    "noInterviews": "Nenhuma entrevista agendada",
+    "noInterviewsDescription": "As entrevistas aparecerão aqui quando os candidatos agendarem através da automação de jornadas",
+    "noResults": "Nenhuma entrevista corresponde aos critérios de busca",
+    "clearFilters": "Limpar filtros",
+    "cancelInterview": "Cancelar Entrevista",
+    "cancelConfirmStart": "Tem certeza de que deseja cancelar a entrevista",
+    "cancelConfirmWith": "com",
+    "cancelConfirmEnd": "? Esta ação não pode ser desfeita.",
+    "cancelSuccess": "Entrevista cancelada com sucesso",
+    "cancelError": "Erro ao cancelar a entrevista",
+    "completeSuccess": "Entrevista marcada como concluída",
+    "completeError": "Erro ao marcar a entrevista como concluída",
+    "noShowSuccess": "Entrevista marcada como não compareceu",
+    "noShowError": "Erro ao marcar a entrevista como não compareceu",
+    "filters": {
+      "all": "Todas",
+      "pending": "Pendentes",
+      "scheduled": "Agendadas",
+      "completed": "Concluídas",
+      "cancelled": "Canceladas"
+    },
+    "status": {
+      "pendingScheduling": "Aguardando Reserva",
+      "scheduled": "Agendada",
+      "rescheduled": "Reagendada",
+      "cancelled": "Cancelada",
+      "completed": "Concluída",
+      "noShow": "Não Compareceu"
+    },
+    "participantStatus": {
+      "pending": "Pendente",
+      "accepted": "Aceita",
+      "declined": "Recusada",
+      "tentative": "Tentativa"
+    },
+    "table": {
+      "candidate": "Candidato",
+      "title": "Entrevista",
+      "dateTime": "Data e Hora",
+      "status": "Status",
+      "interviewers": "Entrevistadores",
+      "created": "Criada"
+    },
+    "actions": {
+      "viewDetails": "Ver Detalhes",
+      "reschedule": "Reagendar",
+      "cancel": "Cancelar",
+      "markComplete": "Marcar Concluída",
+      "markNoShow": "Marcar Não Compareceu"
+    },
+    "format": {
+      "video": "Videochamada",
+      "phone": "Ligação Telefônica",
+      "inPerson": "Presencial"
+    },
+    "details": {
+      "title": "Detalhes da Entrevista",
+      "candidate": "Candidato",
+      "interviewers": "Entrevistadores",
+      "joinMeeting": "Entrar na Reunião",
+      "required": "Obrigatório",
+      "rescheduled": "Reagendada {count} vez(es)"
     }
   },
   "calendar": {
@@ -1181,9 +1268,23 @@
       "confirming": "Confirmando...",
       "slotsAvailable": "{count} horários disponíveis",
       "loading": "Carregando horários disponíveis...",
+      "selectTimezone": "Selecionar fuso horário...",
       "error": "Falha ao carregar dados de agendamento",
       "expired": "Este link de agendamento expirou",
-      "invalidLink": "Link de agendamento inválido"
+      "invalidLink": "Link de agendamento inválido",
+      "bookingFor": "Agendamento para {name}",
+      "formatVideo": "Videochamada",
+      "formatPhone": "Ligação Telefônica",
+      "formatInPerson": "Presencial",
+      "timezones": {
+        "America_New_York": "Hora do Leste (ET)",
+        "America_Chicago": "Hora Central (CT)",
+        "America_Denver": "Hora das Montanhas (MT)",
+        "America_Los_Angeles": "Hora do Pacífico (PT)",
+        "Europe_London": "Londres (GMT/BST)",
+        "Europe_Paris": "Hora da Europa Central (CET)",
+        "Asia_Tokyo": "Japão (JST)"
+      }
     },
     "confirmation": {
       "title": "Entrevista Confirmada!",
@@ -1204,7 +1305,8 @@
       "aboutCompany": "Sobre {company}",
       "needToChange": "Precisa alterar o horário?",
       "reschedule": "Reagendar Entrevista",
-      "cancel": "Cancelar Entrevista"
+      "cancel": "Cancelar Entrevista",
+      "joinMeeting": "Entrar na Reunião"
     },
     "reschedule": {
       "title": "Reagendar Entrevista",
@@ -1227,6 +1329,34 @@
       "confirm": "Cancelar Entrevista",
       "cancelling": "Cancelando...",
       "goBack": "Voltar"
+    },
+    "response": {
+      "title": "Convite para Entrevista",
+      "subtitle": "Olá {name}, por favor responda a este convite de entrevista",
+      "invalidToken": "Link inválido ou expirado",
+      "error": "Erro ao carregar detalhes da entrevista",
+      "submitError": "Erro ao enviar resposta",
+      "currentStatus": "Sua resposta atual",
+      "reason": "Motivo",
+      "candidate": "Candidato",
+      "minutes": "minutos",
+      "otherInterviewers": "Outros Entrevistadores",
+      "notScheduled": "Ainda não agendada",
+      "pending": "Pendente",
+      "accepted": "Aceito",
+      "declined": "Recusado",
+      "tentative": "Talvez",
+      "accept": "Aceitar",
+      "maybe": "Talvez",
+      "decline": "Recusar",
+      "declineReasonLabel": "Motivo da recusa",
+      "declineReasonPlaceholder": "ex., Fora do escritório, conflito de agenda...",
+      "submit": "Enviar Resposta",
+      "submitted": "Resposta Enviada",
+      "acceptedMessage": "Você aceitou este convite. Nos vemos lá!",
+      "declinedMessage": "Você recusou esta entrevista. O organizador será notificado.",
+      "tentativeMessage": "Você se marcou como tentativo para esta entrevista.",
+      "canClose": "Você pode fechar esta janela"
     },
     "status": {
       "pendingScheduling": "Aguardando Reserva",
@@ -1258,6 +1388,53 @@
     "resendLink": "Reenviar Link",
     "viewMeeting": "Ver Reunião",
     "rescheduleAction": "Reagendar"
+  },
+  "availability": {
+    "title": "Disponibilidade",
+    "description": "Configure sua disponibilidade semanal para entrevistas",
+    "timezone": "Fuso Horário",
+    "weeklySchedule": "Agenda Semanal",
+    "to": "até",
+    "addTimeSlot": "Adicionar horário",
+    "notAvailable": "Não disponível",
+    "blockedTimes": "Horários Bloqueados",
+    "addBlockedTime": "Adicionar horário bloqueado",
+    "noBlockedTimes": "Sem horários bloqueados. Adicione folgas ou reuniões que bloqueiam sua disponibilidade.",
+    "startDateTime": "Início",
+    "endDateTime": "Fim",
+    "reason": "Motivo",
+    "reasonPlaceholder": "ex. Férias, Reunião, etc.",
+    "calendarConnected": "Google Calendar conectado",
+    "calendarConnectedDesc": "Os horários ocupados do seu calendário bloquearão automaticamente os slots de entrevistas",
+    "calendarNotConnected": "Google Calendar não conectado",
+    "calendarNotConnectedDesc": "Conecte para bloquear automaticamente os slots quando você tiver reuniões",
+    "connectCalendar": "Conectar Calendário",
+    "tabs": {
+      "schedule": "Horário Semanal",
+      "blockedTimes": "Horários Bloqueados",
+      "settings": "Configurações"
+    },
+    "weeklyScheduleDesc": "Configure sua disponibilidade recorrente para cada dia da semana",
+    "settingsDesc": "Configure seu fuso horário e outras preferências",
+    "selectTimezone": "Selecionar fuso horário...",
+    "timezoneHeader": "Horários em {timezone}",
+    "days": {
+      "sunday": "Domingo",
+      "monday": "Segunda-feira",
+      "tuesday": "Terça-feira",
+      "wednesday": "Quarta-feira",
+      "thursday": "Quinta-feira",
+      "friday": "Sexta-feira",
+      "saturday": "Sábado"
+    },
+    "notifications": {
+      "saved": "Disponibilidade salva com sucesso",
+      "saveFailed": "Erro ao salvar disponibilidade",
+      "blockedTimeAdded": "Horário bloqueado adicionado",
+      "blockedTimeAddFailed": "Erro ao adicionar horário bloqueado",
+      "blockedTimeRemoved": "Horário bloqueado removido",
+      "blockedTimeRemoveFailed": "Erro ao remover horário bloqueado"
+    }
   },
   "interviewerProfile": {
     "title": "Configurações de Entrevistador",
@@ -1447,6 +1624,11 @@
     "subtitle": "Gerencie suas preferências pessoais",
     "profile": "Perfil",
     "noName": "Sem nome definido",
+    "timezone": "Fuso Horário",
+    "timezoneDescription": "Seu fuso horário local para agendamentos e notificações",
+    "timezoneUpdated": "Fuso horário atualizado com sucesso",
+    "searchTimezone": "Buscar por cidade ou fuso horário...",
+    "timezoneFormat": "{code} • UTC{offset}",
     "language": "Idioma",
     "languageDescription": "Selecione seu idioma preferido para a interface"
   },
@@ -1524,8 +1706,10 @@
       "configuredPlural": "{count} ações configuradas",
       "onSuccess": "Ao Completar",
       "onFailure": "Ao Falhar",
+      "onApplicationReceived": "Ao Receber Candidatura",
       "addSuccessAction": "Notificar quando este passo for concluído com sucesso",
       "addFailureAction": "Notificar quando este passo falhar ou o candidato não passar",
+      "addTriggerAction": "Notificar quando uma nova candidatura for recebida",
       "noActions": "0 ações"
     },
     "notifications": {
@@ -1812,6 +1996,7 @@
         "meetingDescriptionHint": "Isso aparecerá no convite do Google Calendar",
         "meetingDescriptionPlaceholder": "Adicione itens da agenda ou instruções para a entrevista...",
         "emailTemplate": "Modelo de Email",
+        "bookingTemplatesOnly": "Apenas modelos com variável de link de agendamento são exibidos",
         "selectTemplate": "Selecionar modelo de email...",
         "emailPreview": "Prévia",
         "autoAddedLabel": "Adicionado automaticamente ao convite:",
@@ -1910,6 +2095,8 @@
       "fixErrors": "Por favor, corrija os erros de validação",
       "addAtLeastOneStep": "Adicione pelo menos uma etapa para ativar a jornada",
       "noEndStep": "Adicione uma etapa Final para completar a jornada",
+      "incompleteStepConfig": "Algumas etapas precisam de configuração. Procure os emblemas 'Configuração necessária'.",
+      "cannotSaveActiveIncomplete": "Não é possível salvar alterações em uma jornada ativa com configurações de etapas incompletas. Complete todas as etapas marcadas 'Configuração necessária' ou pause a jornada primeiro.",
       "incompleteNotifications": "Complete todas as configurações de notificação antes de ativar",
       "duplicateNotifications": "Remova notificações duplicadas antes de ativar",
       "cannotActivate": "Não é possível ativar a jornada. Por favor, verifique todas as configurações."

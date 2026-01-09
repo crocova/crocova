@@ -8,6 +8,7 @@ import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { Button } from "../../atoms/button"
+import { Dropdown } from "../../atoms/dropdown"
 import { Heading } from "../../atoms/heading"
 import { ChevronLeftIcon, ChevronRightIcon } from "../../atoms/icons"
 import { Calendar3DayCompact } from "./calendar-3day-compact"
@@ -16,7 +17,7 @@ import { CalendarMiniMonth } from "./calendar-mini-month"
 import { CalendarWeekCompact } from "./calendar-week-compact"
 import { EventPopover } from "./event-popover"
 import type { CalendarInterview, CalendarInterviewer, CalendarView } from "./types"
-import { formatMonthYear, formatWeekRange } from "./utils"
+import { formatMonthYear, formatWeekRange, getBrowserTimezone, getGmtOffset } from "./utils"
 
 interface CalendarCompactProps {
   readonly interviews: CalendarInterview[]
@@ -60,6 +61,36 @@ export function CalendarCompact({
   const [view, setView] = useState<CalendarView>(defaultView)
   const [selectedInterview, setSelectedInterview] = useState<SelectedState | null>(null)
   const [internalSelectedIds, setInternalSelectedIds] = useState<string[]>([])
+  const [selectedTimezone, setSelectedTimezone] = useState(() => getBrowserTimezone())
+
+  // Common timezones ordered from GMT- to GMT+ (west to east)
+  const timezoneOptions = useMemo(
+    () => [
+      // GMT- (Americas, west to east)
+      { value: "Pacific/Honolulu", label: `Honolulu (${getGmtOffset("Pacific/Honolulu")})` },
+      {
+        value: "America/Los_Angeles",
+        label: `Los Angeles (${getGmtOffset("America/Los_Angeles")})`,
+      },
+      { value: "America/Denver", label: `Denver (${getGmtOffset("America/Denver")})` },
+      { value: "America/Chicago", label: `Chicago (${getGmtOffset("America/Chicago")})` },
+      { value: "America/New_York", label: `New York (${getGmtOffset("America/New_York")})` },
+      { value: "America/Sao_Paulo", label: `São Paulo (${getGmtOffset("America/Sao_Paulo")})` },
+      // GMT+0
+      { value: "UTC", label: `UTC (${getGmtOffset("UTC")})` },
+      { value: "Europe/London", label: `London (${getGmtOffset("Europe/London")})` },
+      // GMT+ (Europe → Asia → Pacific)
+      { value: "Europe/Paris", label: `Paris (${getGmtOffset("Europe/Paris")})` },
+      { value: "Europe/Berlin", label: `Berlin (${getGmtOffset("Europe/Berlin")})` },
+      { value: "Asia/Dubai", label: `Dubai (${getGmtOffset("Asia/Dubai")})` },
+      { value: "Asia/Kolkata", label: `Mumbai (${getGmtOffset("Asia/Kolkata")})` },
+      { value: "Asia/Singapore", label: `Singapore (${getGmtOffset("Asia/Singapore")})` },
+      { value: "Asia/Shanghai", label: `Shanghai (${getGmtOffset("Asia/Shanghai")})` },
+      { value: "Asia/Tokyo", label: `Tokyo (${getGmtOffset("Asia/Tokyo")})` },
+      { value: "Australia/Sydney", label: `Sydney (${getGmtOffset("Australia/Sydney")})` },
+    ],
+    []
+  )
 
   // Use external IDs if provided, otherwise use internal state
   const selectedInterviewerIds = externalSelectedIds ?? internalSelectedIds
@@ -267,8 +298,18 @@ export function CalendarCompact({
           </Heading>
         </div>
 
-        {/* Right: View Toggle + Mini Legend */}
+        {/* Right: Timezone Selector + View Toggle */}
         <div className="flex items-center gap-3">
+          {/* Timezone Selector */}
+          <Dropdown
+            options={timezoneOptions}
+            value={selectedTimezone}
+            onChange={setSelectedTimezone}
+            size="sm"
+            className="w-[180px]"
+            fullWidth
+          />
+
           {/* View Toggle */}
           <div className="flex rounded-lg border border-gray-200 bg-gray-50/50 p-0.5">
             <Button
@@ -332,6 +373,7 @@ export function CalendarCompact({
             interviewers={derivedInterviewers}
             selectedInterviewerIds={selectedInterviewerIds}
             onInterviewClick={handleInterviewClick}
+            timezone={selectedTimezone}
           />
         )}
 
@@ -342,6 +384,7 @@ export function CalendarCompact({
             interviewers={derivedInterviewers}
             selectedInterviewerIds={selectedInterviewerIds}
             onInterviewClick={handleInterviewClick}
+            timezone={selectedTimezone}
           />
         )}
 
@@ -352,6 +395,7 @@ export function CalendarCompact({
             interviewers={derivedInterviewers}
             selectedInterviewerIds={selectedInterviewerIds}
             onInterviewClick={handleInterviewClick}
+            timezone={selectedTimezone}
           />
         )}
 
@@ -381,6 +425,7 @@ export function CalendarCompact({
           onReschedule={onRescheduleInterview}
           onViewProfile={onViewCandidateProfile}
           onAddFeedback={onAddFeedback}
+          timezone={selectedTimezone}
         />
       )}
     </div>

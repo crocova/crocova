@@ -61,6 +61,30 @@ function serializeTokens(tokens: Token[]): string {
   return tokens.map((t) => (t.type === "text" ? t.value : t.syntax)).join("")
 }
 
+// DOM traversal helpers for getTextBeforeCursor
+function isTextNode(node: Node): node is Text {
+  return node.nodeType === Node.TEXT_NODE
+}
+
+function isElementNode(node: Node): node is HTMLElement {
+  return node.nodeType === Node.ELEMENT_NODE
+}
+
+function getNodeTextContent(node: Node): string {
+  if (isTextNode(node)) {
+    return node.textContent || ""
+  }
+  if (isElementNode(node) && node.dataset.variable) {
+    return `{{${node.dataset.variable}}}`
+  }
+  return ""
+}
+
+function isNodePastCursor(node: Node, rangeStartContainer: Node): boolean {
+  const pos = rangeStartContainer.compareDocumentPosition(node)
+  return Boolean(pos & Node.DOCUMENT_POSITION_FOLLOWING)
+}
+
 export interface TokenizedInputProps {
   readonly value: string
   readonly onChange: (value: string) => void
@@ -169,41 +193,23 @@ export function TokenizedInput({
     const container = containerRef.current
     if (!container) return ""
 
-    // Create a range from start of container to cursor
-    const preRange = document.createRange()
-    preRange.selectNodeContents(container)
-    preRange.setEnd(range.startContainer, range.startOffset)
-
-    // Get text content, but we need to handle variable chips specially
     let text = ""
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_ALL, null)
     let node: Node | null = walker.currentNode
 
     while (node) {
-      // Stop if we've passed the cursor position
+      // Stop at cursor position
       if (range.startContainer === node) {
-        if (node.nodeType === Node.TEXT_NODE) {
+        if (isTextNode(node)) {
           text += (node.textContent || "").slice(0, range.startOffset)
         }
         break
       }
 
-      // Check if this node is before the cursor
-      const pos = range.startContainer.compareDocumentPosition(node)
-      if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
-        // Node is after cursor, stop
-        break
-      }
+      // Stop if node is after cursor
+      if (isNodePastCursor(node, range.startContainer)) break
 
-      if (node.nodeType === Node.TEXT_NODE) {
-        text += node.textContent || ""
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        const el = node as HTMLElement
-        if (el.dataset.variable) {
-          text += `{{${el.dataset.variable}}}`
-        }
-      }
-
+      text += getNodeTextContent(node)
       node = walker.nextNode()
     }
 

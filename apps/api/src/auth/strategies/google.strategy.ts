@@ -11,7 +11,12 @@ export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
       clientSecret: configService.getOrThrow<string>("GOOGLE_CLIENT_SECRET"),
       callbackURL:
         configService.get("GOOGLE_CALLBACK_URL") || "http://localhost:4000/auth/google/callback",
-      scope: ["email", "profile", "https://www.googleapis.com/auth/gmail.send"],
+      scope: [
+        "email",
+        "profile",
+        "https://www.googleapis.com/auth/gmail.send",
+        "https://www.googleapis.com/auth/calendar.events", // Includes read/write calendar events
+      ],
     })
   }
 

@@ -2,28 +2,29 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
-import { addDays, setHours, setMinutes, startOfWeek } from "date-fns"
-
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type {
   CalendarInterview,
+  CreateAvailabilityDto,
   InterviewerPoolFormState,
   InterviewerPoolMemberWithUserDto,
   InterviewerPoolWithMembersDto,
+  MemberAvailabilityDto,
   PoolSelectionMode,
   UpdatePoolMemberDto,
+  UserSummaryDto,
 } from "@/types/interview-template"
 import { getWorkloadColor, getWorkloadPercentage } from "@/types/interview-template"
+import type { TimezoneDto } from "@/types/timezone"
 
 import { Avatar } from "../atoms/avatar"
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
-import { Checkbox } from "../atoms/checkbox"
 import { Form } from "../atoms/form"
 import { Heading } from "../atoms/heading"
 import {
-  ChevronLeftIcon,
+  ClockIcon,
   EditIcon,
   InterviewersIcon,
   PlusIcon,
@@ -38,260 +39,26 @@ import { FormField } from "../molecules/form-field"
 import { SkeletonBox } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
+import { PoolMemberSelector } from "../molecules/pool-member-selector"
 import { CalendarCompact } from "../organisms/interview-calendar/calendar-compact"
 import { getInterviewerColor } from "../organisms/interview-calendar/constants"
+import { AvailabilityEditor } from "../organisms/interviewer-availability"
 import { PoolEditCard } from "../organisms/pool-edit-card"
 import { PoolStatsRow } from "../organisms/pool-stats-card"
 
-// Static mock interview schedule per member (deterministic, no randomness)
-// Each member gets fixed interviews at specific times to ensure consistency
-// Spread across 24 hours for global remote team (we work 24/7!)
-/* eslint-disable crocova/no-hardcoded-text -- Mock data for demo/development */
-const MOCK_INTERVIEW_SCHEDULE: Array<{
-  dayOffset: number // 0=Mon, 1=Tue, etc.
-  hour: number
-  minute: number
-  title: string
-  applicant: string
-  applicantEmail: string
-  format: "VIDEO_CALL" | "IN_PERSON" | "PHONE"
-  description: string
-  meetingCode: string
-  interviewType: string
-  jobPosition: string
-}> = [
-  // Morning slots (early - APAC/Asia friendly)
-  {
-    dayOffset: 0,
-    hour: 6,
-    minute: 0,
-    title: "Technical Screen",
-    applicant: "Alex Johnson",
-    applicantEmail: "alex.johnson@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "Initial technical assessment to evaluate coding fundamentals, problem-solving approach, and communication skills. Focus on data structures and algorithms.",
-    meetingCode: "abc-defg-hij",
-    interviewType: "Technical Interview",
-    jobPosition: "Senior Software Engineer",
-  },
-  {
-    dayOffset: 1,
-    hour: 7,
-    minute: 30,
-    title: "System Design",
-    applicant: "Yuki Tanaka",
-    applicantEmail: "yuki.tanaka@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "System design discussion covering scalability, distributed systems, and architectural decision-making. Candidate will design a real-world system.",
-    meetingCode: "klm-nopq-rst",
-    interviewType: "System Design",
-    jobPosition: "Staff Engineer",
-  },
-  // Standard business hours
-  {
-    dayOffset: 3,
-    hour: 10,
-    minute: 0,
-    title: "Behavioral Interview",
-    applicant: "Jordan Brown",
-    applicantEmail: "jordan.brown@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "Behavioral interview using STAR method. Focus on leadership, conflict resolution, and collaboration experiences.",
-    meetingCode: "uvw-xyza-bcd",
-    interviewType: "Behavioral",
-    jobPosition: "Engineering Manager",
-  },
-  {
-    dayOffset: 0,
-    hour: 14,
-    minute: 0,
-    title: "Coding Challenge",
-    applicant: "Taylor Davis",
-    applicantEmail: "taylor.davis@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "Live coding session with pair programming. Candidate will solve 2-3 problems while explaining their thought process.",
-    meetingCode: "efg-hijk-lmn",
-    interviewType: "Technical Interview",
-    jobPosition: "Frontend Engineer",
-  },
-  {
-    dayOffset: 2,
-    hour: 11,
-    minute: 0,
-    title: "Culture Fit",
-    applicant: "Morgan Miller",
-    applicantEmail: "morgan.miller@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "Discussion about work style, team dynamics, and alignment with company values. Informal conversation about career goals.",
-    meetingCode: "opq-rstu-vwx",
-    interviewType: "Culture Fit",
-    jobPosition: "Product Designer",
-  },
-  {
-    dayOffset: 4,
-    hour: 15,
-    minute: 0,
-    title: "Team Match",
-    applicant: "Casey Wilson",
-    applicantEmail: "casey.wilson@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "Meet potential team members. Discuss current projects, tech stack, and team culture. Two-way evaluation.",
-    meetingCode: "yza-bcde-fgh",
-    interviewType: "Team Interview",
-    jobPosition: "Backend Engineer",
-  },
-  // Late afternoon/evening (Americas friendly)
-  {
-    dayOffset: 1,
-    hour: 17,
-    minute: 30,
-    title: "Final Round",
-    applicant: "Riley Moore",
-    applicantEmail: "riley.moore@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "Final interview with senior leadership. Discussion about long-term career trajectory and strategic fit.",
-    meetingCode: "ijk-lmno-pqr",
-    interviewType: "Executive Interview",
-    jobPosition: "VP of Engineering",
-  },
-  {
-    dayOffset: 2,
-    hour: 19,
-    minute: 0,
-    title: "Manager Interview",
-    applicant: "Avery Taylor",
-    applicantEmail: "avery.taylor@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "One-on-one with hiring manager. Deep dive into role expectations, growth opportunities, and team structure.",
-    meetingCode: "stu-vwxy-zab",
-    interviewType: "Hiring Manager",
-    jobPosition: "DevOps Engineer",
-  },
-  // Evening/Night slots (LATAM/late US friendly)
-  {
-    dayOffset: 3,
-    hour: 21,
-    minute: 0,
-    title: "Technical Deep Dive",
-    applicant: "Quinn Parker",
-    applicantEmail: "quinn.parker@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "Advanced technical discussion on specialized topics. May include code review or architecture critique.",
-    meetingCode: "cde-fghi-jkl",
-    interviewType: "Technical Deep Dive",
-    jobPosition: "Platform Engineer",
-  },
-  {
-    dayOffset: 0,
-    hour: 20,
-    minute: 30,
-    title: "Portfolio Review",
-    applicant: "Drew Martinez",
-    applicantEmail: "drew.martinez@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "Review of candidate's past projects and contributions. Discussion of design decisions and technical trade-offs.",
-    meetingCode: "mno-pqrs-tuv",
-    interviewType: "Portfolio Review",
-    jobPosition: "UX Designer",
-  },
-  // Early morning (APAC overlap)
-  {
-    dayOffset: 4,
-    hour: 5,
-    minute: 0,
-    title: "Problem Solving",
-    applicant: "Jamie Lee",
-    applicantEmail: "jamie.lee@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "Collaborative problem-solving session. Focus on analytical thinking and approach to ambiguous challenges.",
-    meetingCode: "wxy-zabc-def",
-    interviewType: "Problem Solving",
-    jobPosition: "Data Engineer",
-  },
-  {
-    dayOffset: 2,
-    hour: 8,
-    minute: 30,
-    title: "Architecture Review",
-    applicant: "Blake Thompson",
-    applicantEmail: "blake.thompson@email.com",
-    format: "VIDEO_CALL",
-    description:
-      "Review of system architecture decisions. Discussion of microservices, APIs, and infrastructure choices.",
-    meetingCode: "ghi-jklm-nop",
-    interviewType: "Architecture Review",
-    jobPosition: "Solutions Architect",
-  },
-]
-/* eslint-enable crocova/no-hardcoded-text */
-
-// Generate STATIC mock interviews based on pool members (deterministic - no Math.random!)
-function generateMockInterviews(members: InterviewerPoolMemberWithUserDto[]): CalendarInterview[] {
-  if (members.length === 0) return []
-
-  const interviews: CalendarInterview[] = []
-  const now = new Date()
-  const weekStart = startOfWeek(now, { weekStartsOn: 1 })
-
-  // Each member gets 3 interviews at fixed, deterministic times
-  members.forEach((member, memberIndex) => {
-    // Pick 3 interview slots based on member index (deterministic)
-    const slotIndices = [
-      (memberIndex * 3) % MOCK_INTERVIEW_SCHEDULE.length,
-      (memberIndex * 3 + 1) % MOCK_INTERVIEW_SCHEDULE.length,
-      (memberIndex * 3 + 2) % MOCK_INTERVIEW_SCHEDULE.length,
-    ]
-
-    slotIndices.forEach((slotIndex, i) => {
-      const slot = MOCK_INTERVIEW_SCHEDULE[slotIndex]
-      const day = addDays(weekStart, slot.dayOffset)
-      const startTime = setMinutes(setHours(day, slot.hour), slot.minute)
-      const endTime = setMinutes(setHours(day, slot.hour + 1), slot.minute)
-
-      const interview: CalendarInterview = {
-        id: `mock-${member.userId}-${i}`,
-        title: slot.title,
-        startTime: startTime.toISOString(),
-        endTime: endTime.toISOString(),
-        status: "SCHEDULED",
-        format: slot.format,
-        description: slot.description,
-        meetingLink: `https://meet.google.com/${slot.meetingCode}`,
-        interviewer: {
-          id: member.userId,
-          name: member.user.name || member.user.email,
-          avatarUrl: member.user.image ?? undefined,
-          colorIndex: memberIndex,
-          title: member.user.title ?? undefined,
-        },
-        applicant: {
-          id: `applicant-${memberIndex}-${i}`,
-          name: slot.applicant,
-          email: slot.applicantEmail,
-        },
-        interviewType: slot.interviewType,
-        jobPosition: slot.jobPosition,
-      }
-
-      interviews.push(interview)
+// Helper function to get timezone abbreviation (e.g., "America/New_York" → "EST")
+function getTimezoneAbbr(timezone: string): string {
+  try {
+    const formatter = new Intl.DateTimeFormat("en", {
+      timeZone: timezone,
+      timeZoneName: "short",
     })
-  })
-
-  // Sort by start time
-  return interviews.sort(
-    (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
-  )
+    const parts = formatter.formatToParts(new Date())
+    const tzPart = parts.find((p) => p.type === "timeZoneName")
+    return tzPart?.value || timezone.split("/").pop()?.replace(/_/g, " ") || timezone
+  } catch {
+    return timezone.split("/").pop()?.replace(/_/g, " ") || timezone
+  }
 }
 
 // Selection mode options - reserved for future edit functionality
@@ -626,30 +393,34 @@ function CompactMemberRow({
         )}
       />
 
-      {/* Avatar with availability dot */}
-      <div className="relative shrink-0">
-        <Avatar
-          src={member.user.image}
-          fallback={member.user.name?.[0] || member.user.email[0]}
-          size="sm"
-        />
-        <div
-          className={cn(
-            "absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-white",
-            member.isAvailable ? "bg-green-500" : "bg-gray-400"
-          )}
-          title={member.isAvailable ? t("common.available") : t("common.unavailable")}
-        />
-      </div>
+      {/* Avatar */}
+      <Avatar
+        src={member.user.image}
+        fallback={member.user.name?.[0] || member.user.email[0]}
+        size="sm"
+        className="shrink-0"
+      />
 
-      {/* Name and Workload */}
+      {/* Name, Status, and Timezone */}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium text-gray-900">
-          {member.user.name || member.user.email}
+        <div className="flex items-center gap-1.5">
+          <span className="truncate text-sm font-medium text-gray-900">
+            {member.user.name || member.user.email}
+          </span>
+          {!member.isAvailable && (
+            <Badge variant="warning" size="sm">
+              {t("common.inactive")}
+            </Badge>
+          )}
         </div>
-        {member.user.title && (
-          <div className="truncate text-xs text-gray-500">{member.user.title}</div>
-        )}
+        <div className="flex items-center gap-1.5 text-xs text-gray-500">
+          {member.user.title && <span className="truncate">{member.user.title}</span>}
+          {member.user.timezone && (
+            <span className="shrink-0 text-gray-400">
+              ({getTimezoneAbbr(member.user.timezone)})
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Weekly Interviews Indicator */}
@@ -730,24 +501,14 @@ function MemberRow({
   return (
     <div className="flex items-center justify-between border-b border-gray-100 py-4 last:border-0">
       <div className="flex items-center gap-4">
-        {/* Avatar with availability indicator */}
-        <div className="relative">
-          <Avatar
-            src={member.user.image}
-            fallback={member.user.name?.[0] || member.user.email[0]}
-            size="md"
-          />
-          {/* Availability dot */}
-          <div
-            className={cn(
-              "absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full border-2 border-white",
-              member.isAvailable ? "bg-green-500" : "bg-gray-400"
-            )}
-            title={member.isAvailable ? t("common.available") : t("common.unavailable")}
-          />
-        </div>
+        {/* Avatar */}
+        <Avatar
+          src={member.user.image}
+          fallback={member.user.name?.[0] || member.user.email[0]}
+          size="md"
+        />
 
-        {/* Name and Title */}
+        {/* Name, Title, and Timezone */}
         <div>
           <div className="flex items-center gap-2">
             <span className="font-medium text-gray-900">
@@ -755,11 +516,20 @@ function MemberRow({
             </span>
             {!member.isAvailable && (
               <Badge variant="warning" size="sm">
-                {t("common.unavailable")}
+                {t("common.inactive")}
               </Badge>
             )}
           </div>
-          {member.user.title && <p className="text-sm text-gray-500">{member.user.title}</p>}
+          <div className="flex items-center gap-2 text-sm text-gray-500">
+            {member.user.title && <span>{member.user.title}</span>}
+            {member.user.title && member.user.timezone && <span>•</span>}
+            {member.user.timezone && (
+              <span className="flex items-center gap-1">
+                <ClockIcon size="xs" className="text-gray-400" />
+                {getTimezoneAbbr(member.user.timezone)}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -828,6 +598,12 @@ interface InterviewerPoolDetailTemplateProps {
   readonly memberToRemove: InterviewerPoolMemberWithUserDto | null
   readonly memberSettings: UpdatePoolMemberDto
 
+  // Availability modal (optional - for testing)
+  readonly showAvailabilityModal?: boolean
+  readonly memberAvailability?: MemberAvailabilityDto | null
+  readonly isLoadingAvailability?: boolean
+  readonly isSavingAvailability?: boolean
+
   // Handlers
   readonly onFieldChange: (field: keyof InterviewerPoolFormState, value: string) => void
   readonly onSave: () => void
@@ -835,9 +611,12 @@ interface InterviewerPoolDetailTemplateProps {
   readonly onEnterEditMode: () => void
   readonly onExitEditMode: () => void
 
-  // Member handlers
+  // Add members modal
+  readonly availableMembers?: UserSummaryDto[]
+  readonly isAddingMembers?: boolean
   readonly onOpenAddMembers: () => void
   readonly onCloseAddMembers: () => void
+  readonly onAddMembers?: (memberIds: string[]) => Promise<void>
   readonly onToggleMemberAvailability: (member: InterviewerPoolMemberWithUserDto) => void
   readonly onOpenMemberSettings: (member: InterviewerPoolMemberWithUserDto) => void
   readonly onCloseMemberSettings: () => void
@@ -849,6 +628,16 @@ interface InterviewerPoolDetailTemplateProps {
   readonly onRemoveMember: (member: InterviewerPoolMemberWithUserDto) => void
   readonly onConfirmRemoveMember: () => void
   readonly onCancelRemoveMember: () => void
+
+  // Availability handlers (optional - for testing)
+  readonly onOpenAvailability?: (member: InterviewerPoolMemberWithUserDto) => void
+  readonly onCloseAvailability?: () => void
+  readonly onSaveAvailability?: (data: CreateAvailabilityDto) => Promise<void>
+  readonly onAddBlockedTime?: (startTime: string, endTime: string, reason?: string) => Promise<void>
+  readonly onRemoveBlockedTime?: (id: string) => Promise<void>
+
+  /** User's timezone from their profile - passed to AvailabilityEditor for defaults */
+  readonly userTimezone?: TimezoneDto | null
 }
 
 export function InterviewerPoolDetailTemplate({
@@ -863,13 +652,21 @@ export function InterviewerPoolDetailTemplate({
   memberToEdit,
   memberToRemove,
   memberSettings,
+  // Availability props
+  showAvailabilityModal,
+  memberAvailability,
+  isLoadingAvailability,
+  isSavingAvailability,
   onFieldChange,
   onSave,
   onCancel,
   onEnterEditMode,
   onExitEditMode,
+  availableMembers = [],
+  isAddingMembers,
   onOpenAddMembers,
   onCloseAddMembers,
+  onAddMembers,
   onToggleMemberAvailability,
   onOpenMemberSettings,
   onCloseMemberSettings,
@@ -878,18 +675,32 @@ export function InterviewerPoolDetailTemplate({
   onRemoveMember,
   onConfirmRemoveMember,
   onCancelRemoveMember,
+  // Availability handlers
+  onOpenAvailability: _onOpenAvailability,
+  onCloseAvailability,
+  onSaveAvailability,
+  onAddBlockedTime,
+  onRemoveBlockedTime,
+  userTimezone,
 }: InterviewerPoolDetailTemplateProps) {
   const t = useTranslations()
 
   // Generate mock interviews based on pool members if none provided
-  const calendarInterviews = useMemo(() => {
-    if (interviews.length > 0) return interviews
-    if (!pool?.members) return []
-    return generateMockInterviews(pool.members)
-  }, [interviews, pool?.members])
+  // Use real interviews data directly (no more mock fallback)
+  const calendarInterviews = interviews
 
   // Selected member IDs for calendar filtering (all selected by default)
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([])
+
+  // Selected member IDs for the add members modal
+  const [addMemberIds, setAddMemberIds] = useState<string[]>([])
+
+  // Reset add member selection when modal opens/closes
+  useEffect(() => {
+    if (!showAddMembersModal) {
+      setAddMemberIds([])
+    }
+  }, [showAddMembersModal])
 
   // Initialize with all members selected when pool loads
   useEffect(() => {
@@ -909,6 +720,24 @@ export function InterviewerPoolDetailTemplate({
   const handleSelectAll = useCallback(() => {
     setSelectedMemberIds(pool?.members.map((m) => m.userId) ?? [])
   }, [pool?.members])
+
+  // Deselect all members
+  const handleDeselectAll = useCallback(() => {
+    setSelectedMemberIds([])
+  }, [])
+
+  // Filter available members to exclude already-added pool members
+  const filteredAvailableMembers = useMemo(() => {
+    const existingUserIds = new Set(pool?.members.map((m) => m.userId) ?? [])
+    return availableMembers.filter((m) => !existingUserIds.has(m.id))
+  }, [availableMembers, pool?.members])
+
+  // Handle adding members
+  const handleAddMembersSubmit = useCallback(async () => {
+    if (onAddMembers && addMemberIds.length > 0) {
+      await onAddMembers(addMemberIds)
+    }
+  }, [onAddMembers, addMemberIds])
 
   // Loading skeleton - matches final two-column layout
   if (isLoading) {
@@ -982,16 +811,6 @@ export function InterviewerPoolDetailTemplate({
 
   return (
     <div className="p-8">
-      {/* Back Button */}
-      <Button
-        variant="ghost"
-        onClick={onCancel}
-        className="mb-6 -ml-2 text-gray-600 hover:text-gray-900"
-      >
-        <ChevronLeftIcon size="sm" className="mr-1" />
-        {t("common.back")}
-      </Button>
-
       {/* Header */}
       <PageHeader
         title={pool.name}
@@ -1042,19 +861,34 @@ export function InterviewerPoolDetailTemplate({
 
                     {/* Quick toggle buttons for calendar filtering */}
                     {pool.members.length > 0 && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleSelectAll}
-                        className={cn(
-                          "rounded px-2 py-0.5 text-xs transition-colors",
-                          selectedMemberIds.length === pool.members.length
-                            ? "bg-primary/20 text-primary font-medium"
-                            : "text-gray-400 hover:text-gray-600"
-                        )}
-                      >
-                        {t("common.all")}
-                      </Button>
+                      <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleSelectAll}
+                          className={cn(
+                            "rounded px-2 py-0.5 text-xs transition-colors",
+                            selectedMemberIds.length === pool.members.length
+                              ? "bg-primary/20 text-primary font-medium"
+                              : "text-gray-400 hover:text-gray-600"
+                          )}
+                        >
+                          {t("common.all")}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleDeselectAll}
+                          className={cn(
+                            "rounded px-2 py-0.5 text-xs transition-colors",
+                            selectedMemberIds.length === 0
+                              ? "bg-gray-200 font-medium text-gray-600"
+                              : "text-gray-400 hover:text-gray-600"
+                          )}
+                        >
+                          {t("common.none")}
+                        </Button>
+                      </div>
                     )}
                   </div>
 
@@ -1151,12 +985,27 @@ export function InterviewerPoolDetailTemplate({
         size="md"
       >
         <div className="py-4">
-          <p className="text-gray-600">{t("interviewerPools.addMembersSubtitle")}</p>
-          <p className="mt-4 text-sm text-gray-500">{t("interviewerPools.allMembersAdded")}</p>
+          <p className="mb-4 text-gray-600">{t("interviewerPools.addMembersSubtitle")}</p>
+          {filteredAvailableMembers.length === 0 ? (
+            <p className="text-sm text-gray-500">{t("interviewerPools.allMembersAdded")}</p>
+          ) : (
+            <PoolMemberSelector
+              members={filteredAvailableMembers}
+              selectedIds={addMemberIds}
+              onChange={setAddMemberIds}
+              disabled={isAddingMembers}
+            />
+          )}
         </div>
         <ModalFooter>
-          <Button variant="outline" onClick={onCloseAddMembers}>
-            {t("common.close")}
+          <Button variant="outline" onClick={onCloseAddMembers} disabled={isAddingMembers}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            onClick={handleAddMembersSubmit}
+            disabled={addMemberIds.length === 0 || isAddingMembers}
+          >
+            {isAddingMembers ? t("common.saving") : t("interviewerPools.addMembers")}
           </Button>
         </ModalFooter>
       </Modal>
@@ -1187,6 +1036,10 @@ export function InterviewerPoolDetailTemplate({
                 </div>
               </div>
 
+              <p className="font-secondary mb-4 text-xs text-gray-500">
+                {t("interviewerPools.memberSettingsPoolNote")}
+              </p>
+
               <Form spacing="md">
                 <FormField
                   label={t("interviewerPools.maxPerDay")}
@@ -1216,18 +1069,6 @@ export function InterviewerPoolDetailTemplate({
                       onMemberSettingChange("maxInterviewsPerWeek", parseInt(e.target.value) || 10)
                     }
                   />
-                </FormField>
-
-                <FormField label={t("interviewerPools.availability")}>
-                  <div className="flex cursor-pointer items-center gap-3">
-                    <Checkbox
-                      checked={memberSettings.isAvailable ?? memberToEdit.isAvailable}
-                      onCheckedChange={(checked) => onMemberSettingChange("isAvailable", checked)}
-                    />
-                    <span className="text-sm text-gray-600">
-                      {t("interviewerPools.availabilityHint")}
-                    </span>
-                  </div>
                 </FormField>
               </Form>
             </div>
@@ -1264,6 +1105,26 @@ export function InterviewerPoolDetailTemplate({
           </Button>
         </ModalFooter>
       </Modal>
+
+      {/* Availability Editor Modal */}
+      {onCloseAvailability && onSaveAvailability && onAddBlockedTime && onRemoveBlockedTime && (
+        <Modal
+          isOpen={!!showAvailabilityModal}
+          onClose={onCloseAvailability}
+          title={t("availability.title")}
+          size="2xl"
+        >
+          <AvailabilityEditor
+            memberAvailability={memberAvailability}
+            isLoading={isLoadingAvailability}
+            isSaving={isSavingAvailability}
+            onSave={onSaveAvailability}
+            onAddBlockedTime={onAddBlockedTime}
+            onRemoveBlockedTime={onRemoveBlockedTime}
+            userTimezone={userTimezone}
+          />
+        </Modal>
+      )}
     </div>
   )
 }

@@ -64,6 +64,14 @@ describe("Organization Invitations (e2e)", () => {
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
       lastLoginAt: user.lastLoginAt,
+      timezoneId: "test-timezone-id",
+      timezone: {
+        id: "test-timezone-id",
+        code: "UTC",
+        label: "UTC",
+        utcOffset: "+00:00",
+        region: "UTC",
+      },
     }
   }
 
@@ -74,7 +82,7 @@ describe("Organization Invitations (e2e)", () => {
 
       const response = await request(app.getHttpServer())
         .post(`/organizations/${org.id}/invitations`)
-        .send({ email: "newmember@example.com" })
+        .send({ email: "newmember@example.com", timezoneId: "test-utc-timezone" })
         .expect(201)
 
       expect(response.body).toMatchObject({
@@ -100,7 +108,7 @@ describe("Organization Invitations (e2e)", () => {
 
       const response = await request(app.getHttpServer())
         .post(`/organizations/${org.id}/invitations`)
-        .send({ email: "admin-invited@example.com" })
+        .send({ email: "admin-invited@example.com", timezoneId: "test-utc-timezone" })
         .expect(201)
 
       expect(response.body.invitedBy).toBe(adminUser.id)
@@ -114,7 +122,7 @@ describe("Organization Invitations (e2e)", () => {
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/invitations`)
-        .send({ email: "member-invited@example.com" })
+        .send({ email: "member-invited@example.com", timezoneId: "test-utc-timezone" })
         .expect(403)
     })
 
@@ -126,7 +134,7 @@ describe("Organization Invitations (e2e)", () => {
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/invitations`)
-        .send({ email: "viewer-invited@example.com" })
+        .send({ email: "viewer-invited@example.com", timezoneId: "test-utc-timezone" })
         .expect(403)
     })
 
@@ -137,7 +145,7 @@ describe("Organization Invitations (e2e)", () => {
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/invitations`)
-        .send({ email: "nonmember-invited@example.com" })
+        .send({ email: "nonmember-invited@example.com", timezoneId: "test-utc-timezone" })
         .expect(403)
     })
 
@@ -147,7 +155,11 @@ describe("Organization Invitations (e2e)", () => {
 
       const response = await request(app.getHttpServer())
         .post(`/organizations/${org.id}/invitations`)
-        .send({ email: "admin@example.com", role: OrganizationRole.ADMIN })
+        .send({
+          email: "admin@example.com",
+          role: OrganizationRole.ADMIN,
+          timezoneId: "test-utc-timezone",
+        })
         .expect(201)
 
       expect(response.body.role).toBe(OrganizationRole.ADMIN)
@@ -162,6 +174,7 @@ describe("Organization Invitations (e2e)", () => {
         .send({
           email: "message@example.com",
           message: "Welcome to our team!",
+          timezoneId: "test-utc-timezone",
         })
         .expect(201)
 
@@ -229,7 +242,7 @@ describe("Organization Invitations (e2e)", () => {
       // Should be able to create invitation in org2 for same email
       const response = await request(app.getHttpServer())
         .post(`/organizations/${org2.id}/invitations`)
-        .send({ email: "same-email@example.com" })
+        .send({ email: "same-email@example.com", timezoneId: "test-utc-timezone" })
         .expect(201)
 
       expect(response.body.organizationId).toBe(org2.id)

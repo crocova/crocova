@@ -78,7 +78,9 @@ export function PoolMemberSelector({
       {/* Label */}
       <div>
         <Label className="text-sm font-medium text-gray-700">{t("interviewerPools.members")}</Label>
-        <p className="mt-0.5 text-xs text-gray-500">{t("interviewerPools.membersHint")}</p>
+        <p className="font-secondary mt-0.5 text-xs text-gray-500">
+          {t("interviewerPools.membersHint")}
+        </p>
       </div>
 
       {/* Dropdown */}
@@ -166,7 +168,7 @@ export function PoolMemberSelector({
       {/* Selected Members */}
       {selectedMembers.length > 0 ? (
         <div className="space-y-2">
-          <p className="text-xs font-medium text-gray-600">
+          <p className="font-secondary text-xs font-medium text-gray-600">
             {t("interviewerPools.selectedMembers", { count: selectedMembers.length })}
           </p>
           <div className="space-y-1">
@@ -196,7 +198,9 @@ export function PoolMemberSelector({
           </div>
         </div>
       ) : (
-        <p className="text-xs text-gray-400">{t("interviewerPools.addMembersLater")}</p>
+        <p className="font-secondary text-xs text-gray-400">
+          {t("interviewerPools.addMembersLater")}
+        </p>
       )}
     </div>
   )

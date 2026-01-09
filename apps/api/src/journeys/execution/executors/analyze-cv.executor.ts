@@ -846,6 +846,29 @@ Be rigorous but fair. Ground every assessment in evidence.`
   }
 
   /**
+   * Validate a single criterion config and return errors
+   */
+  private validateCriterion(criterion: unknown, index: number): string[] {
+    const errors: string[] = []
+    if (typeof criterion !== "object" || criterion === null) {
+      errors.push(`criteria[${index}] must be an object`)
+      return errors
+    }
+
+    const crit = criterion as Record<string, unknown>
+    if (typeof crit.id !== "string" || !crit.id) {
+      errors.push(`criteria[${index}].id must be a non-empty string`)
+    }
+    if (typeof crit.name !== "string" || !crit.name) {
+      errors.push(`criteria[${index}].name must be a non-empty string`)
+    }
+    if (typeof crit.isRequired !== "boolean") {
+      errors.push(`criteria[${index}].isRequired must be a boolean`)
+    }
+    return errors
+  }
+
+  /**
    * Validate ANALYZE_CV step configuration
    */
   validateConfig(config: Record<string, unknown>): ConfigValidationResult {
@@ -857,31 +880,13 @@ Be rigorous but fair. Ground every assessment in evidence.`
         errors.push("criteria must be an array")
       } else {
         for (let i = 0; i < config.criteria.length; i++) {
-          const criterion = config.criteria[i] as Record<string, unknown>
-          if (typeof criterion !== "object" || criterion === null) {
-            errors.push(`criteria[${i}] must be an object`)
-            continue
-          }
-
-          // Validate required fields
-          if (typeof criterion.id !== "string" || !criterion.id) {
-            errors.push(`criteria[${i}].id must be a non-empty string`)
-          }
-          if (typeof criterion.name !== "string" || !criterion.name) {
-            errors.push(`criteria[${i}].name must be a non-empty string`)
-          }
-          if (typeof criterion.isRequired !== "boolean") {
-            errors.push(`criteria[${i}].isRequired must be a boolean`)
-          }
+          errors.push(...this.validateCriterion(config.criteria[i], i))
         }
       }
     }
 
     // showPromptInResults must be a boolean
-    if (
-      config.showPromptInResults !== undefined &&
-      typeof config.showPromptInResults !== "boolean"
-    ) {
+    if (config.showPromptInResults !== undefined && typeof config.showPromptInResults !== "boolean") {
       errors.push("showPromptInResults must be a boolean")
     }
 

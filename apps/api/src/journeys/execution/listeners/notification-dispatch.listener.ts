@@ -9,12 +9,15 @@ import { EmailTemplatesService } from "../../../email-templates/services/email-t
 import { GmailService } from "../../../email/gmail.service"
 import { JourneyExecutionsRepository } from "../../repositories/journey-executions.repository"
 import { JourneysRepository } from "../../repositories/journeys.repository"
+import { NotificationDispatchLogRepository } from "../../repositories/notification-dispatch-log.repository"
 import { StepExecutionsRepository } from "../../repositories/step-executions.repository"
 import {
   JourneyExecutionEventNames,
   JourneyExecutionStartedEvent,
   JourneyStepCompletedEvent,
+  JourneyStepEnteredWaitingEvent,
   JourneyStepFailedEvent,
+  JourneyStepReadyForReviewEvent,
 } from "../events/journey-execution.events"
 
 /**
@@ -39,6 +42,19 @@ interface EmailNotificationConfig {
  *
  * For EMAIL channel: Uses GmailService to send via connected org Gmail accounts
  */
+// Dispatch status values (avoiding prisma import in listeners)
+const DISPATCH_STATUS = {
+  PENDING: "PENDING",
+  SENT: "SENT",
+  FAILED: "FAILED",
+} as const
+
+// Result of idempotency check
+type ExistingDispatch = Awaited<ReturnType<NotificationDispatchLogRepository["findByNotificationAndExecution"]>>
+type IdempotencyCheckResult =
+  | { shouldSkip: true; existingDispatch?: undefined }
+  | { shouldSkip: false; existingDispatch: ExistingDispatch }
+
 @Injectable()
 export class NotificationDispatchListener {
   constructor(
@@ -49,16 +65,98 @@ export class NotificationDispatchListener {
     private readonly journeysRepository: JourneysRepository,
     private readonly gmailService: GmailService,
     private readonly emailTemplatesService: EmailTemplatesService,
-    private readonly emailTemplateUsagesRepository: EmailTemplateUsagesRepository
+    private readonly emailTemplateUsagesRepository: EmailTemplateUsagesRepository,
+    private readonly dispatchLogRepository: NotificationDispatchLogRepository
   ) {}
+
+  /**
+   * Check idempotency and determine if notification should be skipped
+   */
+  private async checkIdempotency(
+    notificationId: string,
+    executionId: string
+  ): Promise<IdempotencyCheckResult> {
+    const existingDispatch = await this.dispatchLogRepository.findByNotificationAndExecution(
+      notificationId,
+      executionId
+    )
+
+    if (!existingDispatch) {
+      return { shouldSkip: false, existingDispatch: null }
+    }
+
+    if (existingDispatch.status === DISPATCH_STATUS.SENT) {
+      this.logger.debug("Notification already sent, skipping (idempotency)", {
+        notificationId,
+        executionId,
+        sentAt: existingDispatch.sentAt,
+        messageId: existingDispatch.messageId,
+      })
+      return { shouldSkip: true }
+    }
+
+    if (existingDispatch.status === DISPATCH_STATUS.PENDING) {
+      this.logger.debug("Notification dispatch already in progress, skipping", {
+        notificationId,
+        executionId,
+      })
+      return { shouldSkip: true }
+    }
+
+    // FAILED status: Allow retry
+    this.logger.debug("Retrying previously failed notification", {
+      notificationId,
+      executionId,
+      previousError: existingDispatch.errorMessage,
+    })
+    return { shouldSkip: false, existingDispatch }
+  }
+
+  /**
+   * Create or get existing dispatch log, handling race conditions
+   */
+  private async getOrCreateDispatchLog(
+    notificationId: string,
+    executionId: string,
+    triggerCondition: NotificationTriggerCondition,
+    recipientEmail: string,
+    existingDispatch: Awaited<ReturnType<NotificationDispatchLogRepository["findByNotificationAndExecution"]>>
+  ): Promise<Awaited<ReturnType<NotificationDispatchLogRepository["create"]>> | null> {
+    if (existingDispatch) return existingDispatch
+
+    try {
+      return await this.dispatchLogRepository.create({
+        notificationId,
+        executionId,
+        triggerCondition,
+        recipientEmail,
+      })
+    } catch {
+      // Unique constraint violation - race condition
+      this.logger.debug("Dispatch log already exists (race condition), checking status", {
+        notificationId,
+        executionId,
+      })
+      const existing = await this.dispatchLogRepository.findByNotificationAndExecution(
+        notificationId,
+        executionId
+      )
+      if (existing?.status === DISPATCH_STATUS.SENT) {
+        this.logger.debug("Notification already sent by another process", { notificationId })
+        return null
+      }
+      return existing
+    }
+  }
 
   /**
    * Handle step completed events - dispatch ON_SUCCESS and ALWAYS notifications
    */
   @OnEvent(JourneyExecutionEventNames.STEP_COMPLETED)
   async handleStepCompleted(event: JourneyStepCompletedEvent): Promise<void> {
-    this.logger.log("Checking for notifications on step completed", {
+    this.logger.log("STEP_COMPLETED event received - dispatching ON_SUCCESS notifications", {
       stepId: event.stepId,
+      stepExecutionId: event.stepExecutionId,
       executionId: event.executionId,
     })
 
@@ -93,9 +191,12 @@ export class NotificationDispatchListener {
       return
     }
 
-    this.logger.log("Checking for notifications on step failed", {
+    this.logger.log("STEP_FAILED event received - dispatching ON_FAILURE notifications", {
       stepId: event.stepId,
+      stepExecutionId: event.stepExecutionId,
       executionId: event.executionId,
+      failureReason: event.error,
+      willRetry: event.willRetry,
     })
 
     try {
@@ -135,12 +236,22 @@ export class NotificationDispatchListener {
 
       this.logger.log(`Found ${notifications.length} trigger notifications to dispatch`, {
         journeyId: event.journeyId,
+        notificationDetails: notifications.map((n) => ({
+          id: n.id,
+          channel: n.channel,
+          triggerOn: n.triggerOn,
+        })),
       })
 
       for (const notification of notifications) {
         try {
           if (notification.channel === JourneyNotificationChannel.EMAIL) {
-            await this.sendEmailNotification(notification.config, event.executionId)
+            await this.sendEmailNotification(
+              notification.id,
+              notification.config,
+              event.executionId,
+              notification.triggerOn
+            )
           } else if (notification.channel === JourneyNotificationChannel.SLACK) {
             this.logger.warn("Slack notifications not yet implemented")
           } else if (notification.channel === JourneyNotificationChannel.LINEAR) {
@@ -158,6 +269,69 @@ export class NotificationDispatchListener {
       this.logger.error("Failed to dispatch trigger notifications", {
         error: error instanceof Error ? error.message : String(error),
         journeyId: event.journeyId,
+        executionId: event.executionId,
+      })
+    }
+  }
+
+  /**
+   * Handle step ready for review events - dispatch ON_SUCCESS notifications
+   * This event fires when a step completes but requires human review before proceeding.
+   * We dispatch ON_SUCCESS notifications (e.g., to notify applicant their CV was analyzed)
+   * but the journey doesn't progress until a reviewer approves/rejects.
+   */
+  @OnEvent(JourneyExecutionEventNames.STEP_READY_FOR_REVIEW)
+  async handleStepReadyForReview(event: JourneyStepReadyForReviewEvent): Promise<void> {
+    this.logger.log("STEP_READY_FOR_REVIEW event received - dispatching notifications", {
+      stepId: event.stepId,
+      stepExecutionId: event.stepExecutionId,
+      executionId: event.executionId,
+      journeyId: event.journeyId,
+    })
+
+    try {
+      // Dispatch ON_SUCCESS notifications for this step
+      // The step technically succeeded (analysis complete), it just needs human review
+      await this.dispatchNotifications(
+        event.stepId,
+        event.executionId,
+        NotificationTriggerCondition.ON_SUCCESS
+      )
+    } catch (error) {
+      // Log but don't fail - notifications are side effects
+      this.logger.error("Failed to dispatch notifications for review step", {
+        error: error instanceof Error ? error.message : String(error),
+        stepId: event.stepId,
+        executionId: event.executionId,
+      })
+    }
+  }
+
+  /**
+   * Handle step entered waiting events - dispatch ON_WAITING notifications
+   * This is used for async steps like SCHEDULE_INTERVIEW to send booking links
+   * before the candidate has booked (while the step is waiting for callback).
+   */
+  @OnEvent(JourneyExecutionEventNames.STEP_ENTERED_WAITING)
+  async handleStepEnteredWaiting(event: JourneyStepEnteredWaitingEvent): Promise<void> {
+    this.logger.log("STEP_ENTERED_WAITING event received - dispatching ON_WAITING notifications", {
+      stepId: event.stepId,
+      stepExecutionId: event.stepExecutionId,
+      executionId: event.executionId,
+      callbackId: event.callbackId,
+    })
+
+    try {
+      await this.dispatchNotifications(
+        event.stepId,
+        event.executionId,
+        NotificationTriggerCondition.ON_WAITING
+      )
+    } catch (error) {
+      // Log but don't fail the journey - notifications are side effects
+      this.logger.error("Failed to dispatch notifications on step waiting", {
+        error: error instanceof Error ? error.message : String(error),
+        stepId: event.stepId,
         executionId: event.executionId,
       })
     }
@@ -185,13 +359,23 @@ export class NotificationDispatchListener {
     this.logger.log(`Found ${notifications.length} notifications to dispatch`, {
       stepId,
       triggerCondition,
+      notificationDetails: notifications.map((n) => ({
+        id: n.id,
+        channel: n.channel,
+        triggerOn: n.triggerOn,
+      })),
     })
 
     // Dispatch each notification
     for (const notification of notifications) {
       try {
         if (notification.channel === JourneyNotificationChannel.EMAIL) {
-          await this.sendEmailNotification(notification.config, executionId)
+          await this.sendEmailNotification(
+            notification.id,
+            notification.config,
+            executionId,
+            triggerCondition
+          )
         } else if (notification.channel === JourneyNotificationChannel.SLACK) {
           // TODO: Implement Slack notifications
           this.logger.warn("Slack notifications not yet implemented")
@@ -211,34 +395,77 @@ export class NotificationDispatchListener {
   }
 
   /**
-   * Send an email notification via Gmail
+   * Send an email notification via Gmail with idempotency protection
+   *
+   * Flow:
+   * 1. Check if notification was already sent for this execution (idempotency)
+   * 2. Create PENDING dispatch log (serves as lock)
+   * 3. Send email
+   * 4. Update dispatch log to SENT or FAILED
    */
-  private async sendEmailNotification(configJson: unknown, executionId: string): Promise<void> {
+  // eslint-disable-next-line sonarjs/cognitive-complexity -- Inherently complex notification workflow with idempotency, template rendering, and error handling
+  private async sendEmailNotification(
+    notificationId: string,
+    configJson: unknown,
+    executionId: string,
+    triggerCondition: NotificationTriggerCondition
+  ): Promise<void> {
     const config = configJson as EmailNotificationConfig
 
     if (!config.senderAccountId || !config.templateId) {
       this.logger.error("Invalid email notification config - missing required fields", {
         config,
+        notificationId,
       })
       return
     }
 
-    // Get execution with all related data for template variables
+    // IDEMPOTENCY CHECK
+    const idempotencyResult = await this.checkIdempotency(notificationId, executionId)
+    if (idempotencyResult.shouldSkip) return
+    const { existingDispatch } = idempotencyResult
+
+    // Get execution data
     const executionData = await this.getExecutionData(executionId)
     if (!executionData) {
       this.logger.error("Could not fetch execution data for email notification", {
         executionId,
+        notificationId,
       })
       return
     }
 
-    // Determine recipient email
+    // Resolve recipient
     const recipientEmail = this.resolveRecipient(config.recipient, executionData)
     if (!recipientEmail) {
       this.logger.error("Could not resolve recipient email", {
         recipient: config.recipient,
         executionId,
+        notificationId,
       })
+      if (!existingDispatch) {
+        const log = await this.dispatchLogRepository.create({
+          notificationId,
+          executionId,
+          triggerCondition,
+          recipientEmail: config.recipient || "unknown",
+        })
+        await this.dispatchLogRepository.markFailed(log.id, "Could not resolve recipient email")
+      }
+      return
+    }
+
+    // Get or create dispatch log
+    const dispatchLog = await this.getOrCreateDispatchLog(
+      notificationId,
+      executionId,
+      triggerCondition,
+      recipientEmail,
+      existingDispatch
+    )
+
+    if (!dispatchLog) {
+      this.logger.error("Failed to create dispatch log", { notificationId, executionId })
       return
     }
 
@@ -268,6 +495,9 @@ export class NotificationDispatchListener {
       // Step outputs (flattened from execution context)
       ...this.flattenStepOutputs(executionData.context),
 
+      // Interview variables (from step outputs)
+      ...this.buildInterviewVariables(executionData.context),
+
       // Custom variables from notification config (highest priority)
       ...config.customVariables,
     }
@@ -286,57 +516,80 @@ export class NotificationDispatchListener {
         executionId,
         availableVariables: Object.keys(variables),
       })
+      await this.dispatchLogRepository.markFailed(
+        dispatchLog.id,
+        `Missing template variables: ${missingVariables.join(", ")}`
+      )
       return
     }
 
     this.logger.log(`Sending notification email to ${recipientEmail}`, {
+      notificationId,
       subject: renderedSubject.substring(0, 60) + (renderedSubject.length > 60 ? "..." : ""),
       templateId: config.templateId,
       templateName: template.name,
     })
 
     // Send via Gmail
-    const result = await this.gmailService.sendEmail({
-      accountId: config.senderAccountId,
-      to: recipientEmail,
-      subject: renderedSubject,
-      body: renderedBody,
-    })
-
-    if (result.success) {
-      this.logger.log(`Email sent successfully to ${recipientEmail}`, {
-        messageId: result.messageId,
+    try {
+      const result = await this.gmailService.sendEmail({
+        accountId: config.senderAccountId,
+        to: recipientEmail,
+        subject: renderedSubject,
+        body: renderedBody,
       })
 
-      // Track template usage
-      try {
-        await this.emailTemplateUsagesRepository.create({
-          templateId: config.templateId,
-          organizationId: executionData.organizationId,
-          applicationId: executionData.applicationId,
-          recipientEmail,
-          recipientName: variables.applicantName,
-          renderedSubject,
-          renderedBody,
-          sentById: executionData.journey.createdById,
-          metadata: {
-            messageId: result.messageId,
-            senderAccountId: config.senderAccountId,
-          },
+      if (result.success) {
+        // Mark dispatch as sent
+        await this.dispatchLogRepository.markSent(dispatchLog.id, result.messageId || "")
+
+        this.logger.log(`Email sent successfully to ${recipientEmail}`, {
+          notificationId,
+          messageId: result.messageId,
         })
-        this.logger.debug("Email template usage tracked", {
-          templateId: config.templateId,
-          templateName: template.name,
-        })
-      } catch (trackingError) {
-        // Log but don't fail - tracking is secondary to sending
-        this.logger.error("Failed to track email template usage", {
-          error: trackingError instanceof Error ? trackingError.message : String(trackingError),
-          templateId: config.templateId,
+
+        // Track template usage (secondary, non-critical)
+        try {
+          await this.emailTemplateUsagesRepository.create({
+            templateId: config.templateId,
+            organizationId: executionData.organizationId,
+            applicationId: executionData.applicationId,
+            recipientEmail,
+            recipientName: variables.applicantName,
+            renderedSubject,
+            renderedBody,
+            sentById: executionData.journey.createdById,
+            metadata: {
+              messageId: result.messageId,
+              senderAccountId: config.senderAccountId,
+              notificationId,
+            },
+          })
+        } catch (trackingError) {
+          this.logger.error("Failed to track email template usage", {
+            error: trackingError instanceof Error ? trackingError.message : String(trackingError),
+            templateId: config.templateId,
+          })
+        }
+      } else {
+        // Mark dispatch as failed
+        await this.dispatchLogRepository.markFailed(dispatchLog.id, result.error || "Unknown error")
+        this.logger.error(`Email send failed to ${recipientEmail}`, {
+          notificationId,
+          error: result.error,
         })
       }
-    } else {
-      this.logger.error(`Email send failed to ${recipientEmail}: ${result.error}`)
+    } catch (error) {
+      // Mark dispatch as failed on exception
+      await this.dispatchLogRepository.markFailed(
+        dispatchLog.id,
+        error instanceof Error ? error.message : String(error)
+      )
+      this.logger.error("Exception during email send", {
+        notificationId,
+        error: error instanceof Error ? error.message : String(error),
+      })
+      throw error
     }
   }
 
@@ -458,6 +711,119 @@ export class NotificationDispatchListener {
     }
 
     return variables
+  }
+
+  /**
+   * Build interview-specific template variables from execution context
+   * Extracts interview data from step outputs (Schedule Interview step)
+   */
+  private buildInterviewVariables(context: Record<string, unknown>): Record<string, string> {
+    const variables: Record<string, string> = {}
+
+    // Look for interview data in step outputs or direct context
+    const interview = this.findInterviewData(context)
+    if (!interview) return variables
+
+    // Base URL for booking links (use environment variable or fallback)
+    const baseUrl = process.env.APP_URL || "https://app.crocova.com"
+
+    // Format date and time if scheduledAt is present
+    const scheduledAt = interview.scheduledAt as string | Date | undefined
+    if (scheduledAt) {
+      const scheduledDate = new Date(scheduledAt)
+      const timezone = (interview.timezone as string) || "UTC"
+
+      // Format date: "Wednesday, January 15, 2026"
+      const dateStr = scheduledDate.toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: timezone,
+      })
+
+      // Format time: "2:00 PM EST"
+      const timeFormatter = new Intl.DateTimeFormat("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short",
+        timeZone: timezone,
+      })
+      const timeStr = timeFormatter.format(scheduledDate)
+
+      // Combined: "Wednesday, January 15, 2026 at 2:00 PM EST"
+      variables.interviewDateTime = `${dateStr} at ${timeStr}`
+    }
+
+    // Meeting link for video calls
+    const meetingLink = interview.meetingLink as string | undefined
+    if (meetingLink) {
+      variables.interviewMeetingLink = meetingLink
+    }
+
+    // Booking link for scheduling/rescheduling
+    const bookingToken = interview.bookingToken as string | undefined
+    if (bookingToken) {
+      variables.interviewBookingLink = `${baseUrl}/book/${bookingToken}`
+    }
+
+    // Interviewer names from participants
+    const participants = interview.participants as
+      | Array<{ user?: { name?: string | null } }>
+      | undefined
+    if (participants && Array.isArray(participants)) {
+      const names = participants
+        .filter((p) => p.user?.name)
+        .map((p) => p.user?.name)
+        .filter((name): name is string => typeof name === "string")
+
+      if (names.length > 0) {
+        variables.interviewerNames = names.join(", ")
+      }
+    }
+
+    // Single interviewer name (if participants not available)
+    const interviewerName = interview.interviewerName as string | undefined
+    if (!variables.interviewerNames && interviewerName) {
+      variables.interviewerNames = interviewerName
+    }
+
+    return variables
+  }
+
+  /**
+   * Find interview data in the execution context
+   * Searches step outputs for interview-related data
+   */
+  private findInterviewData(context: Record<string, unknown>): Record<string, unknown> | null {
+    // Check for direct interview object in context
+    if (context?.interview && typeof context.interview === "object") {
+      return context.interview as Record<string, unknown>
+    }
+
+    // Search through step outputs for interview data
+    const steps = context?.steps as
+      | Record<string, { name: string; output: Record<string, unknown> }>
+      | undefined
+
+    if (!steps) return null
+
+    for (const stepData of Object.values(steps)) {
+      if (!stepData.output) continue
+
+      // Look for interview-like data in step output
+      const output = stepData.output
+      if (output.bookingToken || output.scheduledAt || output.interviewId) {
+        return output
+      }
+
+      // Check if the output has an interview object
+      if (output.interview && typeof output.interview === "object") {
+        return output.interview as Record<string, unknown>
+      }
+    }
+
+    return null
   }
 
   /**

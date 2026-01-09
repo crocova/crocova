@@ -4,6 +4,7 @@ import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos"
 import { PrismaService } from "../../prisma/prisma.service"
+import { TimezonesService } from "../../timezones/services/timezones.service"
 import { AdminOrganizationDto } from "../dtos"
 
 type OrgWithOwnerAndCount = Organization & {
@@ -18,7 +19,10 @@ type OrgWithOwnerAndCount = Organization & {
 
 @Injectable()
 export class AdminRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly timezonesService: TimezonesService
+  ) {}
 
   private toAdminOrgDto(org: OrgWithOwnerAndCount): AdminOrganizationDto {
     return plainToInstance(
@@ -89,12 +93,14 @@ export class AdminRepository {
   }
 
   async createUser(data: { email: string; name?: string }) {
+    const utcTimezoneId = await this.timezonesService.getUtcTimezoneId()
     return this.prisma.user.create({
       data: {
         email: data.email,
         name: data.name || null,
         role: "USER",
         status: UserStatus.ACTIVE,
+        timezoneId: utcTimezoneId,
       },
     })
   }

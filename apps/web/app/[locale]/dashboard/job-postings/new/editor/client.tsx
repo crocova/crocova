@@ -17,6 +17,10 @@ import { useTranslations } from "@/lib/i18n"
 import { getTemplateById } from "@/lib/templates/job-posting-templates"
 import { cn } from "@/lib/utils"
 import {
+  handleValidationErrors,
+  validateJobPostingForm,
+} from "@/lib/validation/job-posting-validation"
+import {
   initialJobPostingFormState,
   toCustomFieldDto,
   type FixedFieldKey,
@@ -138,72 +142,8 @@ export function NewJobPostingEditorClient() {
 
   // Validation
   const validateForm = (): boolean => {
-    const newErrors: JobPostingFormErrors = {}
-    let firstErrorField: string | null = null
-
-    if (!formState.title.trim()) {
-      newErrors.title = t("jobPostings.form.validation.titleRequired")
-      if (!firstErrorField) firstErrorField = "title"
-    }
-
-    if (!formState.description.trim() || formState.description === "<p></p>") {
-      newErrors.description = t("jobPostings.form.validation.descriptionRequired")
-      if (!firstErrorField) firstErrorField = "description"
-    }
-
-    if (!formState.departmentId) {
-      newErrors.department = t("jobPostings.form.validation.departmentRequired")
-      if (!firstErrorField) firstErrorField = "department"
-    }
-
-    if (formState.locations.length === 0) {
-      newErrors.locations = t("jobPostings.form.validation.locationRequired")
-      if (!firstErrorField) firstErrorField = "locations"
-    }
-
-    // Validate custom fields
-    const customFieldErrors: Record<string, { label?: string; options?: string }> = {}
-    customFields.forEach((field) => {
-      const fieldErrors: { label?: string; options?: string } = {}
-
-      if (!field.label.trim()) {
-        fieldErrors.label = t("jobPostings.form.validation.fieldLabelRequired")
-      }
-
-      if (
-        (field.type === "RADIO" || field.type === "DROPDOWN") &&
-        field.options.every((opt) => !opt.label.trim())
-      ) {
-        fieldErrors.options = t("jobPostings.form.validation.optionsRequired")
-      }
-
-      if (Object.keys(fieldErrors).length > 0) {
-        customFieldErrors[field.id] = fieldErrors
-      }
-    })
-
-    if (Object.keys(customFieldErrors).length > 0) {
-      newErrors.customFields = customFieldErrors
-    }
-
-    setErrors(newErrors)
-
-    const hasErrors = Object.keys(newErrors).length > 0
-
-    if (hasErrors) {
-      // Show notification
-      notify.error(t("jobPostings.form.validation.requiredFieldsMissing"))
-
-      // Scroll to first error field
-      if (firstErrorField) {
-        setTimeout(() => {
-          const element = document.querySelector(`[data-field="${firstErrorField}"]`)
-          element?.scrollIntoView({ behavior: "smooth", block: "center" })
-        }, 100)
-      }
-    }
-
-    return !hasErrors
+    const result = validateJobPostingForm(formState, customFields, t)
+    return handleValidationErrors(result, setErrors, notify, t)
   }
 
   // Submit handler

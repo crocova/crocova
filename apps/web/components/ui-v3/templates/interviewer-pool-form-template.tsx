@@ -113,9 +113,11 @@ function SelectionModeSelector({
       <div>
         <Label className="text-sm font-medium text-gray-700">
           {t("interviewerPools.selectionMode")}
-          <span className="ml-1 text-red-500">*</span>
+          <span className="ml-1 text-red-600">*</span>
         </Label>
-        <p className="mt-0.5 text-xs text-gray-500">{t("interviewerPools.selectionModeHint")}</p>
+        <p className="font-secondary mt-0.5 text-xs text-gray-500">
+          {t("interviewerPools.selectionModeHint")}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -520,6 +522,53 @@ export function InterviewerPoolFormTemplate({
             disabled={isSaving}
             isLoading={isMembersLoading}
           />
+
+          {/* Member Defaults - only show when members are selected */}
+          {formState.memberIds.length > 0 && (
+            <div className="space-y-4 border-t border-gray-100 pt-6">
+              <div>
+                <Label className="text-sm font-medium text-gray-700">
+                  {t("interviewerPools.memberDefaults")}
+                </Label>
+                <p className="font-secondary mt-0.5 text-xs text-gray-500">
+                  {t("interviewerPools.memberDefaultsHint")}
+                </p>
+                <p className="font-secondary mt-0.5 text-xs text-gray-400">
+                  {t("interviewerPools.memberDefaultsPoolNote")}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  label={t("interviewerPools.maxPerDay")}
+                  hint={t("interviewerPools.maxPerDayHint")}
+                >
+                  <Input
+                    type="number"
+                    min={1}
+                    max={20}
+                    value={formState.defaultMaxPerDay}
+                    onChange={(e) => onFieldChange("defaultMaxPerDay", e.target.value)}
+                    disabled={isSaving}
+                  />
+                </FormField>
+
+                <FormField
+                  label={t("interviewerPools.maxPerWeek")}
+                  hint={t("interviewerPools.maxPerWeekHint")}
+                >
+                  <Input
+                    type="number"
+                    min={1}
+                    max={50}
+                    value={formState.defaultMaxPerWeek}
+                    onChange={(e) => onFieldChange("defaultMaxPerWeek", e.target.value)}
+                    disabled={isSaving}
+                  />
+                </FormField>
+              </div>
+            </div>
+          )}
 
           {/* Actions */}
           <div className="flex justify-end gap-3 border-t border-gray-100 pt-6">

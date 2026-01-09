@@ -32,6 +32,23 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+// Style helpers to reduce nested ternaries
+function getUploadButtonClasses(dragOver: boolean, error: string | null): string {
+  const base =
+    "h-auto w-full cursor-pointer rounded-lg border-2 border-dashed p-5 transition-colors md:p-4"
+  if (dragOver) return cn(base, "border-purple-500 bg-purple-50")
+  if (error) return cn(base, "border-red-300 bg-red-50/30")
+  return cn(base, "border-gray-300 bg-white hover:border-purple-400 hover:bg-purple-50/30")
+}
+
+function getIconColor(dragOver: boolean): string {
+  return dragOver ? "text-purple-500" : "text-gray-400"
+}
+
+function getTextColor(dragOver: boolean): string {
+  return dragOver ? "text-purple-600" : "text-gray-600"
+}
+
 export function CVUploadField({
   label,
   name = "cv",
@@ -139,8 +156,8 @@ export function CVUploadField({
         {required && <span className="ml-0.5 text-red-500">*</span>}
       </Label>
 
-      {disabled ? (
-        // Disabled state
+      {/* Disabled state */}
+      {disabled && (
         <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/50 p-4">
           <div className="flex flex-col items-center justify-center text-center">
             <svg
@@ -161,8 +178,10 @@ export function CVUploadField({
             <p className="mt-1 text-xs text-gray-400">{t("jobPostings.preview.cvFormats")}</p>
           </div>
         </div>
-      ) : selectedFile ? (
-        // File selected state - elegant gray design
+      )}
+
+      {/* File selected state */}
+      {!disabled && selectedFile && (
         <div
           className="w-full rounded-lg border-2 border-dashed border-gray-300 bg-gray-50/50 p-4 transition-colors"
           role="status"
@@ -221,19 +240,14 @@ export function CVUploadField({
             </Button>
           </div>
         </div>
-      ) : (
-        // Default upload state
+      )}
+
+      {/* Default upload state */}
+      {!disabled && !selectedFile && (
         <Button
           type="button"
           variant="ghost"
-          className={cn(
-            "h-auto w-full cursor-pointer rounded-lg border-2 border-dashed p-5 transition-colors md:p-4",
-            dragOver
-              ? "border-purple-500 bg-purple-50"
-              : error
-                ? "border-red-300 bg-red-50/30"
-                : "border-gray-300 bg-white hover:border-purple-400 hover:bg-purple-50/30"
-          )}
+          className={getUploadButtonClasses(dragOver, error)}
           onClick={handleClick}
           onDrop={handleDrop}
           onDragOver={handleDragOver}
@@ -242,7 +256,7 @@ export function CVUploadField({
         >
           <div className="flex flex-col items-center justify-center text-center">
             <svg
-              className={cn("mb-2 h-8 w-8", dragOver ? "text-purple-500" : "text-gray-400")}
+              className={cn("mb-2 h-8 w-8", getIconColor(dragOver))}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -255,7 +269,7 @@ export function CVUploadField({
                 d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
               />
             </svg>
-            <p className={cn("text-sm", dragOver ? "text-purple-600" : "text-gray-600")}>
+            <p className={cn("text-sm", getTextColor(dragOver))}>
               {t("jobPostings.application.dragDropCV")}
             </p>
             <p className="mt-1 text-xs text-gray-400">{t("jobPostings.preview.cvFormats")}</p>

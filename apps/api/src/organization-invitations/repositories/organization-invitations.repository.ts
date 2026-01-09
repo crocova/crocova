@@ -4,11 +4,14 @@ import {
   MemberStatus,
   OrganizationInvitation,
   OrganizationRole,
+  Prisma,
+  Timezone,
 } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { PrismaService } from "../../prisma/prisma.service"
+import { TimezoneDto } from "../../timezones/dto/timezone.dto"
 import {
   OrganizationInvitationDto,
   OrganizationInvitationWithDetailsDto,
@@ -18,14 +21,29 @@ import {
 type InvitationWithRelations = OrganizationInvitation & {
   organization?: { id: string; name: string; slug: string; description?: string | null }
   inviter?: { id: string; name: string | null; email: string; image?: string | null }
+  timezone: Timezone
 }
+
+// Include timezone relation for all queries
+const invitationInclude = {
+  timezone: true,
+} satisfies Prisma.OrganizationInvitationInclude
 
 @Injectable()
 export class OrganizationInvitationsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  private toDto(invitation: OrganizationInvitation): OrganizationInvitationDto {
-    return plainToInstance(OrganizationInvitationDto, invitation, { excludeExtraneousValues: true })
+  private toDto(invitation: InvitationWithRelations): OrganizationInvitationDto {
+    return plainToInstance(
+      OrganizationInvitationDto,
+      {
+        ...invitation,
+        timezone: plainToInstance(TimezoneDto, invitation.timezone, {
+          excludeExtraneousValues: true,
+        }),
+      },
+      { excludeExtraneousValues: true }
+    )
   }
 
   private toWithDetailsDto(
@@ -47,6 +65,9 @@ export class OrganizationInvitationsRepository {
               { excludeExtraneousValues: true }
             )
           : undefined,
+        timezone: plainToInstance(TimezoneDto, invitation.timezone, {
+          excludeExtraneousValues: true,
+        }),
       },
       { excludeExtraneousValues: true }
     )
@@ -55,6 +76,7 @@ export class OrganizationInvitationsRepository {
   async findById(id: string): Promise<OrganizationInvitationDto | null> {
     const invitation = await this.prisma.organizationInvitation.findUnique({
       where: { id },
+      include: invitationInclude,
     })
 
     return invitation ? this.toDto(invitation) : null
@@ -64,6 +86,7 @@ export class OrganizationInvitationsRepository {
     const invitation = await this.prisma.organizationInvitation.findUnique({
       where: { token },
       include: {
+        ...invitationInclude,
         organization: {
           select: {
             id: true,
@@ -88,6 +111,7 @@ export class OrganizationInvitationsRepository {
         email,
         status: InvitationStatus.PENDING,
       },
+      include: invitationInclude,
     })
 
     return invitation ? this.toDto(invitation) : null
@@ -101,6 +125,7 @@ export class OrganizationInvitationsRepository {
         expiresAt: { gt: new Date() },
       },
       include: {
+        ...invitationInclude,
         organization: {
           select: {
             id: true,
@@ -121,6 +146,7 @@ export class OrganizationInvitationsRepository {
         deletedAt: null,
       },
       include: {
+        ...invitationInclude,
         inviter: {
           select: {
             id: true,
@@ -143,6 +169,7 @@ export class OrganizationInvitationsRepository {
     invitedBy: string
     expiresAt: Date
     message?: string
+    timezoneId: string
   }): Promise<OrganizationInvitationWithDetailsDto> {
     const invitation = await this.prisma.organizationInvitation.create({
       data: {
@@ -154,8 +181,10 @@ export class OrganizationInvitationsRepository {
         message: data.message,
         invitedBy: data.invitedBy,
         expiresAt: data.expiresAt,
+        timezoneId: data.timezoneId,
       },
       include: {
+        ...invitationInclude,
         organization: {
           select: {
             id: true,
@@ -198,6 +227,7 @@ export class OrganizationInvitationsRepository {
         expiresAt,
         status: InvitationStatus.PENDING,
       },
+      include: invitationInclude,
     })
 
     return this.toDto(invitation)
@@ -260,6 +290,7 @@ export class OrganizationInvitationsRepository {
     const invitation = await this.prisma.organizationInvitation.findUnique({
       where: { id: invitationId },
       include: {
+        ...invitationInclude,
         organization: {
           select: { id: true, name: true, slug: true },
         },

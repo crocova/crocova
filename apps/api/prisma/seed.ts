@@ -4,6 +4,8 @@ import * as path from "path"
 import { PrismaClient } from "@prisma/client"
 import { uuidv7 } from "uuidv7"
 
+import { seedTimezones } from "./seed-data/timezones"
+
 const prisma = new PrismaClient()
 
 // Mappings from old integer IDs to new UUID v7 IDs
@@ -219,6 +221,10 @@ async function main() {
   }
 
   console.log(`\nCreated ${cityCount} cities`)
+
+  // Seed timezones
+  await seedTimezones(prisma)
+
   console.log("Seeding complete!")
 }
 

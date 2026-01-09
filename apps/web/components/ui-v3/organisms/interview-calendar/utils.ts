@@ -105,6 +105,41 @@ export function formatTime(isoString: string): string {
 }
 
 /**
+ * Format time from ISO string in a specific timezone
+ */
+export function formatTimeInTimezone(isoString: string, timezoneCode: string): string {
+  const date = new Date(isoString)
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: timezoneCode,
+  }).format(date)
+}
+
+/**
+ * Get GMT offset display string (e.g., "GMT-5", "UTC", "GMT+3")
+ */
+export function getGmtOffset(timezoneCode: string): string {
+  const now = new Date()
+  const offset = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezoneCode,
+    timeZoneName: "shortOffset",
+  })
+    .formatToParts(now)
+    .find((p) => p.type === "timeZoneName")?.value
+
+  return offset ?? "UTC"
+}
+
+/**
+ * Get browser's default timezone
+ */
+export function getBrowserTimezone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone
+}
+
+/**
  * Format date for display
  */
 export function formatDateFull(date: Date): string {

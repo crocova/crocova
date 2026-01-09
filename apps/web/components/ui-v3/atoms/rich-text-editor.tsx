@@ -35,14 +35,30 @@ import { EMAIL_VARIABLES, type EmailVariable } from "@/types/email-template"
  * Pre-process HTML to convert {{variableName}} patterns to
  * <span data-variable="variableName">{{variableName}}</span>
  * so TipTap's parseHTML() can recognize them as variableMention nodes.
+ *
+ * IMPORTANT: Variables inside HTML attributes (like href="{{var}}") are NOT converted
+ * to spans, as that would create invalid HTML. These are handled by replaceVariables()
+ * during preview rendering.
  */
 function preprocessVariables(html: string): string {
   if (!html) return html
-  // Match {{variableName}} that is NOT already inside a data-variable span
-  // Use a simple approach: replace all {{word}} patterns, then the parseHTML
-  // will handle deduplication since already-wrapped ones become nested spans
-  // which TipTap normalizes automatically
-  return html.replace(/\{\{(\w+)\}\}/g, '<span data-variable="$1">{{$1}}</span>')
+
+  return html.replace(/\{\{(\w+)\}\}/g, (match, varName, offset, fullString) => {
+    // Check if this variable is inside an HTML attribute value
+    // Look backwards for =" without encountering > (which would mean we exited the tag)
+    const beforeMatch = fullString.substring(Math.max(0, offset - 50), offset)
+    const lastQuoteIndex = beforeMatch.lastIndexOf('="')
+    const lastTagClose = beforeMatch.lastIndexOf(">")
+
+    // If we found =" and it's after the last >, we're inside an attribute value
+    if (lastQuoteIndex !== -1 && lastQuoteIndex > lastTagClose) {
+      // Don't convert - leave as plain {{variable}} for later replacement in preview
+      return match
+    }
+
+    // Convert to span for TipTap to recognize as variable node
+    return `<span data-variable="${varName}">{{${varName}}}</span>`
+  })
 }
 
 function VariableNodeView({ node, deleteNode }: NodeViewProps) {

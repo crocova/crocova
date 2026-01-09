@@ -19,6 +19,7 @@
     "save": "Save",
     "saveChanges": "Save Changes",
     "saving": "Saving...",
+    "submitting": "Submitting...",
     "create": "Create",
     "creating": "Creating...",
     "delete": "Delete",
@@ -39,6 +40,9 @@
     "remote": "Remote",
     "optional": "optional",
     "noResults": "No results found",
+    "timezone": "Timezone",
+    "selectTimezone": "Select timezone...",
+    "detectTimezone": "Detect from browser",
     "organization": "Organization",
     "more": "more",
     "selectAll": "Select all",
@@ -55,6 +59,7 @@
     "notFound": "Not Found",
     "unavailable": "Unavailable",
     "available": "Available",
+    "inactive": "Inactive",
     "archive": "Archive",
     "archiving": "Archiving...",
     "approve": "Approve",
@@ -67,6 +72,8 @@
     "processing": "Processing...",
     "justNow": "Just now",
     "minutesAgo": "{count}m ago",
+    "minutes": "min",
+    "cancelling": "Cancelling...",
     "hoursAgo": "{count}h ago",
     "daysAgo": "{count}d ago",
     "countTimes": "{count, plural, =1 {1 time} other {# times}}",
@@ -120,7 +127,8 @@
     "saveFailed": "Failed to save changes. Please try again.",
     "deleteFailed": "Failed to delete. Please try again.",
     "updateFailed": "Failed to update. Please try again.",
-    "signOutFailed": "Failed to sign out. Please try again."
+    "signOutFailed": "Failed to sign out. Please try again.",
+    "detectTimezoneFailed": "Could not detect timezone. Please select manually."
   },
   "departments": {
     "addNew": "Add new department",
@@ -380,6 +388,7 @@
     "jobPostings": "Job Postings",
     "emailTemplates": "Email Templates",
     "interviewers": "Interviewers",
+    "interviews": "Interviews",
     "analytics": "Analytics",
     "people": "People",
     "teams": "Teams",
@@ -860,7 +869,8 @@
         "applicant": "Applicant",
         "job": "Job",
         "organization": "Organization",
-        "system": "System"
+        "system": "System",
+        "interview": "Interview"
       },
       "applicantName": "Applicant Name",
       "applicantEmail": "Applicant Email",
@@ -868,7 +878,11 @@
       "jobDepartment": "Job Department",
       "jobLocation": "Job Location",
       "organizationName": "Organization Name",
-      "currentDate": "Current Date"
+      "currentDate": "Current Date",
+      "interviewDateTime": "Interview Date & Time",
+      "interviewMeetingLink": "Meeting Link",
+      "interviewBookingLink": "Booking Link",
+      "interviewerNames": "Interviewer Names"
     },
     "previewValues": {
       "title": "Preview Values",
@@ -1036,10 +1050,14 @@
     "removeMember": "Remove from pool",
     "removeMemberConfirm": "Are you sure you want to remove {name} from this pool?",
     "memberSettings": "Member Settings",
+    "memberSettingsPoolNote": "These limits apply only to this pool. The same member can have different limits in other pools.",
     "maxPerDay": "Max interviews per day",
-    "maxPerDayHint": "Maximum interviews this member can conduct per day",
+    "maxPerDayHint": "Daily limit per member",
     "maxPerWeek": "Max interviews per week",
-    "maxPerWeekHint": "Maximum interviews this member can conduct per week",
+    "maxPerWeekHint": "Weekly limit per member",
+    "memberDefaults": "Member Defaults",
+    "memberDefaultsHint": "Default limits applied to all members when added to this pool",
+    "memberDefaultsPoolNote": "Members can have different limits in each pool they belong to.",
     "availability": "Available for interviews",
     "availabilityHint": "Toggle off to temporarily exclude from scheduling",
     "workload": "Workload",
@@ -1088,14 +1106,15 @@
     "stats": {
       "totalMembers": "Total Members",
       "availableMembers": "Available",
-      "active": "Active",
+      "active": "Active Interviewers",
       "thisWeek": "This Week",
       "thisWeekShort": "Week",
       "avgWorkload": "Avg. Workload",
       "members": "Members",
       "available": "Available",
       "mode": "Mode",
-      "weeklyInterviews": "interviews/week"
+      "weeklyInterviews": "interviews/week",
+      "scheduled": "Booked This Week"
     },
     "table": {
       "name": "Name",
@@ -1113,6 +1132,74 @@
     "tabs": {
       "overview": "Overview",
       "schedule": "Schedule"
+    }
+  },
+  "interviews": {
+    "title": "Interviews",
+    "subtitle": "View and manage all scheduled interviews",
+    "searchPlaceholder": "Search by candidate name, email, or interview title...",
+    "noInterviews": "No interviews scheduled",
+    "noInterviewsDescription": "Interviews will appear here when candidates schedule through journey automation",
+    "noResults": "No interviews match your search criteria",
+    "clearFilters": "Clear filters",
+    "cancelInterview": "Cancel Interview",
+    "cancelConfirmStart": "Are you sure you want to cancel the interview",
+    "cancelConfirmWith": "with",
+    "cancelConfirmEnd": "? This action cannot be undone.",
+    "cancelSuccess": "Interview cancelled successfully",
+    "cancelError": "Failed to cancel interview",
+    "completeSuccess": "Interview marked as completed",
+    "completeError": "Failed to mark interview as completed",
+    "noShowSuccess": "Interview marked as no-show",
+    "noShowError": "Failed to mark interview as no-show",
+    "filters": {
+      "all": "All",
+      "pending": "Pending",
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "status": {
+      "pendingScheduling": "Awaiting Booking",
+      "scheduled": "Scheduled",
+      "rescheduled": "Rescheduled",
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "noShow": "No Show"
+    },
+    "participantStatus": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "tentative": "Tentative"
+    },
+    "table": {
+      "candidate": "Candidate",
+      "title": "Interview",
+      "dateTime": "Date & Time",
+      "status": "Status",
+      "interviewers": "Interviewers",
+      "created": "Created"
+    },
+    "actions": {
+      "viewDetails": "View Details",
+      "reschedule": "Reschedule",
+      "cancel": "Cancel",
+      "markComplete": "Mark Complete",
+      "markNoShow": "Mark No-Show"
+    },
+    "format": {
+      "video": "Video Call",
+      "phone": "Phone Call",
+      "inPerson": "In Person"
+    },
+    "details": {
+      "title": "Interview Details",
+      "candidate": "Candidate",
+      "interviewers": "Interviewers",
+      "joinMeeting": "Join Meeting",
+      "required": "Required",
+      "rescheduled": "Rescheduled {count} time(s)"
     }
   },
   "calendar": {
@@ -1181,9 +1268,23 @@
       "confirming": "Confirming...",
       "slotsAvailable": "{count} slots available",
       "loading": "Loading available times...",
+      "selectTimezone": "Select timezone...",
       "error": "Failed to load scheduling data",
       "expired": "This scheduling link has expired",
-      "invalidLink": "Invalid scheduling link"
+      "invalidLink": "Invalid scheduling link",
+      "bookingFor": "Booking for {name}",
+      "formatVideo": "Video Call",
+      "formatPhone": "Phone Call",
+      "formatInPerson": "In Person",
+      "timezones": {
+        "America_New_York": "Eastern Time (ET)",
+        "America_Chicago": "Central Time (CT)",
+        "America_Denver": "Mountain Time (MT)",
+        "America_Los_Angeles": "Pacific Time (PT)",
+        "Europe_London": "London (GMT/BST)",
+        "Europe_Paris": "Central European (CET)",
+        "Asia_Tokyo": "Japan (JST)"
+      }
     },
     "confirmation": {
       "title": "Interview Confirmed!",
@@ -1204,7 +1305,8 @@
       "aboutCompany": "About {company}",
       "needToChange": "Need to change your time?",
       "reschedule": "Reschedule Interview",
-      "cancel": "Cancel Interview"
+      "cancel": "Cancel Interview",
+      "joinMeeting": "Join Meeting"
     },
     "reschedule": {
       "title": "Reschedule Interview",
@@ -1227,6 +1329,34 @@
       "confirm": "Cancel Interview",
       "cancelling": "Cancelling...",
       "goBack": "Go Back"
+    },
+    "response": {
+      "title": "Interview Invitation",
+      "subtitle": "Hi {name}, please respond to this interview invitation",
+      "invalidToken": "Invalid or expired link",
+      "error": "Failed to load interview details",
+      "submitError": "Failed to submit response",
+      "currentStatus": "Your current response",
+      "reason": "Reason",
+      "candidate": "Candidate",
+      "minutes": "minutes",
+      "otherInterviewers": "Other Interviewers",
+      "notScheduled": "Not yet scheduled",
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "tentative": "Maybe",
+      "accept": "Accept",
+      "maybe": "Maybe",
+      "decline": "Decline",
+      "declineReasonLabel": "Reason for declining",
+      "declineReasonPlaceholder": "e.g., Out of office, schedule conflict...",
+      "submit": "Submit Response",
+      "submitted": "Response Submitted",
+      "acceptedMessage": "You have accepted this interview invitation. See you there!",
+      "declinedMessage": "You have declined this interview. The organizer will be notified.",
+      "tentativeMessage": "You have marked yourself as tentative for this interview.",
+      "canClose": "You can close this window"
     },
     "status": {
       "pendingScheduling": "Awaiting Booking",
@@ -1258,6 +1388,53 @@
     "resendLink": "Resend Link",
     "viewMeeting": "View Meeting",
     "rescheduleAction": "Reschedule"
+  },
+  "availability": {
+    "title": "Availability",
+    "description": "Set your weekly availability for interviews",
+    "timezone": "Timezone",
+    "weeklySchedule": "Weekly Schedule",
+    "to": "to",
+    "addTimeSlot": "Add time slot",
+    "notAvailable": "Not available",
+    "blockedTimes": "Blocked Times",
+    "addBlockedTime": "Add blocked time",
+    "noBlockedTimes": "No blocked times. Add time off or meetings that block your availability.",
+    "startDateTime": "Start",
+    "endDateTime": "End",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g. Vacation, Meeting, etc.",
+    "calendarConnected": "Google Calendar connected",
+    "calendarConnectedDesc": "Your calendar busy times will automatically block interview slots",
+    "calendarNotConnected": "Google Calendar not connected",
+    "calendarNotConnectedDesc": "Connect to automatically block slots when you have meetings",
+    "connectCalendar": "Connect Calendar",
+    "tabs": {
+      "schedule": "Weekly Schedule",
+      "blockedTimes": "Blocked Times",
+      "settings": "Settings"
+    },
+    "weeklyScheduleDesc": "Set your recurring availability for each day of the week",
+    "settingsDesc": "Configure your timezone and other preferences",
+    "selectTimezone": "Select timezone...",
+    "timezoneHeader": "Times shown in {timezone}",
+    "days": {
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday"
+    },
+    "notifications": {
+      "saved": "Availability saved successfully",
+      "saveFailed": "Failed to save availability",
+      "blockedTimeAdded": "Blocked time added",
+      "blockedTimeAddFailed": "Failed to add blocked time",
+      "blockedTimeRemoved": "Blocked time removed",
+      "blockedTimeRemoveFailed": "Failed to remove blocked time"
+    }
   },
   "interviewerProfile": {
     "title": "Interviewer Settings",
@@ -1447,6 +1624,11 @@
     "subtitle": "Manage your personal preferences",
     "profile": "Profile",
     "noName": "No name set",
+    "timezone": "Timezone",
+    "timezoneDescription": "Your local timezone for scheduling and notifications",
+    "timezoneUpdated": "Timezone updated successfully",
+    "searchTimezone": "Search by city or timezone...",
+    "timezoneFormat": "{code} • UTC{offset}",
     "language": "Language",
     "languageDescription": "Select your preferred language for the interface"
   },
@@ -1524,8 +1706,10 @@
       "configuredPlural": "{count} actions configured",
       "onSuccess": "On Success",
       "onFailure": "On Failure",
+      "onApplicationReceived": "On Application Received",
       "addSuccessAction": "Notify when this step completes successfully",
       "addFailureAction": "Notify when this step fails or candidate doesn't pass",
+      "addTriggerAction": "Notify when a new application is received",
       "noActions": "0 actions"
     },
     "notifications": {
@@ -1812,6 +1996,7 @@
         "meetingDescriptionHint": "This will appear in the Google Calendar invitation",
         "meetingDescriptionPlaceholder": "Add agenda items or instructions for the interview...",
         "emailTemplate": "Email Template",
+        "bookingTemplatesOnly": "Only templates with a booking link variable are shown",
         "selectTemplate": "Select email template...",
         "emailPreview": "Preview",
         "autoAddedLabel": "Auto-added to calendar invite:",
@@ -1910,6 +2095,8 @@
       "fixErrors": "Please fix the validation errors",
       "addAtLeastOneStep": "Add at least one step to activate the journey",
       "noEndStep": "Add an End step to complete the journey",
+      "incompleteStepConfig": "Some steps need configuration. Look for 'Setup needed' badges.",
+      "cannotSaveActiveIncomplete": "Cannot save changes to an active journey with incomplete step configurations. Complete all steps marked 'Setup needed' or pause the journey first.",
       "incompleteNotifications": "Complete all notification configurations before activating",
       "duplicateNotifications": "Remove duplicate notifications before activating",
       "cannotActivate": "Cannot activate journey. Please check all configurations."

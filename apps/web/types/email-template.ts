@@ -26,6 +26,7 @@ export enum VariableCategory {
   JOB = "JOB",
   ORGANIZATION = "ORGANIZATION",
   SYSTEM = "SYSTEM",
+  INTERVIEW = "INTERVIEW",
 }
 
 // ==============================================
@@ -143,6 +144,39 @@ export const EMAIL_VARIABLES: EmailVariable[] = [
       year: "numeric",
     }),
   },
+  // Interview variables
+  {
+    key: "interviewDateTime",
+    syntax: "{{interviewDateTime}}",
+    label: "Interview Date & Time",
+    category: VariableCategory.INTERVIEW,
+    description: "The scheduled date and time of the interview",
+    example: "Wednesday, January 15, 2026 at 2:00 PM EST",
+  },
+  {
+    key: "interviewMeetingLink",
+    syntax: "{{interviewMeetingLink}}",
+    label: "Meeting Link",
+    category: VariableCategory.INTERVIEW,
+    description: "Video call link to join the interview",
+    example: "https://meet.google.com/abc-xyz-123",
+  },
+  {
+    key: "interviewBookingLink",
+    syntax: "{{interviewBookingLink}}",
+    label: "Booking Link",
+    category: VariableCategory.INTERVIEW,
+    description: "Link for the applicant to book or reschedule",
+    example: "https://app.crocova.com/book/abc123",
+  },
+  {
+    key: "interviewerNames",
+    syntax: "{{interviewerNames}}",
+    label: "Interviewer Names",
+    category: VariableCategory.INTERVIEW,
+    description: "Names of all interviewers (comma-separated)",
+    example: "Sarah Johnson, Mike Chen",
+  },
 ]
 
 // ==============================================
@@ -175,6 +209,11 @@ export interface TemplatePreviewData {
   jobLocation?: string
   organizationName?: string
   currentDate?: string
+  // Interview variables
+  interviewDateTime?: string
+  interviewMeetingLink?: string
+  interviewBookingLink?: string
+  interviewerNames?: string
 }
 
 // ==============================================
@@ -202,6 +241,11 @@ export const initialTemplatePreviewData: TemplatePreviewData = {
     day: "numeric",
     year: "numeric",
   }),
+  // Interview variables
+  interviewDateTime: "Wednesday, January 15, 2026 at 2:00 PM EST",
+  interviewMeetingLink: "https://meet.google.com/abc-xyz-123",
+  interviewBookingLink: "https://app.crocova.com/book/abc123",
+  interviewerNames: "Sarah Johnson, Mike Chen",
 }
 
 // ==============================================

@@ -93,4 +93,74 @@ export class EmailService {
       // Don't throw - welcome emails are non-critical
     }
   }
+
+  async sendInterviewReminder(data: {
+    to: string
+    recipientName: string
+    interviewTitle: string
+    scheduledAt: Date
+    reminderType: "24h" | "1h" | "15m"
+    meetingLink?: string | null
+  }) {
+    if (!this.resend) {
+      this.logger.warn("Email service not configured (missing RESEND_API_KEY)")
+      return
+    }
+
+    const reminderText = {
+      "24h": "is tomorrow",
+      "1h": "starts in 1 hour",
+      "15m": "starts in 15 minutes",
+    }[data.reminderType]
+
+    const formattedDate = data.scheduledAt.toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
+    const formattedTime = data.scheduledAt.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    })
+
+    const meetingButton = data.meetingLink
+      ? `<a href="${data.meetingLink}" style="display: inline-block; padding: 12px 24px; background-color: #a800b7; color: white; text-decoration: none; border-radius: 6px; margin: 16px 0;">
+          Join Meeting
+        </a>`
+      : ""
+
+    try {
+      await this.resend.emails.send({
+        from: this.configService.get<string>("EMAIL_FROM") || "noreply@crocova.com",
+        to: data.to,
+        subject: `Reminder: ${data.interviewTitle} ${reminderText}`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h1>Interview Reminder</h1>
+            <p>Hi ${data.recipientName},</p>
+            <p>This is a reminder that your interview <strong>${data.interviewTitle}</strong> ${reminderText}.</p>
+            <div style="background-color: #f5f5f5; padding: 16px; border-radius: 8px; margin: 16px 0;">
+              <p style="margin: 0;"><strong>📅 Date:</strong> ${formattedDate}</p>
+              <p style="margin: 8px 0 0 0;"><strong>🕐 Time:</strong> ${formattedTime}</p>
+            </div>
+            ${meetingButton}
+            <p style="color: #666; font-size: 14px; margin-top: 32px;">
+              Please ensure you're prepared and available at the scheduled time.
+            </p>
+          </div>
+        `,
+      })
+
+      this.logger.log("Interview reminder email sent", {
+        to: data.to,
+        reminderType: data.reminderType,
+        interviewTitle: data.interviewTitle,
+      })
+    } catch (error) {
+      this.logger.error("Failed to send interview reminder email:", error)
+      // Don't throw - reminder emails should not block the process
+    }
+  }
 }

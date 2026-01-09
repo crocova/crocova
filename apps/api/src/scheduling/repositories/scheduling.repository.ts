@@ -1,3 +1,5 @@
+import { randomBytes } from "crypto"
+
 import { Injectable } from "@nestjs/common"
 import {
   InterviewFormat,
@@ -15,6 +17,49 @@ import {
   ScheduledInterviewDto,
   ScheduledInterviewWithParticipantsDto,
 } from "../dto/interview.dto"
+
+/**
+ * Participant with interview details for response page
+ */
+export interface ParticipantWithInterview {
+  id: string
+  interviewId: string
+  userId: string
+  isRequired: boolean
+  status: ParticipantStatus
+  declineReason: string | null
+  responseToken: string | null
+  user: {
+    id: string
+    name: string | null
+    email: string
+  }
+  interview: {
+    id: string
+    organizationId: string
+    title: string
+    description: string | null
+    duration: number
+    format: InterviewFormat
+    status: InterviewStatus
+    scheduledAt: Date | null
+    timezone: string | null
+    meetingLink: string | null
+    candidateName: string
+    candidateEmail: string
+    participants: Array<{
+      id: string
+      userId: string
+      isRequired: boolean
+      status: ParticipantStatus
+      user: {
+        id: string
+        name: string | null
+        email: string
+      }
+    }>
+  }
+}
 
 type InterviewWithRelations = ScheduledInterview & {
   participants?: (InterviewParticipant & {
@@ -182,15 +227,20 @@ export class SchedulingRepository {
     interviewId: string
     userId: string
     isRequired?: boolean
-  }): Promise<void> {
-    await this.prisma.interviewParticipant.create({
+  }): Promise<{ id: string; responseToken: string }> {
+    const responseToken = randomBytes(32).toString("hex")
+
+    const participant = await this.prisma.interviewParticipant.create({
       data: {
         interviewId: data.interviewId,
         userId: data.userId,
         isRequired: data.isRequired ?? true,
         status: ParticipantStatus.PENDING,
+        responseToken,
       },
     })
+
+    return { id: participant.id, responseToken }
   }
 
   // eslint-disable-next-line crocova/no-unused-repository-methods -- Used for status transitions
@@ -272,7 +322,6 @@ export class SchedulingRepository {
     })
   }
 
-  // eslint-disable-next-line crocova/no-unused-repository-methods -- Used for participant responses
   async updateParticipantStatus(
     interviewId: string,
     userId: string,
@@ -290,7 +339,36 @@ export class SchedulingRepository {
     })
   }
 
-  // eslint-disable-next-line crocova/no-unused-repository-methods -- Used for calendar integration
+  /**
+   * Find a participant by their response token, including interview details
+   */
+  async findParticipantByResponseToken(token: string): Promise<ParticipantWithInterview | null> {
+    const participant = await this.prisma.interviewParticipant.findUnique({
+      where: { responseToken: token, deletedAt: null },
+      include: {
+        user: {
+          select: { id: true, name: true, email: true },
+        },
+        interview: {
+          include: {
+            participants: {
+              where: { deletedAt: null },
+              include: {
+                user: { select: { id: true, name: true, email: true } },
+              },
+            },
+          },
+        },
+      },
+    })
+
+    if (!participant || participant.interview.deletedAt) {
+      return null
+    }
+
+    return participant as ParticipantWithInterview
+  }
+
   async setCalendarEventId(
     interviewId: string,
     userId: string,
