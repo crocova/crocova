@@ -8,8 +8,6 @@
 import { PrismaClient } from "@prisma/client"
 import { uuidv7 } from "uuidv7"
 
-import timezonesData from "./timezones-data.json"
-
 export interface TimezoneData {
   id: string
   code: string
@@ -25,6 +23,10 @@ interface RawTimezoneData {
   utc: string
 }
 
+// Use require for JSON to avoid ts-node default import issues
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const timezonesData = require("./timezones-data.json") as RawTimezoneData[]
+
 /**
  * Extract region from IANA timezone code
  */
@@ -37,7 +39,7 @@ function getRegion(tzCode: string): string {
  * Generate timezone data from the JSON source
  */
 export function generateTimezoneData(): TimezoneData[] {
-  return (timezonesData as RawTimezoneData[]).map((tz) => ({
+  return timezonesData.map((tz) => ({
     id: uuidv7(),
     code: tz.tzCode,
     label: tz.name, // "(GMT-05:00) New York, Brooklyn, Queens..."

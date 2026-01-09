@@ -13,14 +13,14 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, subtitle, actions, className }: PageHeaderProps) {
   return (
-    <div className={cn("mb-8 flex items-center justify-between", className)}>
+    <div className={cn("mb-6 flex items-center justify-between", className)}>
       <div>
-        <Heading level={1} size="2xl">
+        <Heading level={1} size="xl">
           {title}
         </Heading>
-        {subtitle && <p className="mt-1 text-gray-600">{subtitle}</p>}
+        {subtitle && <p className="mt-0.5 text-sm text-gray-600">{subtitle}</p>}
       </div>
-      {actions && <div className="flex items-center gap-3">{actions}</div>}
+      {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
   )
 }

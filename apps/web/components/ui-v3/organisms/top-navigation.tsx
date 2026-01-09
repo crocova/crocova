@@ -35,7 +35,7 @@ import { Header, Nav } from "../atoms/semantic"
 import { TopNavItem } from "../molecules/top-nav-item"
 
 // Height constant for layout calculations
-export const TOP_NAV_HEIGHT = 64
+export const TOP_NAV_HEIGHT = 48
 
 interface MenuItem {
   href: string
@@ -174,7 +174,7 @@ export function TopNavigation() {
   return (
     <Header
       className={cn(
-        "fixed top-0 right-0 left-0 z-50 h-16",
+        "fixed top-0 right-0 left-0 z-50 h-12",
         "bg-gradient-to-r from-[#8a0194] to-[#7a0184]",
         "border-b border-white/10"
       )}
@@ -182,14 +182,14 @@ export function TopNavigation() {
       <div className="flex h-full items-center">
         {/* Logo - touches left, top, bottom edges */}
         <Link href={`/${locale}/dashboard`}>
-          <div className="flex h-16 w-16 items-center justify-center bg-black/20">
-            <Logo size="sidebar" />
+          <div className="flex h-12 w-12 items-center justify-center bg-black/20">
+            <Logo size="sm" />
           </div>
         </Link>
 
         {/* Nav Items + Right section */}
-        <div className="flex flex-1 items-center justify-between px-6">
-          <Nav className="flex items-center gap-1">
+        <div className="flex flex-1 items-center justify-between px-4">
+          <Nav className="flex items-center gap-0.5">
             <TopNavItem
               href={`/${locale}/dashboard/journeys`}
               icon={<JourneyIcon size="xs" filled />}
@@ -218,7 +218,7 @@ export function TopNavigation() {
           </Nav>
 
           {/* Right: Admin Dropdown + User Dropdown */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {/* Admin Dropdown - Only for org admins */}
             {canManageMembers && (
               <div ref={adminMenuRef} className="relative">
@@ -226,13 +226,15 @@ export function TopNavigation() {
                   variant="ghost"
                   onClick={() => setIsAdminMenuOpen(!isAdminMenuOpen)}
                   className={cn(
-                    "flex items-center gap-2 rounded-lg px-3 py-2 transition-all duration-200",
+                    "flex items-center gap-1.5 rounded px-2.5 py-1 transition-all duration-200",
                     "hover:bg-white/10",
                     isAdminMenuOpen && "bg-white/15"
                   )}
                 >
                   <ShieldIcon size="xs" className="text-white" filled />
-                  <span className="text-sm font-medium text-white">{t("navigation.admin")}</span>
+                  <span className="text-[13px] font-medium text-white">
+                    {t("navigation.admin")}
+                  </span>
                   <ChevronIcon
                     size="xs"
                     direction={isAdminMenuOpen ? "up" : "down"}
@@ -265,7 +267,7 @@ export function TopNavigation() {
                   variant="ghost"
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                   className={cn(
-                    "flex items-center gap-2 rounded-lg px-3 py-2 transition-all duration-200",
+                    "flex items-center gap-1.5 rounded px-2 py-1 transition-all duration-200",
                     "hover:bg-white/10",
                     isUserMenuOpen && "bg-white/15"
                   )}
@@ -274,10 +276,10 @@ export function TopNavigation() {
                     src={user.image}
                     alt={user.name || user.email}
                     fallback={user.name?.[0] || user.email[0]}
-                    size="sm"
-                    className="shrink-0 ring-2 ring-white/50"
+                    size="xs"
+                    className="shrink-0 ring-1 ring-white/50"
                   />
-                  <span className="max-w-[120px] truncate text-sm font-medium text-white">
+                  <span className="max-w-[100px] truncate text-[13px] font-medium text-white">
                     {user.name || user.email}
                   </span>
                   <ChevronIcon

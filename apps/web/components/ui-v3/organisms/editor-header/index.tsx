@@ -49,11 +49,11 @@ function LinkActionButton({
     <Button
       type="button"
       variant="ghost"
-      size="sm"
+      size="xs"
       onClick={action.onClick}
       disabled={action.disabled}
       className={cn(
-        "gap-1.5",
+        "gap-1",
         action.disabled
           ? "cursor-not-allowed text-gray-400 opacity-50"
           : "text-gray-600 hover:text-gray-900"
@@ -75,13 +75,13 @@ function ActionButton({ action }: { readonly action: ButtonAction }) {
     <Button
       type="button"
       variant={action.variant ?? "default"}
-      size="sm"
+      size="xs"
       onClick={action.onClick}
       disabled={action.disabled || isLoading}
-      className={cn(action.showChevron && "gap-1", action.className)}
+      className={cn(action.showChevron && "gap-0.5", action.className)}
     >
       {displayLabel}
-      {action.showChevron && <ChevronRightIcon size="sm" />}
+      {action.showChevron && <ChevronRightIcon size="xs" />}
     </Button>
   )
 }
@@ -96,7 +96,7 @@ export function EditorHeader({
   dangerAction,
   saveAction,
   primaryAction,
-  headingSize = "xl",
+  headingSize = "lg",
   className,
 }: EditorHeaderProps) {
   // Check if we have any link actions
@@ -104,18 +104,18 @@ export function EditorHeader({
 
   return (
     <div className={cn("sticky top-0 z-10 border-b border-gray-200 bg-white", className)}>
-      <div className="px-6 py-4">
-        <div className="flex items-start justify-between">
+      <div className="px-4 py-2.5">
+        <div className="flex items-center justify-between">
           {/* Left: Title Section */}
-          <div>
+          <div className="min-w-0 flex-1">
             <Heading level={1} size={headingSize}>
               {title}
             </Heading>
-            {subtitle && <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>}
+            {subtitle && <p className="truncate text-xs text-gray-500">{subtitle}</p>}
           </div>
 
           {/* Right: Actions (in consistent order) */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             {/* 1. Status Badge */}
             {status && (
               <>

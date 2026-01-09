@@ -108,7 +108,7 @@ export function PreviewWindowContainer({
       />
 
       {/* Preview Window Area with 3D perspective for Motion One animations */}
-      <div className="relative flex h-full w-full p-8" style={{ perspective: "1000px" }}>
+      <div className="relative flex h-full w-full p-4" style={{ perspective: "1000px" }}>
         {/* Browser Frame - kept mounted even when minimized to preserve windowRef */}
         {showBrowserFrame && (
           <div

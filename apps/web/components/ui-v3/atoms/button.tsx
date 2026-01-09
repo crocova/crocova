@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   readonly variant?: "default" | "outline" | "ghost"
-  readonly size?: "sm" | "default" | "lg"
+  readonly size?: "xs" | "sm" | "default" | "lg"
   readonly isLoading?: boolean
   readonly loadingText?: string
 }
@@ -38,6 +38,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             "border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 active:bg-gray-100",
           variant === "ghost" && "text-gray-800 hover:bg-gray-100 active:bg-gray-200",
           // Sizes
+          size === "xs" && "h-7 px-3 text-xs",
           size === "sm" && "h-9 px-4 text-sm",
           size === "default" && "h-10 px-6 text-base",
           size === "lg" && "h-12 px-8 text-lg",

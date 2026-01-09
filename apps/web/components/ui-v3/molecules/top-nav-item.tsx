@@ -25,7 +25,7 @@ export function TopNavItem({ icon, label, href, exactMatch = false, className }:
     <Link
       href={href}
       className={cn(
-        "relative flex items-center gap-2 px-4 py-2 text-sm",
+        "relative flex items-center gap-1.5 px-3 py-1.5 text-[13px]",
         "transition-all duration-200",
         isActive
           ? "font-semibold text-white"
@@ -35,7 +35,7 @@ export function TopNavItem({ icon, label, href, exactMatch = false, className }:
     >
       <span
         className={cn(
-          "flex h-4 w-4 items-center justify-center transition-colors duration-200",
+          "flex h-3.5 w-3.5 items-center justify-center transition-colors duration-200",
           isActive ? "text-white" : "text-white/80"
         )}
       >

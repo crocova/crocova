@@ -438,7 +438,7 @@ export function JobPostingFormTemplate({
   })
 
   return (
-    <div className="h-screen overflow-hidden bg-gray-50">
+    <div className="flex h-[calc(100vh-48px)] flex-col overflow-hidden bg-gray-50">
       {/* Header */}
       <EditorHeader
         title={title}
@@ -482,7 +482,7 @@ export function JobPostingFormTemplate({
       />
 
       {/* Main Content - Split Layout */}
-      <div ref={resizable.containerRef} className="flex h-[calc(100vh-73px)]">
+      <div ref={resizable.containerRef} className="flex flex-1">
         {/* Form Panel - Collapsed rail */}
         {resizable.collapsedPanel === "form" ? (
           <div className="flex w-14 flex-col items-center border-r border-gray-200 bg-gray-100/80 pt-6">
