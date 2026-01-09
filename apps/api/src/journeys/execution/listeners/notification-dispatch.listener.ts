@@ -50,7 +50,9 @@ const DISPATCH_STATUS = {
 } as const
 
 // Result of idempotency check
-type ExistingDispatch = Awaited<ReturnType<NotificationDispatchLogRepository["findByNotificationAndExecution"]>>
+type ExistingDispatch = Awaited<
+  ReturnType<NotificationDispatchLogRepository["findByNotificationAndExecution"]>
+>
 type IdempotencyCheckResult =
   | { shouldSkip: true; existingDispatch?: undefined }
   | { shouldSkip: false; existingDispatch: ExistingDispatch }
@@ -120,7 +122,9 @@ export class NotificationDispatchListener {
     executionId: string,
     triggerCondition: NotificationTriggerCondition,
     recipientEmail: string,
-    existingDispatch: Awaited<ReturnType<NotificationDispatchLogRepository["findByNotificationAndExecution"]>>
+    existingDispatch: Awaited<
+      ReturnType<NotificationDispatchLogRepository["findByNotificationAndExecution"]>
+    >
   ): Promise<Awaited<ReturnType<NotificationDispatchLogRepository["create"]>> | null> {
     if (existingDispatch) return existingDispatch
 

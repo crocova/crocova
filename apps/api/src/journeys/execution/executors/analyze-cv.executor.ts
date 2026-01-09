@@ -886,7 +886,10 @@ Be rigorous but fair. Ground every assessment in evidence.`
     }
 
     // showPromptInResults must be a boolean
-    if (config.showPromptInResults !== undefined && typeof config.showPromptInResults !== "boolean") {
+    if (
+      config.showPromptInResults !== undefined &&
+      typeof config.showPromptInResults !== "boolean"
+    ) {
       errors.push("showPromptInResults must be a boolean")
     }
 

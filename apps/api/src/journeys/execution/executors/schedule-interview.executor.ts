@@ -203,7 +203,8 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
   private validateInterviewerIds(interviewerIds: unknown): string | null {
     if (interviewerIds === undefined) return null
     if (!Array.isArray(interviewerIds)) return "interviewerIds must be an array"
-    if (interviewerIds.some((id) => typeof id !== "string")) return "all interviewerIds must be strings"
+    if (interviewerIds.some((id) => typeof id !== "string"))
+      return "all interviewerIds must be strings"
     return null
   }
 
