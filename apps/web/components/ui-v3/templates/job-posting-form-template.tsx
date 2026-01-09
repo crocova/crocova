@@ -108,6 +108,142 @@ function SectionDivider() {
   return <div className="border-t border-gray-100" />
 }
 
+/**
+ * Find the current visible section in a scrollable container.
+ * Returns the data-section attribute of the section closest to the top.
+ */
+function findCurrentSection(container: HTMLDivElement): string | null {
+  const sections = container.querySelectorAll("[data-section]")
+  const containerRect = container.getBoundingClientRect()
+
+  let currentSection: string | null = null
+  let minDistance = Infinity
+
+  sections.forEach((section) => {
+    const rect = section.getBoundingClientRect()
+    const relativeTop = rect.top - containerRect.top
+
+    // Find section closest to top of container (allowing some tolerance)
+    if (relativeTop <= 50 && relativeTop > -rect.height + 50) {
+      const distance = Math.abs(relativeTop)
+      if (distance < minDistance) {
+        minDistance = distance
+        currentSection = section.getAttribute("data-section")
+      }
+    }
+  })
+
+  return currentSection
+}
+
+/**
+ * Scroll to a specific section within a container.
+ */
+function scrollToSection(container: HTMLDivElement, sectionId: string): void {
+  const section = container.querySelector(`[data-section="${sectionId}"]`)
+  if (section) {
+    section.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
+}
+
+// Mode-status combination type for action configuration
+type JobPostingModeStatus = "create" | "edit-published" | "edit-draft" | "edit-closed"
+
+/**
+ * Get the mode-status key for action configuration lookup.
+ */
+function getJobPostingModeStatusKey(
+  mode: "create" | "edit",
+  status?: string
+): JobPostingModeStatus {
+  if (mode === "create") return "create"
+  if (status === "PUBLISHED") return "edit-published"
+  if (status === "CLOSED") return "edit-closed"
+  return "edit-draft"
+}
+
+// Static label keys for save actions by mode-status
+const JP_SAVE_LABELS: Record<JobPostingModeStatus, { labelKey: string; loadingLabelKey: string }> =
+  {
+    create: { labelKey: "jobPostings.saveDraft", loadingLabelKey: "jobPostings.savingDraft" },
+    "edit-published": {
+      labelKey: "jobPostings.form.publishChanges",
+      loadingLabelKey: "jobPostings.form.publishingChanges",
+    },
+    "edit-draft": { labelKey: "common.saveChanges", loadingLabelKey: "jobPostings.saving" },
+    "edit-closed": { labelKey: "common.saveChanges", loadingLabelKey: "jobPostings.saving" },
+  }
+
+// Static styling for save actions by mode-status
+const JP_SAVE_STYLES: Record<
+  JobPostingModeStatus,
+  { variant?: "outline" | "default"; className?: string; showChevron?: boolean }
+> = {
+  create: { variant: "outline" },
+  "edit-published": { className: "bg-[#a800b7] hover:bg-[#8a0194]", showChevron: true },
+  "edit-draft": { variant: "default", showChevron: true },
+  "edit-closed": { variant: "default", showChevron: true },
+}
+
+interface JPPrimaryActionParams {
+  modeStatus: JobPostingModeStatus
+  onPublish?: () => void
+  onStatusChange?: (status: JobPostingStatus) => void
+  isSubmitting: boolean
+  isPublishing?: boolean
+  isChangingStatus?: boolean
+  t: (key: string) => string
+}
+
+/**
+ * Build primary action configuration based on mode-status.
+ * Extracted to reduce component complexity.
+ */
+function buildJPPrimaryAction({
+  modeStatus,
+  onPublish,
+  onStatusChange,
+  isSubmitting,
+  isPublishing,
+  isChangingStatus,
+  t,
+}: JPPrimaryActionParams) {
+  if (modeStatus === "create" && onPublish) {
+    return {
+      label: t("jobPostings.actions.publish"),
+      loadingLabel: t("jobPostings.actions.publishing"),
+      onClick: onPublish,
+      disabled: isSubmitting || isPublishing,
+      isLoading: isPublishing,
+      className: "bg-[#a800b7] hover:bg-[#8a0194]",
+      showChevron: true,
+    }
+  }
+  if (modeStatus === "edit-draft" && onStatusChange) {
+    return {
+      label: t("jobPostings.actions.publish"),
+      loadingLabel: t("jobPostings.actions.publishing"),
+      onClick: () => onStatusChange("PUBLISHED"),
+      disabled: isSubmitting || isChangingStatus,
+      isLoading: isChangingStatus,
+      className: "bg-[#a800b7] hover:bg-[#8a0194]",
+      showChevron: true,
+    }
+  }
+  if (modeStatus === "edit-closed" && onStatusChange) {
+    return {
+      label: t("jobPostings.actions.republish"),
+      loadingLabel: t("jobPostings.actions.republishing"),
+      onClick: () => onStatusChange("PUBLISHED"),
+      disabled: isSubmitting || isChangingStatus,
+      isLoading: isChangingStatus,
+      variant: "outline" as const,
+    }
+  }
+  return undefined
+}
+
+// eslint-disable-next-line sonarjs/cognitive-complexity -- Complex form template with resizable panels, preview window, scroll sync, and multi-section form
 export function JobPostingFormTemplate({
   mode,
   jobPostingId,
@@ -196,47 +332,14 @@ export function JobPostingFormTemplate({
     const previewContainer = previewScrollRef.current
     if (!formContainer || !previewContainer) return
 
-    const scrollToSection = (container: HTMLDivElement, sectionId: string) => {
-      const section = container.querySelector(`[data-section="${sectionId}"]`)
-      if (section) {
-        section.scrollIntoView({ behavior: "smooth", block: "start" })
-      }
-    }
-
-    const findCurrentSection = (container: HTMLDivElement): string | null => {
-      const sections = container.querySelectorAll("[data-section]")
-      const containerRect = container.getBoundingClientRect()
-
-      let currentSection: string | null = null
-      let minDistance = Infinity
-
-      sections.forEach((section) => {
-        const rect = section.getBoundingClientRect()
-        const relativeTop = rect.top - containerRect.top
-
-        // Find section closest to top of container (allowing some tolerance)
-        if (relativeTop <= 50 && relativeTop > -rect.height + 50) {
-          const distance = Math.abs(relativeTop)
-          if (distance < minDistance) {
-            minDistance = distance
-            currentSection = section.getAttribute("data-section")
-          }
-        }
-      })
-
-      return currentSection
-    }
-
     let formScrollTimeout: ReturnType<typeof setTimeout> | null = null
     let previewScrollTimeout: ReturnType<typeof setTimeout> | null = null
 
     const handleFormScroll = () => {
-      if (scrollingFromRef.current === "preview") return
+      if (scrollingFromRef.current === "preview" || formScrollTimeout) return
 
-      if (formScrollTimeout) return
       formScrollTimeout = setTimeout(() => {
         formScrollTimeout = null
-
         const currentSection = findCurrentSection(formContainer)
         if (currentSection && currentSection !== lastSyncedSectionRef.current) {
           lastSyncedSectionRef.current = currentSection
@@ -250,12 +353,10 @@ export function JobPostingFormTemplate({
     }
 
     const handlePreviewScroll = () => {
-      if (scrollingFromRef.current === "form") return
+      if (scrollingFromRef.current === "form" || previewScrollTimeout) return
 
-      if (previewScrollTimeout) return
       previewScrollTimeout = setTimeout(() => {
         previewScrollTimeout = null
-
         const currentSection = findCurrentSection(previewContainer)
         if (currentSection && currentSection !== lastSyncedSectionRef.current) {
           lastSyncedSectionRef.current = currentSection
@@ -309,71 +410,32 @@ export function JobPostingFormTemplate({
     }
   }
 
-  // Determine save action config based on mode and status
-  const getSaveAction = () => {
-    if (mode === "edit" && status === "PUBLISHED") {
-      // For published items, save is the primary action (with purple styling)
-      return {
-        label: t("jobPostings.form.publishChanges"),
-        loadingLabel: t("jobPostings.form.publishingChanges"),
-        onClick: onSubmit,
-        disabled: isSubmitting || isPublishing || isChangingStatus,
-        isLoading: isSubmitting,
-        className: "bg-[#a800b7] hover:bg-[#8a0194]",
-        showChevron: true,
-      }
-    }
-    // For draft or create mode
-    return {
-      label: mode === "create" ? t("jobPostings.saveDraft") : t("common.saveChanges"),
-      loadingLabel: mode === "create" ? t("jobPostings.savingDraft") : t("jobPostings.saving"),
-      onClick: onSubmit,
-      disabled: isSubmitting || isPublishing || isChangingStatus,
-      isLoading: isSubmitting,
-      variant: mode === "create" ? ("outline" as const) : ("default" as const),
-      showChevron: mode === "edit",
-    }
+  // Determine mode-status key for action configuration
+  const modeStatus = getJobPostingModeStatusKey(mode, status)
+  const isActionDisabled = isSubmitting || isPublishing || isChangingStatus
+
+  // Build save action from config lookup
+  const saveLabels = JP_SAVE_LABELS[modeStatus]
+  const saveStyles = JP_SAVE_STYLES[modeStatus]
+  const saveActionConfig = {
+    label: t(saveLabels.labelKey),
+    loadingLabel: t(saveLabels.loadingLabelKey),
+    onClick: onSubmit,
+    disabled: isActionDisabled,
+    isLoading: isSubmitting,
+    ...saveStyles,
   }
 
-  // Determine primary action (Publish/Republish)
-  const getPrimaryAction = () => {
-    // For CREATE mode
-    if (mode === "create" && onPublish) {
-      return {
-        label: t("jobPostings.actions.publish"),
-        loadingLabel: t("jobPostings.actions.publishing"),
-        onClick: onPublish,
-        disabled: isSubmitting || isPublishing,
-        isLoading: isPublishing,
-        className: "bg-[#a800b7] hover:bg-[#8a0194]",
-        showChevron: true,
-      }
-    }
-    // For DRAFT mode
-    if (mode === "edit" && status === "DRAFT" && onStatusChange) {
-      return {
-        label: t("jobPostings.actions.publish"),
-        loadingLabel: t("jobPostings.actions.publishing"),
-        onClick: () => onStatusChange("PUBLISHED"),
-        disabled: isSubmitting || isChangingStatus,
-        isLoading: isChangingStatus,
-        className: "bg-[#a800b7] hover:bg-[#8a0194]",
-        showChevron: true,
-      }
-    }
-    // For CLOSED mode - show Republish
-    if (mode === "edit" && status === "CLOSED" && onStatusChange) {
-      return {
-        label: t("jobPostings.actions.republish"),
-        loadingLabel: t("jobPostings.actions.republishing"),
-        onClick: () => onStatusChange("PUBLISHED"),
-        disabled: isSubmitting || isChangingStatus,
-        isLoading: isChangingStatus,
-        variant: "outline" as const,
-      }
-    }
-    return undefined
-  }
+  // Build primary action using extracted helper
+  const primaryActionConfig = buildJPPrimaryAction({
+    modeStatus,
+    onPublish,
+    onStatusChange,
+    isSubmitting,
+    isPublishing,
+    isChangingStatus,
+    t,
+  })
 
   return (
     <div className="h-screen overflow-hidden bg-gray-50">
@@ -415,8 +477,8 @@ export function JobPostingFormTemplate({
               }
             : undefined
         }
-        saveAction={getSaveAction()}
-        primaryAction={getPrimaryAction()}
+        saveAction={saveActionConfig}
+        primaryAction={primaryActionConfig}
       />
 
       {/* Main Content - Split Layout */}
@@ -798,9 +860,9 @@ export function JobPostingFormTemplate({
       <ConfirmationModal
         isOpen={showCloseConfirmModal}
         onClose={() => setShowCloseConfirmModal(false)}
-        onConfirm={async () => {
+        onConfirm={() => {
           if (onStatusChange) {
-            await onStatusChange("CLOSED")
+            onStatusChange("CLOSED")
             setShowCloseConfirmModal(false)
           }
         }}

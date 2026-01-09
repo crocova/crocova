@@ -223,42 +223,16 @@ export class GoogleCalendarService {
 
       const calendar = google.calendar({ version: "v3", auth: oauth2Client })
 
-      // Build event body
-      // Note: conferenceData.entryPoints is read-only in Google Calendar API,
-      // so we use the location field for external meeting links (Zoom, Teams, etc.)
-      const eventBody: {
-        summary: string
-        description?: string
-        start: { dateTime: string; timeZone: string }
-        end: { dateTime: string; timeZone: string }
-        attendees?: Array<{ email: string; displayName?: string }>
-        location?: string
-      } = {
-        summary: title,
-        description: description || "",
-        start: {
-          dateTime: startTime.toISOString(),
-          timeZone: timezone,
-        },
-        end: {
-          dateTime: endTime.toISOString(),
-          timeZone: timezone,
-        },
-      }
-
-      if (attendees && attendees.length > 0) {
-        eventBody.attendees = attendees.map((a) => ({
-          email: a.email,
-          displayName: a.displayName,
-        }))
-      }
-
-      if (meetingLink) {
-        eventBody.location = meetingLink
-        eventBody.description = `${eventBody.description}\n\nMeeting Link: ${meetingLink}`
-      } else if (params.location) {
-        eventBody.location = params.location
-      }
+      const eventBody = this.buildEventBody({
+        title,
+        description,
+        startTime,
+        endTime,
+        timezone,
+        attendees,
+        meetingLink,
+        location: params.location,
+      })
 
       const response = await calendar.events.insert({
         calendarId: "primary",
@@ -310,42 +284,16 @@ export class GoogleCalendarService {
 
       const calendar = google.calendar({ version: "v3", auth: oauth2Client })
 
-      // Build event body
-      // Note: conferenceData.entryPoints is read-only in Google Calendar API,
-      // so we use the location field for external meeting links (Zoom, Teams, etc.)
-      const eventBody: {
-        summary: string
-        description?: string
-        start: { dateTime: string; timeZone: string }
-        end: { dateTime: string; timeZone: string }
-        attendees?: Array<{ email: string; displayName?: string }>
-        location?: string
-      } = {
-        summary: title,
-        description: description || "",
-        start: {
-          dateTime: startTime.toISOString(),
-          timeZone: timezone,
-        },
-        end: {
-          dateTime: endTime.toISOString(),
-          timeZone: timezone,
-        },
-      }
-
-      if (attendees && attendees.length > 0) {
-        eventBody.attendees = attendees.map((a) => ({
-          email: a.email,
-          displayName: a.displayName,
-        }))
-      }
-
-      if (meetingLink) {
-        eventBody.location = meetingLink
-        eventBody.description = `${eventBody.description}\n\nMeeting Link: ${meetingLink}`
-      } else if (params.location) {
-        eventBody.location = params.location
-      }
+      const eventBody = this.buildEventBody({
+        title,
+        description,
+        startTime,
+        endTime,
+        timezone,
+        attendees,
+        meetingLink,
+        location: params.location,
+      })
 
       const response = await calendar.events.update({
         calendarId: "primary",
@@ -517,5 +465,64 @@ export class GoogleCalendarService {
     const now = Math.floor(Date.now() / 1000)
 
     return expiresAt - bufferSeconds <= now
+  }
+
+  /**
+   * Build the event body for Google Calendar API
+   * Note: conferenceData.entryPoints is read-only in Google Calendar API,
+   * so we use the location field for external meeting links (Zoom, Teams, etc.)
+   */
+  private buildEventBody(params: {
+    title: string
+    description?: string
+    startTime: Date
+    endTime: Date
+    timezone: string
+    attendees?: Array<{ email: string; displayName?: string }>
+    meetingLink?: string
+    location?: string
+  }): {
+    summary: string
+    description?: string
+    start: { dateTime: string; timeZone: string }
+    end: { dateTime: string; timeZone: string }
+    attendees?: Array<{ email: string; displayName?: string }>
+    location?: string
+  } {
+    const eventBody: {
+      summary: string
+      description?: string
+      start: { dateTime: string; timeZone: string }
+      end: { dateTime: string; timeZone: string }
+      attendees?: Array<{ email: string; displayName?: string }>
+      location?: string
+    } = {
+      summary: params.title,
+      description: params.description || "",
+      start: {
+        dateTime: params.startTime.toISOString(),
+        timeZone: params.timezone,
+      },
+      end: {
+        dateTime: params.endTime.toISOString(),
+        timeZone: params.timezone,
+      },
+    }
+
+    if (params.attendees && params.attendees.length > 0) {
+      eventBody.attendees = params.attendees.map((a) => ({
+        email: a.email,
+        displayName: a.displayName,
+      }))
+    }
+
+    if (params.meetingLink) {
+      eventBody.location = params.meetingLink
+      eventBody.description = `${eventBody.description}\n\nMeeting Link: ${params.meetingLink}`
+    } else if (params.location) {
+      eventBody.location = params.location
+    }
+
+    return eventBody
   }
 }

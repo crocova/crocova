@@ -88,6 +88,76 @@ export const COLUMN_STYLES: Record<
   },
 }
 
+// Count badge styles by column type
+const COUNT_BADGE_STYLES: Record<ColumnType, string> = {
+  uncompleted: "bg-red-100 text-red-700",
+  completed: "bg-green-100 text-green-700",
+  step: "bg-purple-100 text-purple-700",
+  unknown: "bg-purple-100 text-purple-700",
+}
+
+function getCountBadgeClass(columnType: ColumnType, count: number): string {
+  const base =
+    "flex h-6 min-w-[1.5rem] items-center justify-center rounded-full px-2 text-xs font-medium"
+  if (count === 0) return cn(base, "bg-gray-100 text-gray-500")
+  return cn(base, COUNT_BADGE_STYLES[columnType])
+}
+
+// Empty state configuration by column type
+const EMPTY_STATE_CONFIG: Record<
+  ColumnType,
+  {
+    containerClass: string
+    ringClass: string
+    iconClass: string
+    textClass: string
+    primaryKey: string
+    secondaryKey: string
+  }
+> = {
+  step: {
+    containerClass: "border-gray-200 bg-gradient-to-b from-gray-50 to-gray-100/50",
+    ringClass: "ring-1 ring-gray-100",
+    iconClass: "text-gray-300",
+    textClass: "text-gray-600",
+    primaryKey: "journeys.applications.emptyState.noApplicationsInStep",
+    secondaryKey: "journeys.applications.emptyState.applicantsWillAppear",
+  },
+  completed: {
+    containerClass: "border-green-200 bg-gradient-to-b from-green-50/50 to-green-100/30",
+    ringClass: "ring-1 ring-green-100",
+    iconClass: "text-green-300",
+    textClass: "text-green-700",
+    primaryKey: "journeys.applications.emptyState.noCompletedYet",
+    secondaryKey: "journeys.applications.emptyState.successfulApplicants",
+  },
+  uncompleted: {
+    containerClass: "border-red-200 bg-gradient-to-b from-red-50/50 to-red-100/30",
+    ringClass: "ring-1 ring-red-100",
+    iconClass: "text-red-300",
+    textClass: "text-red-700",
+    primaryKey: "journeys.applications.emptyState.noUncompletedYet",
+    secondaryKey: "journeys.applications.emptyState.uncompletedApplicantsInfo",
+  },
+  unknown: {
+    containerClass: "border-amber-200 bg-gradient-to-b from-amber-50/50 to-amber-100/30",
+    ringClass: "ring-1 ring-amber-100",
+    iconClass: "text-amber-300",
+    textClass: "text-amber-700",
+    primaryKey: "journeys.applications.emptyState.noUnknownStep",
+    secondaryKey: "journeys.applications.emptyState.unknownStepInfo",
+  },
+}
+
+// Get the appropriate icon for a column
+function getColumnIcon(column: KanbanColumnData) {
+  if (column.type === "completed") return STEP_ICONS.COMPLETED
+  if (column.type === "uncompleted") return STEP_ICONS.UNCOMPLETED
+  if (column.type === "unknown") return STEP_ICONS.UNKNOWN
+  if (column.stepType) return STEP_ICONS[column.stepType]
+  return STEP_ICONS.TRIGGER
+}
+
 export function KanbanColumn({
   column,
   isHighlighted = false,
@@ -98,18 +168,11 @@ export function KanbanColumn({
 }: KanbanColumnProps) {
   const t = useTranslations()
   const columnStyle = COLUMN_STYLES[column.type]
-
-  // Get the appropriate icon
-  const getIcon = () => {
-    if (column.type === "completed") return STEP_ICONS.COMPLETED
-    if (column.type === "uncompleted") return STEP_ICONS.UNCOMPLETED
-    if (column.type === "unknown") return STEP_ICONS.UNKNOWN
-    if (column.stepType) return STEP_ICONS[column.stepType]
-    return STEP_ICONS.TRIGGER
-  }
-
-  const Icon = getIcon()
+  const emptyStateConfig = EMPTY_STATE_CONFIG[column.type]
+  const Icon = getColumnIcon(column)
   const applicationCount = column.applications.length
+  const EmptyStateIcon =
+    column.type === "step" ? MailIcon : column.type === "completed" ? CheckCircleIcon : WarningIcon
 
   return (
     <div
@@ -140,18 +203,7 @@ export function KanbanColumn({
               </Heading>
 
               {/* Count badge */}
-              <span
-                className={cn(
-                  "flex h-6 min-w-[1.5rem] items-center justify-center rounded-full px-2 text-xs font-medium",
-                  applicationCount > 0
-                    ? column.type === "uncompleted"
-                      ? "bg-red-100 text-red-700"
-                      : column.type === "completed"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-purple-100 text-purple-700"
-                    : "bg-gray-100 text-gray-500"
-                )}
-              >
+              <span className={getCountBadgeClass(column.type, applicationCount)}>
                 {applicationCount}
               </span>
             </div>
@@ -178,69 +230,34 @@ export function KanbanColumn({
             <div
               className={cn(
                 "mx-2 my-2 flex min-h-[200px] flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center",
-                column.type === "step" &&
-                  "border-gray-200 bg-gradient-to-b from-gray-50 to-gray-100/50",
-                column.type === "completed" &&
-                  "border-green-200 bg-gradient-to-b from-green-50/50 to-green-100/30",
-                column.type === "uncompleted" &&
-                  "border-red-200 bg-gradient-to-b from-red-50/50 to-red-100/30",
-                column.type === "unknown" &&
-                  "border-amber-200 bg-gradient-to-b from-amber-50/50 to-amber-100/30"
+                emptyStateConfig.containerClass
               )}
             >
               {/* Icon container */}
               <div
                 className={cn(
                   "mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-sm",
-                  column.type === "step" && "ring-1 ring-gray-100",
-                  column.type === "completed" && "ring-1 ring-green-100",
-                  column.type === "uncompleted" && "ring-1 ring-red-100",
-                  column.type === "unknown" && "ring-1 ring-amber-100"
+                  emptyStateConfig.ringClass
                 )}
               >
-                {column.type === "step" && (
+                {column.type === "step" ? (
                   <div className="relative">
-                    <MailIcon size="md" className="text-gray-300" />
+                    <EmptyStateIcon size="md" className={emptyStateConfig.iconClass} />
                     <div className="absolute -top-1 -right-1 h-2 w-2 animate-pulse rounded-full bg-purple-300" />
                   </div>
+                ) : (
+                  <EmptyStateIcon size="md" className={emptyStateConfig.iconClass} />
                 )}
-                {column.type === "completed" && (
-                  <CheckCircleIcon size="md" className="text-green-300" />
-                )}
-                {column.type === "uncompleted" && (
-                  <WarningIcon size="md" className="text-red-300" />
-                )}
-                {column.type === "unknown" && <WarningIcon size="md" className="text-amber-300" />}
               </div>
 
               {/* Primary message */}
-              <p
-                className={cn(
-                  "mb-1 text-sm font-medium",
-                  column.type === "step" && "text-gray-600",
-                  column.type === "completed" && "text-green-700",
-                  column.type === "uncompleted" && "text-red-700",
-                  column.type === "unknown" && "text-amber-700"
-                )}
-              >
-                {column.type === "step" &&
-                  t("journeys.applications.emptyState.noApplicationsInStep")}
-                {column.type === "completed" &&
-                  t("journeys.applications.emptyState.noCompletedYet")}
-                {column.type === "uncompleted" &&
-                  t("journeys.applications.emptyState.noUncompletedYet")}
-                {column.type === "unknown" && t("journeys.applications.emptyState.noUnknownStep")}
+              <p className={cn("mb-1 text-sm font-medium", emptyStateConfig.textClass)}>
+                {t(emptyStateConfig.primaryKey)}
               </p>
 
               {/* Secondary message */}
               <p className="max-w-[180px] text-xs text-gray-400">
-                {column.type === "step" &&
-                  t("journeys.applications.emptyState.applicantsWillAppear")}
-                {column.type === "completed" &&
-                  t("journeys.applications.emptyState.successfulApplicants")}
-                {column.type === "uncompleted" &&
-                  t("journeys.applications.emptyState.uncompletedApplicantsInfo")}
-                {column.type === "unknown" && t("journeys.applications.emptyState.unknownStepInfo")}
+                {t(emptyStateConfig.secondaryKey)}
               </p>
             </div>
           )}
@@ -258,17 +275,7 @@ interface KanbanColumnHeaderProps {
 
 export function KanbanColumnHeader({ column, isHighlighted = false }: KanbanColumnHeaderProps) {
   const columnStyle = COLUMN_STYLES[column.type]
-
-  // Get the appropriate icon
-  const getIcon = () => {
-    if (column.type === "completed") return STEP_ICONS.COMPLETED
-    if (column.type === "uncompleted") return STEP_ICONS.UNCOMPLETED
-    if (column.type === "unknown") return STEP_ICONS.UNKNOWN
-    if (column.stepType) return STEP_ICONS[column.stepType]
-    return STEP_ICONS.TRIGGER
-  }
-
-  const Icon = getIcon()
+  const Icon = getColumnIcon(column)
   const applicationCount = column.applications.length
 
   return (
@@ -290,18 +297,7 @@ export function KanbanColumnHeader({ column, isHighlighted = false }: KanbanColu
         </Heading>
 
         {/* Count badge */}
-        <span
-          className={cn(
-            "flex h-6 min-w-[1.5rem] items-center justify-center rounded-full px-2 text-xs font-medium",
-            applicationCount > 0
-              ? column.type === "uncompleted"
-                ? "bg-red-100 text-red-700"
-                : column.type === "completed"
-                  ? "bg-green-100 text-green-700"
-                  : "bg-purple-100 text-purple-700"
-              : "bg-gray-100 text-gray-500"
-          )}
-        >
+        <span className={getCountBadgeClass(column.type, applicationCount)}>
           {applicationCount}
         </span>
       </div>

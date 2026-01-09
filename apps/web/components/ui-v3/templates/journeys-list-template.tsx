@@ -17,6 +17,25 @@ export type SortDirection = "asc" | "desc"
 
 export type { ViewMode, JourneySummary }
 
+// View type for content rendering
+type ContentViewType = "no-organization" | "no-journeys" | "cards" | "table"
+
+/**
+ * Determine which view type to render based on state.
+ */
+function getContentViewType(
+  hasOrganization: boolean,
+  hasAnyJourneys: boolean,
+  hasActiveFilters: boolean,
+  isLoading: boolean,
+  viewMode: ViewMode
+): ContentViewType {
+  if (!hasOrganization) return "no-organization"
+  if (!hasAnyJourneys && !hasActiveFilters && !isLoading) return "no-journeys"
+  if (viewMode === "cards") return "cards"
+  return "table"
+}
+
 interface JourneysListTemplateProps {
   // Data
   readonly journeys: JourneySummary[]
@@ -101,8 +120,24 @@ export function JourneysListTemplate({
 }: JourneysListTemplateProps) {
   const t = useTranslations()
 
+  // Use totalItems for determining if we should show filters (data exists in DB)
+  const hasAnyJourneys = totalItems > 0 || (totalJourneysCount ?? journeys.length) > 0
+  const hasActiveFilters = searchQuery !== ""
+
+  // Loading state - for subtle loading indicator (same for initial and refresh)
+  const isRefreshing = isLoading
+
+  // Determine view type
+  const contentViewType = getContentViewType(
+    hasOrganization,
+    hasAnyJourneys,
+    hasActiveFilters,
+    isLoading,
+    viewMode
+  )
+
   // No organization state
-  if (!hasOrganization) {
+  if (contentViewType === "no-organization") {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <EmptyState
@@ -113,13 +148,6 @@ export function JourneysListTemplate({
       </div>
     )
   }
-
-  // Use totalItems for determining if we should show filters (data exists in DB)
-  const hasAnyJourneys = totalItems > 0 || (totalJourneysCount ?? journeys.length) > 0
-  const hasActiveFilters = searchQuery !== ""
-
-  // Loading state - for subtle loading indicator (same for initial and refresh)
-  const isRefreshing = isLoading
 
   return (
     <div className="p-8">
@@ -161,7 +189,7 @@ export function JourneysListTemplate({
       )}
 
       {/* Content */}
-      {!hasAnyJourneys && !hasActiveFilters && !isLoading ? (
+      {contentViewType === "no-journeys" ? (
         <EmptyState
           icon={<JourneyIcon size="lg" />}
           title={t("journeys.noJourneys")}
@@ -172,7 +200,7 @@ export function JourneysListTemplate({
               : undefined
           }
         />
-      ) : viewMode === "cards" ? (
+      ) : contentViewType === "cards" ? (
         <div
           className={
             isRefreshing ? "pointer-events-none opacity-50 transition-opacity duration-200" : ""

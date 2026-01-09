@@ -268,7 +268,12 @@ export class SchedulingService {
       )
     }
 
-    const oldScheduledAt = interview.scheduledAt!
+    // Validate scheduledAt exists before rescheduling
+    if (!interview.scheduledAt) {
+      throw new BadRequestException(`Interview ${interviewId} does not have a scheduled time`)
+    }
+
+    const oldScheduledAt = interview.scheduledAt
     const rescheduled = await this.schedulingRepository.reschedule(interviewId, {
       scheduledAt: new Date(data.scheduledAt),
     })

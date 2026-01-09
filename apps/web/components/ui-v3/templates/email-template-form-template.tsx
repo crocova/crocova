@@ -73,11 +73,130 @@ const SNAP_ZONE = 8 // percentage - size of snap zone before collapse
 const SNAP_THRESHOLD_LOW = MIN_PREVIEW_WIDTH + SNAP_ZONE // 33% - snap point before preview collapse
 const SNAP_THRESHOLD_HIGH = MAX_PREVIEW_WIDTH - SNAP_ZONE // 67% - snap point before form collapse
 
+// Resize zone types
+type ResizeZone = "collapse-preview" | "collapse-form" | "snap-low" | "snap-high" | "normal"
+
+interface ResizeZoneResult {
+  zone: ResizeZone
+  width: number
+  collapsed: "none" | "preview" | "form"
+  isInSnapZone: boolean
+}
+
+/**
+ * Determine the resize zone based on the new width.
+ * Returns the zone type, adjusted width, collapse state, and snap zone indicator.
+ */
+function determineResizeZone(newWidth: number): ResizeZoneResult {
+  // Zone 1: Collapse preview (< 25%)
+  if (newWidth < MIN_PREVIEW_WIDTH) {
+    return {
+      zone: "collapse-preview",
+      width: DEFAULT_WIDTH,
+      collapsed: "preview",
+      isInSnapZone: false,
+    }
+  }
+  // Zone 5: Collapse form (> 75%)
+  if (newWidth > MAX_PREVIEW_WIDTH) {
+    return { zone: "collapse-form", width: DEFAULT_WIDTH, collapsed: "form", isInSnapZone: false }
+  }
+  // Zone 2: Snap to 33% (25-33%)
+  if (newWidth < SNAP_THRESHOLD_LOW) {
+    return { zone: "snap-low", width: SNAP_THRESHOLD_LOW, collapsed: "none", isInSnapZone: true }
+  }
+  // Zone 4: Snap to 67% (67-75%)
+  if (newWidth > SNAP_THRESHOLD_HIGH) {
+    return { zone: "snap-high", width: SNAP_THRESHOLD_HIGH, collapsed: "none", isInSnapZone: true }
+  }
+  // Zone 3: Normal resize (33-67%)
+  return { zone: "normal", width: newWidth, collapsed: "none", isInSnapZone: false }
+}
+
 // Section divider component
 function SectionDivider() {
   return <div className="border-t border-gray-100" />
 }
 
+// Mode-status combination type for action configuration
+type ModeStatus = "create" | "edit-published" | "edit-draft" | "edit-archived"
+
+/**
+ * Get the mode-status key for action configuration lookup.
+ */
+function getModeStatusKey(mode: "create" | "edit", status?: string): ModeStatus {
+  if (mode === "create") return "create"
+  if (status === "PUBLISHED") return "edit-published"
+  if (status === "ARCHIVED") return "edit-archived"
+  return "edit-draft"
+}
+
+// Static label keys for save actions by mode-status
+const SAVE_ACTION_LABELS: Record<ModeStatus, { labelKey: string; loadingLabelKey: string }> = {
+  create: { labelKey: "emailTemplates.actions.saveDraft", loadingLabelKey: "common.saving" },
+  "edit-published": {
+    labelKey: "emailTemplates.actions.saveChanges",
+    loadingLabelKey: "common.saving",
+  },
+  "edit-draft": { labelKey: "common.saveChanges", loadingLabelKey: "common.saving" },
+  "edit-archived": { labelKey: "common.saveChanges", loadingLabelKey: "common.saving" },
+}
+
+// Static styling for save actions by mode-status
+const SAVE_ACTION_STYLES: Record<
+  ModeStatus,
+  { variant?: "outline" | "default"; className?: string; showChevron?: boolean }
+> = {
+  create: { variant: "outline" },
+  "edit-published": { className: "bg-[#a800b7] hover:bg-[#8a0194]", showChevron: true },
+  "edit-draft": { variant: "outline", showChevron: true },
+  "edit-archived": { variant: "outline", showChevron: true },
+}
+
+interface PrimaryActionParams {
+  modeStatus: ModeStatus
+  onPublish?: () => void
+  isActionDisabled: boolean
+  isChangingStatus: boolean
+  t: (key: string) => string
+}
+
+/**
+ * Build primary action configuration based on mode-status.
+ * Extracted to reduce component complexity.
+ */
+function buildPrimaryAction({
+  modeStatus,
+  onPublish,
+  isActionDisabled,
+  isChangingStatus,
+  t,
+}: PrimaryActionParams) {
+  if ((modeStatus === "create" || modeStatus === "edit-draft") && onPublish) {
+    return {
+      label: t("emailTemplates.actions.publish"),
+      loadingLabel: t("emailTemplates.actions.publishing"),
+      onClick: onPublish,
+      disabled: isActionDisabled,
+      isLoading: isChangingStatus,
+      className: "bg-[#a800b7] hover:bg-[#8a0194]",
+      showChevron: true,
+    }
+  }
+  if (modeStatus === "edit-archived" && onPublish) {
+    return {
+      label: t("emailTemplates.actions.restore"),
+      loadingLabel: t("emailTemplates.actions.restoring"),
+      onClick: onPublish,
+      disabled: isActionDisabled,
+      isLoading: isChangingStatus,
+      variant: "outline" as const,
+    }
+  }
+  return undefined
+}
+
+// eslint-disable-next-line sonarjs/cognitive-complexity -- Complex form template with resizable panels, preview window, and editor state
 export function EmailTemplateFormTemplate({
   mode,
   templateId: _templateId,
@@ -198,37 +317,15 @@ export function EmailTemplateFormTemplate({
       const containerRect = containerRef.current.getBoundingClientRect()
       const newWidth = ((containerRect.right - e.clientX) / containerRect.width) * 100
 
-      // Zone 1: Collapse preview (< 25%)
-      if (newWidth < MIN_PREVIEW_WIDTH) {
-        setCollapsedPanel("preview")
+      const result = determineResizeZone(newWidth)
+      setPreviewWidth(result.width)
+      setIsInSnapZone(result.isInSnapZone)
+      saveState(result.width, result.collapsed)
+
+      // Stop dragging if panel was collapsed
+      if (result.collapsed !== "none") {
+        setCollapsedPanel(result.collapsed)
         setIsDragging(false)
-        setIsInSnapZone(false)
-        saveState(DEFAULT_WIDTH, "preview")
-      }
-      // Zone 5: Collapse form (> 75%)
-      else if (newWidth > MAX_PREVIEW_WIDTH) {
-        setCollapsedPanel("form")
-        setIsDragging(false)
-        setIsInSnapZone(false)
-        saveState(DEFAULT_WIDTH, "form")
-      }
-      // Zone 2: Snap to 33% (25-33%)
-      else if (newWidth < SNAP_THRESHOLD_LOW) {
-        setPreviewWidth(SNAP_THRESHOLD_LOW)
-        setIsInSnapZone(true)
-        saveState(SNAP_THRESHOLD_LOW, "none")
-      }
-      // Zone 4: Snap to 67% (67-75%)
-      else if (newWidth > SNAP_THRESHOLD_HIGH) {
-        setPreviewWidth(SNAP_THRESHOLD_HIGH)
-        setIsInSnapZone(true)
-        saveState(SNAP_THRESHOLD_HIGH, "none")
-      }
-      // Zone 3: Normal resize (33-67%)
-      else {
-        setPreviewWidth(newWidth)
-        setIsInSnapZone(false)
-        saveState(newWidth, "none")
       }
     }
 
@@ -282,72 +379,30 @@ export function EmailTemplateFormTemplate({
         )
       : undefined
 
-  // Determine save action config based on mode and status
-  const getSaveAction = () => {
-    // For CREATE mode - show Save Draft
-    if (mode === "create") {
-      return {
-        label: t("emailTemplates.actions.saveDraft"),
-        loadingLabel: t("common.saving"),
-        onClick: onSubmit,
-        disabled: isSubmitting || isChangingStatus,
-        isLoading: isSubmitting,
-        variant: "outline" as const,
-      }
-    }
-    // For EDIT mode with PUBLISHED status - save is primary action
-    if (status === "PUBLISHED") {
-      return {
-        label: t("emailTemplates.actions.saveChanges"),
-        loadingLabel: t("common.saving"),
-        onClick: onSubmit,
-        disabled: isSubmitting || isChangingStatus,
-        isLoading: isSubmitting,
-        className: "bg-[#a800b7] hover:bg-[#8a0194]",
-        showChevron: true,
-      }
-    }
-    // For EDIT mode with DRAFT status
-    return {
-      label: t("common.saveChanges"),
-      loadingLabel: t("common.saving"),
-      onClick: onSubmit,
-      disabled: isSubmitting || isChangingStatus,
-      isLoading: isSubmitting,
-      variant: "outline" as const,
-      showChevron: true,
-    }
+  // Determine mode-status key for action configuration
+  const modeStatus = getModeStatusKey(mode, status)
+  const isActionDisabled = isSubmitting || isChangingStatus
+
+  // Build save action from config lookup
+  const saveLabels = SAVE_ACTION_LABELS[modeStatus]
+  const saveStyles = SAVE_ACTION_STYLES[modeStatus]
+  const saveAction = {
+    label: t(saveLabels.labelKey),
+    loadingLabel: t(saveLabels.loadingLabelKey),
+    onClick: onSubmit,
+    disabled: isActionDisabled,
+    isLoading: isSubmitting,
+    ...saveStyles,
   }
 
-  // Determine primary action (Publish/Restore)
-  const getPrimaryAction = () => {
-    // For CREATE mode or DRAFT - show Publish
-    if ((mode === "edit" && status === "DRAFT") || mode === "create") {
-      if (onPublish) {
-        return {
-          label: t("emailTemplates.actions.publish"),
-          loadingLabel: t("emailTemplates.actions.publishing"),
-          onClick: onPublish,
-          disabled: isSubmitting || isChangingStatus,
-          isLoading: isChangingStatus,
-          className: "bg-[#a800b7] hover:bg-[#8a0194]",
-          showChevron: true,
-        }
-      }
-    }
-    // For ARCHIVED - show Restore
-    if (mode === "edit" && status === "ARCHIVED" && onPublish) {
-      return {
-        label: t("emailTemplates.actions.restore"),
-        loadingLabel: t("emailTemplates.actions.restoring"),
-        onClick: onPublish,
-        disabled: isSubmitting || isChangingStatus,
-        isLoading: isChangingStatus,
-        variant: "outline" as const,
-      }
-    }
-    return undefined
-  }
+  // Build primary action using extracted helper
+  const primaryAction = buildPrimaryAction({
+    modeStatus,
+    onPublish,
+    isActionDisabled,
+    isChangingStatus,
+    t,
+  })
 
   return (
     <div className="h-screen overflow-hidden bg-gray-50">
@@ -379,8 +434,8 @@ export function EmailTemplateFormTemplate({
               }
             : undefined
         }
-        saveAction={getSaveAction()}
-        primaryAction={getPrimaryAction()}
+        saveAction={saveAction}
+        primaryAction={primaryAction}
       />
 
       {/* Content - Resizable Split Panel */}

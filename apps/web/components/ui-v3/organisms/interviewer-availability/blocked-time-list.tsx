@@ -30,17 +30,19 @@ function AddBlockedTimeForm({ onAdd, onCancel, isLoading }: AddBlockedTimeFormPr
     e.preventDefault()
     if (!startDate || !endDate) return
 
-    const start = `${startDate}T${startTime}:00`
-    const end = `${endDate}T${endTime}:00`
+    // Parse local datetime and convert to ISO string (UTC)
+    const startLocal = new Date(`${startDate}T${startTime}:00`)
+    const endLocal = new Date(`${endDate}T${endTime}:00`)
 
     // Validate that end time is after start time
-    if (new Date(end) <= new Date(start)) {
+    if (endLocal <= startLocal) {
       // End time must be after start time - silently reject
       // (In a production app, you'd show a user-friendly error message)
       return
     }
 
-    onAdd(start, end, reason || undefined)
+    // Convert to ISO strings for consistent backend handling
+    onAdd(startLocal.toISOString(), endLocal.toISOString(), reason || undefined)
   }
 
   return (

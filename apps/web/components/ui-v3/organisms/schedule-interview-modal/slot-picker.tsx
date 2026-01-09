@@ -65,7 +65,7 @@ export function SlotPicker({
 
   // Get available dates
   const availableDates = useMemo(() => {
-    return Object.keys(slotsByDate).sort()
+    return Object.keys(slotsByDate).sort((a, b) => a.localeCompare(b))
   }, [slotsByDate])
 
   // Initialize selectedDate to first available date

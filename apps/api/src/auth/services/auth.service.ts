@@ -24,6 +24,12 @@ export interface JwtPayload {
 
 @Injectable()
 export class AuthService {
+  /**
+   * Google OAuth scope for email, profile, Gmail send, and Calendar free/busy access
+   */
+  private readonly GOOGLE_OAUTH_SCOPE =
+    "email profile https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.freebusy"
+
   constructor(
     @Inject(getLoggerToken(AuthService.name))
     private readonly logger: CrocovaLogger,
@@ -59,8 +65,7 @@ export class AuthService {
           providerId: googleUser.providerId,
           accessToken: googleUser.accessToken,
           refreshToken: googleUser.refreshToken,
-          scope:
-            "email profile https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.freebusy",
+          scope: this.GOOGLE_OAUTH_SCOPE,
         })
 
         // Accept the invitation
@@ -96,8 +101,7 @@ export class AuthService {
           providerId: googleUser.providerId,
           accessToken: googleUser.accessToken,
           refreshToken: googleUser.refreshToken,
-          scope:
-            "email profile https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.freebusy",
+          scope: this.GOOGLE_OAUTH_SCOPE,
           timezoneId: orgInvitation?.timezoneId,
         })
 
@@ -114,22 +118,7 @@ export class AuthService {
             status: "ACTIVE",
           })
         } else if (orgInvitation) {
-          // Accept the org invitation (creates membership and activates user)
-          await this.organizationInvitationsService.accept(orgInvitation.token, user.id)
-
-          // Refresh user to get updated status
-          user = await this.usersService.findById(user.id)
-
-          // Guard against edge case where user was deleted between accept and findById
-          if (!user) {
-            throw new NotFoundException("User not found after invitation acceptance")
-          }
-
-          // Send welcome email
-          await this.emailService.sendWelcome({
-            to: user.email,
-            name: user.name || "User",
-          })
+          user = await this.acceptOrgInvitationAndWelcome(orgInvitation.token, user.id, user.email)
         }
       }
     } else {
@@ -142,8 +131,7 @@ export class AuthService {
         providerId: googleUser.providerId,
         accessToken: googleUser.accessToken,
         refreshToken: googleUser.refreshToken,
-        scope:
-          "email profile https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.freebusy",
+        scope: this.GOOGLE_OAUTH_SCOPE,
       })
 
       // Check whitelists for existing users too (allows role upgrades)
@@ -175,19 +163,7 @@ export class AuthService {
         )
 
         if (orgInvitation) {
-          // Accept the org invitation (creates membership and activates user)
-          this.logger.log(`Accepting org invitation for ${googleUser.email}...`)
-          await this.organizationInvitationsService.accept(orgInvitation.token, user.id)
-
-          // Refresh user to get updated status
-          user = await this.usersService.findById(user.id)
-          this.logger.log(`User status after accept: ${user.status}`)
-
-          // Send welcome email
-          await this.emailService.sendWelcome({
-            to: user.email,
-            name: user.name || "User",
-          })
+          user = await this.acceptOrgInvitationAndWelcome(orgInvitation.token, user.id, user.email)
         }
       }
     }
@@ -286,5 +262,38 @@ export class AuthService {
       accessToken,
       refreshToken,
     }
+  }
+
+  /**
+   * Accept an organization invitation and send welcome email
+   * Handles the common flow for both new and existing users accepting org invitations
+   */
+  private async acceptOrgInvitationAndWelcome(
+    invitationToken: string,
+    userId: string,
+    userEmail: string
+  ): Promise<UserDto> {
+    this.logger.log(`Accepting org invitation for ${userEmail}...`)
+
+    // Accept the org invitation (creates membership and activates user)
+    await this.organizationInvitationsService.accept(invitationToken, userId)
+
+    // Refresh user to get updated status
+    const refreshedUser = await this.usersService.findById(userId)
+
+    // Guard against edge case where user was deleted between accept and findById
+    if (!refreshedUser) {
+      throw new NotFoundException("User not found after invitation acceptance")
+    }
+
+    this.logger.log(`User status after accept: ${refreshedUser.status}`)
+
+    // Send welcome email
+    await this.emailService.sendWelcome({
+      to: refreshedUser.email,
+      name: refreshedUser.name || "User",
+    })
+
+    return refreshedUser
   }
 }

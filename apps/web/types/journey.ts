@@ -779,42 +779,53 @@ export interface JourneyValidationResult {
 }
 
 /**
+ * Validate a list of notifications for incomplete and duplicate issues.
+ * Returns flags indicating if any issues were found.
+ */
+function validateNotificationList(notifications: JourneyNotificationFormState[]): {
+  incomplete: boolean
+  duplicate: boolean
+} {
+  const incomplete = notifications.some((n) => !isNotificationConfigured(n))
+  const duplicate = notifications.some((n) => isDuplicateEmailNotification(n, notifications))
+  return { incomplete, duplicate }
+}
+
+/**
+ * Check if a step's configuration is complete based on its type.
+ * Returns true if the config is complete, false otherwise.
+ */
+function isStepConfigComplete(step: JourneyStepFormState): boolean {
+  if (step.type === "ANALYZE_CV") {
+    const config = step.config as AnalyzeCVConfig
+    return Boolean(config.criteria && config.criteria.length > 0)
+  }
+  if (step.type === "SCHEDULE_INTERVIEW") {
+    const config = step.config as ScheduleInterviewConfig
+    return isScheduleInterviewConfigured(config)
+  }
+  return true
+}
+
+/**
  * Validate if a journey is ready to be activated.
  * Checks for: END step, incomplete notifications, duplicate notifications, incomplete step configs.
  */
 export function validateJourneyForActivation(formState: JourneyFormState): JourneyValidationResult {
   const hasEndStep = formState.steps.some((s) => s.type === "END")
 
-  let hasIncompleteNotifications = false
-  let hasDuplicateNotifications = false
-  let hasIncompleteStepConfig = false
-
   // Check trigger notifications
-  for (const n of formState.triggerNotifications) {
-    if (!isNotificationConfigured(n)) hasIncompleteNotifications = true
-    if (isDuplicateEmailNotification(n, formState.triggerNotifications))
-      hasDuplicateNotifications = true
-  }
+  const triggerResult = validateNotificationList(formState.triggerNotifications)
+  let hasIncompleteNotifications = triggerResult.incomplete
+  let hasDuplicateNotifications = triggerResult.duplicate
+  let hasIncompleteStepConfig = false
 
   // Check step notifications and step configurations
   for (const step of formState.steps) {
-    for (const n of step.notifications) {
-      if (!isNotificationConfigured(n)) hasIncompleteNotifications = true
-      if (isDuplicateEmailNotification(n, step.notifications)) hasDuplicateNotifications = true
-    }
-
-    // Check step-specific configuration requirements
-    if (step.type === "ANALYZE_CV") {
-      const config = step.config as AnalyzeCVConfig
-      if (!config.criteria || config.criteria.length === 0) {
-        hasIncompleteStepConfig = true
-      }
-    } else if (step.type === "SCHEDULE_INTERVIEW") {
-      const config = step.config as ScheduleInterviewConfig
-      if (!isScheduleInterviewConfigured(config)) {
-        hasIncompleteStepConfig = true
-      }
-    }
+    const stepResult = validateNotificationList(step.notifications)
+    if (stepResult.incomplete) hasIncompleteNotifications = true
+    if (stepResult.duplicate) hasDuplicateNotifications = true
+    if (!isStepConfigComplete(step)) hasIncompleteStepConfig = true
   }
 
   return {
