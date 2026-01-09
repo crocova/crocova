@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "../atoms/button"
 import {
   BriefcaseIcon,
+  CalendarIcon,
   ChevronIcon,
   DashboardIcon,
   InterviewersIcon,
@@ -136,6 +137,13 @@ export function Sidebar({ className }: SidebarProps) {
             icon={<InterviewersIcon size="sm" />}
             label={t("navigation.interviewers")}
             href={`/${locale}/dashboard/interviewers`}
+            collapsed={collapsed}
+          />
+
+          <SidebarNavItem
+            icon={<CalendarIcon size="sm" />}
+            label={t("navigation.interviews")}
+            href={`/${locale}/dashboard/interviews`}
             collapsed={collapsed}
           />
         </div>

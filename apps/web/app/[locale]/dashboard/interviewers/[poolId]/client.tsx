@@ -4,15 +4,21 @@ import { Suspense, useCallback, useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
 import { InterviewerPoolDetailTemplate } from "@/components/ui-v3/templates/interviewer-pool-detail-template"
+import { useAuth } from "@/contexts/auth"
 import { useOrganization } from "@/contexts/organization"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import type {
+  CalendarInterview,
+  CreateAvailabilityDto,
   InterviewerPoolFormState,
   InterviewerPoolMemberWithUserDto,
   InterviewerPoolWithMembersDto,
+  MemberAvailabilityDto,
+  ScheduledInterviewWithParticipantsDto,
   UpdatePoolMemberDto,
+  UserSummaryDto,
 } from "@/types/interview-template"
 
 function InterviewerPoolDetailContent() {
@@ -21,6 +27,7 @@ function InterviewerPoolDetailContent() {
   const locale = routeParams.locale as string
   const poolId = routeParams.poolId as string
   const { currentOrganization } = useOrganization()
+  const { user } = useAuth()
   const t = useTranslations()
   const notify = useNotification()
 
@@ -38,6 +45,8 @@ function InterviewerPoolDetailContent() {
     description: "",
     selectionMode: "ROUND_ROBIN",
     memberIds: [],
+    defaultMaxPerDay: 4,
+    defaultMaxPerWeek: 15,
   })
   const [originalFormState, setOriginalFormState] = useState<InterviewerPoolFormState | null>(null)
 
@@ -48,6 +57,21 @@ function InterviewerPoolDetailContent() {
     null
   )
   const [memberSettings, setMemberSettings] = useState<UpdatePoolMemberDto>({})
+
+  // Availability modal states
+  const [showAvailabilityModal, setShowAvailabilityModal] = useState(false)
+  const [memberForAvailability, setMemberForAvailability] =
+    useState<InterviewerPoolMemberWithUserDto | null>(null)
+  const [memberAvailability, setMemberAvailability] = useState<MemberAvailabilityDto | null>(null)
+  const [isLoadingAvailability, setIsLoadingAvailability] = useState(false)
+  const [isSavingAvailability, setIsSavingAvailability] = useState(false)
+
+  // Pool interviews state
+  const [poolInterviews, setPoolInterviews] = useState<CalendarInterview[]>([])
+
+  // Available members for add modal
+  const [availableMembers, setAvailableMembers] = useState<UserSummaryDto[]>([])
+  const [isAddingMembers, setIsAddingMembers] = useState(false)
 
   // Check if form is dirty
   const isDirty =
@@ -71,6 +95,8 @@ function InterviewerPoolDetailContent() {
         description: response.description || "",
         selectionMode: response.selectionMode,
         memberIds: [], // Members are managed separately in edit mode
+        defaultMaxPerDay: 4,
+        defaultMaxPerWeek: 15,
       }
       setFormState(initialState)
       setOriginalFormState(initialState)
@@ -82,9 +108,117 @@ function InterviewerPoolDetailContent() {
     }
   }, [currentOrganization, poolId, notify, t])
 
+  // Transform API interview data to CalendarInterview format
+  const transformToCalendarInterviews = useCallback(
+    (
+      interviews: ScheduledInterviewWithParticipantsDto[],
+      members: InterviewerPoolMemberWithUserDto[]
+    ): CalendarInterview[] => {
+      return interviews.map((interview) => {
+        // Find the interviewer from participants
+        const memberUserIds = members.map((m) => m.userId)
+        const interviewerParticipant = interview.participants.find((p) =>
+          memberUserIds.includes(p.userId)
+        )
+        const member = members.find((m) => m.userId === interviewerParticipant?.userId)
+        const memberIndex = member ? members.indexOf(member) : 0
+
+        // Calculate end time based on duration
+        const startTime = interview.scheduledAt ? new Date(interview.scheduledAt) : new Date()
+        const endTime = new Date(startTime.getTime() + interview.duration * 60 * 1000)
+
+        return {
+          id: interview.id,
+          title: interview.title,
+          startTime: startTime.toISOString(),
+          endTime: endTime.toISOString(),
+          status: interview.status,
+          format: interview.format,
+          description: interview.description ?? undefined,
+          meetingLink: interview.meetingLink ?? undefined,
+          interviewer: member
+            ? {
+                id: member.userId,
+                name: member.user.name || member.user.email,
+                avatarUrl: member.user.image ?? undefined,
+                colorIndex: memberIndex,
+                title: member.user.title ?? undefined,
+              }
+            : undefined,
+          applicant: {
+            name: interview.candidateName,
+            email: interview.candidateEmail,
+          },
+        }
+      })
+    },
+    []
+  )
+
+  // Fetch pool interviews
+  const fetchPoolInterviews = useCallback(async () => {
+    if (!currentOrganization || !pool) return
+
+    try {
+      // Get interviews for current week
+      const now = new Date()
+      const startOfWeek = new Date(now)
+      startOfWeek.setDate(now.getDate() - now.getDay())
+      startOfWeek.setHours(0, 0, 0, 0)
+      const endOfWeek = new Date(startOfWeek)
+      endOfWeek.setDate(startOfWeek.getDate() + 7)
+
+      const interviews = await apiClient.getPoolInterviews(
+        currentOrganization.id,
+        poolId,
+        startOfWeek,
+        endOfWeek
+      )
+      const calendarInterviews = transformToCalendarInterviews(interviews, pool.members)
+      setPoolInterviews(calendarInterviews)
+    } catch (error) {
+      console.error("Failed to fetch pool interviews:", error)
+      notify.error(t("notifications.fetchFailed"))
+    }
+  }, [currentOrganization, pool, poolId, transformToCalendarInterviews, notify, t])
+
+  // Fetch available members for add modal
+  const fetchAvailableMembers = useCallback(async () => {
+    if (!currentOrganization) return
+
+    try {
+      const members = await apiClient.getOrganizationMembers(currentOrganization.id)
+      setAvailableMembers(
+        members.map((m) => ({
+          id: m.user.id,
+          name: m.user.name,
+          email: m.user.email,
+          image: m.user.image,
+        }))
+      )
+    } catch (error) {
+      console.error("Failed to fetch organization members:", error)
+      notify.error(t("notifications.fetchFailed"))
+    }
+  }, [currentOrganization, notify, t])
+
   useEffect(() => {
     fetchPool()
   }, [fetchPool])
+
+  // Fetch available members when modal opens
+  useEffect(() => {
+    if (showAddMembersModal) {
+      fetchAvailableMembers()
+    }
+  }, [showAddMembersModal, fetchAvailableMembers])
+
+  // Fetch interviews when pool is loaded
+  useEffect(() => {
+    if (pool) {
+      fetchPoolInterviews()
+    }
+  }, [pool, fetchPoolInterviews])
 
   // Form handlers
   const handleFieldChange = (field: keyof InterviewerPoolFormState, value: string) => {
@@ -261,6 +395,138 @@ function InterviewerPoolDetailContent() {
     setMemberToRemove(null)
   }
 
+  // Add members handler
+  const handleAddMembers = async (memberIds: string[]) => {
+    if (!pool || !currentOrganization || memberIds.length === 0) return
+
+    setIsAddingMembers(true)
+    try {
+      await apiClient.addPoolMembers(
+        currentOrganization.id,
+        pool.id,
+        memberIds.map((userId) => ({ userId }))
+      )
+
+      // Refresh pool to get updated members list
+      await fetchPool()
+
+      notify.success(t("interviewerPools.notifications.membersAdded"))
+      setShowAddMembersModal(false)
+    } catch (error) {
+      console.error("Failed to add members:", error)
+      notify.error(t("interviewerPools.notifications.memberAddFailed"))
+    } finally {
+      setIsAddingMembers(false)
+    }
+  }
+
+  // Availability handlers
+  const handleOpenAvailability = async (member: InterviewerPoolMemberWithUserDto) => {
+    if (!currentOrganization || !pool) return
+
+    setMemberForAvailability(member)
+    setShowAvailabilityModal(true)
+    setIsLoadingAvailability(true)
+
+    try {
+      const availability = await apiClient.getMemberAvailability(
+        currentOrganization.id,
+        pool.id,
+        member.id
+      )
+      setMemberAvailability(availability)
+    } catch (error) {
+      console.error("Failed to load availability:", error)
+      notify.error(t("availability.notifications.saveFailed"))
+    } finally {
+      setIsLoadingAvailability(false)
+    }
+  }
+
+  const handleCloseAvailability = () => {
+    setShowAvailabilityModal(false)
+    setMemberForAvailability(null)
+    setMemberAvailability(null)
+  }
+
+  const handleSaveAvailability = async (data: CreateAvailabilityDto) => {
+    if (!currentOrganization || !pool || !memberForAvailability) return
+
+    setIsSavingAvailability(true)
+    try {
+      await apiClient.setMemberAvailability(
+        currentOrganization.id,
+        pool.id,
+        memberForAvailability.id,
+        data
+      )
+      notify.success(t("availability.notifications.saved"))
+      // Reload availability to get updated data
+      const availability = await apiClient.getMemberAvailability(
+        currentOrganization.id,
+        pool.id,
+        memberForAvailability.id
+      )
+      setMemberAvailability(availability)
+    } catch (error) {
+      console.error("Failed to save availability:", error)
+      notify.error(t("availability.notifications.saveFailed"))
+      throw error
+    } finally {
+      setIsSavingAvailability(false)
+    }
+  }
+
+  const handleAddBlockedTime = async (startTime: string, endTime: string, reason?: string) => {
+    if (!currentOrganization || !pool || !memberForAvailability) return
+
+    try {
+      await apiClient.addBlockedTime(currentOrganization.id, pool.id, memberForAvailability.id, {
+        startTime,
+        endTime,
+        reason,
+      })
+      notify.success(t("availability.notifications.blockedTimeAdded"))
+      // Reload availability to get updated blocked times
+      const availability = await apiClient.getMemberAvailability(
+        currentOrganization.id,
+        pool.id,
+        memberForAvailability.id
+      )
+      setMemberAvailability(availability)
+    } catch (error) {
+      console.error("Failed to add blocked time:", error)
+      notify.error(t("availability.notifications.blockedTimeAddFailed"))
+      throw error
+    }
+  }
+
+  const handleRemoveBlockedTime = async (blockedTimeId: string) => {
+    if (!currentOrganization || !pool || !memberForAvailability) return
+
+    try {
+      await apiClient.removeBlockedTime(
+        currentOrganization.id,
+        pool.id,
+        memberForAvailability.id,
+        blockedTimeId
+      )
+      notify.success(t("availability.notifications.blockedTimeRemoved"))
+      // Update local state to remove blocked time
+      setMemberAvailability((prev) => {
+        if (!prev) return prev
+        return {
+          ...prev,
+          blockedTimes: prev.blockedTimes.filter((bt) => bt.id !== blockedTimeId),
+        }
+      })
+    } catch (error) {
+      console.error("Failed to remove blocked time:", error)
+      notify.error(t("availability.notifications.blockedTimeRemoveFailed"))
+      throw error
+    }
+  }
+
   // No organization state
   if (!currentOrganization) {
     return (
@@ -279,6 +545,7 @@ function InterviewerPoolDetailContent() {
     <InterviewerPoolDetailTemplate
       pool={pool}
       formState={formState}
+      interviews={poolInterviews}
       isLoading={isLoading}
       isSaving={isSaving}
       isDirty={isDirty}
@@ -287,13 +554,21 @@ function InterviewerPoolDetailContent() {
       memberToEdit={memberToEdit}
       memberToRemove={memberToRemove}
       memberSettings={memberSettings}
+      // Availability props
+      showAvailabilityModal={showAvailabilityModal}
+      memberAvailability={memberAvailability}
+      isLoadingAvailability={isLoadingAvailability}
+      isSavingAvailability={isSavingAvailability}
       onFieldChange={handleFieldChange}
       onSave={handleSave}
       onCancel={handleCancel}
       onEnterEditMode={handleEnterEditMode}
       onExitEditMode={handleExitEditMode}
+      availableMembers={availableMembers}
+      isAddingMembers={isAddingMembers}
       onOpenAddMembers={() => setShowAddMembersModal(true)}
       onCloseAddMembers={() => setShowAddMembersModal(false)}
+      onAddMembers={handleAddMembers}
       onToggleMemberAvailability={handleToggleMemberAvailability}
       onOpenMemberSettings={handleOpenMemberSettings}
       onCloseMemberSettings={handleCloseMemberSettings}
@@ -302,6 +577,13 @@ function InterviewerPoolDetailContent() {
       onRemoveMember={handleRemoveMember}
       onConfirmRemoveMember={handleConfirmRemoveMember}
       onCancelRemoveMember={handleCancelRemoveMember}
+      // Availability handlers
+      onOpenAvailability={handleOpenAvailability}
+      onCloseAvailability={handleCloseAvailability}
+      onSaveAvailability={handleSaveAvailability}
+      onAddBlockedTime={handleAddBlockedTime}
+      onRemoveBlockedTime={handleRemoveBlockedTime}
+      userTimezone={user?.timezone}
     />
   )
 }

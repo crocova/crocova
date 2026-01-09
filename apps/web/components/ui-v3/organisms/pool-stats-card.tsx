@@ -58,19 +58,19 @@ export function PoolStatsRow({ pool, className }: PoolStatsRowProps) {
         color="purple"
       />
 
-      {/* Available */}
+      {/* Active Members */}
       <CompactStat
         icon={<CheckIcon size="xs" />}
         value={pool.availableMemberCount}
-        label={t("interviewerPools.stats.available")}
+        label={t("interviewerPools.stats.active")}
         color="green"
       />
 
-      {/* This Week */}
+      {/* Scheduled This Week */}
       <CompactStat
         icon={<CalendarIcon size="xs" />}
         value={pool.scheduledThisWeek}
-        label={t("interviewerPools.stats.thisWeekShort")}
+        label={t("interviewerPools.stats.scheduled")}
         color="blue"
       />
     </div>

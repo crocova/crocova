@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 
-import { differenceInMinutes, format, parseISO } from "date-fns"
+import { differenceInMinutes, parseISO } from "date-fns"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -40,6 +40,7 @@ interface EventPopoverProps {
   readonly onReschedule?: (interview: CalendarInterview) => void
   readonly onViewProfile?: (interview: CalendarInterview) => void
   readonly onAddFeedback?: (interview: CalendarInterview) => void
+  readonly timezone?: string
 }
 
 const POPOVER_WIDTH = 380
@@ -164,8 +165,10 @@ export function EventPopover({
   onReschedule,
   onViewProfile,
   onAddFeedback,
+  timezone,
 }: EventPopoverProps) {
   const t = useTranslations()
+  const effectiveTimezone = timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
   const popoverRef = useRef<HTMLDivElement>(null)
   const [isVisible, setIsVisible] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -230,8 +233,21 @@ export function EventPopover({
   // Formatting
   const startDate = parseISO(interview.startTime)
   const endDate = parseISO(interview.endTime)
-  const formattedDate = format(startDate, "EEEE, MMMM d, yyyy")
-  const formattedTime = `${format(startDate, "h:mm a")} – ${format(endDate, "h:mm a")}`
+  const formattedDate = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: effectiveTimezone,
+  }).format(startDate)
+  const formatTimeOnly = (date: Date) =>
+    new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: effectiveTimezone,
+    }).format(date)
+  const formattedTime = `${formatTimeOnly(startDate)} – ${formatTimeOnly(endDate)}`
   const durationMinutes = differenceInMinutes(endDate, startDate)
   const durationDisplay =
     durationMinutes >= 60

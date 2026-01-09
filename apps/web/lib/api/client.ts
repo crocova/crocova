@@ -53,10 +53,24 @@ import type {
 } from "@crocova/types"
 
 import type {
+  AvailableSlotDto,
+  CreateAvailabilityDto,
+  CreateBlockedTimeDto,
   CreateInterviewerPoolDto,
+  GetAvailableSlotsQuery,
+  GetBookingSlotsQuery,
+  InterviewerAvailabilityDto,
+  InterviewerBlockedTimeDto,
   InterviewerPoolMemberDto,
   InterviewerPoolWithDetailsDto,
   InterviewerPoolWithMembersDto,
+  InterviewForResponseDto,
+  InterviewStatus,
+  MemberAvailabilityDto,
+  ParticipantResponseResultDto,
+  RespondToInterviewDto,
+  ScheduledInterviewDto,
+  ScheduledInterviewWithParticipantsDto,
   UpdateInterviewerPoolDto,
   UpdatePoolMemberDto,
 } from "../../types/interview-template"
@@ -65,6 +79,7 @@ import type {
   JourneyExecutionsResponse,
   RejectExecutionRequest,
 } from "../../types/journey"
+import type { TimezoneGroupDto } from "../../types/timezone"
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
 
@@ -203,9 +218,33 @@ class ApiClient {
     return this.request<UserDto>("/auth/profile")
   }
 
+  async updateProfile(data: {
+    timezoneId?: string
+    name?: string
+    image?: string
+  }): Promise<UserDto> {
+    return this.request<UserDto>("/users/me", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    })
+  }
+
   async getConnectedEmailAccounts(organizationId?: string): Promise<ConnectedEmailAccountDto[]> {
     const params = organizationId ? `?organizationId=${organizationId}` : ""
     return this.request<ConnectedEmailAccountDto[]>(`/users/me/connected-accounts${params}`)
+  }
+
+  // eslint-disable-next-line crocova/require-dto-in-api-client -- Simple status response type
+  async getCalendarStatus(): Promise<{
+    connected: boolean
+    hasCalendarScope: boolean
+    requiresReauth: boolean
+  }> {
+    return this.request<{
+      connected: boolean
+      hasCalendarScope: boolean
+      requiresReauth: boolean
+    }>("/users/me/calendar-status")
   }
 
   // Google OAuth
@@ -648,6 +687,14 @@ class ApiClient {
   }
 
   // ========================================
+  // Timezone endpoints
+  // ========================================
+
+  async getTimezonesGrouped(): Promise<TimezoneGroupDto[]> {
+    return this.request<TimezoneGroupDto[]>("/timezones/grouped")
+  }
+
+  // ========================================
   // Email Template endpoints
   // ========================================
 
@@ -899,6 +946,21 @@ class ApiClient {
     )
   }
 
+  async getPoolInterviews(
+    organizationId: string,
+    poolId: string,
+    from?: Date,
+    to?: Date
+  ): Promise<ScheduledInterviewWithParticipantsDto[]> {
+    const params = new URLSearchParams()
+    if (from) params.append("from", from.toISOString())
+    if (to) params.append("to", to.toISOString())
+    const query = params.toString() ? `?${params.toString()}` : ""
+    return this.request<ScheduledInterviewWithParticipantsDto[]>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}/interviews${query}`
+    )
+  }
+
   async createInterviewerPool(
     organizationId: string,
     data: CreateInterviewerPoolDto
@@ -990,6 +1052,197 @@ class ApiClient {
       {
         method: "POST",
       }
+    )
+  }
+
+  // ========================================
+  // Availability endpoints
+  // ========================================
+
+  // eslint-disable-next-line crocova/no-unused-api-client-methods -- Prepared for scheduling UI integration
+  async getAvailableSlots(
+    organizationId: string,
+    query: GetAvailableSlotsQuery
+  ): Promise<AvailableSlotDto[]> {
+    const params = new URLSearchParams()
+    params.append("poolId", query.poolId)
+    params.append("startDate", query.startDate)
+    params.append("endDate", query.endDate)
+    params.append("duration", query.duration.toString())
+    if (query.timezone) params.append("timezone", query.timezone)
+
+    return this.request<AvailableSlotDto[]>(
+      `/organizations/${organizationId}/availability/available-slots?${params.toString()}`
+    )
+  }
+
+  async getMemberAvailability(
+    organizationId: string,
+    poolId: string,
+    memberId: string
+  ): Promise<MemberAvailabilityDto> {
+    return this.request<MemberAvailabilityDto>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}/members/${memberId}/availability`
+    )
+  }
+
+  async setMemberAvailability(
+    organizationId: string,
+    poolId: string,
+    memberId: string,
+    data: CreateAvailabilityDto
+  ): Promise<InterviewerAvailabilityDto[]> {
+    return this.request<InterviewerAvailabilityDto[]>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}/members/${memberId}/availability`,
+      {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async addBlockedTime(
+    organizationId: string,
+    poolId: string,
+    memberId: string,
+    data: CreateBlockedTimeDto
+  ): Promise<InterviewerBlockedTimeDto> {
+    return this.request<InterviewerBlockedTimeDto>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}/members/${memberId}/blocked-times`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async removeBlockedTime(
+    organizationId: string,
+    poolId: string,
+    memberId: string,
+    blockedTimeId: string
+  ): Promise<void> {
+    await this.request<void>(
+      `/organizations/${organizationId}/interviewer-pools/${poolId}/members/${memberId}/blocked-times/${blockedTimeId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  // ========================================
+  // Public Booking endpoints
+  // ========================================
+
+  async getBookingDetails(token: string): Promise<ScheduledInterviewWithParticipantsDto> {
+    return this.request<ScheduledInterviewWithParticipantsDto>(`/book/${token}`)
+  }
+
+  async getBookingSlots(token: string, query: GetBookingSlotsQuery): Promise<AvailableSlotDto[]> {
+    const params = new URLSearchParams()
+    params.append("startDate", query.startDate)
+    if (query.endDate) params.append("endDate", query.endDate)
+    if (query.timezone) params.append("timezone", query.timezone)
+
+    return this.request<AvailableSlotDto[]>(`/book/${token}/slots?${params.toString()}`)
+  }
+
+  async confirmBooking(
+    token: string,
+    data: { scheduledAt: string; timezone?: string; meetingLink?: string }
+  ): Promise<ScheduledInterviewWithParticipantsDto> {
+    return this.request<ScheduledInterviewWithParticipantsDto>(`/book/${token}`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  // ===========================================================================
+  // PARTICIPANT RESPONSE (PUBLIC - for email links)
+  // ===========================================================================
+
+  async getInterviewByResponseToken(token: string): Promise<InterviewForResponseDto> {
+    return this.request<InterviewForResponseDto>(`/respond/${token}`)
+  }
+
+  async respondToInterview(
+    token: string,
+    data: RespondToInterviewDto
+  ): Promise<ParticipantResponseResultDto> {
+    return this.request<ParticipantResponseResultDto>(`/respond/${token}`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  // ===========================================================================
+  // INTERVIEW MANAGEMENT (Recruiter Dashboard)
+  // ===========================================================================
+
+  async getInterviews(
+    organizationId: string,
+    filters?: {
+      status?: InterviewStatus
+      fromDate?: string
+      toDate?: string
+    }
+  ): Promise<ScheduledInterviewWithParticipantsDto[]> {
+    const params = new URLSearchParams()
+    if (filters?.status) params.append("status", filters.status)
+    if (filters?.fromDate) params.append("fromDate", filters.fromDate)
+    if (filters?.toDate) params.append("toDate", filters.toDate)
+
+    const queryString = params.toString()
+    const url = `/organizations/${organizationId}/interviews${queryString ? `?${queryString}` : ""}`
+    return this.request<ScheduledInterviewWithParticipantsDto[]>(url)
+  }
+
+  // eslint-disable-next-line crocova/no-unused-api-client-methods -- Will be used for interview detail view
+  async getInterview(
+    organizationId: string,
+    interviewId: string
+  ): Promise<ScheduledInterviewWithParticipantsDto> {
+    return this.request<ScheduledInterviewWithParticipantsDto>(
+      `/organizations/${organizationId}/interviews/${interviewId}`
+    )
+  }
+
+  // eslint-disable-next-line crocova/no-unused-api-client-methods -- Will be used for reschedule modal
+  async rescheduleInterview(
+    organizationId: string,
+    interviewId: string,
+    data: { scheduledAt: string }
+  ): Promise<ScheduledInterviewDto> {
+    return this.request<ScheduledInterviewDto>(
+      `/organizations/${organizationId}/interviews/${interviewId}/reschedule`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async cancelInterview(organizationId: string, interviewId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/interviews/${interviewId}/cancel`,
+      { method: "POST" }
+    )
+  }
+
+  async completeInterview(
+    organizationId: string,
+    interviewId: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/interviews/${interviewId}/complete`,
+      { method: "POST" }
+    )
+  }
+
+  async markNoShow(organizationId: string, interviewId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/interviews/${interviewId}/no-show`,
+      { method: "POST" }
     )
   }
 }

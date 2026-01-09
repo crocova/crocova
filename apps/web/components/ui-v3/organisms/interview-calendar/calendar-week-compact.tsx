@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 
 import { getInterviewerColor } from "./constants"
 import type { CalendarInterview, CalendarInterviewer } from "./types"
-import { formatTime, getInterviewDuration } from "./utils"
+import { formatTimeInTimezone, getBrowserTimezone, getInterviewDuration } from "./utils"
 
 interface CalendarWeekCompactProps {
   readonly currentDate: Date
@@ -19,6 +19,7 @@ interface CalendarWeekCompactProps {
   readonly onInterviewClick?: (interview: CalendarInterview, event?: React.MouseEvent) => void
   readonly startHour?: number
   readonly endHour?: number
+  readonly timezone?: string
 }
 
 const HOUR_HEIGHT = 44 // Compact: 44px per hour
@@ -32,7 +33,9 @@ export function CalendarWeekCompact({
   onInterviewClick,
   startHour = 0,
   endHour = 24,
+  timezone,
 }: CalendarWeekCompactProps) {
+  const effectiveTimezone = timezone ?? getBrowserTimezone()
   // Get week days (Monday start)
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 })
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
@@ -174,6 +177,7 @@ export function CalendarWeekCompact({
                     startHour={startHour}
                     hourHeight={HOUR_HEIGHT}
                     onClick={(e) => onInterviewClick?.(interview, e)}
+                    timezone={effectiveTimezone}
                   />
                 ))}
               </div>
@@ -190,9 +194,10 @@ interface EventBlockProps {
   readonly startHour: number
   readonly hourHeight: number
   readonly onClick?: (event: React.MouseEvent) => void
+  readonly timezone: string
 }
 
-function EventBlock({ interview, startHour, hourHeight, onClick }: EventBlockProps) {
+function EventBlock({ interview, startHour, hourHeight, onClick, timezone }: EventBlockProps) {
   const startTime = parseISO(interview.startTime)
   const duration = getInterviewDuration(interview)
 
@@ -223,14 +228,14 @@ function EventBlock({ interview, startHour, hourHeight, onClick }: EventBlockPro
         isCompleted && "opacity-70"
       )}
       style={{ top: topPosition, height }}
-      title={`${interview.title}\n${formatTime(interview.startTime)} - ${formatTime(interview.endTime)}\n${interview.interviewer?.name || "Unassigned"}`}
+      title={`${interview.title}\n${formatTimeInTimezone(interview.startTime, timezone)} - ${formatTimeInTimezone(interview.endTime, timezone)}\n${interview.interviewer?.name || "Unassigned"}`}
     >
       <div className={cn("truncate text-[11px] leading-tight font-semibold", color.text)}>
         {interview.title}
       </div>
       {height >= 32 && (
         <div className="truncate text-[10px] leading-tight text-gray-500">
-          {formatTime(interview.startTime)}
+          {formatTimeInTimezone(interview.startTime, timezone)}
         </div>
       )}
       {height >= 46 && interview.interviewer && (

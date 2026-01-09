@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils"
 import {
   getJobPostingIdsForApi,
   STEP_TYPE_META,
+  validateJourneyForActivation,
   type NotificationTriggerCondition as FrontendTriggerCondition,
   type JourneyFormErrors,
   type JourneyFormState,
@@ -40,6 +41,7 @@ function mapTriggerCondition(condition: NotificationTriggerCondition): FrontendT
     ON_SUCCESS: "success",
     ON_FAILURE: "failure",
     ALWAYS: "both",
+    ON_WAITING: "success", // ON_WAITING triggers on waiting (like ON_SUCCESS)
   }
   return map[condition] || "both"
 }
@@ -53,7 +55,13 @@ function mapTriggerConditionToBackend(
     failure: "ON_FAILURE" as NotificationTriggerCondition,
     both: "ALWAYS" as NotificationTriggerCondition,
   }
-  return map[triggerOn] || ("ALWAYS" as NotificationTriggerCondition)
+  const mapped = map[triggerOn]
+  if (!mapped) {
+    // This should never happen, but log if it does for debugging
+    console.error("Invalid triggerOn value:", triggerOn, "- using ON_SUCCESS")
+  }
+  // Default to ON_SUCCESS (safer than ALWAYS which fires on both success and failure)
+  return mapped || ("ON_SUCCESS" as NotificationTriggerCondition)
 }
 
 // Check if an ID is a real backend ID (not a client-generated temp ID)
@@ -306,9 +314,28 @@ export function EditJourneyClient() {
       return
     }
 
+    const formState = builderRef.current.formState
+
+    // If journey is ACTIVE, validate config completeness before saving
+    // Cannot save incomplete configurations for an active journey
+    if (formState.status === "ACTIVE") {
+      const validation = validateJourneyForActivation(formState)
+      if (!validation.isValid) {
+        if (!validation.hasEndStep) {
+          notify.error(t("journeys.validation.noEndStep"))
+        } else if (validation.hasIncompleteStepConfig) {
+          notify.error(t("journeys.validation.cannotSaveActiveIncomplete"))
+        } else if (validation.hasIncompleteNotifications) {
+          notify.error(t("journeys.validation.incompleteNotifications"))
+        } else if (validation.hasDuplicateNotifications) {
+          notify.error(t("journeys.validation.duplicateNotifications"))
+        }
+        return
+      }
+    }
+
     setIsSubmitting(true)
     try {
-      const formState = builderRef.current.formState
       const jobPostingIds = getJobPostingIdsForApi(formState)
 
       const updateDto: UpdateJourneyDto = {

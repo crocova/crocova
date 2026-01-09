@@ -94,27 +94,29 @@ export const EMAIL_TEMPLATES_EN: EmailTemplatePickerTemplate[] = [
   {
     id: "interview-invitation",
     category: "interview",
-    name: "Interview Invitation",
-    description: "Invite candidates to schedule an interview",
+    name: "Interview Invitation - Booking",
+    description: "Invite candidates to book their interview time",
     icon: "ClockIcon",
-    previewSubject: "We'd love to chat about the {{jobTitle}} role",
+    previewSubject: "Schedule your interview for {{jobTitle}} at {{organizationName}}",
     content: {
-      name: "Interview Invitation",
-      subject: "We'd love to chat about the {{jobTitle}} role",
+      name: "Interview Invitation - Booking",
+      subject: "Schedule your interview for {{jobTitle}} at {{organizationName}}",
       body: `<p>Hi {{applicantName}},</p>
 
-<p>Great news! After reviewing your application for {{jobTitle}}, we'd love to learn more about you.</p>
+<p>Great news! We've reviewed your application for {{jobTitle}} and would love to meet you.</p>
 
-<p>We'd like to schedule a conversation to discuss the role and get to know you better. Please let us know your availability over the next week or two.</p>
+<p>Please select a time that works best for you using the link below:</p>
 
-<p>The position is based in {{jobLocation}} and is part of our {{jobDepartment}} team.</p>
+<p><a href="{{interviewBookingLink}}" style="color: #2563eb; text-decoration: underline;">{{interviewBookingLink}}</a></p>
 
-<p>Looking forward to connecting!</p>
+<p>You'll be meeting with {{interviewerNames}} to discuss the role and learn more about our {{jobDepartment}} team.</p>
 
-<p>Best,<br>The {{organizationName}} Team</p>`,
+<p>We look forward to speaking with you!</p>
+
+<p>Best regards,<br>The {{organizationName}} Team</p>`,
       category: TemplateCategory.INTERVIEW_INVITATION,
       status: TemplateStatus.PUBLISHED,
-      description: "Invite candidates to schedule an interview",
+      description: "Invite candidates to book their interview time",
     },
   },
 
@@ -266,27 +268,29 @@ export const EMAIL_TEMPLATES_ES: EmailTemplatePickerTemplate[] = [
   {
     id: "interview-invitation",
     category: "interview",
-    name: "Invitación a Entrevista",
-    description: "Invita a los candidatos a programar una entrevista",
+    name: "Invitación a Entrevista - Reserva",
+    description: "Invita a los candidatos a reservar su horario de entrevista",
     icon: "ClockIcon",
-    previewSubject: "Nos encantaría conversar sobre el puesto de {{jobTitle}}",
+    previewSubject: "Agenda tu entrevista para {{jobTitle}} en {{organizationName}}",
     content: {
-      name: "Invitación a Entrevista",
-      subject: "Nos encantaría conversar sobre el puesto de {{jobTitle}}",
+      name: "Invitación a Entrevista - Reserva",
+      subject: "Agenda tu entrevista para {{jobTitle}} en {{organizationName}}",
       body: `<p>Hola {{applicantName}},</p>
 
-<p>¡Buenas noticias! Después de revisar tu solicitud para {{jobTitle}}, nos encantaría conocerte mejor.</p>
+<p>¡Buenas noticias! Hemos revisado tu solicitud para {{jobTitle}} y nos encantaría conocerte.</p>
 
-<p>Nos gustaría programar una conversación para discutir el puesto y conocerte mejor. Por favor, indícanos tu disponibilidad para la próxima semana o dos.</p>
+<p>Por favor, selecciona el horario que mejor te convenga usando el siguiente enlace:</p>
 
-<p>El puesto está basado en {{jobLocation}} y forma parte de nuestro equipo de {{jobDepartment}}.</p>
+<p><a href="{{interviewBookingLink}}" style="color: #2563eb; text-decoration: underline;">{{interviewBookingLink}}</a></p>
 
-<p>¡Esperamos conectar contigo!</p>
+<p>Te reunirás con {{interviewerNames}} para conversar sobre el puesto y conocer más sobre nuestro equipo de {{jobDepartment}}.</p>
+
+<p>¡Esperamos hablar contigo pronto!</p>
 
 <p>Saludos,<br>El equipo de {{organizationName}}</p>`,
       category: TemplateCategory.INTERVIEW_INVITATION,
       status: TemplateStatus.PUBLISHED,
-      description: "Invita a los candidatos a programar una entrevista",
+      description: "Invita a los candidatos a reservar su horario de entrevista",
     },
   },
 
@@ -438,27 +442,29 @@ export const EMAIL_TEMPLATES_PT_BR: EmailTemplatePickerTemplate[] = [
   {
     id: "interview-invitation",
     category: "interview",
-    name: "Convite para Entrevista",
-    description: "Convida candidatos para agendar uma entrevista",
+    name: "Convite para Entrevista - Agendamento",
+    description: "Convida candidatos a agendar o horário da entrevista",
     icon: "ClockIcon",
-    previewSubject: "Gostaríamos de conversar sobre a vaga de {{jobTitle}}",
+    previewSubject: "Agende sua entrevista para {{jobTitle}} na {{organizationName}}",
     content: {
-      name: "Convite para Entrevista",
-      subject: "Gostaríamos de conversar sobre a vaga de {{jobTitle}}",
+      name: "Convite para Entrevista - Agendamento",
+      subject: "Agende sua entrevista para {{jobTitle}} na {{organizationName}}",
       body: `<p>Olá {{applicantName}},</p>
 
-<p>Boas notícias! Após revisar sua candidatura para {{jobTitle}}, gostaríamos de conhecê-lo melhor.</p>
+<p>Boas notícias! Revisamos sua candidatura para {{jobTitle}} e gostaríamos de conhecê-lo.</p>
 
-<p>Gostaríamos de agendar uma conversa para discutir a vaga e conhecê-lo melhor. Por favor, informe sua disponibilidade para as próximas semanas.</p>
+<p>Por favor, selecione o horário que funciona melhor para você usando o link abaixo:</p>
 
-<p>A posição é baseada em {{jobLocation}} e faz parte da nossa equipe de {{jobDepartment}}.</p>
+<p><a href="{{interviewBookingLink}}" style="color: #2563eb; text-decoration: underline;">{{interviewBookingLink}}</a></p>
 
-<p>Esperamos conectar com você!</p>
+<p>Você se reunirá com {{interviewerNames}} para conversar sobre a vaga e conhecer mais sobre nossa equipe de {{jobDepartment}}.</p>
+
+<p>Esperamos falar com você em breve!</p>
 
 <p>Atenciosamente,<br>Equipe {{organizationName}}</p>`,
       category: TemplateCategory.INTERVIEW_INVITATION,
       status: TemplateStatus.PUBLISHED,
-      description: "Convida candidatos para agendar uma entrevista",
+      description: "Convida candidatos a agendar o horário da entrevista",
     },
   },
 

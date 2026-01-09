@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import type { JobPostingSummaryDto } from "@crocova/types"
 
@@ -75,6 +75,13 @@ export function JourneyEditorTemplate({
   const canActivate =
     nonEndSteps.length > 0 && validation.isValid && !isSubmitting && !isChangingStatus
 
+  // Check if ACTIVE journey can be saved (must have valid config)
+  // DRAFT/PAUSED journeys can always be saved with incomplete config
+  const canSaveActiveJourney = useMemo(() => {
+    if (formState.status !== "ACTIVE") return true
+    return validation.isValid
+  }, [formState.status, validation.isValid])
+
   // Handle activate button click - show warnings if not ready
   const handleActivateClick = () => {
     if (canActivate) {
@@ -83,6 +90,8 @@ export function JourneyEditorTemplate({
       notify.warning(t("journeys.validation.addAtLeastOneStep"))
     } else if (!validation.hasEndStep) {
       notify.warning(t("journeys.validation.noEndStep"))
+    } else if (validation.hasIncompleteStepConfig) {
+      notify.warning(t("journeys.validation.incompleteStepConfig"))
     } else if (validation.hasIncompleteNotifications) {
       notify.warning(t("journeys.validation.incompleteNotifications"))
     } else if (validation.hasDuplicateNotifications) {
@@ -130,7 +139,8 @@ export function JourneyEditorTemplate({
         : t("journeys.editor.saveChanges"),
     loadingLabel: t("common.saving"),
     onClick: onSubmit,
-    disabled: isSubmitting || isChangingStatus,
+    // Disable save for ACTIVE journeys with incomplete config
+    disabled: isSubmitting || isChangingStatus || !canSaveActiveJourney,
     isLoading: isSubmitting,
     variant: mode === "create" ? ("outline" as const) : ("default" as const),
     showChevron: mode === "edit",

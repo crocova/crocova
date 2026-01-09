@@ -3,6 +3,7 @@
 import { OrganizationRole, type OrganizationInvitationWithDetailsDto } from "@crocova/types"
 
 import { useTranslations } from "@/lib/i18n"
+import type { TimezoneDto } from "@/types/timezone"
 
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
@@ -19,6 +20,7 @@ import { FormField } from "../molecules/form-field"
 import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
+import { TimezoneSelector } from "../molecules/timezone-selector"
 
 interface InvitationsTemplateProps {
   // Data
@@ -37,6 +39,7 @@ interface InvitationsTemplateProps {
   readonly inviteEmail: string
   readonly inviteRole: OrganizationRole
   readonly inviteMessage: string
+  readonly inviteTimezoneId: string | null
   readonly isSending: boolean
   readonly error: string | null
 
@@ -52,6 +55,7 @@ interface InvitationsTemplateProps {
   readonly onInviteEmailChange: (value: string) => void
   readonly onInviteRoleChange: (value: OrganizationRole) => void
   readonly onInviteMessageChange: (value: string) => void
+  readonly onInviteTimezoneChange: (timezoneId: string, timezone: TimezoneDto) => void
   readonly onSendInvitation: (e: React.FormEvent) => void
   readonly onResend: (invitationId: string) => void
   readonly onOpenRevokeModal: (invitation: OrganizationInvitationWithDetailsDto) => void
@@ -71,6 +75,7 @@ export function InvitationsTemplate({
   inviteEmail,
   inviteRole,
   inviteMessage,
+  inviteTimezoneId,
   isSending,
   error,
   showRevokeModal,
@@ -82,6 +87,7 @@ export function InvitationsTemplate({
   onInviteEmailChange,
   onInviteRoleChange,
   onInviteMessageChange,
+  onInviteTimezoneChange,
   onSendInvitation,
   onResend,
   onOpenRevokeModal,
@@ -291,6 +297,14 @@ export function InvitationsTemplate({
               size="md"
             />
           </FormField>
+          <FormField label={t("common.timezone")} required>
+            <TimezoneSelector
+              value={inviteTimezoneId}
+              onChange={onInviteTimezoneChange}
+              required
+              size="md"
+            />
+          </FormField>
           <FormField label={t("invitations.message")}>
             <Textarea
               value={inviteMessage}
@@ -313,7 +327,7 @@ export function InvitationsTemplate({
             >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" disabled={isSending || !inviteEmail.trim()}>
+            <Button type="submit" disabled={isSending || !inviteEmail.trim() || !inviteTimezoneId}>
               {isSending ? t("common.saving") : t("invitations.send")}
             </Button>
           </ModalFooter>

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 
 import { getInterviewerColor } from "./constants"
 import type { CalendarInterview, CalendarInterviewer } from "./types"
-import { formatTime, getInterviewDuration } from "./utils"
+import { formatTimeInTimezone, getBrowserTimezone, getInterviewDuration } from "./utils"
 
 interface CalendarDayCompactProps {
   readonly currentDate: Date
@@ -20,6 +20,7 @@ interface CalendarDayCompactProps {
   readonly onInterviewClick?: (interview: CalendarInterview, event?: React.MouseEvent) => void
   readonly startHour?: number
   readonly endHour?: number
+  readonly timezone?: string
 }
 
 const HOUR_HEIGHT = 52 // Slightly taller than week view for single day
@@ -32,8 +33,10 @@ export function CalendarDayCompact({
   onInterviewClick,
   startHour = 0,
   endHour = 24,
+  timezone,
 }: CalendarDayCompactProps) {
   const t = useTranslations()
+  const effectiveTimezone = timezone ?? getBrowserTimezone()
   // Generate time slots
   const timeSlots = Array.from({ length: endHour - startHour }, (_, i) => startHour + i)
 
@@ -144,6 +147,7 @@ export function CalendarDayCompact({
                 startHour={startHour}
                 hourHeight={HOUR_HEIGHT}
                 onClick={(e) => onInterviewClick?.(interview, e)}
+                timezone={effectiveTimezone}
               />
             ))}
 
@@ -165,9 +169,10 @@ interface EventBlockProps {
   readonly startHour: number
   readonly hourHeight: number
   readonly onClick?: (event: React.MouseEvent) => void
+  readonly timezone: string
 }
 
-function EventBlock({ interview, startHour, hourHeight, onClick }: EventBlockProps) {
+function EventBlock({ interview, startHour, hourHeight, onClick, timezone }: EventBlockProps) {
   const startTime = parseISO(interview.startTime)
   const duration = getInterviewDuration(interview)
 
@@ -198,7 +203,7 @@ function EventBlock({ interview, startHour, hourHeight, onClick }: EventBlockPro
         isCompleted && "opacity-70"
       )}
       style={{ top: topPosition, height }}
-      title={`${interview.title}\n${formatTime(interview.startTime)} - ${formatTime(interview.endTime)}\n${interview.interviewer?.name || "Unassigned"}`}
+      title={`${interview.title}\n${formatTimeInTimezone(interview.startTime, timezone)} - ${formatTimeInTimezone(interview.endTime, timezone)}\n${interview.interviewer?.name || "Unassigned"}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
@@ -207,7 +212,8 @@ function EventBlock({ interview, startHour, hourHeight, onClick }: EventBlockPro
           </div>
           {height >= 36 && (
             <div className="mt-0.5 truncate text-xs text-gray-500">
-              {formatTime(interview.startTime)} - {formatTime(interview.endTime)}
+              {formatTimeInTimezone(interview.startTime, timezone)} -{" "}
+              {formatTimeInTimezone(interview.endTime, timezone)}
             </div>
           )}
           {height >= 52 && interview.interviewer && (

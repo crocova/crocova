@@ -94,6 +94,11 @@ export function ActionsPanel({
   const t = useTranslations()
   const [expandedNotificationId, setExpandedNotificationId] = useState<string | null>(null)
 
+  // Trigger step (Application Received) doesn't have failure semantics
+  // - ON_SUCCESS: Application received successfully → journey starts
+  // - ON_FAILURE: Doesn't make sense - if application fails to be received, journey never starts
+  const isTriggerStep = stepId === "trigger"
+
   // Filter notifications by trigger type
   const successNotifications = notifications.filter(
     (n) => n.triggerOn === "success" || n.triggerOn === "both"
@@ -113,14 +118,16 @@ export function ActionsPanel({
 
   return (
     <div className="space-y-6">
-      {/* On Success Section */}
+      {/* On Success Section (or "On Application Received" for trigger) */}
       <div>
         <div className="mb-3 flex items-center gap-2">
           <div className="flex h-6 w-6 items-center justify-center rounded-full bg-green-100">
             <CheckCircleIcon size="xs" className="text-green-600" />
           </div>
           <Heading level={4} size="sm" className="text-gray-700">
-            {t("journeys.actions.onSuccess")}
+            {isTriggerStep
+              ? t("journeys.actions.onApplicationReceived")
+              : t("journeys.actions.onSuccess")}
           </Heading>
           {successNotifications.length > 0 && (
             <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700">
@@ -149,7 +156,11 @@ export function ActionsPanel({
 
           {/* Add buttons for success */}
           <div className="rounded-lg border border-dashed border-gray-200 bg-white p-3">
-            <p className="mb-2 text-xs text-gray-500">{t("journeys.actions.addSuccessAction")}</p>
+            <p className="mb-2 text-xs text-gray-500">
+              {isTriggerStep
+                ? t("journeys.actions.addTriggerAction")
+                : t("journeys.actions.addSuccessAction")}
+            </p>
             <AddNotificationButtons
               onAdd={(channel) => handleAddNotification(channel, "success")}
             />
@@ -157,49 +168,51 @@ export function ActionsPanel({
         </div>
       </div>
 
-      {/* On Failure Section */}
-      <div>
-        <div className="mb-3 flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-red-100">
-            <CloseIcon size="xs" className="text-red-600" />
+      {/* On Failure Section - Hidden for trigger step since it doesn't make semantic sense */}
+      {!isTriggerStep && (
+        <div>
+          <div className="mb-3 flex items-center gap-2">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-red-100">
+              <CloseIcon size="xs" className="text-red-600" />
+            </div>
+            <Heading level={4} size="sm" className="text-gray-700">
+              {t("journeys.actions.onFailure")}
+            </Heading>
+            {failureNotifications.length > 0 && (
+              <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">
+                {failureNotifications.length}
+              </span>
+            )}
           </div>
-          <Heading level={4} size="sm" className="text-gray-700">
-            {t("journeys.actions.onFailure")}
-          </Heading>
-          {failureNotifications.length > 0 && (
-            <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">
-              {failureNotifications.length}
-            </span>
-          )}
-        </div>
 
-        <div className="space-y-2">
-          {failureNotifications.map((notification) => (
-            <NotificationCard
-              key={notification.id}
-              notification={notification}
-              isDuplicate={isDuplicateEmailNotification(notification, notifications)}
-              isExpanded={expandedNotificationId === notification.id}
-              onToggleExpand={() =>
-                setExpandedNotificationId(
-                  expandedNotificationId === notification.id ? null : notification.id
-                )
-              }
-              onUpdate={(updates) => onUpdateNotification(stepId, notification.id, updates)}
-              onDelete={() => onDeleteNotification(stepId, notification.id)}
-              onToggleEnabled={() => onToggleNotificationEnabled(stepId, notification.id)}
-            />
-          ))}
+          <div className="space-y-2">
+            {failureNotifications.map((notification) => (
+              <NotificationCard
+                key={notification.id}
+                notification={notification}
+                isDuplicate={isDuplicateEmailNotification(notification, notifications)}
+                isExpanded={expandedNotificationId === notification.id}
+                onToggleExpand={() =>
+                  setExpandedNotificationId(
+                    expandedNotificationId === notification.id ? null : notification.id
+                  )
+                }
+                onUpdate={(updates) => onUpdateNotification(stepId, notification.id, updates)}
+                onDelete={() => onDeleteNotification(stepId, notification.id)}
+                onToggleEnabled={() => onToggleNotificationEnabled(stepId, notification.id)}
+              />
+            ))}
 
-          {/* Add buttons for failure */}
-          <div className="rounded-lg border border-dashed border-gray-200 bg-white p-3">
-            <p className="mb-2 text-xs text-gray-500">{t("journeys.actions.addFailureAction")}</p>
-            <AddNotificationButtons
-              onAdd={(channel) => handleAddNotification(channel, "failure")}
-            />
+            {/* Add buttons for failure */}
+            <div className="rounded-lg border border-dashed border-gray-200 bg-white p-3">
+              <p className="mb-2 text-xs text-gray-500">{t("journeys.actions.addFailureAction")}</p>
+              <AddNotificationButtons
+                onAdd={(channel) => handleAddNotification(channel, "failure")}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

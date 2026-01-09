@@ -2,13 +2,18 @@
 
 import * as React from "react"
 
-import type { JobPostingSummaryDto } from "@crocova/types"
+import type {
+  EmailTemplateWithDetailsDto,
+  JobPostingSummaryDto,
+  OrganizationMemberWithUserDto,
+} from "@crocova/types"
 
 import { useOrganization } from "@/contexts/organization"
 import type { JourneyBuilderReturn } from "@/hooks/use-journey-builder"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import type { InterviewerPoolWithDetailsDto } from "@/types/interview-template"
 import type {
   AIScreenCallConfig,
   AIScreenVideoConfig,
@@ -49,6 +54,7 @@ import { Slider } from "../../atoms/slider"
 import { Switch } from "../../atoms/switch"
 import { Textarea } from "../../atoms/textarea"
 import { ActionsPanel } from "../../molecules/actions-panel"
+import { DepartmentSelector } from "../../molecules/department-selector"
 import { FormField } from "../../molecules/form-field"
 import { JobPostingRadioList } from "../../molecules/job-posting-radio-list"
 import { CVAnalysisConfig } from "../cv-analysis-config"
@@ -754,69 +760,38 @@ function ScheduleInterviewStepConfig({
   error: _error,
 }: ScheduleInterviewStepConfigProps) {
   const t = useTranslations()
+  const { currentOrganization } = useOrganization()
 
-  // TODO: Replace with actual API calls
-  const mockPools = [
-    { id: "pool-1", name: "Engineering Interviewers", availableMemberCount: 8 },
-    { id: "pool-2", name: "Sales Interviewers", availableMemberCount: 4 },
-    { id: "pool-3", name: "Leadership Team", availableMemberCount: 3 },
-  ]
+  // State for API data
+  const [pools, setPools] = React.useState<InterviewerPoolWithDetailsDto[]>([])
+  const [members, setMembers] = React.useState<OrganizationMemberWithUserDto[]>([])
+  const [emailTemplates, setEmailTemplates] = React.useState<EmailTemplateWithDetailsDto[]>([])
+  const [isLoadingData, setIsLoadingData] = React.useState(true)
 
-  /* eslint-disable crocova/no-hardcoded-text -- Mock data for development */
-  const mockUsers = [
-    {
-      id: "user-1",
-      name: "John Smith",
-      title: "Staff Engineer",
-      avatar: "/avatars/avatar-men-1.jpg",
-    },
-    {
-      id: "user-2",
-      name: "Sarah Chen",
-      title: "Engineering Manager",
-      avatar: "/avatars/avatar-woman-1.jpg",
-    },
-    { id: "user-3", name: "Mike Johnson", title: "Senior Developer", avatar: null },
-    {
-      id: "user-4",
-      name: "Emily Davis",
-      title: "Tech Lead",
-      avatar: "/avatars/avatar-woman-2.jpg",
-    },
-  ]
-  /* eslint-enable crocova/no-hardcoded-text */
+  // Fetch data on mount (departments are fetched by DepartmentSelector)
+  React.useEffect(() => {
+    if (!currentOrganization) return
 
-  const mockDepartments = [
-    { id: "dept-1", name: "Engineering" },
-    { id: "dept-2", name: "Product" },
-    { id: "dept-3", name: "Design" },
-    { id: "dept-4", name: "Sales" },
-    { id: "dept-5", name: "Marketing" },
-  ]
+    const fetchData = async () => {
+      setIsLoadingData(true)
+      try {
+        const [poolsRes, membersRes, templatesRes] = await Promise.all([
+          apiClient.getInterviewerPools(currentOrganization.id),
+          apiClient.getOrganizationMembers(currentOrganization.id),
+          apiClient.getEmailTemplates(currentOrganization.id),
+        ])
+        setPools(poolsRes)
+        setMembers(membersRes)
+        setEmailTemplates(templatesRes.data || [])
+      } catch (error) {
+        console.error("Failed to load interview step data:", error)
+      } finally {
+        setIsLoadingData(false)
+      }
+    }
 
-  const mockEmailTemplates = [
-    {
-      id: "tpl-1",
-      name: "Interview Invitation",
-      subject: "You're invited to interview at {company}",
-      preview:
-        "Hi {candidate_name}, We're excited to invite you to an interview for the {position} role. Please use the link below to schedule a time that works best for you.",
-    },
-    {
-      id: "tpl-2",
-      name: "Technical Interview",
-      subject: "Technical Interview - {position} at {company}",
-      preview:
-        "Hello {candidate_name}, You've been selected for a technical interview. This session will focus on your coding skills and problem-solving abilities.",
-    },
-    {
-      id: "tpl-3",
-      name: "Panel Interview",
-      subject: "Panel Interview Invitation - {company}",
-      preview:
-        "Dear {candidate_name}, You're invited to meet our team in a panel interview format. You'll have the opportunity to speak with multiple team members.",
-    },
-  ]
+    fetchData()
+  }, [currentOrganization])
 
   // Sync slots when interviewerCount changes
   React.useEffect(() => {
@@ -851,31 +826,37 @@ function ScheduleInterviewStepConfig({
   }
 
   // Separate options for pools and people
-  const poolOptions = mockPools.map((pool) => ({
+  const poolOptions = pools.map((pool) => ({
     value: pool.id,
     label: `${pool.name} (${pool.availableMemberCount})`,
   }))
 
-  const userOptions = mockUsers.map((user) => ({
-    value: user.id,
-    label: user.name,
-    icon: user.avatar ? (
-      <Image
-        src={user.avatar}
-        alt={user.name}
-        width={20}
-        height={20}
-        className="h-5 w-5 rounded-full object-cover"
-      />
-    ) : (
-      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 text-[10px] font-medium text-gray-600">
-        {user.name
-          .split(" ")
-          .map((n) => n[0])
-          .join("")}
-      </div>
-    ),
-  }))
+  const userOptions = members.map((member) => {
+    const name = member.user.name || member.user.email
+    const initials = name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2)
+    return {
+      value: member.user.id,
+      label: name,
+      icon: member.user.image ? (
+        <Image
+          src={member.user.image}
+          alt={name}
+          width={20}
+          height={20}
+          className="h-5 w-5 rounded-full object-cover"
+        />
+      ) : (
+        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 text-[10px] font-medium text-gray-600">
+          {initials}
+        </div>
+      ),
+    }
+  })
 
   const durationOptions = [
     { value: "15", label: t("journeys.stepTypes.scheduleInterview.durations.15min") },
@@ -899,17 +880,14 @@ function ScheduleInterviewStepConfig({
     },
   ]
 
-  const departmentOptions = [
-    { value: "", label: t("common.none") },
-    ...mockDepartments.map((dept) => ({
-      value: dept.id,
-      label: dept.name,
-    })),
-  ]
+  // Only show templates that contain the booking link variable
+  const bookingTemplates = emailTemplates.filter((tpl) =>
+    tpl.body.includes("{{interviewBookingLink}}")
+  )
 
   const emailTemplateOptions = [
     { value: "", label: t("journeys.stepTypes.scheduleInterview.selectTemplate") },
-    ...mockEmailTemplates.map((tpl) => ({
+    ...bookingTemplates.map((tpl) => ({
       value: tpl.id,
       label: tpl.name,
       icon: <MailIcon size="xs" />,
@@ -917,7 +895,7 @@ function ScheduleInterviewStepConfig({
   ]
 
   // Get selected template for preview
-  const selectedTemplate = mockEmailTemplates.find((t) => t.id === config.emailTemplateId)
+  const selectedTemplate = bookingTemplates.find((tpl) => tpl.id === config.emailTemplateId)
 
   return (
     <div className="space-y-4">
@@ -936,19 +914,14 @@ function ScheduleInterviewStepConfig({
           />
         </FormField>
 
-        <FormField
+        <DepartmentSelector
+          value={config.departmentId}
+          onChange={(departmentId) =>
+            onUpdate({ ...config, departmentId: departmentId || undefined })
+          }
+          showLabel
           label={t("journeys.stepTypes.scheduleInterview.department")}
-          hint={t("journeys.stepTypes.scheduleInterview.departmentHint")}
-        >
-          <Dropdown
-            options={departmentOptions}
-            value={config.departmentId || ""}
-            onChange={(value) => onUpdate({ ...config, departmentId: value || undefined })}
-            placeholder={t("journeys.stepTypes.scheduleInterview.selectDepartment")}
-            size="md"
-            fullWidth
-          />
-        </FormField>
+        />
       </div>
 
       {/* Interview Duration, Format & Scheduling Window */}
@@ -1080,21 +1053,25 @@ function ScheduleInterviewStepConfig({
 
                 {/* Main selection dropdown (pools or people based on type) */}
                 <div className="flex-1">
-                  <Dropdown
-                    options={slot.type === "POOL" ? poolOptions : userOptions}
-                    value={slot.type === "POOL" ? slot.poolId || "" : slot.interviewerId || ""}
-                    onChange={(id) =>
-                      handleSlotUpdate(
-                        index,
-                        slot.type === "POOL"
-                          ? { ...slot, poolId: id }
-                          : { ...slot, interviewerId: id }
-                      )
-                    }
-                    placeholder={t("journeys.stepTypes.scheduleInterview.selectInterviewer")}
-                    size="sm"
-                    fullWidth
-                  />
+                  {isLoadingData ? (
+                    <div className="h-9 animate-pulse rounded-md bg-gray-200" />
+                  ) : (
+                    <Dropdown
+                      options={slot.type === "POOL" ? poolOptions : userOptions}
+                      value={slot.type === "POOL" ? slot.poolId || "" : slot.interviewerId || ""}
+                      onChange={(id) =>
+                        handleSlotUpdate(
+                          index,
+                          slot.type === "POOL"
+                            ? { ...slot, poolId: id }
+                            : { ...slot, interviewerId: id }
+                        )
+                      }
+                      placeholder={t("journeys.stepTypes.scheduleInterview.selectInterviewer")}
+                      size="sm"
+                      fullWidth
+                    />
+                  )}
                 </div>
               </div>
             )
@@ -1164,13 +1141,20 @@ function ScheduleInterviewStepConfig({
 
           {/* Email Template */}
           <FormField label={t("journeys.stepTypes.scheduleInterview.emailTemplate")}>
-            <Dropdown
-              options={emailTemplateOptions}
-              value={config.emailTemplateId || ""}
-              onChange={(value) => onUpdate({ ...config, emailTemplateId: value || undefined })}
-              size="md"
-              fullWidth
-            />
+            <p className="-mt-1 text-xs text-gray-500">
+              {t("journeys.stepTypes.scheduleInterview.bookingTemplatesOnly")}
+            </p>
+            {isLoadingData ? (
+              <div className="h-10 animate-pulse rounded-md bg-gray-200" />
+            ) : (
+              <Dropdown
+                options={emailTemplateOptions}
+                value={config.emailTemplateId || ""}
+                onChange={(value) => onUpdate({ ...config, emailTemplateId: value || undefined })}
+                size="md"
+                fullWidth
+              />
+            )}
           </FormField>
 
           {/* Template Preview (when selected) */}
@@ -1181,7 +1165,9 @@ function ScheduleInterviewStepConfig({
               </p>
               <p className="text-sm font-medium text-gray-800">{selectedTemplate.subject}</p>
               <p className="mt-1.5 line-clamp-2 text-xs text-gray-600">
-                {selectedTemplate.preview}
+                {/* Strip HTML tags from body for preview */}
+                {selectedTemplate.body.replace(/<[^>]*>/g, "").slice(0, 150)}
+                {selectedTemplate.body.length > 150 ? "..." : ""}
               </p>
             </div>
           )}

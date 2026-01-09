@@ -47,9 +47,17 @@ function transformNotification(notif: JourneyNotificationFormState): CreateJourn
     config = { ...notif.linearConfig }
   }
 
+  // Get mapped triggerOn - should always exist since UI only allows success/failure/both
+  const mappedTriggerOn = triggerOnMap[notif.triggerOn]
+  if (!mappedTriggerOn) {
+    // This should never happen, but log if it does for debugging
+    console.error("Invalid triggerOn value in notification:", notif.triggerOn, "- using ON_SUCCESS")
+  }
+
   return {
     channel: notif.channel as JourneyNotificationChannel,
-    triggerOn: triggerOnMap[notif.triggerOn] || ("ALWAYS" as NotificationTriggerCondition),
+    // Default to ON_SUCCESS (safer than ALWAYS which fires on both success and failure)
+    triggerOn: mappedTriggerOn || ("ON_SUCCESS" as NotificationTriggerCondition),
     isEnabled: notif.isEnabled,
     config,
   }

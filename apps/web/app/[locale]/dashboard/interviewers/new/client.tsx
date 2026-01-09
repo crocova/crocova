@@ -97,12 +97,16 @@ function NewInterviewerPoolContent() {
         selectionMode: formState.selectionMode,
       })
 
-      // If members were selected, add them to the pool
+      // If members were selected, add them to the pool with default limits
       if (formState.memberIds.length > 0) {
         await apiClient.addPoolMembers(
           currentOrganization.id,
           pool.id,
-          formState.memberIds.map((userId) => ({ userId }))
+          formState.memberIds.map((userId) => ({
+            userId,
+            maxInterviewsPerDay: formState.defaultMaxPerDay,
+            maxInterviewsPerWeek: formState.defaultMaxPerWeek,
+          }))
         )
       }
 

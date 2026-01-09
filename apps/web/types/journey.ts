@@ -752,6 +752,22 @@ export function isNotificationConfigured(notification: JourneyNotificationFormSt
 }
 
 /**
+ * Check if a Schedule Interview step is fully configured.
+ * Requires: all interviewer slots have a selection + email template selected.
+ */
+export function isScheduleInterviewConfigured(config: ScheduleInterviewConfig): boolean {
+  // Check all interviewer slots have a selection
+  const slotsConfigured = (config.interviewerSlots || []).every((slot) =>
+    slot.type === "POOL" ? !!slot.poolId : !!slot.interviewerId
+  )
+
+  // Check email template is selected
+  const hasEmailTemplate = !!config.emailTemplateId
+
+  return slotsConfigured && hasEmailTemplate
+}
+
+/**
  * Validation result for journey activation readiness.
  */
 export interface JourneyValidationResult {
@@ -759,17 +775,19 @@ export interface JourneyValidationResult {
   hasEndStep: boolean
   hasIncompleteNotifications: boolean
   hasDuplicateNotifications: boolean
+  hasIncompleteStepConfig: boolean
 }
 
 /**
  * Validate if a journey is ready to be activated.
- * Checks for: END step, incomplete notifications, duplicate notifications.
+ * Checks for: END step, incomplete notifications, duplicate notifications, incomplete step configs.
  */
 export function validateJourneyForActivation(formState: JourneyFormState): JourneyValidationResult {
   const hasEndStep = formState.steps.some((s) => s.type === "END")
 
   let hasIncompleteNotifications = false
   let hasDuplicateNotifications = false
+  let hasIncompleteStepConfig = false
 
   // Check trigger notifications
   for (const n of formState.triggerNotifications) {
@@ -778,19 +796,37 @@ export function validateJourneyForActivation(formState: JourneyFormState): Journ
       hasDuplicateNotifications = true
   }
 
-  // Check step notifications
+  // Check step notifications and step configurations
   for (const step of formState.steps) {
     for (const n of step.notifications) {
       if (!isNotificationConfigured(n)) hasIncompleteNotifications = true
       if (isDuplicateEmailNotification(n, step.notifications)) hasDuplicateNotifications = true
     }
+
+    // Check step-specific configuration requirements
+    if (step.type === "ANALYZE_CV") {
+      const config = step.config as AnalyzeCVConfig
+      if (!config.criteria || config.criteria.length === 0) {
+        hasIncompleteStepConfig = true
+      }
+    } else if (step.type === "SCHEDULE_INTERVIEW") {
+      const config = step.config as ScheduleInterviewConfig
+      if (!isScheduleInterviewConfigured(config)) {
+        hasIncompleteStepConfig = true
+      }
+    }
   }
 
   return {
-    isValid: hasEndStep && !hasIncompleteNotifications && !hasDuplicateNotifications,
+    isValid:
+      hasEndStep &&
+      !hasIncompleteNotifications &&
+      !hasDuplicateNotifications &&
+      !hasIncompleteStepConfig,
     hasEndStep,
     hasIncompleteNotifications,
     hasDuplicateNotifications,
+    hasIncompleteStepConfig,
   }
 }
 

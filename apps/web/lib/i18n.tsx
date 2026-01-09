@@ -22,6 +22,32 @@ interface I18nContextType {
 
 const I18nContext = createContext<I18nContextType | undefined>(undefined)
 
+// Parse ICU plural format: {count, plural, =0 {zero} =1 {one} other {many}}
+function parsePlural(value: string, params: Record<string, string | number>): string | null {
+  const pluralMatch = value.match(/^\{(\w+),\s*plural,\s*(.+)\}$/)
+  if (!pluralMatch) return null
+
+  const [, paramName, rulesStr] = pluralMatch
+  const count = Number(params[paramName])
+  if (isNaN(count)) return null
+
+  // Parse rules like: =0 {zero} =1 {one} other {many}
+  const rules: Record<string, string> = {}
+  const ruleRegex = /(=\d+|other)\s*\{([^}]*)\}/g
+  let match
+  while ((match = ruleRegex.exec(rulesStr)) !== null) {
+    rules[match[1]] = match[2]
+  }
+
+  // Find matching rule: exact match first, then "other"
+  const exactMatch = rules[`=${count}`]
+  const result = exactMatch ?? rules["other"]
+  if (!result) return null
+
+  // Replace # with the count value
+  return result.replace(/#/g, count.toString())
+}
+
 export function I18nProvider({ children, locale }: { children: React.ReactNode; locale: Locale }) {
   return (
     <I18nContext.Provider value={{ locale, messages: messages[locale] }}>
@@ -66,8 +92,15 @@ export function useTranslations() {
         return key
       }
 
-      // Interpolate parameters like {name} with provided values
+      // Handle ICU plural format or simple interpolation
       if (params) {
+        // Try ICU plural format first: {count, plural, =1 {one} other {many}}
+        const pluralResult = parsePlural(value, params)
+        if (pluralResult !== null) {
+          return pluralResult
+        }
+
+        // Fallback to simple interpolation: {name}
         return value.replace(/\{(\w+)\}/g, (_, paramKey) => {
           return params[paramKey]?.toString() ?? `{${paramKey}}`
         })

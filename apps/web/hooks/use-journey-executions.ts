@@ -124,8 +124,11 @@ function transformToKanbanColumns(response: JourneyExecutionsResponse): KanbanCo
  * Map backend trigger condition to frontend type
  */
 function mapTriggerCondition(triggerOn: string): NotificationTriggerCondition {
-  if (triggerOn === "SUCCESS") return "success"
-  if (triggerOn === "FAILURE") return "failure"
+  if (triggerOn === "ON_SUCCESS") return "success"
+  if (triggerOn === "ON_FAILURE") return "failure"
+  if (triggerOn === "ALWAYS") return "both"
+  // Fallback for unknown values - log warning
+  console.warn("Unknown triggerOn value:", triggerOn)
   return "both"
 }
 
