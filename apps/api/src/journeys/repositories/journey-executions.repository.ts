@@ -712,6 +712,7 @@ export class JourneyExecutionsRepository {
     })
 
     // Transform executions to kanban DTOs
+    // eslint-disable-next-line sonarjs/cognitive-complexity -- Complex DTO mapping with multiple conditional fields for kanban view
     const kanbanExecutions: JourneyExecutionForKanbanDto[] = executions.map((exec) => {
       // Type assertion for included relations
       const execWithRelations = exec as typeof exec & {

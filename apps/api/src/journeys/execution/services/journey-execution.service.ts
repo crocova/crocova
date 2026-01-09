@@ -433,6 +433,93 @@ export class JourneyExecutionService {
     }
   }
 
+  // Constants for orphan recovery
+  private readonly WAITING_STEP_TIMEOUT_MS = 72 * 60 * 60 * 1000 // 72 hours for human review
+  private readonly RECOVERY_RETRY_DELAY_MS = 5000 // 5 seconds delay for retry recovery
+
+  /**
+   * Recover PENDING steps with retryCount > 0 (lost retry timers)
+   * Returns count of retries rescheduled
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private recoverPendingRetries(execution: any): number {
+    const pendingRetries = execution.stepExecutions.filter(
+      (se: { status: JourneyStepExecutionStatus; retryCount: number; step: { maxRetries: number } }) =>
+        se.status === JourneyStepExecutionStatus.PENDING &&
+        se.retryCount > 0 &&
+        se.retryCount < se.step.maxRetries
+    )
+
+    for (const pendingRetry of pendingRetries) {
+      this.logger.log("Recovering lost retry timer", {
+        executionId: execution.id,
+        stepExecutionId: pendingRetry.id,
+        stepName: pendingRetry.step.name,
+        retryCount: pendingRetry.retryCount,
+        maxRetries: pendingRetry.step.maxRetries,
+      })
+
+      this.eventEmitter.emit(
+        JourneyStepRetryingEvent.eventName,
+        new JourneyStepRetryingEvent(
+          pendingRetry.id,
+          execution.id,
+          pendingRetry.stepId,
+          pendingRetry.retryCount,
+          pendingRetry.step.maxRetries,
+          this.RECOVERY_RETRY_DELAY_MS
+        )
+      )
+    }
+
+    return pendingRetries.length
+  }
+
+  /**
+   * Check WAITING steps for timeout and fail if exceeded
+   * Returns { timedOut: number, hasActiveWaiting: boolean }
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private async checkWaitingStepsTimeout(execution: any): Promise<{ timedOut: number; hasActiveWaiting: boolean }> {
+    const waitingSteps = execution.stepExecutions.filter(
+      (se: { status: JourneyStepExecutionStatus }) => se.status === JourneyStepExecutionStatus.WAITING
+    )
+
+    let timedOut = 0
+    let hasActiveWaiting = false
+
+    for (const waitingStep of waitingSteps) {
+      const waitDuration = waitingStep.startedAt
+        ? Date.now() - waitingStep.startedAt.getTime()
+        : Date.now() - execution.createdAt.getTime()
+
+      if (waitDuration > this.WAITING_STEP_TIMEOUT_MS) {
+        this.logger.warn("WAITING step exceeded timeout, failing execution", {
+          executionId: execution.id,
+          stepName: waitingStep.step.name,
+          waitDurationMs: waitDuration,
+          timeoutMs: this.WAITING_STEP_TIMEOUT_MS,
+        })
+        await this.failExecution(
+          execution.id,
+          `Step "${waitingStep.step.name}" waiting timeout exceeded (${Math.round(waitDuration / (60 * 60 * 1000))}h)`,
+          "WAITING_TIMEOUT"
+        )
+        timedOut++
+      } else {
+        this.logger.debug("WAITING step still within timeout, skipping recovery", {
+          executionId: execution.id,
+          stepName: waitingStep.step.name,
+          waitDurationMs: waitDuration,
+          remainingMs: this.WAITING_STEP_TIMEOUT_MS - waitDuration,
+        })
+        hasActiveWaiting = true
+      }
+    }
+
+    return { timedOut, hasActiveWaiting }
+  }
+
   /**
    * Recover orphaned executions after server restart
    *
@@ -442,11 +529,8 @@ export class JourneyExecutionService {
    * 3. PENDING steps with retryCount > 0 - reschedule via Bull queue
    * 4. RUNNING steps without checkpoint - re-execute from first step
    */
+  // eslint-disable-next-line sonarjs/cognitive-complexity -- Complex recovery logic handling multiple execution states and recovery paths
   async recoverOrphanedExecutions(): Promise<void> {
-    // Configuration constants
-    const WAITING_STEP_TIMEOUT_MS = 72 * 60 * 60 * 1000 // 72 hours for human review
-    const RECOVERY_RETRY_DELAY_MS = 5000 // 5 seconds delay for retry recovery
-
     this.logger.log("Starting comprehensive orphan recovery...")
 
     const orphaned = await this.journeyExecutionsRepository.findOrphanedExecutionsWithStepDetails()
@@ -466,81 +550,21 @@ export class JourneyExecutionService {
     for (const execution of orphaned) {
       try {
         // Check for PENDING steps with retryCount > 0 (lost retry timers)
-        const pendingRetries = execution.stepExecutions.filter(
-          (se) =>
-            se.status === JourneyStepExecutionStatus.PENDING &&
-            se.retryCount > 0 &&
-            se.retryCount < se.step.maxRetries
-        )
+        const retriesRecovered = this.recoverPendingRetries(execution)
+        retriesRescheduled += retriesRecovered
 
-        for (const pendingRetry of pendingRetries) {
-          this.logger.log("Recovering lost retry timer", {
-            executionId: execution.id,
-            stepExecutionId: pendingRetry.id,
-            stepName: pendingRetry.step.name,
-            retryCount: pendingRetry.retryCount,
-            maxRetries: pendingRetry.step.maxRetries,
-          })
-
-          // Re-emit retry event to reschedule via Bull queue
-          this.eventEmitter.emit(
-            JourneyStepRetryingEvent.eventName,
-            new JourneyStepRetryingEvent(
-              pendingRetry.id,
-              execution.id,
-              pendingRetry.stepId,
-              pendingRetry.retryCount,
-              pendingRetry.step.maxRetries,
-              RECOVERY_RETRY_DELAY_MS
-            )
-          )
-          retriesRescheduled++
-        }
-
-        // If we rescheduled retries, skip checkpoint-based recovery for this execution
-        if (pendingRetries.length > 0) {
+        // If we rescheduled retries, skip checkpoint-based recovery
+        if (retriesRecovered > 0) {
           recovered++
           continue
         }
 
         // Check for WAITING steps (human review, async callbacks)
-        const waitingSteps = execution.stepExecutions.filter(
-          (se) => se.status === JourneyStepExecutionStatus.WAITING
-        )
+        const waitingResult = await this.checkWaitingStepsTimeout(execution)
+        waitingTimedOut += waitingResult.timedOut
 
-        for (const waitingStep of waitingSteps) {
-          const waitDuration = waitingStep.startedAt
-            ? Date.now() - waitingStep.startedAt.getTime()
-            : Date.now() - execution.createdAt.getTime()
-
-          if (waitDuration > WAITING_STEP_TIMEOUT_MS) {
-            this.logger.warn("WAITING step exceeded timeout, failing execution", {
-              executionId: execution.id,
-              stepName: waitingStep.step.name,
-              waitDurationMs: waitDuration,
-              timeoutMs: WAITING_STEP_TIMEOUT_MS,
-            })
-
-            await this.failExecution(
-              execution.id,
-              `Step "${waitingStep.step.name}" waiting timeout exceeded (${Math.round(waitDuration / (60 * 60 * 1000))}h)`,
-              "WAITING_TIMEOUT"
-            )
-            waitingTimedOut++
-            continue
-          } else {
-            // WAITING step is still within timeout - skip recovery for this execution
-            this.logger.debug("WAITING step still within timeout, skipping recovery", {
-              executionId: execution.id,
-              stepName: waitingStep.step.name,
-              waitDurationMs: waitDuration,
-              remainingMs: WAITING_STEP_TIMEOUT_MS - waitDuration,
-            })
-          }
-        }
-
-        // If there's a waiting step within timeout, don't do checkpoint recovery
-        if (waitingSteps.length > 0) {
+        // If there's an active waiting step, don't do checkpoint recovery
+        if (waitingResult.hasActiveWaiting) {
           continue
         }
 

@@ -70,6 +70,42 @@ export class GoogleCalendarService {
   ) {}
 
   /**
+   * Map Google Calendar API errors to GetBusyTimesResult
+   */
+  private mapCalendarError(error: unknown): GetBusyTimesResult {
+    const errorMessage = error instanceof Error ? error.message : String(error)
+    const errorCode = (error as { code?: number })?.code
+
+    this.logger.error(`Failed to get busy times from Google Calendar: ${errorMessage}`)
+
+    if (errorCode === 401 || errorMessage?.includes("invalid_grant")) {
+      return {
+        success: false,
+        busyTimes: [],
+        error: "Calendar authentication failed. User needs to re-connect.",
+        requiresReauth: true,
+      }
+    }
+
+    if (errorCode === 403 || errorMessage?.includes("insufficientPermissions")) {
+      return {
+        success: false,
+        busyTimes: [],
+        error:
+          "Calendar access not granted. User needs to re-authenticate with calendar permissions.",
+        requiresReauth: true,
+      }
+    }
+
+    // For other errors, return empty array (graceful degradation)
+    return {
+      success: false,
+      busyTimes: [],
+      error: errorMessage || "Failed to get calendar busy times",
+    }
+  }
+
+  /**
    * Get busy times from Google Calendar using freebusy.query
    * @param params - Parameters including userId, time range, and timezone
    * @returns Busy time slots from the user's primary Google Calendar
@@ -171,36 +207,7 @@ export class GoogleCalendarService {
 
       return { success: true, busyTimes }
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : String(error)
-      const errorCode = (error as { code?: number })?.code
-
-      this.logger.error(`Failed to get busy times from Google Calendar: ${errorMessage}`)
-
-      if (errorCode === 401 || errorMessage?.includes("invalid_grant")) {
-        return {
-          success: false,
-          busyTimes: [],
-          error: "Calendar authentication failed. User needs to re-connect.",
-          requiresReauth: true,
-        }
-      }
-
-      if (errorCode === 403 || errorMessage?.includes("insufficientPermissions")) {
-        return {
-          success: false,
-          busyTimes: [],
-          error:
-            "Calendar access not granted. User needs to re-authenticate with calendar permissions.",
-          requiresReauth: true,
-        }
-      }
-
-      // For other errors, return empty array and log (graceful degradation)
-      return {
-        success: false,
-        busyTimes: [],
-        error: errorMessage || "Failed to get calendar busy times",
-      }
+      return this.mapCalendarError(error)
     }
   }
 

@@ -1,10 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common"
 import { OnEvent } from "@nestjs/event-emitter"
-import {
-  JourneyNotificationChannel,
-  NotificationDispatchStatus,
-  NotificationTriggerCondition,
-} from "@prisma/client"
+import { JourneyNotificationChannel, NotificationTriggerCondition } from "@prisma/client"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
@@ -46,6 +42,19 @@ interface EmailNotificationConfig {
  *
  * For EMAIL channel: Uses GmailService to send via connected org Gmail accounts
  */
+// Dispatch status values (avoiding prisma import in listeners)
+const DISPATCH_STATUS = {
+  PENDING: "PENDING",
+  SENT: "SENT",
+  FAILED: "FAILED",
+} as const
+
+// Result of idempotency check
+type ExistingDispatch = Awaited<ReturnType<NotificationDispatchLogRepository["findByNotificationAndExecution"]>>
+type IdempotencyCheckResult =
+  | { shouldSkip: true; existingDispatch?: undefined }
+  | { shouldSkip: false; existingDispatch: ExistingDispatch }
+
 @Injectable()
 export class NotificationDispatchListener {
   constructor(
@@ -59,6 +68,86 @@ export class NotificationDispatchListener {
     private readonly emailTemplateUsagesRepository: EmailTemplateUsagesRepository,
     private readonly dispatchLogRepository: NotificationDispatchLogRepository
   ) {}
+
+  /**
+   * Check idempotency and determine if notification should be skipped
+   */
+  private async checkIdempotency(
+    notificationId: string,
+    executionId: string
+  ): Promise<IdempotencyCheckResult> {
+    const existingDispatch = await this.dispatchLogRepository.findByNotificationAndExecution(
+      notificationId,
+      executionId
+    )
+
+    if (!existingDispatch) {
+      return { shouldSkip: false, existingDispatch: null }
+    }
+
+    if (existingDispatch.status === DISPATCH_STATUS.SENT) {
+      this.logger.debug("Notification already sent, skipping (idempotency)", {
+        notificationId,
+        executionId,
+        sentAt: existingDispatch.sentAt,
+        messageId: existingDispatch.messageId,
+      })
+      return { shouldSkip: true }
+    }
+
+    if (existingDispatch.status === DISPATCH_STATUS.PENDING) {
+      this.logger.debug("Notification dispatch already in progress, skipping", {
+        notificationId,
+        executionId,
+      })
+      return { shouldSkip: true }
+    }
+
+    // FAILED status: Allow retry
+    this.logger.debug("Retrying previously failed notification", {
+      notificationId,
+      executionId,
+      previousError: existingDispatch.errorMessage,
+    })
+    return { shouldSkip: false, existingDispatch }
+  }
+
+  /**
+   * Create or get existing dispatch log, handling race conditions
+   */
+  private async getOrCreateDispatchLog(
+    notificationId: string,
+    executionId: string,
+    triggerCondition: NotificationTriggerCondition,
+    recipientEmail: string,
+    existingDispatch: Awaited<ReturnType<NotificationDispatchLogRepository["findByNotificationAndExecution"]>>
+  ): Promise<Awaited<ReturnType<NotificationDispatchLogRepository["create"]>> | null> {
+    if (existingDispatch) return existingDispatch
+
+    try {
+      return await this.dispatchLogRepository.create({
+        notificationId,
+        executionId,
+        triggerCondition,
+        recipientEmail,
+      })
+    } catch {
+      // Unique constraint violation - race condition
+      this.logger.debug("Dispatch log already exists (race condition), checking status", {
+        notificationId,
+        executionId,
+      })
+      const existing = await this.dispatchLogRepository.findByNotificationAndExecution(
+        notificationId,
+        executionId
+      )
+      if (existing?.status === DISPATCH_STATUS.SENT) {
+        this.logger.debug("Notification already sent by another process", { notificationId })
+        return null
+      }
+      return existing
+    }
+  }
 
   /**
    * Handle step completed events - dispatch ON_SUCCESS and ALWAYS notifications
@@ -314,6 +403,7 @@ export class NotificationDispatchListener {
    * 3. Send email
    * 4. Update dispatch log to SENT or FAILED
    */
+  // eslint-disable-next-line sonarjs/cognitive-complexity -- Inherently complex notification workflow with idempotency, template rendering, and error handling
   private async sendEmailNotification(
     notificationId: string,
     configJson: unknown,
@@ -330,39 +420,12 @@ export class NotificationDispatchListener {
       return
     }
 
-    // IDEMPOTENCY CHECK: Check if already sent for this execution
-    const existingDispatch = await this.dispatchLogRepository.findByNotificationAndExecution(
-      notificationId,
-      executionId
-    )
+    // IDEMPOTENCY CHECK
+    const idempotencyResult = await this.checkIdempotency(notificationId, executionId)
+    if (idempotencyResult.shouldSkip) return
+    const { existingDispatch } = idempotencyResult
 
-    if (existingDispatch) {
-      if (existingDispatch.status === NotificationDispatchStatus.SENT) {
-        this.logger.debug("Notification already sent, skipping (idempotency)", {
-          notificationId,
-          executionId,
-          sentAt: existingDispatch.sentAt,
-          messageId: existingDispatch.messageId,
-        })
-        return
-      }
-      // If PENDING or FAILED, we might want to retry - for now, skip if PENDING (in-progress)
-      if (existingDispatch.status === NotificationDispatchStatus.PENDING) {
-        this.logger.debug("Notification dispatch already in progress, skipping", {
-          notificationId,
-          executionId,
-        })
-        return
-      }
-      // FAILED status: Allow retry by continuing
-      this.logger.debug("Retrying previously failed notification", {
-        notificationId,
-        executionId,
-        previousError: existingDispatch.errorMessage,
-      })
-    }
-
-    // Get execution with all related data for template variables
+    // Get execution data
     const executionData = await this.getExecutionData(executionId)
     if (!executionData) {
       this.logger.error("Could not fetch execution data for email notification", {
@@ -372,7 +435,7 @@ export class NotificationDispatchListener {
       return
     }
 
-    // Determine recipient email
+    // Resolve recipient
     const recipientEmail = this.resolveRecipient(config.recipient, executionData)
     if (!recipientEmail) {
       this.logger.error("Could not resolve recipient email", {
@@ -380,49 +443,26 @@ export class NotificationDispatchListener {
         executionId,
         notificationId,
       })
-      // Record failure in dispatch log
       if (!existingDispatch) {
-        await this.dispatchLogRepository
-          .create({
-            notificationId,
-            executionId,
-            triggerCondition,
-            recipientEmail: config.recipient || "unknown",
-          })
-          .then((log) =>
-            this.dispatchLogRepository.markFailed(log.id, "Could not resolve recipient email")
-          )
+        const log = await this.dispatchLogRepository.create({
+          notificationId,
+          executionId,
+          triggerCondition,
+          recipientEmail: config.recipient || "unknown",
+        })
+        await this.dispatchLogRepository.markFailed(log.id, "Could not resolve recipient email")
       }
       return
     }
 
-    // CREATE DISPATCH LOG: Serves as idempotency key and audit record
-    let dispatchLog = existingDispatch
-    if (!dispatchLog) {
-      try {
-        dispatchLog = await this.dispatchLogRepository.create({
-          notificationId,
-          executionId,
-          triggerCondition,
-          recipientEmail,
-        })
-      } catch {
-        // Unique constraint violation means another process already created the record
-        this.logger.debug("Dispatch log already exists (race condition), checking status", {
-          notificationId,
-          executionId,
-        })
-        const existing = await this.dispatchLogRepository.findByNotificationAndExecution(
-          notificationId,
-          executionId
-        )
-        if (existing?.status === NotificationDispatchStatus.SENT) {
-          this.logger.debug("Notification already sent by another process", { notificationId })
-          return
-        }
-        dispatchLog = existing
-      }
-    }
+    // Get or create dispatch log
+    const dispatchLog = await this.getOrCreateDispatchLog(
+      notificationId,
+      executionId,
+      triggerCondition,
+      recipientEmail,
+      existingDispatch
+    )
 
     if (!dispatchLog) {
       this.logger.error("Failed to create dispatch log", { notificationId, executionId })

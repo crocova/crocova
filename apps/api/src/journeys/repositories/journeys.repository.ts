@@ -629,6 +629,7 @@ export class JourneysRepository {
       }>
     }>
   ): Promise<void> {
+    // eslint-disable-next-line sonarjs/cognitive-complexity -- Complex sync logic with create/update/delete in transaction
     await this.prisma.$transaction(async (tx) => {
       // Get existing steps, EXCLUDING trigger step (trigger step is never synced here)
       const existingSteps = await tx.journeyStep.findMany({

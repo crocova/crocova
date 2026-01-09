@@ -32,6 +32,71 @@ export class ConflictDetectionService {
   ) {}
 
   /**
+   * Build capacity limit conflicts from capacity check result
+   */
+  private buildCapacityConflicts(capacityCheck: CapacityCheckResult): ConflictDetail[] {
+    const conflicts: ConflictDetail[] = []
+    if (capacityCheck.dailyCount >= capacityCheck.dailyLimit) {
+      conflicts.push({
+        type: "CAPACITY_LIMIT",
+        message: `Daily interview limit reached (${capacityCheck.dailyCount}/${capacityCheck.dailyLimit})`,
+        details: { dailyCount: capacityCheck.dailyCount, dailyLimit: capacityCheck.dailyLimit },
+      })
+    }
+    if (capacityCheck.weeklyCount >= capacityCheck.weeklyLimit) {
+      conflicts.push({
+        type: "CAPACITY_LIMIT",
+        message: `Weekly interview limit reached (${capacityCheck.weeklyCount}/${capacityCheck.weeklyLimit})`,
+        details: { weeklyCount: capacityCheck.weeklyCount, weeklyLimit: capacityCheck.weeklyLimit },
+      })
+    }
+    return conflicts
+  }
+
+  /**
+   * Find conflicts from blocked times that overlap with the requested slot
+   */
+  private findBlockedTimeConflicts(
+    blockedTimes: { startTime: Date; endTime: Date; reason: string | null }[],
+    startTime: Date,
+    endTime: Date
+  ): ConflictDetail[] {
+    return blockedTimes
+      .filter((bt) => startTime < bt.endTime && endTime > bt.startTime)
+      .map((bt) => ({
+        type: "BLOCKED_TIME" as const,
+        message: bt.reason || "Time is blocked",
+        details: { blockedFrom: bt.startTime, blockedTo: bt.endTime, reason: bt.reason },
+      }))
+  }
+
+  /**
+   * Find conflicts from scheduled interviews that overlap with the requested slot
+   */
+  private findScheduledInterviewConflicts(
+    scheduledInterviews: { id: string; scheduledAt: Date; duration: number }[],
+    startTime: Date,
+    endTime: Date
+  ): ConflictDetail[] {
+    return scheduledInterviews
+      .filter((interview) => {
+        const interviewEnd = new Date(
+          interview.scheduledAt.getTime() + interview.duration * 60 * 1000
+        )
+        return startTime < interviewEnd && endTime > interview.scheduledAt
+      })
+      .map((interview) => ({
+        type: "SCHEDULED_INTERVIEW" as const,
+        message: "Conflicts with existing interview",
+        details: {
+          interviewId: interview.id,
+          scheduledAt: interview.scheduledAt,
+          duration: interview.duration,
+        },
+      }))
+  }
+
+  /**
    * Check if a slot is available for a specific member
    */
   async checkSlotAvailability(
@@ -39,8 +104,6 @@ export class ConflictDetectionService {
     startTime: Date,
     endTime: Date
   ): Promise<ConflictCheckResult> {
-    const conflicts: ConflictDetail[] = []
-
     // Get member info with limits
     const member = await this.availabilityRepository.getPoolMemberWithLimits(memberId)
     if (!member) {
@@ -57,29 +120,12 @@ export class ConflictDetectionService {
       }
     }
 
+    const conflicts: ConflictDetail[] = []
+
     // Check capacity limits
     const capacityCheck = await this.checkCapacityLimits(memberId, startTime)
     if (!capacityCheck.isWithinLimits) {
-      if (capacityCheck.dailyCount >= capacityCheck.dailyLimit) {
-        conflicts.push({
-          type: "CAPACITY_LIMIT",
-          message: `Daily interview limit reached (${capacityCheck.dailyCount}/${capacityCheck.dailyLimit})`,
-          details: {
-            dailyCount: capacityCheck.dailyCount,
-            dailyLimit: capacityCheck.dailyLimit,
-          },
-        })
-      }
-      if (capacityCheck.weeklyCount >= capacityCheck.weeklyLimit) {
-        conflicts.push({
-          type: "CAPACITY_LIMIT",
-          message: `Weekly interview limit reached (${capacityCheck.weeklyCount}/${capacityCheck.weeklyLimit})`,
-          details: {
-            weeklyCount: capacityCheck.weeklyCount,
-            weeklyLimit: capacityCheck.weeklyLimit,
-          },
-        })
-      }
+      conflicts.push(...this.buildCapacityConflicts(capacityCheck))
     }
 
     // Check blocked times
@@ -88,19 +134,7 @@ export class ConflictDetectionService {
       startTime,
       endTime
     )
-    for (const bt of blockedTimes) {
-      if (startTime < bt.endTime && endTime > bt.startTime) {
-        conflicts.push({
-          type: "BLOCKED_TIME",
-          message: bt.reason || "Time is blocked",
-          details: {
-            blockedFrom: bt.startTime,
-            blockedTo: bt.endTime,
-            reason: bt.reason,
-          },
-        })
-      }
-    }
+    conflicts.push(...this.findBlockedTimeConflicts(blockedTimes, startTime, endTime))
 
     // Check existing scheduled interviews
     const scheduledInterviews = await this.availabilityRepository.getScheduledInterviewsInRange(
@@ -108,22 +142,7 @@ export class ConflictDetectionService {
       startTime,
       endTime
     )
-    for (const interview of scheduledInterviews) {
-      const interviewEnd = new Date(
-        interview.scheduledAt.getTime() + interview.duration * 60 * 1000
-      )
-      if (startTime < interviewEnd && endTime > interview.scheduledAt) {
-        conflicts.push({
-          type: "SCHEDULED_INTERVIEW",
-          message: "Conflicts with existing interview",
-          details: {
-            interviewId: interview.id,
-            scheduledAt: interview.scheduledAt,
-            duration: interview.duration,
-          },
-        })
-      }
-    }
+    conflicts.push(...this.findScheduledInterviewConflicts(scheduledInterviews, startTime, endTime))
 
     // Check if within availability windows
     const availabilities = await this.availabilityRepository.findAvailabilitiesByMember(memberId)

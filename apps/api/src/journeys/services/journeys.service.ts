@@ -103,6 +103,7 @@ export class JourneysService {
     return journey
   }
 
+  // eslint-disable-next-line sonarjs/cognitive-complexity -- Complex update with multiple validation paths and conditional syncs
   async update(
     journeyId: string,
     organizationId: string,

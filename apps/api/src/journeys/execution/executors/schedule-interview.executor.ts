@@ -198,6 +198,16 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
   }
 
   /**
+   * Validate interviewerIds field
+   */
+  private validateInterviewerIds(interviewerIds: unknown): string | null {
+    if (interviewerIds === undefined) return null
+    if (!Array.isArray(interviewerIds)) return "interviewerIds must be an array"
+    if (interviewerIds.some((id) => typeof id !== "string")) return "all interviewerIds must be strings"
+    return null
+  }
+
+  /**
    * Validate SCHEDULE_INTERVIEW step configuration
    */
   validateConfig(config: Record<string, unknown>): ConfigValidationResult {
@@ -205,7 +215,9 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
 
     // duration must be a positive number if provided
     if (config.duration !== undefined) {
-      if (typeof config.duration !== "number" || config.duration < 15 || config.duration > 480) {
+      const isValidDuration =
+        typeof config.duration === "number" && config.duration >= 15 && config.duration <= 480
+      if (!isValidDuration) {
         errors.push("duration must be a number between 15 and 480 minutes")
       }
     }
@@ -220,27 +232,23 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
 
     // maxReschedules must be a non-negative number if provided
     if (config.maxReschedules !== undefined) {
-      if (
-        typeof config.maxReschedules !== "number" ||
-        config.maxReschedules < 0 ||
-        config.maxReschedules > 5
-      ) {
+      const isValidMaxReschedules =
+        typeof config.maxReschedules === "number" &&
+        config.maxReschedules >= 0 &&
+        config.maxReschedules <= 5
+      if (!isValidMaxReschedules) {
         errors.push("maxReschedules must be a number between 0 and 5")
       }
     }
 
-    // Either poolId or interviewerIds should be provided (but not required)
+    // poolId must be a string if provided
     if (config.poolId !== undefined && typeof config.poolId !== "string") {
       errors.push("poolId must be a string")
     }
 
-    if (config.interviewerIds !== undefined) {
-      if (!Array.isArray(config.interviewerIds)) {
-        errors.push("interviewerIds must be an array")
-      } else if (config.interviewerIds.some((id) => typeof id !== "string")) {
-        errors.push("all interviewerIds must be strings")
-      }
-    }
+    // Validate interviewerIds
+    const interviewerIdsError = this.validateInterviewerIds(config.interviewerIds)
+    if (interviewerIdsError) errors.push(interviewerIdsError)
 
     return {
       valid: errors.length === 0,

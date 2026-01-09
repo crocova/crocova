@@ -35,6 +35,156 @@ export class SlotGenerationService {
   ) {}
 
   /**
+   * Check if a slot conflicts with any blocked times or scheduled interviews
+   */
+  private isSlotConflicting(
+    slotStart: Date,
+    slotEnd: Date,
+    blockedTimes: TimeSlot[],
+    scheduledInterviews: { startTime: Date; endTime: Date }[]
+  ): boolean {
+    const isBlocked = blockedTimes.some((bt) => slotStart < bt.endTime && slotEnd > bt.startTime)
+    if (isBlocked) return true
+
+    const isScheduled = scheduledInterviews.some(
+      (si) => slotStart < si.endTime && slotEnd > si.startTime
+    )
+    return isScheduled
+  }
+
+  /**
+   * Get availability info for a participant (memberId, memberInfo, windows)
+   */
+  private async getParticipantAvailabilityInfo(
+    userId: string,
+    timezone: string
+  ): Promise<{ memberId: string; info: MemberInfo; windows: InterviewerAvailabilityDto[] } | null> {
+    const memberships = await this.availabilityRepository.getPoolMembershipsByUserId(userId)
+
+    if (memberships.length === 0) {
+      // User has no pool membership - create synthetic entry with default availability
+      const memberId = `user-${userId}`
+      return {
+        memberId,
+        info: {
+          memberId,
+          userId,
+          userName: null,
+          userEmail: "",
+          maxInterviewsPerDay: 4,
+          maxInterviewsPerWeek: 15,
+        },
+        windows: this.getDefaultAvailabilityWindows(memberId, timezone),
+      }
+    }
+
+    // Use the first membership for this user
+    const membership = memberships[0]
+    const memberId = membership.id
+    const availabilities = await this.availabilityRepository.findAvailabilitiesByMember(memberId)
+
+    const memberInfo: MemberInfo = {
+      memberId,
+      userId: membership.userId,
+      userName: membership.user.name,
+      userEmail: membership.user.email,
+      maxInterviewsPerDay: membership.maxInterviewsPerDay,
+      maxInterviewsPerWeek: membership.maxInterviewsPerWeek,
+    }
+
+    if (availabilities.length > 0) {
+      return { memberId, info: memberInfo, windows: availabilities }
+    }
+
+    // No explicit availability - use defaults
+    const memberTimezone = membership.user.timezone?.code || timezone
+    return {
+      memberId,
+      info: memberInfo,
+      windows: this.getDefaultAvailabilityWindows(memberId, memberTimezone),
+    }
+  }
+
+  /**
+   * Generate slots within a single availability window for a specific day
+   */
+  private generateSlotsForWindow(params: {
+    window: InterviewerAvailabilityDto
+    currentDay: Date
+    startDate: Date
+    endDate: Date
+    durationMinutes: number
+    slotInterval: number
+    memberId: string
+    memberInfo: MemberInfo
+    allBlockedTimes: TimeSlot[]
+    scheduledInterviews: { startTime: Date; endTime: Date }[]
+  }): AvailableSlotDto[] {
+    const {
+      window,
+      currentDay,
+      startDate,
+      endDate,
+      durationMinutes,
+      slotInterval,
+      memberId,
+      memberInfo,
+      allBlockedTimes,
+      scheduledInterviews,
+    } = params
+
+    const slots: AvailableSlotDto[] = []
+
+    // Parse start and end times
+    const [startHour, startMin] = window.startTime.split(":").map(Number)
+    const [endHour, endMin] = window.endTime.split(":").map(Number)
+
+    const windowStart = new Date(currentDay)
+    windowStart.setHours(startHour, startMin, 0, 0)
+
+    const windowEnd = new Date(currentDay)
+    windowEnd.setHours(endHour, endMin, 0, 0)
+
+    // Skip if window is entirely in the past
+    if (windowEnd < startDate) return slots
+
+    // Generate slots within this window
+    const slotStart = new Date(Math.max(windowStart.getTime(), startDate.getTime()))
+    // Round up to next slot interval
+    const minutes = slotStart.getMinutes()
+    const roundedMinutes = Math.ceil(minutes / slotInterval) * slotInterval
+    slotStart.setMinutes(roundedMinutes, 0, 0)
+
+    const now = new Date()
+    while (slotStart < windowEnd && slotStart < endDate) {
+      const slotEnd = new Date(slotStart.getTime() + durationMinutes * 60 * 1000)
+
+      // Check if slot fits within window
+      if (slotEnd > windowEnd) break
+
+      // Check if slot is in the future and not conflicting
+      if (
+        slotStart > now &&
+        !this.isSlotConflicting(slotStart, slotEnd, allBlockedTimes, scheduledInterviews)
+      ) {
+        slots.push({
+          startTime: new Date(slotStart),
+          endTime: new Date(slotEnd),
+          memberId,
+          interviewerId: memberInfo.userId,
+          interviewerName: memberInfo.userName || memberInfo.userEmail,
+          interviewerEmail: memberInfo.userEmail,
+        })
+      }
+
+      // Move to next slot interval
+      slotStart.setMinutes(slotStart.getMinutes() + slotInterval)
+    }
+
+    return slots
+  }
+
+  /**
    * Get available slots for a pool within a date range
    */
   async getAvailableSlots(
@@ -243,69 +393,12 @@ export class SlotGenerationService {
     >()
 
     for (const userId of participantUserIds) {
-      // Get pool memberships for this user
-      const memberships = await this.availabilityRepository.getPoolMembershipsByUserId(userId)
-
-      if (memberships.length === 0) {
-        this.logger.debug(`User ${userId} has no pool memberships, using default availability`)
-        // User has no pool membership - create a synthetic member entry with default availability
-        const memberTimezone = timezone
-        const defaultWindows = this.getDefaultAvailabilityWindows(`user-${userId}`, memberTimezone)
-
-        memberAvailabilities.set(`user-${userId}`, {
-          info: {
-            memberId: `user-${userId}`,
-            userId,
-            userName: null,
-            userEmail: "",
-            maxInterviewsPerDay: 4,
-            maxInterviewsPerWeek: 15,
-          },
-          windows: defaultWindows,
+      const availabilityInfo = await this.getParticipantAvailabilityInfo(userId, timezone)
+      if (availabilityInfo) {
+        memberAvailabilities.set(availabilityInfo.memberId, {
+          info: availabilityInfo.info,
+          windows: availabilityInfo.windows,
         })
-        continue
-      }
-
-      // Use the first membership for this user (they may be in multiple pools)
-      const membership = memberships[0]
-      const memberId = membership.id
-
-      // Get availability windows for this member
-      const availabilities = await this.availabilityRepository.findAvailabilitiesByMember(memberId)
-
-      if (availabilities.length > 0) {
-        memberAvailabilities.set(memberId, {
-          info: {
-            memberId,
-            userId: membership.userId,
-            userName: membership.user.name,
-            userEmail: membership.user.email,
-            maxInterviewsPerDay: membership.maxInterviewsPerDay,
-            maxInterviewsPerWeek: membership.maxInterviewsPerWeek,
-          },
-          windows: availabilities,
-        })
-      } else {
-        // No explicit availability - use defaults
-        const memberTimezone = membership.user.timezone?.code || timezone
-        const defaultWindows = this.getDefaultAvailabilityWindows(memberId, memberTimezone)
-
-        memberAvailabilities.set(memberId, {
-          info: {
-            memberId,
-            userId: membership.userId,
-            userName: membership.user.name,
-            userEmail: membership.user.email,
-            maxInterviewsPerDay: membership.maxInterviewsPerDay,
-            maxInterviewsPerWeek: membership.maxInterviewsPerWeek,
-          },
-          windows: defaultWindows,
-        })
-
-        this.logger.debug(
-          `Using default 9-5 availability for participant ${userId} (${membership.user.email})`,
-          { timezone: memberTimezone }
-        )
       }
     }
 
@@ -451,63 +544,23 @@ export class SlotGenerationService {
         continue
       }
 
-      // Find availability windows for this day
+      // Find availability windows for this day and generate slots
       const dayWindows = availabilityWindows.filter((w) => w.dayOfWeek === dayOfWeek)
 
       for (const window of dayWindows) {
-        // Parse start and end times
-        const [startHour, startMin] = window.startTime.split(":").map(Number)
-        const [endHour, endMin] = window.endTime.split(":").map(Number)
-
-        const windowStart = new Date(currentDay)
-        windowStart.setHours(startHour, startMin, 0, 0)
-
-        const windowEnd = new Date(currentDay)
-        windowEnd.setHours(endHour, endMin, 0, 0)
-
-        // Skip if window is entirely in the past
-        if (windowEnd < startDate) continue
-
-        // Generate slots within this window
-        const slotStart = new Date(Math.max(windowStart.getTime(), startDate.getTime()))
-        // Round up to next slot interval
-        const minutes = slotStart.getMinutes()
-        const roundedMinutes = Math.ceil(minutes / slotInterval) * slotInterval
-        slotStart.setMinutes(roundedMinutes, 0, 0)
-
-        while (slotStart < windowEnd && slotStart < endDate) {
-          const slotEnd = new Date(slotStart.getTime() + durationMinutes * 60 * 1000)
-
-          // Check if slot fits within window
-          if (slotEnd > windowEnd) break
-
-          // Check if slot is in the future
-          if (slotStart > new Date()) {
-            // Check if slot conflicts with blocked times (including calendar busy times)
-            const isBlocked = allBlockedTimes.some(
-              (bt) => slotStart < bt.endTime && slotEnd > bt.startTime
-            )
-
-            // Check if slot conflicts with scheduled interviews
-            const isScheduled = scheduledInterviews.some(
-              (si) => slotStart < si.endTime && slotEnd > si.startTime
-            )
-
-            if (!isBlocked && !isScheduled) {
-              slots.push({
-                startTime: new Date(slotStart),
-                endTime: new Date(slotEnd),
-                memberId,
-                interviewerId: memberInfo.userId,
-                interviewerName: memberInfo.userName || memberInfo.userEmail,
-                interviewerEmail: memberInfo.userEmail,
-              })
-            }
-          }
-
-          // Move to next slot interval
-          slotStart.setMinutes(slotStart.getMinutes() + slotInterval)
-        }
+        const windowSlots = this.generateSlotsForWindow({
+          window,
+          currentDay: new Date(currentDay),
+          startDate,
+          endDate,
+          durationMinutes,
+          slotInterval,
+          memberId,
+          memberInfo,
+          allBlockedTimes,
+          scheduledInterviews,
+        })
+        slots.push(...windowSlots)
       }
 
       currentDay.setDate(currentDay.getDate() + 1)
