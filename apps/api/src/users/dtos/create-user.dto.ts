@@ -38,4 +38,8 @@ export class CreateUserDto {
   @IsOptional()
   @IsEnum(UserStatus, { message: "Invalid user status" })
   status?: UserStatus
+
+  @ApiProperty({ description: "Timezone ID" })
+  @IsString()
+  timezoneId: string
 }

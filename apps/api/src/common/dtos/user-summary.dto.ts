@@ -17,4 +17,8 @@ export class UserSummaryDto {
   @ApiPropertyOptional({ description: "User avatar URL", nullable: true })
   @Expose()
   image: string | null
+
+  @ApiPropertyOptional({ description: "User timezone IANA code", nullable: true })
+  @Expose()
+  timezone?: string | null
 }

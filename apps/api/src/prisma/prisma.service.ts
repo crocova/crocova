@@ -118,6 +118,9 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get journeyApprovalDecision() {
     return this.prismaClient.journeyApprovalDecision
   }
+  get notificationDispatchLog() {
+    return this.prismaClient.notificationDispatchLog
+  }
 
   // Interviewer pool models
   get interviewerPool() {
@@ -131,6 +134,22 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   }
   get interviewParticipant() {
     return this.prismaClient.interviewParticipant
+  }
+
+  // Availability and scheduling models
+  get interviewerAvailability() {
+    return this.prismaClient.interviewerAvailability
+  }
+  get interviewerBlockedTime() {
+    return this.prismaClient.interviewerBlockedTime
+  }
+  get interviewReminder() {
+    return this.prismaClient.interviewReminder
+  }
+
+  // Timezone model
+  get timezone() {
+    return this.prismaClient.timezone
   }
 
   // Prisma client methods

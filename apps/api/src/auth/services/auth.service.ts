@@ -59,7 +59,8 @@ export class AuthService {
           providerId: googleUser.providerId,
           accessToken: googleUser.accessToken,
           refreshToken: googleUser.refreshToken,
-          scope: "email profile https://www.googleapis.com/auth/gmail.send",
+          scope:
+            "email profile https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.freebusy",
         })
 
         // Accept the invitation
@@ -80,7 +81,13 @@ export class AuthService {
         const adminWhitelist = this.configService.get<string[]>("app.adminWhitelist") || []
         const isAdmin = adminWhitelist.includes(googleUser.email)
 
+        // Check for pending organization invitation BEFORE creating user (to get timezoneId)
+        const orgInvitation = await this.organizationInvitationsService.findPendingByEmail(
+          googleUser.email
+        )
+
         // Create user without invitation (pending status unless admin/superadmin)
+        // If there's an org invitation, use its timezoneId; otherwise defaults to UTC
         user = await this.usersService.createOrUpdateFromOAuth({
           email: googleUser.email,
           name: googleUser.name,
@@ -89,7 +96,9 @@ export class AuthService {
           providerId: googleUser.providerId,
           accessToken: googleUser.accessToken,
           refreshToken: googleUser.refreshToken,
-          scope: "email profile https://www.googleapis.com/auth/gmail.send",
+          scope:
+            "email profile https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.freebusy",
+          timezoneId: orgInvitation?.timezoneId,
         })
 
         if (isSuperadmin) {
@@ -104,25 +113,18 @@ export class AuthService {
             role: "ADMIN",
             status: "ACTIVE",
           })
-        } else {
-          // Check for pending organization invitation
-          const orgInvitation = await this.organizationInvitationsService.findPendingByEmail(
-            googleUser.email
-          )
+        } else if (orgInvitation) {
+          // Accept the org invitation (creates membership and activates user)
+          await this.organizationInvitationsService.accept(orgInvitation.token, user.id)
 
-          if (orgInvitation) {
-            // Accept the org invitation (creates membership and activates user)
-            await this.organizationInvitationsService.accept(orgInvitation.token, user.id)
+          // Refresh user to get updated status
+          user = await this.usersService.findById(user.id)
 
-            // Refresh user to get updated status
-            user = await this.usersService.findById(user.id)
-
-            // Send welcome email
-            await this.emailService.sendWelcome({
-              to: user.email,
-              name: user.name || "User",
-            })
-          }
+          // Send welcome email
+          await this.emailService.sendWelcome({
+            to: user.email,
+            name: user.name || "User",
+          })
         }
       }
     } else {
@@ -135,7 +137,8 @@ export class AuthService {
         providerId: googleUser.providerId,
         accessToken: googleUser.accessToken,
         refreshToken: googleUser.refreshToken,
-        scope: "email profile https://www.googleapis.com/auth/gmail.send",
+        scope:
+          "email profile https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.freebusy",
       })
 
       // Check whitelists for existing users too (allows role upgrades)

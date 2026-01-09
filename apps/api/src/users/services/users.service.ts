@@ -4,6 +4,7 @@ import { UserRole, UserStatus } from "@prisma/client"
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { OrganizationMembersRepository } from "../../organization-members/repositories/organization-members.repository"
+import { TimezonesService } from "../../timezones/services/timezones.service"
 import { AccountPublicDto } from "../dtos/account.dto"
 import { UpdateUserDto } from "../dtos/update-user.dto"
 import { UserDto } from "../dtos/user.dto"
@@ -17,7 +18,8 @@ export class UsersService {
     private readonly logger: CrocovaLogger,
     private readonly usersRepository: UsersRepository,
     private readonly accountsRepository: AccountsRepository,
-    private readonly organizationMembersRepository: OrganizationMembersRepository
+    private readonly organizationMembersRepository: OrganizationMembersRepository,
+    private readonly timezonesService: TimezonesService
   ) {}
 
   // Helper to redact UUID - show only last segment
@@ -61,6 +63,7 @@ export class UsersService {
     accessToken?: string
     refreshToken?: string
     scope?: string
+    timezoneId?: string // Optional - will use UTC if not provided
   }): Promise<UserDto> {
     // Check if user exists
     const existingUser = await this.usersRepository.findByEmail(profile.email)
@@ -94,6 +97,9 @@ export class UsersService {
     }
 
     // Create new user with linked account
+    // Use provided timezone or default to UTC
+    const timezoneId = profile.timezoneId || (await this.timezonesService.getUtcTimezoneId())
+
     this.logger.log("New OAuth user created", {
       email: this.redactEmail(profile.email),
       provider: profile.provider,
@@ -104,6 +110,7 @@ export class UsersService {
       image: profile.image,
       role: UserRole.USER,
       status: UserStatus.PENDING,
+      timezoneId,
       account: {
         provider: profile.provider,
         providerAccountId: profile.providerId,
@@ -179,5 +186,35 @@ export class UsersService {
           updatedAt: account.updatedAt,
         }
       })
+  }
+
+  /**
+   * Get Google Calendar connection status for a user
+   * Used to determine if the user needs to re-authenticate for calendar access
+   */
+  async getCalendarConnectionStatus(userId: string): Promise<{
+    connected: boolean
+    hasCalendarScope: boolean
+    requiresReauth: boolean
+  }> {
+    const accounts = await this.accountsRepository.findByUserIdAndProvider(userId, "google")
+
+    if (accounts.length === 0) {
+      return {
+        connected: false,
+        hasCalendarScope: false,
+        requiresReauth: true,
+      }
+    }
+
+    const account = accounts[0]
+    const hasCalendarScope = account.scope?.includes("calendar.freebusy") || false
+    const hasValidTokens = !!(account.refreshToken && account.accessToken)
+
+    return {
+      connected: hasValidTokens,
+      hasCalendarScope,
+      requiresReauth: !hasCalendarScope || !hasValidTokens,
+    }
   }
 }
