@@ -28,7 +28,7 @@ export class AuthService {
    * Google OAuth scope for email, profile, Gmail send, and Calendar free/busy access
    */
   private readonly GOOGLE_OAUTH_SCOPE =
-    "email profile https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.freebusy"
+    "email profile https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.events"
 
   constructor(
     @Inject(getLoggerToken(AuthService.name))

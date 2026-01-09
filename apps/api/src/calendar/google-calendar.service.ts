@@ -110,9 +110,9 @@ export class GoogleCalendarService {
 
       // Create OAuth2 client
       const oauth2Client = new google.auth.OAuth2(
-        this.configService.get("GOOGLE_CLIENT_ID"),
-        this.configService.get("GOOGLE_CLIENT_SECRET"),
-        this.configService.get("GOOGLE_CALLBACK_URL")
+        this.configService.getOrThrow<string>("GOOGLE_CLIENT_ID"),
+        this.configService.getOrThrow<string>("GOOGLE_CLIENT_SECRET"),
+        this.configService.getOrThrow<string>("GOOGLE_CALLBACK_URL")
       )
 
       oauth2Client.setCredentials({

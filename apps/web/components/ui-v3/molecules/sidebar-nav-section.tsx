@@ -49,7 +49,7 @@ const COLLAPSED_LABEL_INACTIVE = "text-white/70 group-hover:text-white"
 
 const EXPANDED_BUTTON_ACTIVE = [
   "text-[#a800b7]",
-  "before:absolute before:top-1/2 before:left-0 before:-translate-y-1/2",
+  "before:content-[''] before:absolute before:top-1/2 before:left-0 before:-translate-y-1/2",
   "before:h-5 before:w-1 before:rounded-full before:bg-[#a800b7]",
 ]
 

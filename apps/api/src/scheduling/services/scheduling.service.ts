@@ -554,8 +554,8 @@ export class SchedulingService {
         data.status === ParticipantStatus.DECLINED ? data.declineReason || null : null,
         interview.organizationId,
         interview.title,
-        participant.user.name || "Unknown",
-        participant.user.email
+        participant.user?.name || "Unknown",
+        participant.user?.email || ""
       )
     )
 

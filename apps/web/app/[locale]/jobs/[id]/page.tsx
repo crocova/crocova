@@ -6,7 +6,7 @@ import { notFound, useParams, useRouter } from "next/navigation"
 
 import { motion } from "framer-motion"
 
-import type { PublicJobPostingDto } from "@crocova/types"
+import type { FixedFieldConfig, PublicJobPostingDto } from "@crocova/types"
 
 import { RecaptchaProvider } from "@/components/providers/recaptcha-provider"
 import { ClassicJobPage, ModernJobPage } from "@/components/ui-v3/pages"
@@ -107,12 +107,6 @@ function setFavicon(url: string): void {
 // Get favicon URL for organization
 function getOrganizationFaviconUrl(logo: string | null | undefined, name: string): string {
   return logo || generateInitialFavicon(name || "J")
-}
-
-// Fixed field config type
-interface FixedFieldConfig {
-  enabled: boolean
-  required: boolean
 }
 
 // Default fixed fields configuration - extracted to reduce component complexity
