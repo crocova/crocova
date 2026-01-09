@@ -151,6 +151,19 @@ export async function createOrganizationInvitationFixture(options: {
   const expiresIn = options.expiresIn ?? 7 * 24 * 60 * 60 * 1000
   const expiresAt = new Date(Date.now() + expiresIn)
 
+  // Ensure test timezone exists
+  const timezone = await prisma.timezone.upsert({
+    where: { code: "UTC" },
+    update: {},
+    create: {
+      id: "test-utc-timezone",
+      code: "UTC",
+      label: "UTC",
+      utcOffset: "+00:00",
+      region: "UTC",
+    },
+  })
+
   const invitation = await prisma.organizationInvitation.create({
     data: {
       id,
@@ -160,6 +173,7 @@ export async function createOrganizationInvitationFixture(options: {
       role: options.role ?? OrganizationRole.MEMBER,
       status: options.status ?? InvitationStatus.PENDING,
       invitedBy: options.invitedBy,
+      timezoneId: timezone.id,
       expiresAt,
       message: options.message ?? null,
     },
