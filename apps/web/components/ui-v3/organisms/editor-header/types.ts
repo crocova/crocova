@@ -78,7 +78,7 @@ export interface EditorHeaderProps {
   // ============================================
 
   // Heading customization
-  readonly headingSize?: "lg" | "xl"
+  readonly headingSize?: "md" | "lg" | "xl"
 
   // Optional className for customization
   readonly className?: string

@@ -405,7 +405,7 @@ export function EmailTemplateFormTemplate({
   })
 
   return (
-    <div className="h-screen overflow-hidden bg-gray-50">
+    <div className="flex h-[calc(100vh-48px)] flex-col overflow-hidden bg-gray-50">
       {/* Header */}
       <EditorHeader
         title={title}
@@ -439,7 +439,7 @@ export function EmailTemplateFormTemplate({
       />
 
       {/* Content - Resizable Split Panel */}
-      <div ref={containerRef} className="flex h-[calc(100vh-73px)] overflow-hidden">
+      <div ref={containerRef} className="flex flex-1 overflow-hidden">
         {/* Form Panel - Collapsed rail */}
         {collapsedPanel === "form" ? (
           <div className="flex w-14 flex-col items-center border-r border-gray-200 bg-gray-100/80 pt-6">
@@ -475,7 +475,7 @@ export function EmailTemplateFormTemplate({
               isDragging && "transition-none select-none"
             )}
           >
-            <div className="flex gap-6 px-6 py-8">
+            <div className="flex gap-6 px-6 py-4">
               {/* Form Card */}
               <Form onSubmit={handleSubmit} className="min-w-0 flex-1">
                 <div className="overflow-hidden rounded-sm border border-gray-200 bg-white shadow-sm">
