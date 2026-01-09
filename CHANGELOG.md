@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.26.0 (2026-01-09)
+
+* Merge pull request #36 from crocova/feature/scheduler-beta-2 ([a839509](https://github.com/crocova/crocova/commit/a839509)), closes [#36](https://github.com/crocova/crocova/issues/36)
+* fix: address PR review comments for improved robustness ([09c4fe9](https://github.com/crocova/crocova/commit/09c4fe9))
+* fix: fix comments ([373f5c7](https://github.com/crocova/crocova/commit/373f5c7))
+* fix(api): improve test infrastructure with Redis support ([9bdee2a](https://github.com/crocova/crocova/commit/9bdee2a))
+* fix(api): resolve cognitive complexity lint warnings ([edae0cc](https://github.com/crocova/crocova/commit/edae0cc))
+* fix(web): resolve cognitive complexity and sort lint warnings ([9d6ca68](https://github.com/crocova/crocova/commit/9d6ca68))
+* ci: add Redis service to GitHub Actions and deployment ([76aa038](https://github.com/crocova/crocova/commit/76aa038))
+* feat(api): add availability module for interviewer scheduling ([eaa3e62](https://github.com/crocova/crocova/commit/eaa3e62))
+* feat(api): add calendar integration and scheduling improvements ([016edff](https://github.com/crocova/crocova/commit/016edff))
+* feat(api): add reminders module for interview notifications ([11c6377](https://github.com/crocova/crocova/commit/11c6377))
+* feat(api): add timezone module and user timezone support ([5af1701](https://github.com/crocova/crocova/commit/5af1701))
+* feat(web): add interviews dashboard and booking flow ([e1ba0f3](https://github.com/crocova/crocova/commit/e1ba0f3))
+
 ## 2.25.0 (2026-01-05)
 
 * Merge pull request #35 from crocova/feature/add-scheduler-version-beta-1 ([598c8c9](https://github.com/crocova/crocova/commit/598c8c9)), closes [#35](https://github.com/crocova/crocova/issues/35)
