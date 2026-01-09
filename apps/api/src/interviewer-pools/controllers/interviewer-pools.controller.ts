@@ -6,15 +6,24 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Request,
   UseGuards,
 } from "@nestjs/common"
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger"
 import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
 import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { ScheduledInterviewWithParticipantsDto } from "../../scheduling/dto/interview.dto"
 import { UserDto } from "../../users/dtos/user.dto"
 import { AddPoolMemberDto, AddPoolMembersDto } from "../dto/add-members.dto"
 import { CreateInterviewerPoolDto } from "../dto/create-pool.dto"
@@ -100,6 +109,38 @@ export class InterviewerPoolsController {
     ])
 
     return this.poolsService.findById(poolId)
+  }
+
+  @Get(":poolId/interviews")
+  @ApiOperation({ summary: "Get scheduled interviews for pool members" })
+  @ApiParam({ name: "organizationId", description: "Organization ID" })
+  @ApiParam({ name: "poolId", description: "Pool ID" })
+  @ApiQuery({ name: "from", required: false, description: "Start date (ISO string)" })
+  @ApiQuery({ name: "to", required: false, description: "End date (ISO string)" })
+  @ApiResponse({
+    status: 200,
+    description: "List of scheduled interviews for pool members",
+    type: [ScheduledInterviewWithParticipantsDto],
+  })
+  @ApiResponse({ status: 404, description: "Pool not found" })
+  async getPoolInterviews(
+    @Param("organizationId") organizationId: string,
+    @Param("poolId") poolId: string,
+    @Request() req: { user: UserDto },
+    @Query("from") from?: string,
+    @Query("to") to?: string
+  ): Promise<ScheduledInterviewWithParticipantsDto[]> {
+    await this.organizationsService.requireRole(organizationId, req.user.id, [
+      OrganizationRole.OWNER,
+      OrganizationRole.ADMIN,
+      OrganizationRole.MEMBER,
+      OrganizationRole.VIEWER,
+    ])
+
+    const fromDate = from ? new Date(from) : undefined
+    const toDate = to ? new Date(to) : undefined
+
+    return this.poolsService.getPoolInterviews(organizationId, poolId, fromDate, toDate)
   }
 
   @Patch(":poolId")

@@ -13,10 +13,25 @@ import {
 } from "../dto/pool.dto"
 
 type PoolWithRelations = InterviewerPool & {
-  createdBy?: { id: string; name: string | null; email: string; image: string | null }
+  createdBy?: {
+    id: string
+    name: string | null
+    email: string
+    image: string | null
+    timezone?: { code: string } | null
+  }
   _count?: { members: number }
+  // For findAll() - simple member data for computing availableMemberCount
+  membersSimple?: { isAvailable: boolean }[]
+  // For findById() - full member data
   members?: (InterviewerPoolMember & {
-    user: { id: string; name: string | null; email: string; image: string | null }
+    user: {
+      id: string
+      name: string | null
+      email: string
+      image: string | null
+      timezone?: { code: string } | null
+    }
   })[]
 }
 
@@ -34,7 +49,8 @@ export class InterviewerPoolsRepository {
       {
         ...pool,
         memberCount: pool._count?.members,
-        createdBy: pool.createdBy
+        availableMemberCount: pool.membersSimple?.filter((m) => m.isAvailable).length ?? 0,
+        creator: pool.createdBy
           ? plainToInstance(UserSummaryDto, pool.createdBy, { excludeExtraneousValues: true })
           : undefined,
       },
@@ -43,20 +59,32 @@ export class InterviewerPoolsRepository {
   }
 
   private toWithMembersDto(pool: PoolWithRelations): InterviewerPoolWithMembersDto {
+    const members = pool.members || []
+
     return plainToInstance(
       InterviewerPoolWithMembersDto,
       {
         ...pool,
         memberCount: pool._count?.members,
-        createdBy: pool.createdBy
-          ? plainToInstance(UserSummaryDto, pool.createdBy, { excludeExtraneousValues: true })
+        availableMemberCount: members.filter((m) => m.isAvailable).length,
+        scheduledThisWeek: 0, // Will be computed by service after enriching members with currentWeekLoad
+        creator: pool.createdBy
+          ? plainToInstance(
+              UserSummaryDto,
+              { ...pool.createdBy, timezone: pool.createdBy.timezone?.code ?? null },
+              { excludeExtraneousValues: true }
+            )
           : undefined,
-        members: (pool.members || []).map((m) =>
+        members: members.map((m) =>
           plainToInstance(
             InterviewerPoolMemberWithUserDto,
             {
               ...m,
-              user: plainToInstance(UserSummaryDto, m.user, { excludeExtraneousValues: true }),
+              user: plainToInstance(
+                UserSummaryDto,
+                { ...m.user, timezone: m.user.timezone?.code ?? null },
+                { excludeExtraneousValues: true }
+              ),
             },
             { excludeExtraneousValues: true }
           )
@@ -75,7 +103,13 @@ export class InterviewerPoolsRepository {
       where: { id: poolId, deletedAt: null },
       include: {
         createdBy: {
-          select: { id: true, name: true, email: true, image: true },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+            timezone: { select: { code: true } },
+          },
         },
         _count: {
           select: { members: { where: { deletedAt: null } } },
@@ -84,7 +118,13 @@ export class InterviewerPoolsRepository {
           where: { deletedAt: null },
           include: {
             user: {
-              select: { id: true, name: true, email: true, image: true },
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                image: true,
+                timezone: { select: { code: true } },
+              },
             },
           },
           orderBy: { joinedAt: "asc" },
@@ -117,6 +157,10 @@ export class InterviewerPoolsRepository {
         createdBy: {
           select: { id: true, name: true, email: true, image: true },
         },
+        members: {
+          where: { deletedAt: null },
+          select: { isAvailable: true },
+        },
         _count: {
           select: { members: { where: { deletedAt: null } } },
         },
@@ -124,7 +168,11 @@ export class InterviewerPoolsRepository {
       orderBy: { createdAt: "desc" },
     })
 
-    return pools.map((p) => this.toWithDetailsDto(p))
+    // Map members to membersSimple for the type (exclude members from spread to avoid type conflict)
+    return pools.map((p) => {
+      const { members, ...poolWithoutMembers } = p
+      return this.toWithDetailsDto({ ...poolWithoutMembers, membersSimple: members })
+    })
   }
 
   async create(data: {
