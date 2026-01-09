@@ -49,6 +49,10 @@ const ALLOWED_IMPORTS = [
   "InterviewFormat",
   "InterviewStatus",
   "ParticipantStatus",
+  "ReminderType",
+  "ReminderRecipientType",
+  "ReminderStatus",
+  "NotificationDispatchStatus",
 ]
 
 const BLOCKED_METHODS = ["$transaction", "$queryRaw", "$executeRaw", "$connect", "$disconnect"]

@@ -204,6 +204,8 @@ module.exports = [
             "POST /invitations/:token/accept",
             "DELETE /invitations/:id",
             "PATCH /invitations/:id/resend",
+            // Calendar integration (lint rule can't parse multi-line return types)
+            "GET /users/me/calendar-status",
             // Team members (to be removed in future cleanup)
             "GET /teams/:teamId/members",
             "POST /teams/:teamId/members",
@@ -220,13 +222,22 @@ module.exports = [
             "seedDefaults",
             "seedDefaultTemplates",
             "check",
+            // Future use - interview participant response flow
+            "respondToInterviewAuthenticated",
           ],
         },
       ],
       "crocova/no-unused-repository-methods": [
         "warn",
         {
-          whitelist: [],
+          whitelist: [
+            // Journey execution tracking - useful for debugging/monitoring
+            "findByStatus",
+            // Notification dispatch log - useful for retry logic and debugging
+            "upsert",
+            "findByExecutionId",
+            "findFailed",
+          ],
         },
       ],
     },
