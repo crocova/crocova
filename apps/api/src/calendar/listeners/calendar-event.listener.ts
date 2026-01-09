@@ -47,11 +47,12 @@ export class CalendarEventListener {
     // Build description with candidate and meeting info
     const description = this.buildEventDescription(event)
 
-    // Build attendees list
-    const attendees = [
-      { email: event.candidateEmail, displayName: event.candidateName },
-      ...event.participants.map((p) => ({ email: p.email, displayName: p.name })),
-    ]
+    // Build attendees list - only include interviewers, NOT the candidate
+    // Including the candidate in each participant's event with sendUpdates: "all"
+    // would spam the candidate with N invitation emails (one per interviewer)
+    const attendees = event.participants
+      .filter((p) => p.email) // Filter out participants without email
+      .map((p) => ({ email: p.email, displayName: p.name }))
 
     // Create calendar event for each participant
     for (const participant of event.participants) {
@@ -118,10 +119,10 @@ export class CalendarEventListener {
       scheduledAt: event.newScheduledAt,
     })
 
-    const attendees = [
-      { email: event.candidateEmail, displayName: event.candidateName },
-      ...event.participants.map((p) => ({ email: p.email, displayName: p.name })),
-    ]
+    // Build attendees list - only include interviewers, NOT the candidate
+    const attendees = event.participants
+      .filter((p) => p.email)
+      .map((p) => ({ email: p.email, displayName: p.name }))
 
     for (const participant of event.participants) {
       try {

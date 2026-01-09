@@ -224,15 +224,14 @@ export class GoogleCalendarService {
       const calendar = google.calendar({ version: "v3", auth: oauth2Client })
 
       // Build event body
+      // Note: conferenceData.entryPoints is read-only in Google Calendar API,
+      // so we use the location field for external meeting links (Zoom, Teams, etc.)
       const eventBody: {
         summary: string
         description?: string
         start: { dateTime: string; timeZone: string }
         end: { dateTime: string; timeZone: string }
         attendees?: Array<{ email: string; displayName?: string }>
-        conferenceData?: {
-          entryPoints: Array<{ entryPointType: string; uri: string; label?: string }>
-        }
         location?: string
       } = {
         summary: title,
@@ -255,18 +254,9 @@ export class GoogleCalendarService {
       }
 
       if (meetingLink) {
-        eventBody.conferenceData = {
-          entryPoints: [
-            {
-              entryPointType: "video",
-              uri: meetingLink,
-              label: "Join Video Call",
-            },
-          ],
-        }
-      }
-
-      if (params.location) {
+        eventBody.location = meetingLink
+        eventBody.description = `${eventBody.description}\n\nMeeting Link: ${meetingLink}`
+      } else if (params.location) {
         eventBody.location = params.location
       }
 
@@ -321,15 +311,14 @@ export class GoogleCalendarService {
       const calendar = google.calendar({ version: "v3", auth: oauth2Client })
 
       // Build event body
+      // Note: conferenceData.entryPoints is read-only in Google Calendar API,
+      // so we use the location field for external meeting links (Zoom, Teams, etc.)
       const eventBody: {
         summary: string
         description?: string
         start: { dateTime: string; timeZone: string }
         end: { dateTime: string; timeZone: string }
         attendees?: Array<{ email: string; displayName?: string }>
-        conferenceData?: {
-          entryPoints: Array<{ entryPointType: string; uri: string; label?: string }>
-        }
         location?: string
       } = {
         summary: title,
@@ -352,18 +341,9 @@ export class GoogleCalendarService {
       }
 
       if (meetingLink) {
-        eventBody.conferenceData = {
-          entryPoints: [
-            {
-              entryPointType: "video",
-              uri: meetingLink,
-              label: "Join Video Call",
-            },
-          ],
-        }
-      }
-
-      if (params.location) {
+        eventBody.location = meetingLink
+        eventBody.description = `${eventBody.description}\n\nMeeting Link: ${meetingLink}`
+      } else if (params.location) {
         eventBody.location = params.location
       }
 

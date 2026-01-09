@@ -1,4 +1,4 @@
-import { Inject, Injectable, UnauthorizedException } from "@nestjs/common"
+import { Inject, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { JwtService } from "@nestjs/jwt"
 
@@ -119,6 +119,11 @@ export class AuthService {
 
           // Refresh user to get updated status
           user = await this.usersService.findById(user.id)
+
+          // Guard against edge case where user was deleted between accept and findById
+          if (!user) {
+            throw new NotFoundException("User not found after invitation acceptance")
+          }
 
           // Send welcome email
           await this.emailService.sendWelcome({

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -28,19 +28,27 @@ export function SlotPicker({
   className,
 }: SlotPickerProps) {
   const t = useTranslations()
-  const [selectedDate, setSelectedDate] = useState<string | null>(() => {
-    // Default to first available date
-    if (slots.length > 0) {
-      return new Date(slots[0].startTime).toISOString().split("T")[0]
-    }
-    return new Date().toISOString().split("T")[0]
-  })
 
-  // Group slots by date
+  // Helper to get YYYY-MM-DD in the target timezone
+  // This ensures slots are grouped by the date they appear in the display timezone
+  const getDateInTimezone = useCallback(
+    (isoString: string) => {
+      const date = new Date(isoString)
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(date)
+    },
+    [timezone]
+  )
+
+  // Group slots by date in the display timezone
   const slotsByDate = useMemo(() => {
     const grouped: Record<string, AvailableSlotDto[]> = {}
     slots.forEach((slot) => {
-      const date = new Date(slot.startTime).toISOString().split("T")[0]
+      const date = getDateInTimezone(slot.startTime)
       if (!grouped[date]) {
         grouped[date] = []
       }
@@ -53,12 +61,28 @@ export function SlotPicker({
       )
     })
     return grouped
-  }, [slots])
+  }, [slots, getDateInTimezone])
 
   // Get available dates
   const availableDates = useMemo(() => {
     return Object.keys(slotsByDate).sort()
   }, [slotsByDate])
+
+  // Initialize selectedDate to first available date
+  const [selectedDate, setSelectedDate] = useState<string | null>(() => {
+    if (slots.length > 0) {
+      return getDateInTimezone(slots[0].startTime)
+    }
+    return getDateInTimezone(new Date().toISOString())
+  })
+
+  // Re-sync selectedDate when slots change (e.g., async load)
+  useEffect(() => {
+    if (availableDates.length === 0) return
+    if (!selectedDate || !availableDates.includes(selectedDate)) {
+      setSelectedDate(availableDates[0])
+    }
+  }, [availableDates, selectedDate])
 
   // Get slots for selected date
   const slotsForDate = useMemo(() => {

@@ -32,6 +32,14 @@ function AddBlockedTimeForm({ onAdd, onCancel, isLoading }: AddBlockedTimeFormPr
 
     const start = `${startDate}T${startTime}:00`
     const end = `${endDate}T${endTime}:00`
+
+    // Validate that end time is after start time
+    if (new Date(end) <= new Date(start)) {
+      // End time must be after start time - silently reject
+      // (In a production app, you'd show a user-friendly error message)
+      return
+    }
+
     onAdd(start, end, reason || undefined)
   }
 

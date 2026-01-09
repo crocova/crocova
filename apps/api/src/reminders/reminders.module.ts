@@ -1,9 +1,9 @@
-import { Module } from "@nestjs/common"
+import { forwardRef, Module } from "@nestjs/common"
 
 import { CrocovaLoggerModule } from "@crocova/logger"
 
 import { EmailModule } from "../email/email.module"
-import { SchedulingRepository } from "../scheduling/repositories/scheduling.repository"
+import { SchedulingModule } from "../scheduling/scheduling.module"
 import { InterviewScheduledListener } from "./listeners/interview-scheduled.listener"
 import { ReminderDueListener } from "./listeners/reminder-due.listener"
 import { ReminderRepository } from "./repositories/reminder.repository"
@@ -13,6 +13,8 @@ import { ReminderSchedulerService } from "./services/reminder-scheduler.service"
 @Module({
   imports: [
     EmailModule,
+    // Use forwardRef to handle potential circular dependency with SchedulingModule
+    forwardRef(() => SchedulingModule),
     CrocovaLoggerModule.forFeature([
       "ReminderSchedulerService",
       "ReminderProcessorService",
@@ -22,7 +24,7 @@ import { ReminderSchedulerService } from "./services/reminder-scheduler.service"
   ],
   providers: [
     ReminderRepository,
-    SchedulingRepository,
+    // SchedulingRepository is now imported from SchedulingModule (single instance)
     ReminderSchedulerService,
     ReminderProcessorService,
     InterviewScheduledListener,

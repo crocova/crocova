@@ -67,17 +67,26 @@ export function ScheduleInterviewModal({
   const [isScheduling, setIsScheduling] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Calculate date range (next 14 days)
+  // Helper to format date as YYYY-MM-DD in a specific timezone
+  const formatDateInTimezone = useCallback((date: Date, tz: string) => {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: tz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(date)
+  }, [])
+
+  // Calculate date range (next 14 days) in the selected timezone
   const getDateRange = useCallback(() => {
-    const startDate = new Date()
-    startDate.setHours(0, 0, 0, 0)
-    const endDate = new Date(startDate)
+    const now = new Date()
+    const endDate = new Date(now)
     endDate.setDate(endDate.getDate() + 14)
     return {
-      startDate: startDate.toISOString().split("T")[0],
-      endDate: endDate.toISOString().split("T")[0],
+      startDate: formatDateInTimezone(now, timezone),
+      endDate: formatDateInTimezone(endDate, timezone),
     }
-  }, [])
+  }, [formatDateInTimezone, timezone])
 
   // Load available slots
   const loadSlots = useCallback(async () => {

@@ -210,6 +210,17 @@ export class SchedulingService {
     }
 
     // Emit event for calendar event creation
+    // Filter out participants without valid email addresses to prevent API errors
+    const participantsWithEmail = interview.participants
+      .filter((p) => p.user?.email)
+      .map((p) => ({
+        id: p.id,
+        userId: p.userId,
+        email: p.user!.email,
+        name: p.user?.name || p.user!.email,
+        calendarEventId: p.calendarEventId,
+      }))
+
     this.eventEmitter.emit(
       CALENDAR_EVENTS.INTERVIEW_SCHEDULED,
       new InterviewScheduledForCalendarEvent(
@@ -222,13 +233,7 @@ export class SchedulingService {
         data.meetingLink || null,
         interview.candidateEmail,
         interview.candidateName,
-        interview.participants.map((p) => ({
-          id: p.id,
-          userId: p.userId,
-          email: p.user?.email || "",
-          name: p.user?.name || "",
-          calendarEventId: p.calendarEventId,
-        })),
+        participantsWithEmail,
         interview.organizationId
       )
     )
@@ -285,6 +290,17 @@ export class SchedulingService {
     )
 
     // Emit event for calendar event updates
+    // Filter out participants without valid email addresses
+    const rescheduledParticipantsWithEmail = interview.participants
+      .filter((p) => p.user?.email)
+      .map((p) => ({
+        id: p.id,
+        userId: p.userId,
+        email: p.user!.email,
+        name: p.user?.name || p.user!.email,
+        calendarEventId: p.calendarEventId,
+      }))
+
     this.eventEmitter.emit(
       CALENDAR_EVENTS.INTERVIEW_RESCHEDULED,
       new InterviewRescheduledForCalendarEvent(
@@ -298,13 +314,7 @@ export class SchedulingService {
         interview.meetingLink,
         interview.candidateEmail,
         interview.candidateName,
-        interview.participants.map((p) => ({
-          id: p.id,
-          userId: p.userId,
-          email: p.user?.email || "",
-          name: p.user?.name || "",
-          calendarEventId: p.calendarEventId,
-        })),
+        rescheduledParticipantsWithEmail,
         interview.organizationId
       )
     )
@@ -336,17 +346,22 @@ export class SchedulingService {
     )
 
     // Emit event for calendar event deletion
+    // Filter out participants without valid email addresses
+    const cancelledParticipantsWithEmail = interview.participants
+      .filter((p) => p.user?.email)
+      .map((p) => ({
+        id: p.id,
+        userId: p.userId,
+        email: p.user!.email,
+        name: p.user?.name || p.user!.email,
+        calendarEventId: p.calendarEventId,
+      }))
+
     this.eventEmitter.emit(
       CALENDAR_EVENTS.INTERVIEW_CANCELLED,
       new InterviewCancelledForCalendarEvent(
         interviewId,
-        interview.participants.map((p) => ({
-          id: p.id,
-          userId: p.userId,
-          email: p.user?.email || "",
-          name: p.user?.name || "",
-          calendarEventId: p.calendarEventId,
-        })),
+        cancelledParticipantsWithEmail,
         interview.organizationId
       )
     )

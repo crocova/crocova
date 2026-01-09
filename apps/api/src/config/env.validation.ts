@@ -62,6 +62,12 @@ export class EnvironmentVariables {
   @IsString()
   JWT_REFRESH_EXPIRES_IN?: string
 
+  // Redis Configuration (for Bull queues)
+  @ValidateIf((o) => o.NODE_ENV === "production")
+  @IsNotEmpty({ message: "REDIS_URL is required in production" })
+  @IsString()
+  REDIS_URL?: string
+
   // Email Configuration
   @IsOptional()
   @IsString()
