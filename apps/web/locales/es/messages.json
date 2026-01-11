@@ -19,6 +19,9 @@
     "save": "Guardar",
     "saveChanges": "Guardar Cambios",
     "saving": "Guardando...",
+    "saved": "Guardado",
+    "uploading": "Subiendo...",
+    "removing": "Eliminando...",
     "submitting": "Enviando...",
     "create": "Crear",
     "creating": "Creando...",
@@ -26,6 +29,7 @@
     "deleting": "Eliminando...",
     "edit": "Editar",
     "remove": "Eliminar",
+    "apply": "Aplicar",
     "signOut": "Cerrar sesión",
     "search": "Buscar",
     "all": "Todos",
@@ -385,7 +389,10 @@
     "platform": "Plataforma",
     "overview": "Resumen",
     "journeys": "Procesos",
+    "jobs": "Empleos",
     "jobPostings": "Ofertas de Empleo",
+    "jobDescriptions": "Descripciones",
+    "careerPage": "Página de Carreras",
     "emailTemplates": "Plantillas de Email",
     "interviewers": "Entrevistadores",
     "interviews": "Entrevistas",
@@ -742,6 +749,332 @@
           "title": "¡Publica!",
           "description": "Cuando estés listo, publica tu oferta de empleo. Comparte el enlace y comienza a recibir solicitudes inmediatamente.",
           "published": "¡Publicado!"
+        }
+      },
+      "navigation": {
+        "skip": "Omitir",
+        "back": "Atrás",
+        "next": "Siguiente",
+        "getStarted": "Comenzar"
+      }
+    }
+  },
+  "careerPage": {
+    "title": "Página de Carreras",
+    "subtitle": "Crea y personaliza tu sitio de carreras público",
+    "noCareerPage": "Aún no hay página de carreras",
+    "noCareerPageDescription": "Crea tu página de carreras para mostrar tu empresa y atraer talento",
+    "create": "Crear Página de Carreras",
+    "creating": "Creando...",
+    "edit": "Editar Página de Carreras",
+    "save": "Guardar Cambios",
+    "saving": "Guardando...",
+    "publish": "Publicar",
+    "unpublish": "Despublicar",
+    "publishing": "Publicando...",
+    "unpublishing": "Despublicando...",
+    "preview": "Vista Previa",
+    "viewLive": "Ver Página en Vivo",
+    "showForm": "Mostrar formulario",
+    "showPreview": "Mostrar vista previa",
+    "formPanelTitle": "Página de Empleo",
+    "resizePanel": "Cambiar tamaño",
+    "openPreview": "Abrir Vista Previa",
+    "publicUrl": "URL Pública",
+    "copyUrl": "Copiar URL",
+    "status": {
+      "draft": "Borrador",
+      "published": "Publicado"
+    },
+    "actions": {
+      "copyLink": "Copiar Enlace",
+      "linkCopied": "Enlace copiado al portapapeles",
+      "openLink": "Abrir"
+    },
+    "template": {
+      "label": "Plantilla",
+      "simple": "Simple",
+      "simpleDescription": "Diseño limpio y minimalista enfocado en las ofertas",
+      "bold": "Audaz",
+      "boldDescription": "Rica en funciones con hero, testimonios, beneficios y galería"
+    },
+    "notifications": {
+      "created": "Página de carreras creada",
+      "createFailed": "Error al crear la página de carreras",
+      "saveFailed": "Error al guardar los cambios",
+      "loadFailed": "Error al cargar la página de carreras",
+      "published": "Página de carreras publicada",
+      "publishFailed": "Error al publicar la página de carreras",
+      "unpublished": "Página de carreras despublicada",
+      "unpublishFailed": "Error al despublicar la página de carreras"
+    },
+    "sections": {
+      "branding": "Marca",
+      "brandingDescription": "Personaliza colores e imagen hero",
+      "hero": "Hero",
+      "heroDescription": "Configura la sección hero",
+      "about": "Sobre Nosotros",
+      "aboutDescription": "Cuenta la historia de tu empresa",
+      "perks": "Beneficios",
+      "perksDescription": "Destaca lo que ofreces",
+      "testimonials": "Testimonios",
+      "testimonialsDescription": "Muestra las voces de los empleados",
+      "gallery": "Galería",
+      "galleryDescription": "Comparte fotos y videos",
+      "jobs": "Posiciones Abiertas",
+      "jobsDescription": "Configura la visualización de ofertas",
+      "social": "Redes Sociales",
+      "socialDescription": "Conecta tus perfiles sociales",
+      "analytics": "Analíticas",
+      "analyticsDescription": "Rastrea el rendimiento de la página",
+      "widget": "Widget Embebido",
+      "widgetDescription": "Embebe empleos en tu sitio web"
+    },
+    "branding": {
+      "logo": "Tu Logo",
+      "logoDescription": "Se muestra en la sección hero y la barra de navegación.",
+      "changeInSettings": "Cambiar en Configuración",
+      "logoPosition": "Posición del Logo",
+      "logoPositionDescription": "Elige dónde mostrar tu logo en la sección hero.",
+      "logoTop": "Arriba",
+      "logoCenter": "Perfil",
+      "logoHidden": "Oculto",
+      "logoSize": "Tamaño del Logo",
+      "logoSmall": "Pequeño",
+      "logoMedium": "Mediano",
+      "logoLarge": "Grande",
+      "brandColors": "Colores de Marca",
+      "resetColors": "Restablecer valores",
+      "primaryColor": "Color Primario",
+      "primaryColorDescription": "Color de fondo del hero. El texto se ajusta automáticamente para el contraste.",
+      "secondaryColor": "Color Secundario",
+      "secondaryColorDescription": "Aplicado a estados hover y acentos.",
+      "overlayColor": "Color de Superposición",
+      "overlayColorDescription": "Oscurece la imagen hero para legibilidad.",
+      "showHeroBackground": "Mostrar fondo hero",
+      "heroBackground": "Fondo Hero",
+      "heroBackgroundDescription": "Una imagen impactante que represente la cultura de tu empresa. Recomendado: 1920x1080px o mayor.",
+      "heroImage": "Imagen de Fondo Hero",
+      "heroImageDescription": "Sube una imagen de fondo para la sección hero",
+      "overlayOpacity": "Opacidad de Superposición",
+      "overlayOpacityDescription": "Ajusta cuánto oscurece la superposición tu fondo. Valores más altos mejoran la legibilidad del texto.",
+      "uploadImage": "Subir Imagen",
+      "changeImage": "Cambiar Imagen",
+      "orPasteUrl": "o pegar URL",
+      "dragDropHint": "Arrastra y suelta una imagen, o haz clic para buscar",
+      "imageRequirements": "PNG, JPG o WEBP hasta 5MB",
+      "invalidImageType": "Por favor sube una imagen PNG, JPG o WEBP",
+      "imageTooLarge": "La imagen debe ser menor a {size}MB",
+      "uploadFailed": "Error al subir imagen",
+      "deleteFailed": "Error al eliminar imagen",
+      "heroBackgroundAlt": "Vista previa del fondo hero",
+      "previewWithOverlay": "Vista previa con superposición",
+      "textReadabilityCheck": "Verificación de legibilidad del texto"
+    },
+    "hero": {
+      "logoSettings": "Configuración de Logo",
+      "backgroundSettings": "Configuración de Fondo",
+      "contentSettings": "Configuración de Contenido",
+      "headline": "Título",
+      "headlinePlaceholder": "Únete a nuestro equipo",
+      "subheadline": "Subtítulo",
+      "subheadlinePlaceholder": "Construye el futuro con nosotros",
+      "ctaText": "Texto del Botón",
+      "ctaTextPlaceholder": "Ver Posiciones Abiertas",
+      "ctaUrl": "Enlace del Botón",
+      "ctaUrlPlaceholder": "#jobs",
+      "showHeadline": "Mostrar titular"
+    },
+    "about": {
+      "title": "Título de Sección",
+      "titlePlaceholder": "Sobre Nosotros",
+      "content": "Contenido",
+      "contentPlaceholder": "Cuenta la historia de tu empresa...",
+      "htmlSupported": "HTML es compatible para formato"
+    },
+    "perks": {
+      "title": "Beneficios",
+      "add": "Agregar Beneficio",
+      "icon": "Ícono",
+      "perkTitle": "Título",
+      "perkTitlePlaceholder": "Trabajo Remoto",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Trabaja desde cualquier parte del mundo",
+      "noPerks": "Aún no hay beneficios",
+      "noPerksDescription": "Agrega beneficios para mostrar lo que ofreces"
+    },
+    "testimonials": {
+      "title": "Testimonios de Empleados",
+      "add": "Agregar Testimonio",
+      "employeeName": "Nombre del Empleado",
+      "employeeNamePlaceholder": "Juan Pérez",
+      "employeeRole": "Cargo",
+      "employeeRolePlaceholder": "Ingeniero de Software",
+      "employeePhoto": "URL de Foto",
+      "employeePhotoPlaceholder": "https://...",
+      "quote": "Cita",
+      "quotePlaceholder": "Trabajar aquí ha sido una experiencia increíble...",
+      "noTestimonials": "Aún no hay testimonios",
+      "noTestimonialsDescription": "Agrega testimonios para mostrar las voces de los empleados"
+    },
+    "gallery": {
+      "title": "Galería de Fotos y Videos",
+      "add": "Agregar Item",
+      "type": "Tipo",
+      "image": "Imagen",
+      "video": "Video",
+      "imageIcon": "📷",
+      "videoIcon": "🎬",
+      "url": "URL",
+      "urlPlaceholder": "https://...",
+      "caption": "Descripción",
+      "captionPlaceholder": "Foto del equipo",
+      "noItems": "Aún no hay items en la galería",
+      "noItemsDescription": "Agrega fotos y videos para mostrar tu lugar de trabajo",
+      "videoUrlHint": "Compatible con URLs de YouTube y Vimeo"
+    },
+    "jobs": {
+      "groupBy": "Agrupar Trabajos Por",
+      "groupByNone": "Sin Agrupación",
+      "groupByDepartment": "Departamento",
+      "groupByLocation": "Ubicación",
+      "showSearch": "Mostrar Filtro de Búsqueda"
+    },
+    "social": {
+      "twitter": "Twitter/X",
+      "linkedin": "LinkedIn",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "glassdoor": "Glassdoor",
+      "website": "Sitio Web",
+      "websitePlaceholder": "https://...",
+      "linkedinPlaceholder": "https://linkedin.com/company/...",
+      "twitterPlaceholder": "https://twitter.com/...",
+      "facebookPlaceholder": "https://facebook.com/...",
+      "instagramPlaceholder": "https://instagram.com/...",
+      "glassdoorPlaceholder": "https://glassdoor.com/..."
+    },
+    "analytics": {
+      "gaTrackingId": "ID de Google Analytics",
+      "gaTrackingIdPlaceholder": "G-XXXXXXXXXX",
+      "customHeadCode": "Código Personalizado Head",
+      "customHeadCodePlaceholder": "<!-- Código personalizado para <head> -->",
+      "customBodyCode": "Código Personalizado Body",
+      "customBodyCodePlaceholder": "<!-- Código personalizado para <body> -->"
+    },
+    "widget": {
+      "title": "Widget Embebido",
+      "description": "Inserta un widget de trabajos en tu propio sitio web",
+      "copyCode": "Copiar Código",
+      "copied": "¡Copiado!",
+      "preview": "Vista Previa",
+      "embedCode": "Código de Inserción",
+      "searchPlaceholder": "Buscar posiciones...",
+      "mockJob1": "Ingeniero de Software Senior",
+      "mockJob2": "Gerente de Producto",
+      "mockJob3": "Diseñador UX",
+      "options": {
+        "theme": "Tema",
+        "light": "Claro",
+        "dark": "Oscuro",
+        "showFilters": "Mostrar Filtros",
+        "groupBy": "Agrupar Por"
+      }
+    },
+    "public": {
+      "perksTitle": "Beneficios",
+      "testimonialsTitle": "Lo Que Dice Nuestro Equipo",
+      "galleryTitle": "Vida en {organizationName}",
+      "galleryTitleShort": "Galería",
+      "jobsTitle": "Posiciones Abiertas",
+      "openPositions": "Posiciones Abiertas",
+      "noOpenPositions": "No hay posiciones abiertas en este momento. ¡Vuelve pronto!",
+      "searchPlaceholder": "Buscar posiciones...",
+      "filters": "Filtros:",
+      "resetFilters": "Restablecer filtros",
+      "department": "Departamento",
+      "location": "Ubicación",
+      "allDepartments": "Todos los departamentos",
+      "allLocations": "Todas las ubicaciones",
+      "otherDepartment": "Otros",
+      "footerCopyright": "{year} {organizationName}. Todos los derechos reservados.",
+      "poweredBy": "Desarrollado por",
+      "mockJob1": "Ingeniero de Software Senior",
+      "mockJob2": "Gerente de Producto",
+      "mockJob3": "Diseñador UX"
+    },
+    "help": {
+      "branding": {
+        "logo": "El logo de tu organización se gestiona en Configuración. Haz clic para actualizarlo allí.",
+        "primaryColor": "Color de acento principal usado para botones, enlaces y destacados en toda tu página de carreras.",
+        "secondaryColor": "Color complementario usado para fondos y elementos secundarios.",
+        "resetColors": "Restaurar los colores púrpura predeterminados de Crocova."
+      },
+      "hero": {
+        "logoPosition": "Elige dónde aparece tu logo: Arriba (sobre el titular), Centro (en medio del hero), u Oculto (no mostrar).",
+        "logoSize": "Ajusta el tamaño del logo. Deshabilitado cuando la posición del logo está en Oculto.",
+        "showBackground": "Activa o desactiva la imagen de fondo. Cuando está desactivado, muestra un color sólido.",
+        "backgroundImage": "Ingresa la URL completa de tu imagen de fondo (ej. https://ejemplo.com/imagen.jpg). Recomendado: mínimo 1920x600px.",
+        "overlayColor": "Tiñe la imagen de fondo. Usa colores oscuros para mejorar la legibilidad del texto.",
+        "overlayOpacity": "Controla la oscuridad de la superposición. Recomendado: 40-60% para mejor visibilidad del texto.",
+        "headline": "Texto principal para captar atención. Ejemplos: 'Únete a Nuestro Equipo', 'Construye el Futuro Con Nosotros'.",
+        "subheadline": "Mensaje de apoyo que complementa tu titular."
+      },
+      "about": {
+        "title": "Encabezado de la sección que se muestra sobre la descripción de tu empresa.",
+        "content": "Cuenta la historia de tu empresa. Usa el editor de texto enriquecido para dar formato con encabezados, negritas, listas y más."
+      },
+      "perks": {
+        "overview": "Destaca los beneficios y ventajas de tu empresa. Arrastra los elementos para reordenarlos.",
+        "icon": "Haz clic para elegir un icono que represente este beneficio.",
+        "title": "Descripción corta como 'Trabajo Remoto', 'Seguro de Salud', o 'Vacaciones Ilimitadas'.",
+        "reorder": "Arrastra para reordenar los beneficios."
+      },
+      "jobs": {
+        "showSearch": "Cuando está habilitado, los visitantes pueden buscar y filtrar ofertas de trabajo por palabra clave, departamento o ubicación.",
+        "note": "Los trabajos se obtienen automáticamente de tus Publicaciones de Empleo. Solo los trabajos publicados aparecen en la página de carreras."
+      },
+      "social": {
+        "overview": "Agrega enlaces a tus perfiles sociales. Los iconos aparecen en el pie de la página de carreras. Deja vacío para ocultar.",
+        "website": "El sitio web de tu empresa (incluye https://).",
+        "linkedin": "URL completa de la página de empresa en LinkedIn.",
+        "twitter": "URL completa del perfil de Twitter/X.",
+        "facebook": "URL completa de la página de Facebook.",
+        "instagram": "URL completa del perfil de Instagram.",
+        "glassdoor": "URL completa de la página de empresa en Glassdoor."
+      },
+      "analytics": {
+        "gaTrackingId": "ID de Google Analytics (formato: G-XXXXXXXXXX para GA4 o UA-XXXXXXXXX para Universal). Rastrea el comportamiento de visitantes en tu página de carreras.",
+        "customHeadCode": "Avanzado: Inserta código en la sección <head>. Usa para meta tags, fuentes o CSS personalizado. Solo agrega código de confianza.",
+        "customBodyCode": "Avanzado: Inserta código antes de </body>. Usa para píxeles de seguimiento o scripts personalizados. Solo agrega código de confianza."
+      },
+      "widget": {
+        "overview": "Incrusta tus ofertas de trabajo en sitios web externos. Personaliza la apariencia del widget y copia el código a continuación.",
+        "theme": "Elige Claro u Oscuro para coincidir con el diseño de tu sitio web destino.",
+        "showFilters": "Muestra una caja de búsqueda para que los visitantes filtren trabajos.",
+        "groupBy": "Organiza trabajos: Ninguno (lista plana), Departamento (agrupado por equipo), Ubicación (agrupado por lugar).",
+        "embedCode": "Copia este código y pégalo en el HTML de tu sitio web donde quieras que aparezcan las ofertas de trabajo."
+      },
+      "slides": {
+        "welcome": {
+          "title": "Crea Tu Página de Carreras",
+          "description": "Construye un impresionante sitio de carreras para mostrar tu empresa y atraer el mejor talento."
+        },
+        "branding": {
+          "title": "Personaliza Tu Marca",
+          "description": "Aplica los colores y logo de tu empresa para crear un aspecto coherente."
+        },
+        "content": {
+          "title": "Construye Tus Secciones",
+          "description": "Agrega tu historia, beneficios y muestra las posiciones abiertas."
+        },
+        "widget": {
+          "title": "Incrusta en Cualquier Lugar",
+          "description": "Agrega tus ofertas de trabajo a cualquier sitio web con un simple fragmento de código."
+        },
+        "publish": {
+          "title": "¡Publica!",
+          "description": "Publica tu página de carreras y compártela con el mundo."
         }
       },
       "navigation": {

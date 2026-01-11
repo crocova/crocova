@@ -1,0 +1,5 @@
+export { SlideWelcome } from "./slide-welcome"
+export { SlideBranding } from "./slide-branding"
+export { SlideContent } from "./slide-content"
+export { SlideWidget } from "./slide-widget"
+export { SlidePublish } from "./slide-publish"

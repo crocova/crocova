@@ -11,7 +11,7 @@ let testS3Client: S3Client | null = null
 
 // Use hardcoded values for test environment to ensure they're available
 // before dotenv loads the .env.test file
-const TEST_BUCKET = "crocova-test-private"
+const TEST_BUCKET = "crocova-test"
 const TEST_ENDPOINT = "http://localhost:9000"
 const TEST_REGION = "us-east-1"
 const TEST_ACCESS_KEY = "minioadmin"

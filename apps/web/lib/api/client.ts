@@ -1245,6 +1245,105 @@ class ApiClient {
       { method: "POST" }
     )
   }
+
+  // ========================================
+  // Career Page endpoints
+  // ========================================
+
+  async getCareerPage(organizationId: string): Promise<unknown> {
+    return this.request<unknown>(`/organizations/${organizationId}/career-page`)
+  }
+
+  async createCareerPage(organizationId: string, data: Record<string, unknown>): Promise<unknown> {
+    return this.request<unknown>(`/organizations/${organizationId}/career-page`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateCareerPage(organizationId: string, data: Record<string, unknown>): Promise<unknown> {
+    return this.request<unknown>(`/organizations/${organizationId}/career-page`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async publishCareerPage(organizationId: string): Promise<unknown> {
+    return this.request<unknown>(`/organizations/${organizationId}/career-page/publish`, {
+      method: "POST",
+    })
+  }
+
+  async unpublishCareerPage(organizationId: string): Promise<unknown> {
+    return this.request<unknown>(`/organizations/${organizationId}/career-page/unpublish`, {
+      method: "POST",
+    })
+  }
+
+  // Career page hero image
+  // eslint-disable-next-line crocova/require-dto-in-api-client -- Simple file upload response
+  async uploadCareerPageHeroImage(organizationId: string, file: File): Promise<{ url: string }> {
+    const formData = new FormData()
+    formData.append("file", file)
+
+    return this.request<{ url: string }>(
+      `/organizations/${organizationId}/career-page/hero-image`,
+      { method: "POST", body: formData },
+      true
+    )
+  }
+
+  async deleteCareerPageHeroImage(organizationId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/career-page/hero-image`,
+      { method: "DELETE" }
+    )
+  }
+
+  // Career page perks
+  async createCareerPagePerk(
+    organizationId: string,
+    data: Record<string, unknown>
+  ): Promise<unknown> {
+    return this.request<unknown>(`/organizations/${organizationId}/career-page/perks`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateCareerPagePerk(
+    organizationId: string,
+    perkId: string,
+    data: Record<string, unknown>
+  ): Promise<unknown> {
+    return this.request<unknown>(`/organizations/${organizationId}/career-page/perks/${perkId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async deleteCareerPagePerk(organizationId: string, perkId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/career-page/perks/${perkId}`,
+      { method: "DELETE" }
+    )
+  }
+
+  async reorderCareerPagePerks(organizationId: string, ids: string[]): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/career-page/perks/reorder`,
+      { method: "PATCH", body: JSON.stringify({ ids }) }
+    )
+  }
+
+  // Public career page
+  async getPublicCareerPage(orgSlug: string): Promise<unknown> {
+    return this.request<unknown>(`/public/careers/${orgSlug}`)
+  }
+
+  async getPublicCareerPageJobs(orgSlug: string): Promise<unknown[]> {
+    return this.request<unknown[]>(`/public/careers/${orgSlug}/jobs`)
+  }
 }
 
 export const apiClient = new ApiClient()

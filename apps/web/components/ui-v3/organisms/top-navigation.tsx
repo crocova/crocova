@@ -55,9 +55,11 @@ export function TopNavigation() {
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
   const [isAdminMenuOpen, setIsAdminMenuOpen] = useState(false)
+  const [isJobsMenuOpen, setIsJobsMenuOpen] = useState(false)
   const [pendingInvitations, setPendingInvitations] = useState(0)
   const userMenuRef = useRef<HTMLDivElement>(null)
   const adminMenuRef = useRef<HTMLDivElement>(null)
+  const jobsMenuRef = useRef<HTMLDivElement>(null)
 
   // Fetch pending invitations count
   useEffect(() => {
@@ -87,18 +89,22 @@ export function TopNavigation() {
       if (adminMenuRef.current && !adminMenuRef.current.contains(event.target as Node)) {
         setIsAdminMenuOpen(false)
       }
+      if (jobsMenuRef.current && !jobsMenuRef.current.contains(event.target as Node)) {
+        setIsJobsMenuOpen(false)
+      }
     }
 
-    if (isUserMenuOpen || isAdminMenuOpen) {
+    if (isUserMenuOpen || isAdminMenuOpen || isJobsMenuOpen) {
       document.addEventListener("mousedown", handleClickOutside)
       return () => document.removeEventListener("mousedown", handleClickOutside)
     }
-  }, [isUserMenuOpen, isAdminMenuOpen])
+  }, [isUserMenuOpen, isAdminMenuOpen, isJobsMenuOpen])
 
   // Close menus on route change
   useEffect(() => {
     setIsUserMenuOpen(false)
     setIsAdminMenuOpen(false)
+    setIsJobsMenuOpen(false)
   }, [pathname])
 
   // Build admin menu items (for org admins)
@@ -195,11 +201,85 @@ export function TopNavigation() {
               icon={<JourneyIcon size="xs" filled />}
               label={t("navigation.journeys")}
             />
-            <TopNavItem
-              href={`/${locale}/dashboard/job-postings`}
-              icon={<BriefcaseIcon size="xs" filled />}
-              label={t("navigation.jobPostings")}
-            />
+            {/* Jobs Dropdown */}
+            <div ref={jobsMenuRef} className="relative">
+              <Button
+                variant="ghost"
+                onClick={() => setIsJobsMenuOpen(!isJobsMenuOpen)}
+                className={cn(
+                  "flex items-center gap-1.5 rounded px-2.5 py-1 transition-all duration-200",
+                  "hover:bg-white/10",
+                  isJobsMenuOpen && "bg-white/15"
+                )}
+              >
+                <BriefcaseIcon size="xs" className="text-white" filled />
+                <span className="text-[13px] font-medium text-white">{t("navigation.jobs")}</span>
+                <ChevronIcon
+                  size="xs"
+                  direction={isJobsMenuOpen ? "up" : "down"}
+                  className="text-white/60"
+                />
+              </Button>
+
+              {/* Jobs Dropdown Menu */}
+              {isJobsMenuOpen && (
+                <div
+                  className={cn(
+                    "absolute top-full left-0 mt-2",
+                    "min-w-[200px]",
+                    "rounded-lg bg-white",
+                    "border border-gray-200",
+                    "shadow-xl",
+                    "animate-in fade-in-0 slide-in-from-top-2 duration-150"
+                  )}
+                >
+                  <div className="p-2">
+                    <Link
+                      href={`/${locale}/dashboard/career-page`}
+                      className={cn(
+                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
+                        isActive(`/${locale}/dashboard/career-page`)
+                          ? "bg-purple-50 text-purple-700"
+                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "shrink-0",
+                          isActive(`/${locale}/dashboard/career-page`)
+                            ? "text-purple-500"
+                            : "text-gray-400"
+                        )}
+                      >
+                        <BriefcaseIcon size="sm" />
+                      </span>
+                      <span>{t("navigation.careerPage")}</span>
+                    </Link>
+                    <Link
+                      href={`/${locale}/dashboard/job-postings`}
+                      className={cn(
+                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
+                        isActive(`/${locale}/dashboard/job-postings`)
+                          ? "bg-purple-50 text-purple-700"
+                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "shrink-0",
+                          isActive(`/${locale}/dashboard/job-postings`)
+                            ? "text-purple-500"
+                            : "text-gray-400"
+                        )}
+                      >
+                        <BriefcaseIcon size="sm" />
+                      </span>
+                      <span>{t("navigation.jobPostings")}</span>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
             <TopNavItem
               href={`/${locale}/dashboard/email-templates`}
               icon={<MailIcon size="xs" filled />}

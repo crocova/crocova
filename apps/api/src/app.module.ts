@@ -12,6 +12,7 @@ import { ApplicantsModule } from "./applicants/applicants.module"
 import { ApplicationsModule } from "./applications/applications.module"
 import { AuthModule } from "./auth/auth.module"
 import { AvailabilityModule } from "./availability/availability.module"
+import { CareerPageModule } from "./career-page/career-page.module"
 import { CommonModule } from "./common/common.module"
 import configuration from "./config/configuration"
 import { validate } from "./config/env.validation"
@@ -72,6 +73,7 @@ import { UsersModule } from "./users/users.module"
     OrganizationInvitationsModule,
     DepartmentsModule,
     JobPostingsModule,
+    CareerPageModule,
     LocationsModule,
     EmailTemplatesModule,
     JourneysModule,

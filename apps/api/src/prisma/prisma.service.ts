@@ -152,6 +152,14 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     return this.prismaClient.timezone
   }
 
+  // Career page models
+  get careerPage() {
+    return this.prismaClient.careerPage
+  }
+  get careerPagePerk() {
+    return this.prismaClient.careerPagePerk
+  }
+
   // Prisma client methods
   get $connect() {
     return this.prismaClient.$connect.bind(this.prismaClient)
