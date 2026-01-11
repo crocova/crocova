@@ -42,22 +42,22 @@ test-db-wait:
 # Generate Prisma client
 db-generate:
 	@echo "Generating Prisma client..."
-	cd $(API_DIR) && npx prisma generate
+	cd $(API_DIR) && bunx prisma generate
 
 # Reset database schema (explicitly uses test DATABASE_URL)
 test-db-push:
 	@echo "Resetting test database schema..."
-	cd $(API_DIR) && DATABASE_URL=$(TEST_DATABASE_URL) npx prisma db push --force-reset --accept-data-loss
+	cd $(API_DIR) && DATABASE_URL=$(TEST_DATABASE_URL) bunx prisma db push --force-reset --accept-data-loss
 
 # Full E2E test flow (explicitly uses test DATABASE_URL)
 test-e2e: test-db-up test-db-wait db-generate test-db-push
 	@echo "Running E2E tests..."
-	cd $(API_DIR) && DATABASE_URL=$(TEST_DATABASE_URL) npx jest --config ./test/jest-e2e.json
+	cd $(API_DIR) && DATABASE_URL=$(TEST_DATABASE_URL) bunx jest --config ./test/jest-e2e.json
 
 # Full E2E test flow with coverage (explicitly uses test DATABASE_URL)
 test-e2e-cov: test-db-up test-db-wait db-generate test-db-push
 	@echo "Running E2E tests with coverage..."
-	cd $(API_DIR) && DATABASE_URL=$(TEST_DATABASE_URL) npx jest --config ./test/jest-e2e.json --coverage
+	cd $(API_DIR) && DATABASE_URL=$(TEST_DATABASE_URL) bunx jest --config ./test/jest-e2e.json --coverage
 
 # Clean up after tests
 test-e2e-clean: test-db-down
@@ -66,11 +66,11 @@ test-e2e-clean: test-db-down
 # Database migration commands
 db-migrate:
 	@echo "Running database migrations..."
-	cd $(API_DIR) && npx prisma migrate dev
+	cd $(API_DIR) && bunx prisma migrate dev
 
 db-seed:
 	@echo "Running database seeders..."
-	cd $(API_DIR) && npx prisma db seed
+	cd $(API_DIR) && bunx prisma db seed
 
 db-migrate-seed: db-migrate db-seed
 	@echo "Migrations and seeders completed"
@@ -78,30 +78,30 @@ db-migrate-seed: db-migrate db-seed
 # Playwright E2E tests for web app
 playwright-install:
 	@echo "Installing Playwright browsers..."
-	cd $(WEB_DIR) && npx playwright install --with-deps
+	cd $(WEB_DIR) && bunx playwright install --with-deps
 
 playwright: playwright-install
 	@echo "Running Playwright E2E tests..."
-	cd $(WEB_DIR) && pnpm test:e2e
+	cd $(WEB_DIR) && bun run test:e2e
 
 playwright-ui:
 	@echo "Running Playwright E2E tests with UI..."
-	cd $(WEB_DIR) && pnpm test:e2e:ui
+	cd $(WEB_DIR) && bun run test:e2e:ui
 
 playwright-headed:
 	@echo "Running Playwright E2E tests in headed mode..."
-	cd $(WEB_DIR) && pnpm test:e2e:headed
+	cd $(WEB_DIR) && bun run test:e2e:headed
 
 # Full code quality check pipeline
 check:
 	@echo "Running format..."
-	pnpm format
+	bun run format
 	@echo "Running knip..."
-	pnpm knip
+	bun run knip
 	@echo "Running lint..."
-	pnpm lint
+	bun run lint
 	@echo "Running build..."
-	pnpm build
+	bun run build
 	@echo "Running API E2E tests with coverage..."
 	$(MAKE) test-e2e-cov
 	@echo "Running Playwright E2E tests..."

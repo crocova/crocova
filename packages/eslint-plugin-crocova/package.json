@@ -8,7 +8,8 @@
     "format:check": "prettier --check \"**/*.js\""
   },
   "peerDependencies": {
-    "eslint": ">=9.0.0"
+    "eslint": ">=9.0.0",
+    "typescript": ">=5.0.0"
   },
   "dependencies": {
     "@mrleebo/prisma-ast": "0.13.1"

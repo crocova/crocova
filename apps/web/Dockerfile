@@ -1,9 +1,6 @@
 # Stage 1: Builder
-FROM node:22-alpine3.20 AS builder
+FROM oven/bun:1.3-alpine AS builder
 RUN apk update && apk upgrade --no-cache
-
-# Install pnpm
-RUN corepack enable && corepack prepare pnpm@9.14.1 --activate
 
 WORKDIR /app
 
@@ -16,7 +13,7 @@ ARG NEXT_PUBLIC_BUILD_TIME
 ARG NEXT_PUBLIC_RECAPTCHA_SITE_KEY
 
 # Copy monorepo configuration files
-COPY package.json pnpm-workspace.yaml turbo.json pnpm-lock.yaml ./
+COPY package.json pnpm-workspace.yaml turbo.json bun.lock ./
 
 # Copy package.json files for all workspaces
 COPY apps/web/package.json ./apps/web/
@@ -29,10 +26,10 @@ COPY packages/eslint-plugin-crocova/package.json ./packages/eslint-plugin-crocov
 COPY apps/api/prisma ./apps/api/prisma/
 
 # Install ALL dependencies (including devDependencies for build tools like turbo)
-RUN pnpm install --frozen-lockfile
+RUN bun install --frozen-lockfile
 
 # Generate Prisma client (run from API workspace where prisma is installed)
-RUN cd apps/api && pnpm exec prisma generate
+RUN cd apps/api && bunx prisma generate
 
 # Copy source code
 COPY . .
@@ -47,7 +44,7 @@ ENV NEXT_PUBLIC_RECAPTCHA_SITE_KEY=$NEXT_PUBLIC_RECAPTCHA_SITE_KEY
 ENV NODE_ENV=production
 
 # Build the application with environment variables
-RUN pnpm turbo build --filter=@crocova/web
+RUN bunx turbo build --filter=@crocova/web
 
 # Stage 2: Runner (Production)
 FROM node:22-alpine3.20 AS runner

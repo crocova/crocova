@@ -36,6 +36,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 .pnpm-store
+.bun
 
 # Build outputs
 **/.next
@@ -72,11 +73,12 @@ docker-compose*.yml
 # Lock files we don't use
 package-lock.json
 yarn.lock
+pnpm-lock.yaml
 
 # Only include necessary files for the Docker build
 # We DO need:
 # - package.json files
-# - pnpm-lock.yaml
+# - bun.lock
 # - pnpm-workspace.yaml
 # - turbo.json
 # - source code (apps/*, packages/*)
