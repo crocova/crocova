@@ -1,8 +1,8 @@
 # Crocova - Monorepo Application
 
-A modern monorepo application built with Next.js and NestJS, using pnpm workspaces and Turborepo for efficient development and deployment.
+A modern monorepo application built with Next.js and NestJS, using Bun and Turborepo for efficient development and deployment.
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```
 crocova/
@@ -15,42 +15,42 @@ crocova/
 │   ├── ui/                # (future) Shared UI components
 │   └── config/            # (future) Shared configuration
 ├── docker-compose.dev.yml  # Development environment setup
-├── pnpm-workspace.yaml    # pnpm workspace configuration
+├── pnpm-workspace.yaml    # Workspace configuration
 └── turbo.json             # Turborepo configuration
 ```
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
 - Node.js 20+
-- pnpm 9.14.1+
+- Bun 1.3+
 - Docker (optional, for containerized development)
 
 ### Installation
 
 ```bash
-# Install pnpm if not already installed
-npm install -g pnpm@9.14.1
+# Install Bun if not already installed
+curl -fsSL https://bun.sh/install | bash
 
 # Install dependencies
-pnpm install
+bun install
 
 # Generate Prisma client for the web app
-pnpm --filter @crocova/web db:generate
+bun run --filter @crocova/api db:generate
 ```
 
 ### Development
 
 ```bash
 # Run all apps in development mode
-pnpm dev
+bun run dev
 
 # Run only the frontend (Next.js) on port 3003
-pnpm --filter @crocova/web dev
+bun run --filter @crocova/web dev
 
 # Run only the backend (NestJS) on port 4000
-pnpm --filter @crocova/api dev
+bun run --filter @crocova/api dev
 ```
 
 **Access points:**
@@ -58,41 +58,41 @@ pnpm --filter @crocova/api dev
 - Frontend: [http://localhost:3003](http://localhost:3003)
 - API Documentation: [http://localhost:4000/api/docs](http://localhost:4000/api/docs)
 
-## 📦 Building
+## Building
 
 ```bash
 # Build all apps
-pnpm build
+bun run build
 
 # Build only the frontend
-pnpm turbo build --filter=@crocova/web
+bunx turbo build --filter=@crocova/web
 
 # Build only the backend
-pnpm turbo build --filter=@crocova/api
+bunx turbo build --filter=@crocova/api
 ```
 
-## 🗄️ Database Commands
+## Database Commands
 
-All database commands are scoped to the web app:
+All database commands are scoped to the API app:
 
 ```bash
 # Generate Prisma client
-pnpm --filter @crocova/web db:generate
+bun run db:generate
 
 # Push database schema
-pnpm --filter @crocova/web db:push
+bun run db:push
 
 # Run migrations
-pnpm --filter @crocova/web db:migrate
+bun run db:migrate
 
 # Open Prisma Studio
-pnpm --filter @crocova/web db:studio
+bun run db:studio
 
 # Start local PostgreSQL with Docker
 docker-compose up -d postgres
 ```
 
-## 🐳 Docker
+## Docker
 
 ### Building Images
 
@@ -117,7 +117,7 @@ docker run -p 4000:4000 crocova-backend
 docker-compose -f docker-compose.dev.yml up
 ```
 
-## 🚢 Deployment
+## Deployment
 
 ### Automated Deployment via Semantic Release
 
@@ -184,13 +184,13 @@ git push origin main
 
 ```bash
 # Deploy specific app manually
-pnpm release:web        # Deploy web only
-pnpm release:api        # Deploy API only
-pnpm release:all        # Deploy both
+bun run release:web        # Deploy web only
+bun run release:api        # Deploy API only
+bun run release:all        # Deploy both
 
 # Preview what will be deployed (dry run)
-cd apps/web && npx semantic-release --dry-run
-cd apps/api && npx semantic-release --dry-run
+cd apps/web && bunx semantic-release --dry-run
+cd apps/api && bunx semantic-release --dry-run
 ```
 
 ### Skipping Deployment
@@ -227,11 +227,11 @@ git commit -m "fix: update config [skip ci]"
 | Deploy API only  | `git commit -m "feat(api): ..."` | API app deployed      |
 | Deploy both      | `git commit -m "feat: ..."`      | Both deployed         |
 | Skip deployment  | `git commit -m "chore: ..."`     | No deployment         |
-| Force deploy web | `pnpm release:web`               | Manual web deploy     |
-| Force deploy API | `pnpm release:api`               | Manual API deploy     |
-| Preview release  | `pnpm release:dry-run`           | See what would deploy |
+| Force deploy web | `bun run release:web`            | Manual web deploy     |
+| Force deploy API | `bun run release:api`            | Manual API deploy     |
+| Preview release  | `bun run release:dry-run`        | See what would deploy |
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 ### Frontend (`apps/web`)
 
@@ -251,12 +251,12 @@ git commit -m "fix: update config [skip ci]"
 
 ### Build Tools
 
-- **Monorepo**: pnpm workspaces
+- **Monorepo**: Bun workspaces
 - **Task Runner**: Turborepo (parallel execution & caching)
-- **Package Manager**: pnpm 9.14.1+
+- **Package Manager**: Bun 1.3+
 - **Node Version**: 20+
 
-## 🔧 Environment Variables
+## Environment Variables
 
 Each app maintains its own environment configuration:
 
@@ -284,31 +284,31 @@ JWT_SECRET=
 FRONTEND_URL=
 ```
 
-## 📝 Common Commands
+## Common Commands
 
 ```bash
 # Development
-pnpm dev                        # Run all apps
-pnpm --filter @crocova/web dev    # Run frontend only
-pnpm --filter @crocova/api dev    # Run backend only
+bun run dev                        # Run all apps
+bun run --filter @crocova/web dev  # Run frontend only
+bun run --filter @crocova/api dev  # Run backend only
 
 # Building
-pnpm build                      # Build all apps
-pnpm turbo build               # Build with Turborepo
+bun run build                      # Build all apps
+bunx turbo build                   # Build with Turborepo
 
 # Testing
-pnpm lint                       # Lint all apps
-pnpm format                     # Format code
-pnpm format:check              # Check formatting
+bun run lint                       # Lint all apps
+bun run format                     # Format code
+bun run format:check               # Check formatting
 
 # Database
-pnpm db:generate               # Generate Prisma client
-pnpm db:push                   # Push schema changes
-pnpm db:migrate                # Run migrations
-pnpm db:studio                 # Open Prisma Studio
+bun run db:generate                # Generate Prisma client
+bun run db:push                    # Push schema changes
+bun run db:migrate                 # Run migrations
+bun run db:studio                  # Open Prisma Studio
 ```
 
-## 🎯 Key Features
+## Key Features
 
 - **Monorepo Architecture**: Efficient code sharing and dependency management
 - **Independent Versioning**: Each app has its own semantic version and release cycle
@@ -320,7 +320,7 @@ pnpm db:studio                 # Open Prisma Studio
 - **CI/CD**: Automated deployment pipeline with GitHub Actions
 - **Automated Releases**: Semantic-release for each app with conventional commits
 
-## 🚀 Release Management
+## Release Management
 
 This monorepo uses **independent versioning** for each app with automated semantic releases.
 
@@ -363,43 +363,43 @@ feat(web)!: redesign authentication flow
 
 | Commit Type | Release | Version Bump  |
 | ----------- | ------- | ------------- |
-| `feat`      | ✅      | Minor (0.X.0) |
-| `fix`       | ✅      | Patch (0.0.X) |
-| `perf`      | ✅      | Patch         |
-| `revert`    | ✅      | Patch         |
-| `docs`      | ❌      | -             |
-| `style`     | ❌      | -             |
-| `refactor`  | ❌      | -             |
-| `test`      | ❌      | -             |
-| `chore`     | ❌      | -             |
+| `feat`      | Yes     | Minor (0.X.0) |
+| `fix`       | Yes     | Patch (0.0.X) |
+| `perf`      | Yes     | Patch         |
+| `revert`    | Yes     | Patch         |
+| `docs`      | No      | -             |
+| `style`     | No      | -             |
+| `refactor`  | No      | -             |
+| `test`      | No      | -             |
+| `chore`     | No      | -             |
 
 ### Manual Releases
 
 ```bash
 # Release specific app
-pnpm release:web        # Release web app
-pnpm release:api        # Release API app
-pnpm release:all        # Release all apps
+bun run release:web        # Release web app
+bun run release:api        # Release API app
+bun run release:all        # Release all apps
 
 # Dry run (preview release)
-cd apps/web && npx semantic-release --dry-run
+cd apps/web && bunx semantic-release --dry-run
 ```
 
-## 📚 Learn More
+## Learn More
 
 - [Next.js Documentation](https://nextjs.org/docs)
 - [NestJS Documentation](https://nestjs.com)
 - [Turborepo Documentation](https://turbo.build/repo)
-- [pnpm Documentation](https://pnpm.io)
+- [Bun Documentation](https://bun.sh/docs)
 
-## 🏗️ Monorepo Management
+## Monorepo Management
 
 ### Workspace Structure
 
-This monorepo uses **pnpm workspaces** with **Turborepo** for efficient task orchestration:
+This monorepo uses **Bun workspaces** with **Turborepo** for efficient task orchestration:
 
 ```yaml
-# pnpm-workspace.yaml
+# pnpm-workspace.yaml (also used by Bun)
 packages:
   - "apps/*" # Application packages
   - "packages/*" # Shared libraries
@@ -418,31 +418,27 @@ All apps share common configuration at the root level:
 
 ```bash
 # Run command in specific app
-pnpm --filter @crocova/web dev      # Run dev in web app
-pnpm --filter @crocova/api build    # Build API app
-
-# Run command in all workspaces
-pnpm -r build                        # Build all apps
-pnpm -r test                         # Test all apps
+bun run --filter @crocova/web dev      # Run dev in web app
+bun run --filter @crocova/api build    # Build API app
 
 # Turborepo commands (with caching)
-pnpm turbo build                    # Build with cache
-pnpm turbo dev --parallel           # Run dev in all apps
-pnpm turbo lint                     # Lint all apps
+bunx turbo build                       # Build with cache
+bunx turbo dev --parallel              # Run dev in all apps
+bunx turbo lint                        # Lint all apps
 ```
 
 ### Adding Dependencies
 
 ```bash
 # Add to specific app
-pnpm add express --filter @crocova/api
-pnpm add next --filter @crocova/web
+bun add express --filter @crocova/api
+bun add next --filter @crocova/web
 
 # Add to root (dev dependencies for tooling)
-pnpm add -D eslint -w
+bun add -D eslint
 
 # Add to all apps
-pnpm add lodash -r
+bun add lodash --filter '*'
 ```
 
 ### Creating Shared Packages
@@ -457,7 +453,7 @@ packages/
 └── types/       # Shared TypeScript types
 ```
 
-## 🤝 Contributing
+## Contributing
 
 ### Development Workflow
 
@@ -471,15 +467,15 @@ packages/
 2. **Install dependencies**
 
    ```bash
-   pnpm install
+   bun install
    ```
 
 3. **Start development**
 
    ```bash
-   pnpm dev                           # Start all apps
-   pnpm --filter @crocova/web dev    # Start only web
-   pnpm --filter @crocova/api dev    # Start only API
+   bun run dev                           # Start all apps
+   bun run --filter @crocova/web dev     # Start only web
+   bun run --filter @crocova/api dev     # Start only API
    ```
 
 4. **Make changes** following conventional commits:
@@ -497,10 +493,10 @@ packages/
 Before pushing changes:
 
 ```bash
-pnpm lint           # Check linting
-pnpm format         # Format code
-pnpm build          # Ensure build passes
-pnpm test           # Run tests (when available)
+bun run lint           # Check linting
+bun run format         # Format code
+bun run build          # Ensure build passes
+bun run test           # Run tests (when available)
 ```
 
 ### Best Practices
@@ -513,4 +509,4 @@ pnpm test           # Run tests (when available)
 
 ---
 
-Built with ❤️ using modern web technologies
+Built with Bun
