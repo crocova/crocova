@@ -55,7 +55,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Generate Prisma Client
-        run: bunx prisma generate
+        run: cd apps/api && bunx prisma generate
 
       - name: Build logger package
         run: bun run --filter @crocova/logger build
@@ -124,7 +124,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Generate Prisma Client
-        run: bunx prisma generate
+        run: cd apps/api && bunx prisma generate
 
       - name: Release
         env:
