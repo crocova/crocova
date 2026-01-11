@@ -105,6 +105,12 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     get timezone() {
       return prisma.timezone
     },
+    get careerPage() {
+      return prisma.careerPage
+    },
+    get careerPagePerk() {
+      return prisma.careerPagePerk
+    },
     // Prisma client methods
     $connect: () => prisma.$connect(),
     $disconnect: () => prisma.$disconnect(),

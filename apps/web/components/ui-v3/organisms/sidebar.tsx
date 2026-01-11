@@ -19,6 +19,7 @@ import {
 import { Aside, Nav } from "../atoms/semantic"
 import { BrandIdentity } from "../molecules/brand-identity"
 import { SidebarNavItem } from "../molecules/sidebar-nav-item"
+import { SidebarNavSection } from "../molecules/sidebar-nav-section"
 import { SidebarUserSection } from "./sidebar-user-section"
 
 interface SidebarProps {
@@ -35,6 +36,9 @@ export function Sidebar({ className }: SidebarProps) {
   // Collapsible state with localStorage persistence
   const [collapsed, setCollapsed] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    jobs: true,
+  })
 
   // Load collapsed state from localStorage on mount
   useEffect(() => {
@@ -50,6 +54,14 @@ export function Sidebar({ className }: SidebarProps) {
     const newState = !collapsed
     setCollapsed(newState)
     localStorage.setItem(STORAGE_KEY, String(newState))
+  }
+
+  // Toggle section expansion
+  const toggleSection = (sectionId: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionId]: !prev[sectionId],
+    }))
   }
 
   // Prevent hydration mismatch
@@ -119,11 +131,23 @@ export function Sidebar({ className }: SidebarProps) {
             collapsed={collapsed}
           />
 
-          <SidebarNavItem
+          <SidebarNavSection
+            id="jobs"
             icon={<BriefcaseIcon size="sm" />}
-            label={t("navigation.jobPostings")}
-            href={`/${locale}/dashboard/job-postings`}
-            collapsed={collapsed}
+            label={t("navigation.jobs")}
+            sidebarCollapsed={collapsed}
+            isExpanded={expandedSections.jobs}
+            onToggle={() => toggleSection("jobs")}
+            items={[
+              {
+                href: `/${locale}/dashboard/job-postings`,
+                label: t("navigation.jobDescriptions"),
+              },
+              {
+                href: `/${locale}/dashboard/career-page`,
+                label: t("navigation.careerPage"),
+              },
+            ]}
           />
 
           <SidebarNavItem

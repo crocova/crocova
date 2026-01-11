@@ -216,6 +216,9 @@ module.exports = [
             "POST /teams/:teamId/members",
             "PATCH /teams/:teamId/members/:userId",
             "DELETE /teams/:teamId/members/:userId",
+            // Public career pages (SSR + jobs widget usage not detected by rule)
+            "GET /public/careers/:orgSlug",
+            "GET /public/careers/:orgSlug/jobs",
           ],
         },
       ],

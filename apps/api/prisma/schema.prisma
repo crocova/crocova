@@ -282,6 +282,8 @@ model Organization {
   emailTemplateUsages EmailTemplateUsage[]
   emailTemplateEvents EmailTemplateEvent[]
   usersWithCurrentOrg User[]                    @relation("users_current_organization_idToorganizations")
+  // Career page relation
+  careerPage          CareerPage?
   // Journey relations
   journeys            Journey[]
   journeyEvents       JourneyEvent[]
@@ -1612,3 +1614,94 @@ model Timezone {
   @@index([region])
   @@map("timezones")
 }
+
+// ============================================================================
+// CAREER PAGE ENUMS
+// ============================================================================
+
+enum CareerPageStatus {
+  DRAFT
+  PUBLISHED
+}
+
+
+// ============================================================================
+// CAREER PAGE MODEL - Organization's public careers site configuration
+// ============================================================================
+
+model CareerPage {
+  id             String           @id @default(uuid(7))
+  organizationId String           @unique @map("organization_id")
+  status         CareerPageStatus @default(DRAFT)
+
+  // Section ordering (array of section IDs: ["hero", "about", "perks", "jobs", "social"])
+  sectionsOrder Json @default("[\"hero\", \"about\", \"perks\", \"jobs\", \"social\"]") @map("sections_order")
+
+  // Branding
+  primaryColor       String? @map("primary_color")
+  secondaryColor     String? @map("secondary_color")
+  heroImageUrl       String? @map("hero_image_url")
+  heroOverlayColor   String? @map("hero_overlay_color")
+  heroOverlayOpacity Float?  @default(0.5) @map("hero_overlay_opacity")
+
+  // Hero Content
+  heroHeadline       String?  @map("hero_headline")
+  heroSubheadline    String?  @map("hero_subheadline")
+  heroLogoPosition   String?  @default("top") @map("hero_logo_position")
+  heroLogoSize       String?  @default("medium") @map("hero_logo_size")
+  heroShowHeadline   Boolean  @default(true) @map("hero_show_headline")
+  heroShowBackground Boolean  @default(true) @map("hero_show_background")
+
+  // About Section
+  aboutTitle   String? @map("about_title")
+  aboutContent String? @map("about_content") @db.Text
+
+  // Analytics
+  gaTrackingId   String? @map("ga_tracking_id")
+  customHeadCode String? @map("custom_head_code") @db.Text
+  customBodyCode String? @map("custom_body_code") @db.Text
+
+  // Social Links (JSON: { twitter, linkedin, facebook, instagram, glassdoor, website })
+  socialLinks Json? @default("{}") @map("social_links")
+
+  // Jobs section settings
+  jobsShowSearch Boolean @default(true) @map("jobs_show_search")
+
+  // Audit fields
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  // Relations
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  perks        CareerPagePerk[]
+
+  @@index([status])
+  @@index([deletedAt])
+  @@map("career_pages")
+}
+
+// ============================================================================
+// CAREER PAGE PERK MODEL - Benefits/perks to display
+// ============================================================================
+
+model CareerPagePerk {
+  id           String  @id @default(uuid(7))
+  careerPageId String  @map("career_page_id")
+  icon         String // Icon name or emoji
+  title        String
+  description  String?
+  order        Int     @default(0)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  careerPage CareerPage @relation(fields: [careerPageId], references: [id], onDelete: Cascade)
+
+  @@index([careerPageId])
+  @@index([order])
+  @@index([deletedAt])
+  @@map("career_page_perks")
+}
+

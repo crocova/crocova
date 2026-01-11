@@ -39,6 +39,11 @@ export class S3Service {
           accessKeyId: s3Config.accessKeyId,
           secretAccessKey: s3Config.secretAccessKey,
         },
+        // Support for MinIO and other S3-compatible services
+        ...(s3Config.endpoint && {
+          endpoint: s3Config.endpoint,
+          forcePathStyle: true,
+        }),
       })
       this.bucket = s3Config.bucket
       this.publicUrl = s3Config.publicUrl

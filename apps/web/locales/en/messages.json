@@ -19,6 +19,9 @@
     "save": "Save",
     "saveChanges": "Save Changes",
     "saving": "Saving...",
+    "saved": "Saved",
+    "uploading": "Uploading...",
+    "removing": "Removing...",
     "submitting": "Submitting...",
     "create": "Create",
     "creating": "Creating...",
@@ -26,6 +29,7 @@
     "deleting": "Deleting...",
     "edit": "Edit",
     "remove": "Remove",
+    "apply": "Apply",
     "signOut": "Sign out",
     "search": "Search",
     "all": "All",
@@ -385,7 +389,10 @@
     "platform": "Platform",
     "overview": "Overview",
     "journeys": "Journeys",
+    "jobs": "Jobs",
     "jobPostings": "Job Postings",
+    "jobDescriptions": "Job Descriptions",
+    "careerPage": "Career Page",
     "emailTemplates": "Email Templates",
     "interviewers": "Interviewers",
     "interviews": "Interviews",
@@ -742,6 +749,332 @@
           "title": "Go Live!",
           "description": "When you're ready, publish your job posting. Share the link and start receiving applications immediately.",
           "published": "Published!"
+        }
+      },
+      "navigation": {
+        "skip": "Skip",
+        "back": "Back",
+        "next": "Next",
+        "getStarted": "Get Started"
+      }
+    }
+  },
+  "careerPage": {
+    "title": "Career Page",
+    "subtitle": "Create and customize your public careers site",
+    "noCareerPage": "No career page yet",
+    "noCareerPageDescription": "Create your career page to showcase your company and attract top talent",
+    "create": "Create Career Page",
+    "creating": "Creating...",
+    "edit": "Edit Career Page",
+    "save": "Save Changes",
+    "saving": "Saving...",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "publishing": "Publishing...",
+    "unpublishing": "Unpublishing...",
+    "preview": "Preview",
+    "viewLive": "View Live Page",
+    "showForm": "Show form",
+    "showPreview": "Show preview",
+    "formPanelTitle": "Career Page",
+    "resizePanel": "Resize panel",
+    "openPreview": "Open Preview",
+    "publicUrl": "Public URL",
+    "copyUrl": "Copy URL",
+    "status": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "actions": {
+      "copyLink": "Copy Link",
+      "linkCopied": "Link copied to clipboard",
+      "openLink": "Open"
+    },
+    "template": {
+      "label": "Template",
+      "simple": "Simple",
+      "simpleDescription": "Clean, minimal design focused on job listings",
+      "bold": "Bold",
+      "boldDescription": "Feature-rich with hero, testimonials, perks, and gallery"
+    },
+    "notifications": {
+      "created": "Career page created",
+      "createFailed": "Failed to create career page",
+      "saveFailed": "Failed to save changes",
+      "loadFailed": "Failed to load career page",
+      "published": "Career page published",
+      "publishFailed": "Failed to publish career page",
+      "unpublished": "Career page unpublished",
+      "unpublishFailed": "Failed to unpublish career page"
+    },
+    "sections": {
+      "branding": "Branding",
+      "brandingDescription": "Customize colors and hero image",
+      "hero": "Hero",
+      "heroDescription": "Configure the hero section",
+      "about": "About Us",
+      "aboutDescription": "Tell your company story",
+      "perks": "Perks & Benefits",
+      "perksDescription": "Highlight what you offer",
+      "testimonials": "Testimonials",
+      "testimonialsDescription": "Showcase employee voices",
+      "gallery": "Gallery",
+      "galleryDescription": "Share photos and videos",
+      "jobs": "Open Positions",
+      "jobsDescription": "Configure job listings display",
+      "social": "Social Links",
+      "socialDescription": "Connect your social profiles",
+      "analytics": "Analytics",
+      "analyticsDescription": "Track page performance",
+      "widget": "Embed Widget",
+      "widgetDescription": "Embed jobs on your website"
+    },
+    "branding": {
+      "logo": "Your Logo",
+      "logoDescription": "Displayed in the hero section and navigation bar.",
+      "changeInSettings": "Change in Settings",
+      "logoPosition": "Logo Position",
+      "logoPositionDescription": "Choose where to display your logo in the hero section.",
+      "logoTop": "Top",
+      "logoCenter": "Profile",
+      "logoHidden": "Hidden",
+      "logoSize": "Logo Size",
+      "logoSmall": "Small",
+      "logoMedium": "Medium",
+      "logoLarge": "Large",
+      "brandColors": "Brand Colors",
+      "resetColors": "Reset to defaults",
+      "primaryColor": "Primary Color",
+      "primaryColorDescription": "Hero background color. Text automatically adjusts for contrast.",
+      "secondaryColor": "Secondary Color",
+      "secondaryColorDescription": "Applied to hover states and accents.",
+      "overlayColor": "Overlay Color",
+      "overlayColorDescription": "Darkens the hero image for readability.",
+      "showHeroBackground": "Show hero background",
+      "heroBackground": "Hero Background",
+      "heroBackgroundDescription": "A stunning image that represents your company culture. Recommended: 1920x1080px or larger.",
+      "heroImage": "Hero Background Image",
+      "heroImageDescription": "Upload a background image for the hero section",
+      "overlayOpacity": "Overlay Opacity",
+      "overlayOpacityDescription": "Adjust how much the overlay darkens your background. Higher values improve text readability.",
+      "uploadImage": "Upload Image",
+      "changeImage": "Change Image",
+      "orPasteUrl": "or paste URL",
+      "dragDropHint": "Drag and drop an image, or click to browse",
+      "imageRequirements": "PNG, JPG, or WEBP up to 5MB",
+      "invalidImageType": "Please upload a PNG, JPG, or WEBP image",
+      "imageTooLarge": "Image must be less than {size}MB",
+      "uploadFailed": "Failed to upload image",
+      "deleteFailed": "Failed to delete image",
+      "heroBackgroundAlt": "Hero background preview",
+      "previewWithOverlay": "Preview with overlay",
+      "textReadabilityCheck": "Text readability check"
+    },
+    "hero": {
+      "logoSettings": "Logo Settings",
+      "backgroundSettings": "Background Settings",
+      "contentSettings": "Content Settings",
+      "headline": "Headline",
+      "headlinePlaceholder": "Join our team",
+      "subheadline": "Subheadline",
+      "subheadlinePlaceholder": "Build the future with us",
+      "ctaText": "Button Text",
+      "ctaTextPlaceholder": "View Open Positions",
+      "ctaUrl": "Button Link",
+      "ctaUrlPlaceholder": "#jobs",
+      "showHeadline": "Show headline"
+    },
+    "about": {
+      "title": "Section Title",
+      "titlePlaceholder": "About Us",
+      "content": "Content",
+      "contentPlaceholder": "Tell your company story...",
+      "htmlSupported": "HTML is supported for formatting"
+    },
+    "perks": {
+      "title": "Perks & Benefits",
+      "add": "Add Perk",
+      "icon": "Icon",
+      "perkTitle": "Title",
+      "perkTitlePlaceholder": "Remote Work",
+      "description": "Description",
+      "descriptionPlaceholder": "Work from anywhere in the world",
+      "noPerks": "No perks added yet",
+      "noPerksDescription": "Add perks to showcase what you offer"
+    },
+    "testimonials": {
+      "title": "Employee Testimonials",
+      "add": "Add Testimonial",
+      "employeeName": "Employee Name",
+      "employeeNamePlaceholder": "John Doe",
+      "employeeRole": "Role",
+      "employeeRolePlaceholder": "Software Engineer",
+      "employeePhoto": "Photo URL",
+      "employeePhotoPlaceholder": "https://...",
+      "quote": "Quote",
+      "quotePlaceholder": "Working here has been an amazing experience...",
+      "noTestimonials": "No testimonials added yet",
+      "noTestimonialsDescription": "Add testimonials to showcase employee voices"
+    },
+    "gallery": {
+      "title": "Photo & Video Gallery",
+      "add": "Add Item",
+      "type": "Type",
+      "image": "Image",
+      "video": "Video",
+      "imageIcon": "📷",
+      "videoIcon": "🎬",
+      "url": "URL",
+      "urlPlaceholder": "https://...",
+      "caption": "Caption",
+      "captionPlaceholder": "Team photo",
+      "noItems": "No gallery items added yet",
+      "noItemsDescription": "Add photos and videos to showcase your workplace",
+      "videoUrlHint": "Supports YouTube and Vimeo URLs"
+    },
+    "jobs": {
+      "groupBy": "Group Jobs By",
+      "groupByNone": "No Grouping",
+      "groupByDepartment": "Department",
+      "groupByLocation": "Location",
+      "showSearch": "Show Search Filter"
+    },
+    "social": {
+      "twitter": "Twitter/X",
+      "linkedin": "LinkedIn",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "glassdoor": "Glassdoor",
+      "website": "Website",
+      "websitePlaceholder": "https://...",
+      "linkedinPlaceholder": "https://linkedin.com/company/...",
+      "twitterPlaceholder": "https://twitter.com/...",
+      "facebookPlaceholder": "https://facebook.com/...",
+      "instagramPlaceholder": "https://instagram.com/...",
+      "glassdoorPlaceholder": "https://glassdoor.com/..."
+    },
+    "analytics": {
+      "gaTrackingId": "Google Analytics ID",
+      "gaTrackingIdPlaceholder": "G-XXXXXXXXXX",
+      "customHeadCode": "Custom Head Code",
+      "customHeadCodePlaceholder": "<!-- Custom code for <head> -->",
+      "customBodyCode": "Custom Body Code",
+      "customBodyCodePlaceholder": "<!-- Custom code for <body> -->"
+    },
+    "widget": {
+      "title": "Embed Widget",
+      "description": "Embed a jobs widget on your own website",
+      "copyCode": "Copy Code",
+      "copied": "Copied!",
+      "preview": "Preview",
+      "embedCode": "Embed Code",
+      "searchPlaceholder": "Search positions...",
+      "mockJob1": "Senior Software Engineer",
+      "mockJob2": "Product Manager",
+      "mockJob3": "UX Designer",
+      "options": {
+        "theme": "Theme",
+        "light": "Light",
+        "dark": "Dark",
+        "showFilters": "Show Filters",
+        "groupBy": "Group By"
+      }
+    },
+    "public": {
+      "perksTitle": "Perks & Benefits",
+      "testimonialsTitle": "What Our Team Says",
+      "galleryTitle": "Life at {organizationName}",
+      "galleryTitleShort": "Gallery",
+      "jobsTitle": "Open Positions",
+      "openPositions": "Open Positions",
+      "noOpenPositions": "No open positions at the moment. Check back soon!",
+      "searchPlaceholder": "Search positions...",
+      "filters": "Filters:",
+      "resetFilters": "Reset filters",
+      "department": "Department",
+      "location": "Location",
+      "allDepartments": "All Departments",
+      "allLocations": "All Locations",
+      "otherDepartment": "Other",
+      "footerCopyright": "{year} {organizationName}. All rights reserved.",
+      "poweredBy": "Powered by",
+      "mockJob1": "Senior Software Engineer",
+      "mockJob2": "Product Manager",
+      "mockJob3": "UX Designer"
+    },
+    "help": {
+      "branding": {
+        "logo": "Your organization logo is managed in Settings. Click to update it there.",
+        "primaryColor": "Main accent color used for buttons, links, and highlights throughout your career page.",
+        "secondaryColor": "Complementary color used for backgrounds and secondary elements.",
+        "resetColors": "Restore default Crocova purple branding colors."
+      },
+      "hero": {
+        "logoPosition": "Choose where your logo appears: Top (above headline), Center (middle of hero), or Hidden (not displayed).",
+        "logoSize": "Adjust logo size. Disabled when logo position is set to Hidden.",
+        "showBackground": "Toggle the background image display. When off, shows a solid color background.",
+        "backgroundImage": "Enter a full URL to your background image (e.g., https://example.com/image.jpg). Recommended: 1920x600px minimum.",
+        "overlayColor": "Tints the background image. Use dark colors to improve text readability.",
+        "overlayOpacity": "Controls overlay darkness. Recommended: 40-60% for best text visibility.",
+        "headline": "Main attention-grabbing text. Examples: 'Join Our Team', 'Build the Future With Us'.",
+        "subheadline": "Supporting message that complements your headline."
+      },
+      "about": {
+        "title": "Section heading displayed above your company description.",
+        "content": "Tell your company story. Use the rich text editor for formatting with headers, bold, lists, and more."
+      },
+      "perks": {
+        "overview": "Highlight your company benefits and perks. Drag items to reorder them.",
+        "icon": "Click to choose an icon that represents this perk.",
+        "title": "Short description like 'Remote Work', 'Health Insurance', or 'Unlimited PTO'.",
+        "reorder": "Drag to reorder perks."
+      },
+      "jobs": {
+        "showSearch": "When enabled, visitors can search and filter job listings by keyword, department, or location.",
+        "note": "Jobs are automatically pulled from your Job Postings. Only published jobs appear on the career page."
+      },
+      "social": {
+        "overview": "Add links to your social profiles. Icons appear in the career page footer. Leave empty to hide.",
+        "website": "Your company website (include https://).",
+        "linkedin": "Full LinkedIn company page URL.",
+        "twitter": "Full Twitter/X profile URL.",
+        "facebook": "Full Facebook page URL.",
+        "instagram": "Full Instagram profile URL.",
+        "glassdoor": "Full Glassdoor company page URL."
+      },
+      "analytics": {
+        "gaTrackingId": "Google Analytics ID (format: G-XXXXXXXXXX for GA4 or UA-XXXXXXXXX for Universal). Track visitor behavior on your career page.",
+        "customHeadCode": "Advanced: Insert code in the <head> section. Use for meta tags, fonts, or custom CSS. Only add code you trust.",
+        "customBodyCode": "Advanced: Insert code before </body>. Use for tracking pixels or custom scripts. Only add code you trust."
+      },
+      "widget": {
+        "overview": "Embed your job listings on external websites. Customize the widget appearance and copy the code below.",
+        "theme": "Choose Light or Dark to match your target website's design.",
+        "showFilters": "Display a search box for visitors to filter jobs.",
+        "groupBy": "Organize jobs: None (flat list), Department (grouped by team), Location (grouped by place).",
+        "embedCode": "Copy this code and paste it into your website's HTML where you want the job listings to appear."
+      },
+      "slides": {
+        "welcome": {
+          "title": "Create Your Career Page",
+          "description": "Build a stunning careers site to showcase your company and attract top talent."
+        },
+        "branding": {
+          "title": "Customize Your Brand",
+          "description": "Apply your company colors and logo to create a cohesive look."
+        },
+        "content": {
+          "title": "Build Your Sections",
+          "description": "Add your story, perks, and showcase open positions."
+        },
+        "widget": {
+          "title": "Embed Anywhere",
+          "description": "Add your job listings to any website with a simple code snippet."
+        },
+        "publish": {
+          "title": "Go Live!",
+          "description": "Publish your career page and share it with the world."
         }
       },
       "navigation": {

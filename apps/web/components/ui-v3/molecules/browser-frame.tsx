@@ -269,7 +269,7 @@ export function BrowserFrame({
       </div>
 
       {/* Content area */}
-      <div className="flex-1 overflow-hidden bg-white">{children}</div>
+      <div className="flex-1 overflow-auto bg-white">{children}</div>
     </div>
   )
 }
