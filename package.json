@@ -2,37 +2,39 @@
   "name": "crocova-monorepo",
   "version": "2.27.0",
   "private": true,
-  "packageManager": "pnpm@9.14.1",
+  "packageManager": "bun@1.3.5",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
     "start": "turbo start",
     "lint": "turbo lint",
     "lint:fix": "turbo lint:fix",
-    "format": "turbo format && pnpm run format:root",
+    "format": "turbo format && bun run format:root",
     "format:root": "prettier --write \"docs/**/*.md\" \"*.js\"",
-    "format:check": "turbo format:check && pnpm run format:check:root",
+    "format:check": "turbo format:check && bun run format:check:root",
     "format:check:root": "prettier --check \"docs/**/*.md\" \"*.js\"",
-    "db:generate": "pnpm --filter @crocova/api db:generate",
-    "db:push": "pnpm --filter @crocova/api db:push",
-    "db:migrate": "pnpm --filter @crocova/api db:migrate",
-    "db:studio": "pnpm --filter @crocova/api db:studio",
-    "db:test:up": "pnpm --filter @crocova/api db:test:up",
-    "db:test:down": "pnpm --filter @crocova/api db:test:down",
-    "test:e2e": "pnpm --filter @crocova/api test:e2e",
-    "test:e2e:cov": "pnpm --filter @crocova/api test:e2e:cov",
+    "db:generate": "bun run --filter @crocova/api db:generate",
+    "db:push": "bun run --filter @crocova/api db:push",
+    "db:migrate": "bun run --filter @crocova/api db:migrate",
+    "db:studio": "bun run --filter @crocova/api db:studio",
+    "db:test:up": "bun run --filter @crocova/api db:test:up",
+    "db:test:down": "bun run --filter @crocova/api db:test:down",
+    "test:e2e": "bun run --filter @crocova/api test:e2e",
+    "test:e2e:cov": "bun run --filter @crocova/api test:e2e:cov",
     "knip": "knip",
     "knip:fix": "knip --fix",
     "release": "semantic-release",
     "release:dry-run": "semantic-release --dry-run",
     "release:web": "cd apps/web && semantic-release",
     "release:api": "cd apps/api && semantic-release",
-    "release:all": "pnpm release:web && pnpm release:api"
+    "release:all": "bun run release:web && bun run release:api"
   },
-  "pnpm": {
-    "overrides": {
-      "react-is": "19.2.0"
-    }
+  "overrides": {
+    "react-is": "19.2.0"
   },
   "devDependencies": {
     "@commitlint/cli": "20.1.0",

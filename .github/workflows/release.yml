@@ -38,39 +38,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
+          bun-version: 1.3.5
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Get pnpm store directory
-        shell: bash
-        run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-      - name: Setup pnpm cache
+      - name: Cache Bun dependencies
         uses: actions/cache@v4
         with:
-          path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+            ${{ runner.os }}-bun-
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Generate Prisma Client
-        run: pnpm --filter @crocova/api db:generate
+        run: bunx prisma generate
 
       - name: Build logger package
-        run: pnpm --filter @crocova/logger build
+        run: bun run --filter @crocova/logger build
 
       - name: Setup Test Database
         run: |
           cd apps/api
-          npx prisma db push --force-reset --accept-data-loss
+          bunx prisma db push --force-reset --accept-data-loss
         env:
           DATABASE_URL: postgresql://crocova_test:test_password@localhost:5433/crocova_test
 
@@ -82,7 +75,7 @@ jobs:
           done
 
       - name: Run E2E Tests
-        run: pnpm test:e2e
+        run: bun run test:e2e
         env:
           NODE_OPTIONS: --max-old-space-size=4096
           DATABASE_URL: postgresql://crocova_test:test_password@localhost:5433/crocova_test
@@ -122,21 +115,18 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+          bun-version: 1.3.5
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Generate Prisma Client
-        run: pnpm --filter @crocova/api db:generate
+        run: bunx prisma generate
 
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm semantic-release
+        run: bunx semantic-release
