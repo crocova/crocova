@@ -184,7 +184,10 @@ jobs:
           SUPERADMIN_WHITELIST: superadmin@test.com
           RESEND_API_KEY: ""
           RESEND_FROM_EMAIL: test@example.com
+          AWS_S3_BUCKET: crocova-test
+          AWS_S3_REGION: us-east-1
           AWS_S3_ENDPOINT: http://localhost:9000
+          AWS_S3_PUBLIC_URL: http://localhost:9000/crocova-test
           AWS_S3_PRIVATE_BUCKET: crocova-test-private
           AWS_S3_PRIVATE_REGION: us-east-1
           AWS_ACCESS_KEY_ID: minioadmin

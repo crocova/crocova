@@ -10,22 +10,13 @@ import { SectionWrapper } from "./section-wrapper"
 interface HeroSectionProps {
   readonly heroHeadline?: string
   readonly heroSubheadline?: string
-  readonly heroCtaText?: string
-  readonly heroCtaUrl?: string
-  readonly onChange: (data: {
-    heroHeadline?: string
-    heroSubheadline?: string
-    heroCtaText?: string
-    heroCtaUrl?: string
-  }) => void
+  readonly onChange: (data: { heroHeadline?: string; heroSubheadline?: string }) => void
   readonly disabled?: boolean
 }
 
 export function HeroSection({
   heroHeadline = "",
   heroSubheadline = "",
-  heroCtaText = "",
-  heroCtaUrl = "",
   onChange,
   disabled,
 }: HeroSectionProps) {
@@ -58,28 +49,6 @@ export function HeroSection({
             placeholder={t("careerPage.hero.subheadlinePlaceholder")}
             rows={2}
           />
-        </div>
-
-        {/* CTA Button */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label>{t("careerPage.hero.ctaText")}</Label>
-            <Input
-              value={heroCtaText}
-              onChange={(e) => onChange({ heroCtaText: e.target.value })}
-              disabled={disabled}
-              placeholder={t("careerPage.hero.ctaTextPlaceholder")}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>{t("careerPage.hero.ctaUrl")}</Label>
-            <Input
-              value={heroCtaUrl}
-              onChange={(e) => onChange({ heroCtaUrl: e.target.value })}
-              disabled={disabled}
-              placeholder={t("careerPage.hero.ctaUrlPlaceholder")}
-            />
-          </div>
         </div>
       </div>
     </SectionWrapper>

@@ -4,6 +4,8 @@ import { useMemo, useState } from "react"
 import { HiChevronUp } from "react-icons/hi"
 import Link from "next/link"
 
+import createDOMPurify from "isomorphic-dompurify"
+
 import { Dropdown } from "@/components/ui-v3/atoms/dropdown"
 import { ChevronRightIcon } from "@/components/ui-v3/atoms/icons"
 import { useTranslations } from "@/lib/i18n"
@@ -241,6 +243,11 @@ function processAboutContent(content: string): string {
 function AboutSection({ data }: { data: CareerPageData }) {
   if (!data.aboutTitle && !data.aboutContent) return null
 
+  // Sanitize HTML content to prevent XSS while preserving formatting
+  const sanitizedContent = data.aboutContent
+    ? createDOMPurify.sanitize(processAboutContent(data.aboutContent))
+    : ""
+
   return (
     <section className="bg-[#fcfcfd] py-6">
       <div className="mx-auto max-w-2xl px-4">
@@ -250,7 +257,7 @@ function AboutSection({ data }: { data: CareerPageData }) {
         {data.aboutContent && (
           <div
             className="prose prose-sm prose-p:my-2 prose-p:leading-relaxed prose-p:min-h-[1.5em] max-w-none text-gray-600 [&_p_br:only-child]:block [&_p:empty]:block [&_p:has(br:only-child)]:min-h-[1em]"
-            dangerouslySetInnerHTML={{ __html: processAboutContent(data.aboutContent) }}
+            dangerouslySetInnerHTML={{ __html: sanitizedContent }}
           />
         )}
       </div>

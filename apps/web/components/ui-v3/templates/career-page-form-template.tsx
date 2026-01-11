@@ -60,8 +60,6 @@ export interface CareerPageFormData {
   heroOverlayOpacity?: number
   heroHeadline?: string
   heroSubheadline?: string
-  heroCtaText?: string
-  heroCtaUrl?: string
   heroLogoPosition?: string
   heroLogoSize?: string
   aboutTitle?: string
@@ -70,7 +68,6 @@ export interface CareerPageFormData {
   customHeadCode?: string
   customBodyCode?: string
   socialLinks?: SocialLinks
-  jobsGroupBy?: string
   jobsShowSearch: boolean
   perks: Perk[]
   testimonials: Testimonial[]
