@@ -10,7 +10,14 @@ import { cn } from "@/lib/utils"
 import { Button } from "../../atoms/button"
 import { ChevronLeftIcon, ChevronRightIcon } from "../../atoms/icons"
 import { Modal } from "../../molecules/modal"
-import { SlideBranding, SlideContent, SlidePublish, SlideWelcome, SlideWidget } from "./help-slides"
+import {
+  SlideBranding,
+  SlideContent,
+  SlidePublish,
+  SlideVersionHistory,
+  SlideWelcome,
+  SlideWidget,
+} from "./help-slides"
 
 interface CareerPageHelpModalProps {
   readonly isOpen: boolean
@@ -18,7 +25,14 @@ interface CareerPageHelpModalProps {
 }
 
 // Slide components array
-const SLIDES = [SlideWelcome, SlideBranding, SlideContent, SlideWidget, SlidePublish]
+const SLIDES = [
+  SlideWelcome,
+  SlideBranding,
+  SlideContent,
+  SlideWidget,
+  SlideVersionHistory,
+  SlidePublish,
+]
 
 // Slide transition variants
 const slideVariants = {

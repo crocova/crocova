@@ -4,7 +4,7 @@ import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  readonly variant?: "default" | "outline" | "ghost"
+  readonly variant?: "default" | "outline" | "ghost" | "warning"
   readonly size?: "xs" | "sm" | "default" | "lg"
   readonly isLoading?: boolean
   readonly loadingText?: string
@@ -37,6 +37,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           variant === "outline" &&
             "border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 active:bg-gray-100",
           variant === "ghost" && "text-gray-800 hover:bg-gray-100 active:bg-gray-200",
+          variant === "warning" &&
+            "border border-amber-500 bg-amber-50 text-amber-700 hover:border-amber-600 hover:bg-amber-100 active:bg-amber-200",
           // Sizes
           size === "xs" && "h-7 px-3 text-xs",
           size === "sm" && "h-9 px-4 text-sm",

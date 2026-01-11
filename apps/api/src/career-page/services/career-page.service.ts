@@ -13,6 +13,7 @@ import { CreateCareerPageDto } from "../dtos/create-career-page.dto"
 import { CreatePerkDto, UpdatePerkDto } from "../dtos/perk.dto"
 import { UpdateCareerPageDto } from "../dtos/update-career-page.dto"
 import { CareerPageRepository } from "../repositories/career-page.repository"
+import { CareerPageVersionsService } from "./career-page-versions.service"
 
 @Injectable()
 export class CareerPageService {
@@ -20,6 +21,7 @@ export class CareerPageService {
     @Inject(getLoggerToken(CareerPageService.name))
     private readonly logger: CrocovaLogger,
     private readonly careerPageRepository: CareerPageRepository,
+    private readonly versionsService: CareerPageVersionsService,
     private readonly s3Service: S3Service
   ) {}
 
@@ -63,12 +65,21 @@ export class CareerPageService {
 
   async update(
     organizationId: string,
-    data: UpdateCareerPageDto
+    data: UpdateCareerPageDto,
+    userId?: string
   ): Promise<CareerPageWithDetailsDto> {
     const existing = await this.careerPageRepository.findByOrganizationId(organizationId)
     if (!existing) {
       throw new NotFoundException("Career page not found")
     }
+
+    // Save version before updating
+    await this.versionsService.createVersion(
+      organizationId,
+      "UPDATE",
+      userId,
+      "Career page updated"
+    )
 
     await this.careerPageRepository.update(organizationId, data)
 
@@ -79,11 +90,19 @@ export class CareerPageService {
     ) as Promise<CareerPageWithDetailsDto>
   }
 
-  async publish(organizationId: string): Promise<CareerPageWithDetailsDto> {
+  async publish(organizationId: string, userId?: string): Promise<CareerPageWithDetailsDto> {
     const existing = await this.careerPageRepository.findByOrganizationId(organizationId)
     if (!existing) {
       throw new NotFoundException("Career page not found")
     }
+
+    // Save version before publishing
+    await this.versionsService.createVersion(
+      organizationId,
+      "PUBLISH",
+      userId,
+      "Career page published"
+    )
 
     await this.careerPageRepository.update(organizationId, { status: "PUBLISHED" as const })
 
@@ -94,11 +113,19 @@ export class CareerPageService {
     ) as Promise<CareerPageWithDetailsDto>
   }
 
-  async unpublish(organizationId: string): Promise<CareerPageWithDetailsDto> {
+  async unpublish(organizationId: string, userId?: string): Promise<CareerPageWithDetailsDto> {
     const existing = await this.careerPageRepository.findByOrganizationId(organizationId)
     if (!existing) {
       throw new NotFoundException("Career page not found")
     }
+
+    // Save version before unpublishing
+    await this.versionsService.createVersion(
+      organizationId,
+      "UNPUBLISH",
+      userId,
+      "Career page unpublished"
+    )
 
     await this.careerPageRepository.update(organizationId, { status: "DRAFT" as const })
 

@@ -14,7 +14,7 @@
   "setupFilesAfterEnv": ["<rootDir>/test/setup.ts"],
   "testTimeout": 60000,
   "maxWorkers": 1,
-  "verbose": true,
+  "verbose": false,
   "collectCoverageFrom": ["src/**/*.ts", "!src/**/*.module.ts", "!src/**/*.dto.ts", "!src/main.ts"],
   "coverageDirectory": "coverage-e2e"
 }

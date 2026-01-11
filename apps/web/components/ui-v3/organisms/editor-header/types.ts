@@ -26,6 +26,14 @@ export interface LinkAction {
   readonly title?: string
 }
 
+// Version history configuration (for popover)
+export interface VersionHistoryConfig {
+  readonly label: string
+  readonly title: string
+  readonly organizationId: string
+  readonly onRestore?: () => void
+}
+
 // Standard button configuration
 export interface ButtonAction {
   readonly label: string
@@ -33,7 +41,7 @@ export interface ButtonAction {
   readonly onClick: () => void
   readonly disabled?: boolean
   readonly isLoading?: boolean
-  readonly variant?: "default" | "outline" | "ghost"
+  readonly variant?: "default" | "outline" | "ghost" | "warning"
   readonly className?: string
   readonly showChevron?: boolean
 }
@@ -57,7 +65,10 @@ export interface EditorHeaderProps {
   // BUTTON CONFIGURATION (in order of appearance)
   // ============================================
 
-  // 1. Link Actions (optional - only for job postings)
+  // 1. Version History (optional - opens popover)
+  readonly versionHistoryConfig?: VersionHistoryConfig
+
+  // 2. Link Actions (optional - only for job postings)
   readonly copyLinkAction?: LinkAction
   readonly openLinkAction?: LinkAction
 

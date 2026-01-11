@@ -773,6 +773,10 @@
     "unpublish": "Despublicar",
     "publishing": "Publicando...",
     "unpublishing": "Despublicando...",
+    "unpublishConfirm": {
+      "title": "Despublicar Página de Carreiras",
+      "message": "Tem certeza de que deseja despublicar sua página de carreiras? Ela não será mais visível para os candidatos até que você a publique novamente."
+    },
     "preview": "Prévia",
     "viewLive": "Ver Página ao Vivo",
     "showForm": "Mostrar formulário",
@@ -1072,6 +1076,10 @@
           "title": "Incorpore em Qualquer Lugar",
           "description": "Adicione suas vagas a qualquer site com um simples trecho de código."
         },
+        "versionHistory": {
+          "title": "Nunca Perca Seu Trabalho",
+          "description": "Cada alteração é salva automaticamente. Cometeu um erro? Restaure qualquer versão anterior com um clique."
+        },
         "publish": {
           "title": "Publique!",
           "description": "Publique sua página de carreiras e compartilhe com o mundo."
@@ -1083,6 +1091,29 @@
         "next": "Próximo",
         "getStarted": "Começar"
       }
+    },
+    "versionHistory": {
+      "label": "Histórico",
+      "title": "Histórico de Versões",
+      "description": "As últimas 30 alterações são salvas automaticamente",
+      "version": "Versão",
+      "current": "Atual",
+      "restore": "Restaurar",
+      "by": "por",
+      "noVersions": "Sem histórico de versões",
+      "noVersionsDescription": "As alterações serão salvas automaticamente quando você atualizar sua página de carreiras",
+      "changeTypes": {
+        "update": "Atualizado",
+        "publish": "Publicado",
+        "unpublish": "Despublicado"
+      },
+      "restoreConfirm": {
+        "title": "Restaurar Versão",
+        "message": "Tem certeza de que deseja restaurar esta versão? Suas alterações atuais serão salvas como uma nova versão antes de restaurar."
+      },
+      "restored": "Versão restaurada com sucesso",
+      "restoreFailed": "Falha ao restaurar a versão",
+      "loadFailed": "Falha ao carregar o histórico de versões"
     }
   },
   "emailTemplates": {

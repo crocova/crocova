@@ -373,4 +373,53 @@ export class CareerPageRepository {
 
     return careerPage?.id || null
   }
+
+  // ============================================================================
+  // Version-related methods
+  // ============================================================================
+
+  /**
+   * Get raw career page with perks for version snapshot creation
+   */
+  async findRawWithPerks(
+    organizationId: string
+  ): Promise<(CareerPage & { perks: CareerPagePerk[] }) | null> {
+    return this.prisma.careerPage.findUnique({
+      where: { organizationId, deletedAt: null },
+      include: {
+        perks: { where: { deletedAt: null }, orderBy: { order: "asc" } },
+      },
+    })
+  }
+
+  /**
+   * Soft delete all perks for a career page (used during version restore)
+   */
+  async softDeleteAllPerks(careerPageId: string): Promise<number> {
+    const result = await this.prisma.careerPagePerk.updateMany({
+      where: { careerPageId, deletedAt: null },
+      data: { deletedAt: new Date() },
+    })
+    return result.count
+  }
+
+  /**
+   * Create multiple perks at once (used during version restore)
+   */
+  async createPerks(
+    careerPageId: string,
+    perks: { icon: string; title: string; description?: string; order: number }[]
+  ): Promise<void> {
+    for (const perk of perks) {
+      await this.prisma.careerPagePerk.create({
+        data: {
+          careerPageId,
+          icon: perk.icon,
+          title: perk.title,
+          description: perk.description,
+          order: perk.order,
+        },
+      })
+    }
+  }
 }

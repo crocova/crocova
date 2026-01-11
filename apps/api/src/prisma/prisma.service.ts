@@ -159,6 +159,9 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get careerPagePerk() {
     return this.prismaClient.careerPagePerk
   }
+  get careerPageVersion() {
+    return this.prismaClient.careerPageVersion
+  }
 
   // Prisma client methods
   get $connect() {

@@ -1,0 +1,261 @@
+"use client"
+
+import * as React from "react"
+
+import { formatDistanceToNow } from "date-fns"
+
+import { useNotificationContext } from "@/contexts/notification"
+import { apiClient } from "@/lib/api/client"
+import { useTranslations } from "@/lib/i18n"
+import { cn } from "@/lib/utils"
+import type { CareerPageVersionChangeType, CareerPageVersionListItem } from "@/types/career-page"
+
+import { Badge } from "../atoms/badge"
+import { Button } from "../atoms/button"
+import { ConfirmationModal } from "./confirmation-modal"
+
+// Restore icon (circular arrow)
+function RestoreIcon({ className }: { className?: string }) {
+  return (
+    <svg className={cn("h-4 w-4", className)} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+      />
+    </svg>
+  )
+}
+
+// Clock icon for empty state
+function ClockIcon({ className }: { className?: string }) {
+  return (
+    <svg className={cn("h-8 w-8", className)} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+      />
+    </svg>
+  )
+}
+
+// Change type labels
+const CHANGE_TYPE_LABELS: Record<CareerPageVersionChangeType, string> = {
+  UPDATE: "Updated",
+  PUBLISH: "Published",
+  UNPUBLISH: "Unpublished",
+}
+
+export interface VersionHistoryPopoverProps {
+  readonly isOpen: boolean
+  readonly onClose: () => void
+  readonly organizationId: string
+  readonly onRestore?: () => void
+  readonly anchorRef: React.RefObject<HTMLElement | null>
+}
+
+export function VersionHistoryPopover({
+  isOpen,
+  onClose,
+  organizationId,
+  onRestore,
+  anchorRef,
+}: VersionHistoryPopoverProps) {
+  const t = useTranslations()
+  const { showNotification } = useNotificationContext()
+  const popoverRef = React.useRef<HTMLDivElement>(null)
+  const [versions, setVersions] = React.useState<CareerPageVersionListItem[]>([])
+  const [isLoading, setIsLoading] = React.useState(false)
+  const [restoreVersion, setRestoreVersion] = React.useState<CareerPageVersionListItem | null>(null)
+  const [isRestoring, setIsRestoring] = React.useState(false)
+  const [position, setPosition] = React.useState({ top: 0, right: 0 })
+
+  // Reset restore selection when popover opens (prevents stale modal)
+  React.useEffect(() => {
+    if (isOpen) {
+      setRestoreVersion(null)
+    }
+  }, [isOpen])
+
+  // Calculate position based on anchor element
+  React.useEffect(() => {
+    if (isOpen && anchorRef.current) {
+      const rect = anchorRef.current.getBoundingClientRect()
+      setPosition({
+        top: rect.bottom + 4,
+        right: window.innerWidth - rect.right,
+      })
+    }
+  }, [isOpen, anchorRef])
+
+  // Fetch versions when popover opens
+  React.useEffect(() => {
+    if (isOpen && organizationId) {
+      fetchVersions()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, organizationId])
+
+  // Handle click outside
+  React.useEffect(() => {
+    if (!isOpen) return
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        popoverRef.current &&
+        !popoverRef.current.contains(e.target as Node) &&
+        anchorRef.current &&
+        !anchorRef.current.contains(e.target as Node)
+      ) {
+        onClose()
+      }
+    }
+
+    // Delay to prevent immediate close on the same click that opened it
+    const timer = setTimeout(() => {
+      document.addEventListener("mousedown", handleClickOutside)
+    }, 0)
+
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [isOpen, onClose, anchorRef])
+
+  // Handle escape key
+  React.useEffect(() => {
+    if (!isOpen) return
+
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation()
+        onClose()
+      }
+    }
+
+    document.addEventListener("keydown", handleEscape, true)
+    return () => document.removeEventListener("keydown", handleEscape, true)
+  }, [isOpen, onClose])
+
+  const fetchVersions = async () => {
+    setIsLoading(true)
+    try {
+      const data = await apiClient.getCareerPageVersions(organizationId)
+      setVersions(data)
+    } catch (error) {
+      console.error("Failed to fetch versions:", error)
+      showNotification("error", t("careerPage.versionHistory.loadFailed"))
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleRestore = async () => {
+    if (!restoreVersion) return
+
+    setIsRestoring(true)
+    try {
+      await apiClient.restoreCareerPageVersion(organizationId, restoreVersion.id)
+      showNotification("success", t("careerPage.versionHistory.restored"))
+      setRestoreVersion(null)
+      onClose()
+      onRestore?.()
+    } catch (error) {
+      console.error("Failed to restore version:", error)
+      showNotification("error", t("careerPage.versionHistory.restoreFailed"))
+    } finally {
+      setIsRestoring(false)
+    }
+  }
+
+  if (!isOpen) return null
+
+  return (
+    <>
+      <div
+        ref={popoverRef}
+        style={{ top: position.top, right: position.right }}
+        className="fixed z-50 w-[300px] overflow-hidden rounded-sm border border-gray-200 bg-white shadow-lg"
+      >
+        {/* Content */}
+        <div className="max-h-[320px] overflow-y-auto">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-purple-600" />
+            </div>
+          ) : versions.length === 0 ? (
+            <div className="flex flex-col items-center justify-center px-4 py-8">
+              <ClockIcon className="mb-2 text-gray-300" />
+              <p className="text-sm text-gray-500">{t("careerPage.versionHistory.noVersions")}</p>
+            </div>
+          ) : (
+            <div className="py-1">
+              {versions.map((version, index) => (
+                <div key={version.id} className="group px-3 py-2.5 hover:bg-gray-50">
+                  {/* Top row: version number + action */}
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-gray-900">
+                      v{version.versionNumber}
+                    </span>
+                    {index === 0 ? (
+                      <Badge variant="info" size="sm" className="text-xs">
+                        {t("careerPage.versionHistory.current")}
+                      </Badge>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        onClick={() => setRestoreVersion(version)}
+                        className="h-auto min-w-0 rounded-sm p-1 text-gray-400 opacity-0 transition-all group-hover:opacity-100 hover:bg-gray-100 hover:text-gray-600"
+                        title={t("careerPage.versionHistory.restore")}
+                      >
+                        <RestoreIcon />
+                      </Button>
+                    )}
+                  </div>
+                  {/* Bottom row: change type, time, user */}
+                  <div className="mt-0.5 flex items-center gap-1.5 text-xs text-gray-500">
+                    <span>{CHANGE_TYPE_LABELS[version.changeType]}</span>
+                    <span className="text-gray-300">·</span>
+                    <span>
+                      {formatDistanceToNow(new Date(version.createdAt), { addSuffix: true })}
+                    </span>
+                    {version.userName && (
+                      <>
+                        <span className="text-gray-300">·</span>
+                        <span className="truncate">{version.userName}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="border-t border-gray-100 bg-gray-50 px-3 py-2">
+          <p className="text-center text-xs text-gray-400">
+            {t("careerPage.versionHistory.description")}
+          </p>
+        </div>
+      </div>
+
+      {/* Restore Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={!!restoreVersion}
+        onClose={() => setRestoreVersion(null)}
+        onConfirm={handleRestore}
+        title={t("careerPage.versionHistory.restoreConfirm.title")}
+        message={t("careerPage.versionHistory.restoreConfirm.message")}
+        confirmLabel={t("careerPage.versionHistory.restore")}
+        variant="info"
+        isLoading={isRestoring}
+      />
+    </>
+  )
+}

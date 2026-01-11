@@ -773,6 +773,10 @@
     "unpublish": "Unpublish",
     "publishing": "Publishing...",
     "unpublishing": "Unpublishing...",
+    "unpublishConfirm": {
+      "title": "Unpublish Career Page",
+      "message": "Are you sure you want to unpublish your career page? It will no longer be visible to candidates until you publish it again."
+    },
     "preview": "Preview",
     "viewLive": "View Live Page",
     "showForm": "Show form",
@@ -1072,6 +1076,10 @@
           "title": "Embed Anywhere",
           "description": "Add your job listings to any website with a simple code snippet."
         },
+        "versionHistory": {
+          "title": "Never Lose Your Work",
+          "description": "Every change is saved automatically. Made a mistake? Restore any previous version with one click."
+        },
         "publish": {
           "title": "Go Live!",
           "description": "Publish your career page and share it with the world."
@@ -1083,6 +1091,29 @@
         "next": "Next",
         "getStarted": "Get Started"
       }
+    },
+    "versionHistory": {
+      "label": "History",
+      "title": "Version History",
+      "description": "Last 30 changes are saved automatically",
+      "version": "Version",
+      "current": "Current",
+      "restore": "Restore",
+      "by": "by",
+      "noVersions": "No version history yet",
+      "noVersionsDescription": "Changes will be saved automatically when you update your career page",
+      "changeTypes": {
+        "update": "Updated",
+        "publish": "Published",
+        "unpublish": "Unpublished"
+      },
+      "restoreConfirm": {
+        "title": "Restore Version",
+        "message": "Are you sure you want to restore this version? Your current changes will be saved as a new version before restoring."
+      },
+      "restored": "Version restored successfully",
+      "restoreFailed": "Failed to restore version",
+      "loadFailed": "Failed to load version history"
     }
   },
   "emailTemplates": {
