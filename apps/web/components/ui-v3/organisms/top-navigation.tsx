@@ -11,13 +11,13 @@ import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { Avatar } from "../atoms/avatar"
-import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
 import { GuardedLink } from "../atoms/guarded-link"
 import {
   BarChartIcon,
   BriefcaseIcon,
   ChevronIcon,
+  GlobeIcon,
   InterviewersIcon,
   InvitationsIcon,
   JourneyIcon,
@@ -32,17 +32,11 @@ import {
 } from "../atoms/icons"
 import { Logo } from "../atoms/logo"
 import { Header, Nav } from "../atoms/semantic"
+import { TopNavDropdown } from "../molecules/top-nav-dropdown"
 import { TopNavItem } from "../molecules/top-nav-item"
 
 // Height constant for layout calculations
 export const TOP_NAV_HEIGHT = 48
-
-interface MenuItem {
-  href: string
-  icon: React.ReactNode
-  label: string
-  badge?: number
-}
 
 export function TopNavigation() {
   const t = useTranslations()
@@ -54,12 +48,8 @@ export function TopNavigation() {
   const { currentOrganization, canManageMembers } = useOrganization()
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
-  const [isAdminMenuOpen, setIsAdminMenuOpen] = useState(false)
-  const [isJobsMenuOpen, setIsJobsMenuOpen] = useState(false)
   const [pendingInvitations, setPendingInvitations] = useState(0)
   const userMenuRef = useRef<HTMLDivElement>(null)
-  const adminMenuRef = useRef<HTMLDivElement>(null)
-  const jobsMenuRef = useRef<HTMLDivElement>(null)
 
   // Fetch pending invitations count
   useEffect(() => {
@@ -80,35 +70,41 @@ export function TopNavigation() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentOrganization, canManageMembers])
 
-  // Close menus on click outside
+  // Close user menu on click outside
   useEffect(() => {
+    if (!isUserMenuOpen) return
+
     function handleClickOutside(event: MouseEvent) {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
         setIsUserMenuOpen(false)
       }
-      if (adminMenuRef.current && !adminMenuRef.current.contains(event.target as Node)) {
-        setIsAdminMenuOpen(false)
-      }
-      if (jobsMenuRef.current && !jobsMenuRef.current.contains(event.target as Node)) {
-        setIsJobsMenuOpen(false)
-      }
     }
 
-    if (isUserMenuOpen || isAdminMenuOpen || isJobsMenuOpen) {
-      document.addEventListener("mousedown", handleClickOutside)
-      return () => document.removeEventListener("mousedown", handleClickOutside)
-    }
-  }, [isUserMenuOpen, isAdminMenuOpen, isJobsMenuOpen])
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [isUserMenuOpen])
 
-  // Close menus on route change
+  // Close user menu on route change
   useEffect(() => {
     setIsUserMenuOpen(false)
-    setIsAdminMenuOpen(false)
-    setIsJobsMenuOpen(false)
   }, [pathname])
 
-  // Build admin menu items (for org admins)
-  const adminMenuItems: MenuItem[] = [
+  // Jobs dropdown items
+  const jobsItems = [
+    {
+      href: `/${locale}/dashboard/career-page`,
+      icon: <GlobeIcon size="sm" />,
+      label: t("navigation.careerPage"),
+    },
+    {
+      href: `/${locale}/dashboard/job-postings`,
+      icon: <BriefcaseIcon size="sm" />,
+      label: t("navigation.jobPostings"),
+    },
+  ]
+
+  // Admin dropdown items
+  const adminItems = [
     {
       href: `/${locale}/dashboard/teams`,
       icon: <TeamsIcon size="sm" />,
@@ -132,17 +128,14 @@ export function TopNavigation() {
     },
   ]
 
-  // Build user menu sections (simplified - only account settings)
-  const userMenuItems: MenuItem[] = [
+  // User menu items
+  const userMenuItems = [
     {
       href: `/${locale}/dashboard/account`,
       icon: <UsersIcon size="sm" />,
       label: t("navigation.account"),
     },
-  ]
-
-  const superadminItems: MenuItem[] =
-    user?.role === "SUPERADMIN"
+    ...(user?.role === "SUPERADMIN"
       ? [
           {
             href: `/${locale}/superadmin`,
@@ -150,32 +143,10 @@ export function TopNavigation() {
             label: t("navigation.superadmin"),
           },
         ]
-      : []
+      : []),
+  ]
 
   const isActive = (href: string) => pathname === href || pathname?.startsWith(href + "/")
-
-  const renderMenuItem = (item: MenuItem) => (
-    <GuardedLink
-      key={item.href}
-      href={item.href}
-      className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
-        isActive(item.href)
-          ? "bg-purple-50 text-purple-700"
-          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-      )}
-    >
-      <span className={cn("shrink-0", isActive(item.href) ? "text-purple-500" : "text-gray-400")}>
-        {item.icon}
-      </span>
-      <span className="flex-1">{item.label}</span>
-      {item.badge !== undefined && (
-        <Badge variant="info" size="sm" className="bg-purple-100 text-purple-700">
-          {item.badge}
-        </Badge>
-      )}
-    </GuardedLink>
-  )
 
   return (
     <Header
@@ -186,7 +157,7 @@ export function TopNavigation() {
       )}
     >
       <div className="flex h-full items-center">
-        {/* Logo - touches left, top, bottom edges */}
+        {/* Logo */}
         <GuardedLink href={`/${locale}/dashboard`}>
           <div className="flex h-12 w-12 items-center justify-center bg-black/20">
             <Logo size="sm" />
@@ -201,85 +172,11 @@ export function TopNavigation() {
               icon={<JourneyIcon size="xs" filled />}
               label={t("navigation.journeys")}
             />
-            {/* Jobs Dropdown */}
-            <div ref={jobsMenuRef} className="relative">
-              <Button
-                variant="ghost"
-                onClick={() => setIsJobsMenuOpen(!isJobsMenuOpen)}
-                className={cn(
-                  "flex items-center gap-1.5 rounded px-2.5 py-1 transition-all duration-200",
-                  "hover:bg-white/10",
-                  isJobsMenuOpen && "bg-white/15"
-                )}
-              >
-                <BriefcaseIcon size="xs" className="text-white" filled />
-                <span className="text-[13px] font-medium text-white">{t("navigation.jobs")}</span>
-                <ChevronIcon
-                  size="xs"
-                  direction={isJobsMenuOpen ? "up" : "down"}
-                  className="text-white/60"
-                />
-              </Button>
-
-              {/* Jobs Dropdown Menu */}
-              {isJobsMenuOpen && (
-                <div
-                  className={cn(
-                    "absolute top-full left-0 mt-2",
-                    "min-w-[200px]",
-                    "rounded-lg bg-white",
-                    "border border-gray-200",
-                    "shadow-xl",
-                    "animate-in fade-in-0 slide-in-from-top-2 duration-150"
-                  )}
-                >
-                  <div className="p-2">
-                    <GuardedLink
-                      href={`/${locale}/dashboard/career-page`}
-                      className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
-                        isActive(`/${locale}/dashboard/career-page`)
-                          ? "bg-purple-50 text-purple-700"
-                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "shrink-0",
-                          isActive(`/${locale}/dashboard/career-page`)
-                            ? "text-purple-500"
-                            : "text-gray-400"
-                        )}
-                      >
-                        <BriefcaseIcon size="sm" />
-                      </span>
-                      <span>{t("navigation.careerPage")}</span>
-                    </GuardedLink>
-                    <GuardedLink
-                      href={`/${locale}/dashboard/job-postings`}
-                      className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
-                        isActive(`/${locale}/dashboard/job-postings`)
-                          ? "bg-purple-50 text-purple-700"
-                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "shrink-0",
-                          isActive(`/${locale}/dashboard/job-postings`)
-                            ? "text-purple-500"
-                            : "text-gray-400"
-                        )}
-                      >
-                        <BriefcaseIcon size="sm" />
-                      </span>
-                      <span>{t("navigation.jobPostings")}</span>
-                    </GuardedLink>
-                  </div>
-                </div>
-              )}
-            </div>
+            <TopNavDropdown
+              label={t("navigation.jobs")}
+              icon={<BriefcaseIcon size="xs" filled />}
+              items={jobsItems}
+            />
             <TopNavItem
               href={`/${locale}/dashboard/email-templates`}
               icon={<MailIcon size="xs" filled />}
@@ -299,45 +196,14 @@ export function TopNavigation() {
 
           {/* Right: Admin Dropdown + User Dropdown */}
           <div className="flex items-center gap-1.5">
-            {/* Admin Dropdown - Only for org admins */}
             {canManageMembers && (
-              <div ref={adminMenuRef} className="relative">
-                <Button
-                  variant="ghost"
-                  onClick={() => setIsAdminMenuOpen(!isAdminMenuOpen)}
-                  className={cn(
-                    "flex items-center gap-1.5 rounded px-2.5 py-1 transition-all duration-200",
-                    "hover:bg-white/10",
-                    isAdminMenuOpen && "bg-white/15"
-                  )}
-                >
-                  <ShieldIcon size="xs" className="text-white" filled />
-                  <span className="text-[13px] font-medium text-white">
-                    {t("navigation.admin")}
-                  </span>
-                  <ChevronIcon
-                    size="xs"
-                    direction={isAdminMenuOpen ? "up" : "down"}
-                    className="text-white/60"
-                  />
-                </Button>
-
-                {/* Admin Dropdown Menu */}
-                {isAdminMenuOpen && (
-                  <div
-                    className={cn(
-                      "absolute top-full right-0 mt-2",
-                      "min-w-[240px]",
-                      "rounded-lg bg-white",
-                      "border border-gray-200",
-                      "shadow-xl",
-                      "animate-in fade-in-0 slide-in-from-top-2 duration-150"
-                    )}
-                  >
-                    <div className="p-2">{adminMenuItems.map(renderMenuItem)}</div>
-                  </div>
-                )}
-              </div>
+              <TopNavDropdown
+                label={t("navigation.admin")}
+                icon={<ShieldIcon size="xs" filled />}
+                items={adminItems}
+                align="right"
+                minWidth="240px"
+              />
             )}
 
             {/* User Dropdown */}
@@ -369,13 +235,12 @@ export function TopNavigation() {
                   />
                 </Button>
 
-                {/* User Dropdown Menu */}
                 {isUserMenuOpen && (
                   <div
                     className={cn(
-                      "absolute top-full right-0 mt-2",
+                      "absolute top-full right-0 mt-1",
                       "min-w-[280px]",
-                      "rounded-lg bg-white",
+                      "rounded-sm bg-white",
                       "border border-gray-200",
                       "shadow-xl",
                       "animate-in fade-in-0 slide-in-from-top-2 duration-150"
@@ -387,19 +252,39 @@ export function TopNavigation() {
                       {user.name && <p className="text-xs text-gray-500">{user.email}</p>}
                     </div>
 
-                    {/* Account & Superadmin Section */}
-                    <div className="border-b border-gray-100 p-2">
-                      {userMenuItems.map(renderMenuItem)}
-                      {superadminItems.map(renderMenuItem)}
+                    {/* Menu Items */}
+                    <div className="border-b border-gray-100 p-1.5">
+                      {userMenuItems.map((item) => (
+                        <GuardedLink
+                          key={item.href}
+                          href={item.href}
+                          className={cn(
+                            "flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-all duration-150",
+                            isActive(item.href)
+                              ? "bg-purple-50 text-purple-700"
+                              : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "shrink-0",
+                              isActive(item.href) ? "text-purple-500" : "text-gray-400"
+                            )}
+                          >
+                            {item.icon}
+                          </span>
+                          <span>{item.label}</span>
+                        </GuardedLink>
+                      ))}
                     </div>
 
                     {/* Sign Out */}
-                    <div className="p-2">
+                    <div className="p-1.5">
                       <Button
                         variant="ghost"
                         onClick={logout}
                         className={cn(
-                          "flex h-auto w-full items-center justify-start gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
+                          "flex h-auto w-full items-center justify-start gap-3 rounded-sm px-3 py-2.5 text-sm transition-all duration-150",
                           "text-gray-600 hover:bg-red-50 hover:text-red-700"
                         )}
                       >

@@ -100,6 +100,98 @@ export function JobPostingsListTemplate({
   // Loading state - for subtle loading indicator (same for initial and refresh)
   const isRefreshing = isLoading
 
+  // Helper to render content based on state
+  function renderJobPostingsContent() {
+    if (!hasAnyJobPostings && !hasActiveFilters && !isLoading) {
+      return (
+        <EmptyState
+          icon={<BriefcaseIcon size="lg" />}
+          title={t("jobPostings.noJobPostings")}
+          description={t("jobPostings.noJobPostingsDescription")}
+          action={
+            canManageJobPostings
+              ? { label: t("jobPostings.createNew"), onClick: onCreateJobPosting }
+              : undefined
+          }
+        />
+      )
+    }
+
+    if (viewMode === "list") {
+      return (
+        <JobPostingTable
+          jobPostings={jobPostings}
+          onEdit={onEditJobPosting}
+          onDelete={onDeleteJobPosting}
+          canManage={canManageJobPostings}
+          highlightedJobPostingId={highlightedJobPostingId}
+          sortColumn={sortColumn}
+          sortDirection={sortDirection}
+          onSort={onSort}
+          totalItems={totalItems}
+          currentPage={currentPage}
+          itemsPerPage={itemsPerPage}
+          onPageChange={onPageChange}
+          onItemsPerPageChange={onItemsPerPageChange}
+          isRefreshing={isRefreshing}
+          emptyState={
+            hasActiveFilters ? (
+              <div className="text-center">
+                <p className="text-gray-500">{t("jobPostings.noResults")}</p>
+                <Button
+                  variant="ghost"
+                  onClick={() => onClearFilters?.()}
+                  className="mt-2 text-purple-600"
+                >
+                  {t("jobPostings.clearFilters")}
+                </Button>
+              </div>
+            ) : undefined
+          }
+        />
+      )
+    }
+
+    return (
+      <div
+        className={
+          isRefreshing ? "pointer-events-none opacity-50 transition-opacity duration-200" : ""
+        }
+      >
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Add Card */}
+          {canManageJobPostings && <AddJobPostingCard onClick={onCreateJobPosting} />}
+
+          {/* No results message for card view */}
+          {jobPostings.length === 0 && hasActiveFilters && (
+            <div className="col-span-full py-12 text-center">
+              <p className="text-gray-500">{t("jobPostings.noResults")}</p>
+              <Button
+                variant="ghost"
+                onClick={() => onClearFilters?.()}
+                className="mt-2 text-purple-600"
+              >
+                {t("jobPostings.clearFilters")}
+              </Button>
+            </div>
+          )}
+
+          {/* Job Posting Cards */}
+          {jobPostings.map((jobPosting) => (
+            <JobPostingCard
+              key={jobPosting.id}
+              jobPosting={jobPosting}
+              onEdit={() => onEditJobPosting(jobPosting.id)}
+              onDelete={() => onDeleteJobPosting(jobPosting)}
+              canManage={canManageJobPostings}
+              isHighlighted={jobPosting.id === highlightedJobPostingId}
+            />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="p-8">
       {/* Header */}
@@ -140,86 +232,7 @@ export function JobPostingsListTemplate({
       )}
 
       {/* Content */}
-      {!hasAnyJobPostings && !hasActiveFilters && !isLoading ? (
-        <EmptyState
-          icon={<BriefcaseIcon size="lg" />}
-          title={t("jobPostings.noJobPostings")}
-          description={t("jobPostings.noJobPostingsDescription")}
-          action={
-            canManageJobPostings
-              ? { label: t("jobPostings.createNew"), onClick: onCreateJobPosting }
-              : undefined
-          }
-        />
-      ) : viewMode === "list" ? (
-        <JobPostingTable
-          jobPostings={jobPostings}
-          onEdit={onEditJobPosting}
-          onDelete={onDeleteJobPosting}
-          canManage={canManageJobPostings}
-          highlightedJobPostingId={highlightedJobPostingId}
-          sortColumn={sortColumn}
-          sortDirection={sortDirection}
-          onSort={onSort}
-          totalItems={totalItems}
-          currentPage={currentPage}
-          itemsPerPage={itemsPerPage}
-          onPageChange={onPageChange}
-          onItemsPerPageChange={onItemsPerPageChange}
-          isRefreshing={isRefreshing}
-          emptyState={
-            hasActiveFilters ? (
-              <div className="text-center">
-                <p className="text-gray-500">{t("jobPostings.noResults")}</p>
-                <Button
-                  variant="ghost"
-                  onClick={() => onClearFilters?.()}
-                  className="mt-2 text-purple-600"
-                >
-                  {t("jobPostings.clearFilters")}
-                </Button>
-              </div>
-            ) : undefined
-          }
-        />
-      ) : (
-        <div
-          className={
-            isRefreshing ? "pointer-events-none opacity-50 transition-opacity duration-200" : ""
-          }
-        >
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {/* Add Card */}
-            {canManageJobPostings && <AddJobPostingCard onClick={onCreateJobPosting} />}
-
-            {/* No results message for card view */}
-            {jobPostings.length === 0 && hasActiveFilters && (
-              <div className="col-span-full py-12 text-center">
-                <p className="text-gray-500">{t("jobPostings.noResults")}</p>
-                <Button
-                  variant="ghost"
-                  onClick={() => onClearFilters?.()}
-                  className="mt-2 text-purple-600"
-                >
-                  {t("jobPostings.clearFilters")}
-                </Button>
-              </div>
-            )}
-
-            {/* Job Posting Cards */}
-            {jobPostings.map((jobPosting) => (
-              <JobPostingCard
-                key={jobPosting.id}
-                jobPosting={jobPosting}
-                onEdit={() => onEditJobPosting(jobPosting.id)}
-                onDelete={() => onDeleteJobPosting(jobPosting)}
-                canManage={canManageJobPostings}
-                isHighlighted={jobPosting.id === highlightedJobPostingId}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      {renderJobPostingsContent()}
 
       {/* Delete Confirmation Modal */}
       <Modal

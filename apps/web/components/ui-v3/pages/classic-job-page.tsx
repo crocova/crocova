@@ -406,38 +406,51 @@ function FormField({ name, label, required, type, placeholder, disabled }: FormF
   const baseClasses = "w-full text-sm border border-gray-200 rounded-lg bg-gray-50/50"
   const disabledClasses = disabled ? "text-gray-400 cursor-not-allowed" : "text-gray-900"
 
+  // Helper to render the appropriate input element
+  function renderInput() {
+    if (type === "textarea") {
+      if (disabled) {
+        return (
+          <div className={cn(baseClasses, disabledClasses, "h-24 px-3 py-2")}>{placeholder}</div>
+        )
+      }
+      return (
+        <textarea
+          id={name}
+          name={name}
+          required={required}
+          placeholder={placeholder}
+          className={cn(baseClasses, "h-24 px-3 py-2")}
+        />
+      )
+    }
+    // Text input
+    if (disabled) {
+      return (
+        <div className={cn(baseClasses, disabledClasses, "flex h-12 items-center px-3 py-2")}>
+          {placeholder}
+        </div>
+      )
+    }
+    return (
+      <input
+        id={name}
+        name={name}
+        type={name === "email" ? "email" : "text"}
+        required={required}
+        placeholder={placeholder}
+        className={cn(baseClasses, "h-12 px-3 py-2")}
+      />
+    )
+  }
+
   return (
     <div>
       <Label htmlFor={name} className="mb-1.5 block text-sm font-medium text-gray-700">
         {label}
         {required && <span className="ml-0.5 text-red-500">*</span>}
       </Label>
-      {type === "textarea" ? (
-        disabled ? (
-          <div className={cn(baseClasses, disabledClasses, "h-24 px-3 py-2")}>{placeholder}</div>
-        ) : (
-          <textarea
-            id={name}
-            name={name}
-            required={required}
-            placeholder={placeholder}
-            className={cn(baseClasses, "h-24 px-3 py-2")}
-          />
-        )
-      ) : disabled ? (
-        <div className={cn(baseClasses, disabledClasses, "flex h-12 items-center px-3 py-2")}>
-          {placeholder}
-        </div>
-      ) : (
-        <input
-          id={name}
-          name={name}
-          type={name === "email" ? "email" : "text"}
-          required={required}
-          placeholder={placeholder}
-          className={cn(baseClasses, "h-12 px-3 py-2")}
-        />
-      )}
+      {renderInput()}
     </div>
   )
 }

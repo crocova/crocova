@@ -98,6 +98,90 @@ export function EmailTemplatesListTemplate({
   // Loading state - for subtle loading indicator (same for initial and refresh)
   const isRefreshing = isLoading
 
+  // Helper to render content based on state
+  function renderTemplatesContent() {
+    if (!hasAnyTemplates && !hasActiveFilters && !isLoading) {
+      return (
+        <EmptyState
+          icon={<MailIcon size="lg" />}
+          title={t("emailTemplates.noTemplates")}
+          description={t("emailTemplates.noTemplatesDescription")}
+          action={
+            canManageEmailTemplates
+              ? { label: t("emailTemplates.create"), onClick: onCreateTemplate }
+              : undefined
+          }
+        />
+      )
+    }
+
+    if (viewMode === "list") {
+      return (
+        <EmailTemplateTable
+          templates={templates}
+          onEdit={onEditTemplate}
+          onDelete={onDeleteTemplate}
+          canManage={canManageEmailTemplates}
+          highlightedTemplateId={highlightedTemplateId}
+          sortColumn={sortColumn}
+          sortDirection={sortDirection}
+          onSort={onSort}
+          totalItems={totalItems}
+          currentPage={currentPage}
+          itemsPerPage={itemsPerPage}
+          onPageChange={onPageChange}
+          onItemsPerPageChange={onItemsPerPageChange}
+          isRefreshing={isRefreshing}
+          emptyState={
+            hasActiveFilters ? (
+              <div className="text-center">
+                <p className="text-gray-500">{t("emailTemplates.noResults")}</p>
+                <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
+                  {t("emailTemplates.clearFilters")}
+                </Button>
+              </div>
+            ) : undefined
+          }
+        />
+      )
+    }
+
+    return (
+      <div
+        className={
+          isRefreshing ? "pointer-events-none opacity-50 transition-opacity duration-200" : ""
+        }
+      >
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Add Card */}
+          {canManageEmailTemplates && <AddEmailTemplateCard onClick={onCreateTemplate} />}
+
+          {/* No results message for card view */}
+          {templates.length === 0 && hasActiveFilters && (
+            <div className="col-span-full py-12 text-center">
+              <p className="text-gray-500">{t("emailTemplates.noResults")}</p>
+              <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
+                {t("emailTemplates.clearFilters")}
+              </Button>
+            </div>
+          )}
+
+          {/* Template Cards */}
+          {templates.map((template) => (
+            <EmailTemplateCard
+              key={template.id}
+              template={template}
+              onEdit={() => onEditTemplate(template.id)}
+              onDelete={() => onDeleteTemplate(template)}
+              canManage={canManageEmailTemplates}
+              isHighlighted={template.id === highlightedTemplateId}
+            />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="p-8">
       {/* Header */}
@@ -138,78 +222,7 @@ export function EmailTemplatesListTemplate({
       )}
 
       {/* Content */}
-      {!hasAnyTemplates && !hasActiveFilters && !isLoading ? (
-        <EmptyState
-          icon={<MailIcon size="lg" />}
-          title={t("emailTemplates.noTemplates")}
-          description={t("emailTemplates.noTemplatesDescription")}
-          action={
-            canManageEmailTemplates
-              ? { label: t("emailTemplates.create"), onClick: onCreateTemplate }
-              : undefined
-          }
-        />
-      ) : viewMode === "list" ? (
-        <EmailTemplateTable
-          templates={templates}
-          onEdit={onEditTemplate}
-          onDelete={onDeleteTemplate}
-          canManage={canManageEmailTemplates}
-          highlightedTemplateId={highlightedTemplateId}
-          sortColumn={sortColumn}
-          sortDirection={sortDirection}
-          onSort={onSort}
-          totalItems={totalItems}
-          currentPage={currentPage}
-          itemsPerPage={itemsPerPage}
-          onPageChange={onPageChange}
-          onItemsPerPageChange={onItemsPerPageChange}
-          isRefreshing={isRefreshing}
-          emptyState={
-            hasActiveFilters ? (
-              <div className="text-center">
-                <p className="text-gray-500">{t("emailTemplates.noResults")}</p>
-                <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
-                  {t("emailTemplates.clearFilters")}
-                </Button>
-              </div>
-            ) : undefined
-          }
-        />
-      ) : (
-        <div
-          className={
-            isRefreshing ? "pointer-events-none opacity-50 transition-opacity duration-200" : ""
-          }
-        >
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {/* Add Card */}
-            {canManageEmailTemplates && <AddEmailTemplateCard onClick={onCreateTemplate} />}
-
-            {/* No results message for card view */}
-            {templates.length === 0 && hasActiveFilters && (
-              <div className="col-span-full py-12 text-center">
-                <p className="text-gray-500">{t("emailTemplates.noResults")}</p>
-                <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
-                  {t("emailTemplates.clearFilters")}
-                </Button>
-              </div>
-            )}
-
-            {/* Template Cards */}
-            {templates.map((template) => (
-              <EmailTemplateCard
-                key={template.id}
-                template={template}
-                onEdit={() => onEditTemplate(template.id)}
-                onDelete={() => onDeleteTemplate(template)}
-                canManage={canManageEmailTemplates}
-                isHighlighted={template.id === highlightedTemplateId}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      {renderTemplatesContent()}
 
       {/* Delete Confirmation Modal */}
       <Modal

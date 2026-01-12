@@ -90,6 +90,8 @@ function JourneysPageContent() {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [viewMode, setViewMode] = useState<ViewMode>("list")
+  const [hasJobDescriptions, setHasJobDescriptions] = useState<boolean>(false)
+  const [hasEmailTemplates, setHasEmailTemplates] = useState<boolean>(false)
   const [journeyToDelete, setJourneyToDelete] = useState<JourneySummary | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isArchiving, setIsArchiving] = useState(false)
@@ -100,7 +102,7 @@ function JourneysPageContent() {
     setSearchInput(params.search ?? "")
   }, [params.search])
 
-  // Fetch journeys from API with server-side pagination
+  // Fetch journeys and prerequisites from API with server-side pagination
   useEffect(() => {
     if (!currentOrganization) {
       setIsLoading(false)
@@ -108,24 +110,35 @@ function JourneysPageContent() {
     }
 
     setIsLoading(true)
-    apiClient
-      .getJourneys(currentOrganization.id, {
-        page: params.page,
-        limit: params.limit,
-        search: params.search,
-        status: params.status !== undefined ? (params.status as ApiJourneyStatus) : undefined,
-        sortBy: params.sortBy,
-        sortOrder: params.sortOrder,
-      })
-      .then((response) => {
-        setJourneys(response.data.map(transformToSummary))
-        setMeta(response.meta)
-      })
-      .catch((error) => {
+
+    const fetchData = async () => {
+      try {
+        const [journeysResponse, jobPostingsResponse, emailTemplatesResponse] = await Promise.all([
+          apiClient.getJourneys(currentOrganization.id, {
+            page: params.page,
+            limit: params.limit,
+            search: params.search,
+            status: params.status !== undefined ? (params.status as ApiJourneyStatus) : undefined,
+            sortBy: params.sortBy,
+            sortOrder: params.sortOrder,
+          }),
+          apiClient.getJobPostings(currentOrganization.id, { limit: 1 }),
+          apiClient.getEmailTemplates(currentOrganization.id, { limit: 1 }),
+        ])
+
+        setJourneys(journeysResponse.data.map(transformToSummary))
+        setMeta(journeysResponse.meta)
+        setHasJobDescriptions(jobPostingsResponse.meta.total > 0)
+        setHasEmailTemplates(emailTemplatesResponse.meta.total > 0)
+      } catch (error) {
         console.error("Failed to fetch journeys:", error)
         notifyRef.current.error(t("journeys.toasts.loadFailed"))
-      })
-      .finally(() => setIsLoading(false))
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchData()
   }, [
     currentOrganization,
     params.page,
@@ -250,6 +263,8 @@ function JourneysPageContent() {
       isLoading={isLoading}
       canManageJourneys={canManageJourneys}
       hasOrganization={!!currentOrganization}
+      hasJobDescriptions={hasJobDescriptions}
+      hasEmailTemplates={hasEmailTemplates}
       searchQuery={searchInput}
       viewMode={viewMode}
       sortColumn={(params.sortBy as SortColumn) ?? "createdAt"}

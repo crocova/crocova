@@ -65,6 +65,19 @@ const CONCERN_TAG_COLORS: Record<ConcernTag, string> = {
   MISSING_INFO: "bg-gray-100 text-gray-700",
 }
 
+// Severity color mappings
+const SEVERITY_DOT_COLORS: Record<string, string> = {
+  high: "bg-red-400",
+  medium: "bg-amber-400",
+  low: "bg-gray-400",
+}
+
+const SEVERITY_BADGE_COLORS: Record<string, string> = {
+  high: "bg-red-100 text-red-700",
+  medium: "bg-amber-100 text-amber-700",
+  low: "bg-gray-100 text-gray-600",
+}
+
 // Applicant data
 interface ApplicantInfo {
   id: string
@@ -481,11 +494,7 @@ export function ApplicantDetailPanel({
                           <span
                             className={cn(
                               "mt-1.5 h-2 w-2 shrink-0 rounded-full",
-                              c.severity === "high"
-                                ? "bg-red-400"
-                                : c.severity === "medium"
-                                  ? "bg-amber-400"
-                                  : "bg-gray-400"
+                              SEVERITY_DOT_COLORS[c.severity] || "bg-gray-400"
                             )}
                           />
                           <div className="flex-1">
@@ -494,11 +503,7 @@ export function ApplicantDetailPanel({
                               <span
                                 className={cn(
                                   "rounded px-1.5 py-0.5 text-[10px] font-medium",
-                                  c.severity === "high"
-                                    ? "bg-red-100 text-red-700"
-                                    : c.severity === "medium"
-                                      ? "bg-amber-100 text-amber-700"
-                                      : "bg-gray-100 text-gray-600"
+                                  SEVERITY_BADGE_COLORS[c.severity] || "bg-gray-100 text-gray-600"
                                 )}
                               >
                                 {c.severity.toUpperCase()}

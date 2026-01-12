@@ -237,6 +237,70 @@ export function InterviewerPoolsListTemplate({
   const t = useTranslations()
   const isRefreshing = isLoading
 
+  // Helper to render content based on state
+  function renderPoolsContent() {
+    if (pools.length === 0) {
+      return (
+        <EmptyState
+          icon={<InterviewersIcon size="lg" />}
+          title={t("interviewerPools.noPools")}
+          description={t("interviewerPools.noPoolsDescription")}
+          action={
+            canManagePools
+              ? { label: t("interviewerPools.create"), onClick: onCreatePool }
+              : undefined
+          }
+        />
+      )
+    }
+
+    if (viewMode === "list") {
+      return (
+        <InterviewerPoolTable
+          pools={pools}
+          onView={onViewPool}
+          onEdit={onEditPool}
+          onDelete={onDeletePool}
+          canManage={canManagePools}
+          highlightedPoolId={highlightedPoolId}
+          sortColumn={sortColumn}
+          sortDirection={sortDirection}
+          onSort={onSort}
+          isRefreshing={isRefreshing}
+        />
+      )
+    }
+
+    return (
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Add Card */}
+        {canManagePools && (
+          <Button
+            variant="ghost"
+            onClick={onCreatePool}
+            className="flex h-auto min-h-[280px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-gray-500 transition-colors hover:border-[#a800b7] hover:bg-purple-50 hover:text-[#a800b7]"
+          >
+            <PlusIcon size="lg" className="mb-2" />
+            <span className="text-sm font-medium">{t("interviewerPools.createNew")}</span>
+          </Button>
+        )}
+
+        {/* Pool Cards */}
+        {pools.map((pool) => (
+          <PoolCard
+            key={pool.id}
+            pool={pool}
+            canManage={canManagePools}
+            isHighlighted={pool.id === highlightedPoolId}
+            onView={() => onViewPool(pool.id)}
+            onEdit={() => onEditPool(pool.id)}
+            onDelete={() => onDeletePool(pool)}
+          />
+        ))}
+      </div>
+    )
+  }
+
   // Loading state
   if (isLoading) {
     return (
@@ -271,58 +335,7 @@ export function InterviewerPoolsListTemplate({
       )}
 
       {/* Content */}
-      {pools.length === 0 ? (
-        <EmptyState
-          icon={<InterviewersIcon size="lg" />}
-          title={t("interviewerPools.noPools")}
-          description={t("interviewerPools.noPoolsDescription")}
-          action={
-            canManagePools
-              ? { label: t("interviewerPools.create"), onClick: onCreatePool }
-              : undefined
-          }
-        />
-      ) : viewMode === "list" ? (
-        <InterviewerPoolTable
-          pools={pools}
-          onView={onViewPool}
-          onEdit={onEditPool}
-          onDelete={onDeletePool}
-          canManage={canManagePools}
-          highlightedPoolId={highlightedPoolId}
-          sortColumn={sortColumn}
-          sortDirection={sortDirection}
-          onSort={onSort}
-          isRefreshing={isRefreshing}
-        />
-      ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {/* Add Card */}
-          {canManagePools && (
-            <Button
-              variant="ghost"
-              onClick={onCreatePool}
-              className="flex h-auto min-h-[280px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-gray-500 transition-colors hover:border-[#a800b7] hover:bg-purple-50 hover:text-[#a800b7]"
-            >
-              <PlusIcon size="lg" className="mb-2" />
-              <span className="text-sm font-medium">{t("interviewerPools.createNew")}</span>
-            </Button>
-          )}
-
-          {/* Pool Cards */}
-          {pools.map((pool) => (
-            <PoolCard
-              key={pool.id}
-              pool={pool}
-              canManage={canManagePools}
-              isHighlighted={pool.id === highlightedPoolId}
-              onView={() => onViewPool(pool.id)}
-              onEdit={() => onEditPool(pool.id)}
-              onDelete={() => onDeletePool(pool)}
-            />
-          ))}
-        </div>
-      )}
+      {renderPoolsContent()}
 
       {/* Delete Pool Modal */}
       <Modal

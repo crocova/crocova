@@ -106,12 +106,10 @@ export function SidebarPopover({ trigger, title, href, items, className }: Sideb
         top: triggerRect ? triggerRect.top : 0,
       }}
       className={cn(
-        // Glassmorphism effect
         "z-[100] min-w-52 rounded-sm",
-        "bg-white/95 backdrop-blur-xl",
-        "border border-gray-200/60",
-        "shadow-xl shadow-gray-200/50",
-        // Animation
+        "bg-white",
+        "border border-gray-200",
+        "shadow-xl",
         "animate-in fade-in slide-in-from-left-2 duration-200"
       )}
       onMouseEnter={handlePopoverMouseEnter}
@@ -123,14 +121,14 @@ export function SidebarPopover({ trigger, title, href, items, className }: Sideb
           href={href}
           className={cn(
             "group flex items-center gap-3 rounded-t-sm px-4 py-3 text-sm font-semibold transition-all duration-200",
-            isSectionActive ? "bg-purple-50/80 text-[#a800b7]" : "text-gray-900 hover:bg-gray-50"
+            isSectionActive ? "bg-purple-50 text-purple-700" : "text-gray-900 hover:bg-gray-50"
           )}
         >
           <span
             className={cn(
               "flex h-8 w-8 items-center justify-center rounded-sm transition-all",
               isSectionActive
-                ? "bg-purple-100 text-[#a800b7]"
+                ? "bg-purple-100 text-purple-600"
                 : "bg-gray-100 text-gray-500 group-hover:bg-gray-200"
             )}
           >
@@ -153,7 +151,7 @@ export function SidebarPopover({ trigger, title, href, items, className }: Sideb
 
       {/* Navigation Items */}
       {items.length > 0 && (
-        <div className="border-t border-gray-100 p-2">
+        <div className="border-t border-gray-100 p-1.5">
           {items.map((item) => {
             const isActive = isItemActive(item.href)
             return (
@@ -165,9 +163,9 @@ export function SidebarPopover({ trigger, title, href, items, className }: Sideb
                   "transition-colors duration-200",
                   isActive
                     ? [
-                        "bg-purple-50/80 text-[#a800b7]",
+                        "bg-purple-50 text-purple-700",
                         "before:absolute before:top-1/2 before:left-0 before:-translate-y-1/2",
-                        "before:h-4 before:w-1 before:rounded-full before:bg-[#a800b7]",
+                        "before:h-4 before:w-1 before:rounded-full before:bg-purple-600",
                       ]
                     : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                 )}
@@ -177,7 +175,7 @@ export function SidebarPopover({ trigger, title, href, items, className }: Sideb
                     className={cn(
                       "flex h-7 w-7 shrink-0 items-center justify-center rounded-sm transition-all",
                       isActive
-                        ? "bg-purple-100 text-[#a800b7]"
+                        ? "bg-purple-100 text-purple-600"
                         : "bg-gray-100 text-gray-500 group-hover:bg-gray-200"
                     )}
                   >
@@ -189,7 +187,7 @@ export function SidebarPopover({ trigger, title, href, items, className }: Sideb
                   <span
                     className={cn(
                       "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold",
-                      "bg-purple-100 text-[#a800b7]"
+                      "bg-purple-100 text-purple-700"
                     )}
                   >
                     {item.badge > 99 ? "99+" : item.badge}

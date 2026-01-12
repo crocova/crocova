@@ -66,16 +66,23 @@ export function ApplicationPreview({
     mode: "preview",
   }
 
+  // Render preview content based on state
+  function renderPreviewContent() {
+    if (!hasContent) {
+      return <EmptyPreview />
+    }
+
+    if (layout === "modern") {
+      return <ModernJobPage {...pageProps} />
+    }
+
+    return <ClassicJobPage {...pageProps} />
+  }
+
   return (
     <div className={cn("flex h-full flex-col", className)}>
       <div ref={scrollRef} className="flex-1 overflow-y-auto">
-        {!hasContent ? (
-          <EmptyPreview />
-        ) : layout === "modern" ? (
-          <ModernJobPage {...pageProps} />
-        ) : (
-          <ClassicJobPage {...pageProps} />
-        )}
+        {renderPreviewContent()}
       </div>
     </div>
   )

@@ -53,6 +53,23 @@ const ripple: Variants = {
   },
 }
 
+// Helper to get button animation based on state
+function getButtonAnimationForState(isActivating: boolean, isActive: boolean) {
+  if (isActivating) {
+    return { scale: [1, 0.95, 1] }
+  }
+  if (isActive) {
+    return {}
+  }
+  return {
+    boxShadow: [
+      "0 0 0 0 rgba(168, 0, 183, 0)",
+      "0 0 0 8px rgba(168, 0, 183, 0.15)",
+      "0 0 0 0 rgba(168, 0, 183, 0)",
+    ],
+  }
+}
+
 export function SlideActivate() {
   const t = useTranslations()
   const [isActivating, setIsActivating] = useState(false)
@@ -178,19 +195,7 @@ export function SlideActivate() {
             </AnimatePresence>
 
             <motion.div
-              animate={
-                isActivating
-                  ? { scale: [1, 0.95, 1] }
-                  : isActive
-                    ? {}
-                    : {
-                        boxShadow: [
-                          "0 0 0 0 rgba(168, 0, 183, 0)",
-                          "0 0 0 8px rgba(168, 0, 183, 0.15)",
-                          "0 0 0 0 rgba(168, 0, 183, 0)",
-                        ],
-                      }
-              }
+              animate={getButtonAnimationForState(isActivating, isActive)}
               transition={isActivating ? { duration: 0.2 } : { duration: 2, repeat: Infinity }}
               className={`relative flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-md transition-colors ${
                 isActive ? "bg-green-500" : "bg-gradient-to-r from-purple-600 to-purple-500"

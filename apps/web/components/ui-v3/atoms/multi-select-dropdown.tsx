@@ -91,6 +91,59 @@ export function MultiSelectDropdown({
   // Get selected options for chip display
   const selectedOptions = options.filter((o) => values.includes(o.value))
 
+  // Render options list content based on state
+  function renderOptionsContent() {
+    if (isLoading) {
+      return (
+        <div className="flex items-center justify-center py-6">
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-purple-600 border-t-transparent" />
+        </div>
+      )
+    }
+
+    if (options.length === 0) {
+      return <div className="py-6 text-center text-sm text-gray-500">{emptyMessage}</div>
+    }
+
+    return options.map((option) => {
+      const isSelected = values.includes(option.value)
+      return (
+        <label
+          key={option.value}
+          className={cn(
+            "flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors",
+            isSelected ? "bg-purple-50" : "hover:bg-gray-50",
+            option.disabled && "cursor-not-allowed opacity-50"
+          )}
+        >
+          <input
+            type="checkbox"
+            checked={isSelected}
+            onChange={() => !option.disabled && handleToggle(option.value)}
+            disabled={option.disabled}
+            className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-gray-900">{option.label}</p>
+            {option.description && (
+              <p className="truncate text-xs text-gray-500">{option.description}</p>
+            )}
+          </div>
+          {option.badge && (
+            <span
+              className={cn(
+                "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
+                option.badge.colorClass
+              )}
+            >
+              {option.badge.label}
+            </span>
+          )}
+        </label>
+      )
+    })
+  }
+
   return (
     <div ref={containerRef} className={cn("relative", fullWidth && "w-full")}>
       {/* Trigger Button */}
@@ -171,51 +224,7 @@ export function MultiSelectDropdown({
 
           {/* Options List */}
           <div className="overflow-y-auto" style={{ maxHeight }}>
-            {isLoading ? (
-              <div className="flex items-center justify-center py-6">
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-purple-600 border-t-transparent" />
-              </div>
-            ) : options.length === 0 ? (
-              <div className="py-6 text-center text-sm text-gray-500">{emptyMessage}</div>
-            ) : (
-              options.map((option) => {
-                const isSelected = values.includes(option.value)
-                return (
-                  <label
-                    key={option.value}
-                    className={cn(
-                      "flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors",
-                      isSelected ? "bg-purple-50" : "hover:bg-gray-50",
-                      option.disabled && "cursor-not-allowed opacity-50"
-                    )}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => !option.disabled && handleToggle(option.value)}
-                      disabled={option.disabled}
-                      className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-gray-900">{option.label}</p>
-                      {option.description && (
-                        <p className="truncate text-xs text-gray-500">{option.description}</p>
-                      )}
-                    </div>
-                    {option.badge && (
-                      <span
-                        className={cn(
-                          "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
-                          option.badge.colorClass
-                        )}
-                      >
-                        {option.badge.label}
-                      </span>
-                    )}
-                  </label>
-                )
-              })
-            )}
+            {renderOptionsContent()}
           </div>
         </div>
       )}

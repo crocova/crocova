@@ -406,6 +406,13 @@ export function InterviewerPoolFormTemplate({
     ? t("interviewerPools.createNewSubtitle")
     : t("interviewerPools.editSubtitle")
 
+  // Helper to get save button label
+  function getSaveButtonLabel() {
+    if (isSaving) return t("interviewerPools.saving")
+    if (isCreateMode) return t("interviewerPools.create")
+    return t("common.save")
+  }
+
   // Loading skeleton - matches final form structure
   if (isLoading) {
     return (
@@ -582,11 +589,7 @@ export function InterviewerPoolFormTemplate({
               {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={isSaving || !formState.name.trim()}>
-              {isSaving
-                ? t("interviewerPools.saving")
-                : isCreateMode
-                  ? t("interviewerPools.create")
-                  : t("common.save")}
+              {getSaveButtonLabel()}
             </Button>
           </div>
         </Form>

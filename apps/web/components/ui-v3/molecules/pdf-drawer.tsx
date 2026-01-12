@@ -76,6 +76,39 @@ export function PdfDrawer({
   // Don't render if closed and animation is complete
   if (!shouldRender) return null
 
+  // Render PDF content based on loading/file state
+  function renderPdfContent() {
+    if (isLoading) {
+      return (
+        <div className="flex h-full items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-purple-600" />
+            <span className="text-sm text-gray-500">{t("journeys.applications.loadingPdf")}</span>
+          </div>
+        </div>
+      )
+    }
+
+    if (file) {
+      return (
+        <div className="flex justify-center">
+          <PdfViewer file={file} width={540} className="rounded-lg shadow-sm" />
+        </div>
+      )
+    }
+
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="text-center">
+          <p className="text-sm text-gray-500">{t("journeys.applications.noPdfToDisplay")}</p>
+          <p className="mt-1 text-xs text-gray-400">
+            {t("journeys.applications.clickPreviewToLoad")}
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="pointer-events-none absolute inset-y-0 right-[550px] left-0 z-50 overflow-hidden">
       {/* Backdrop - lighter than main panel, only covers left side */}
@@ -127,31 +160,7 @@ export function PdfDrawer({
         </div>
 
         {/* Content - PDF Viewer */}
-        <div className="flex-1 overflow-y-auto bg-white p-4">
-          {isLoading ? (
-            <div className="flex h-full items-center justify-center">
-              <div className="flex flex-col items-center gap-3">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-purple-600" />
-                <span className="text-sm text-gray-500">
-                  {t("journeys.applications.loadingPdf")}
-                </span>
-              </div>
-            </div>
-          ) : file ? (
-            <div className="flex justify-center">
-              <PdfViewer file={file} width={540} className="rounded-lg shadow-sm" />
-            </div>
-          ) : (
-            <div className="flex h-full items-center justify-center">
-              <div className="text-center">
-                <p className="text-sm text-gray-500">{t("journeys.applications.noPdfToDisplay")}</p>
-                <p className="mt-1 text-xs text-gray-400">
-                  {t("journeys.applications.clickPreviewToLoad")}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
+        <div className="flex-1 overflow-y-auto bg-white p-4">{renderPdfContent()}</div>
       </div>
     </div>
   )

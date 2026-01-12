@@ -62,6 +62,17 @@ export function ApprovalDialog({
         : t("journeys.applications.approveDescription", { name: applicantName })
       : t("journeys.applications.rejectDescription", { name: applicantName })
 
+  // Determine button text based on loading, action, and mode
+  function getButtonText() {
+    if (isLoading) {
+      return t("common.processing")
+    }
+    if (action === "reject") {
+      return t("common.reject")
+    }
+    return isExecuteMode ? t("common.execute") : t("common.approve")
+  }
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
       <ModalBody>
@@ -96,13 +107,7 @@ export function ApprovalDialog({
             action === "reject" ? "bg-red-600 hover:bg-red-700 active:bg-red-800" : undefined
           }
         >
-          {isLoading
-            ? t("common.processing")
-            : action === "approve"
-              ? isExecuteMode
-                ? t("common.execute")
-                : t("common.approve")
-              : t("common.reject")}
+          {getButtonText()}
         </Button>
       </ModalFooter>
     </Modal>

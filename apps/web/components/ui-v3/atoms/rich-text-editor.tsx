@@ -1059,17 +1059,24 @@ const RichTextEditor = React.forwardRef<RichTextEditorRef, RichTextEditorProps>(
       [editor]
     )
 
+    // Get border className based on error and drag state
+    function getBorderClassName() {
+      if (error) {
+        return "border-red-600 focus-within:ring-red-600"
+      }
+      if (isDragOver) {
+        return "border-dashed border-purple-500 focus-within:ring-purple-600"
+      }
+      return "border-dashed border-gray-300 focus-within:border-purple-600 focus-within:ring-purple-600"
+    }
+
     return (
       <>
         <div
           className={cn(
             "font-secondary w-full rounded-sm border bg-white transition-colors",
             "focus-within:ring-2 focus-within:ring-offset-0",
-            error
-              ? "border-red-600 focus-within:ring-red-600"
-              : isDragOver
-                ? "border-dashed border-purple-500 focus-within:ring-purple-600"
-                : "border-dashed border-gray-300 focus-within:border-purple-600 focus-within:ring-purple-600",
+            getBorderClassName(),
             disabled && "cursor-not-allowed opacity-50",
             className
           )}

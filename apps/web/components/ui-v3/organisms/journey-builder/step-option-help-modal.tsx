@@ -46,6 +46,54 @@ const slideVariants = {
   }),
 }
 
+// Helper to render the correct slide content
+function renderSlideContent(type: HelpType, currentSlide: number) {
+  if (type === "manualExecution") {
+    if (currentSlide === 0) return <ManualExecutionHowItWorks />
+    if (currentSlide === 1) return <ManualExecutionTriggerSlide />
+    return <ManualExecutionAbandonSlide />
+  }
+  // Human review type
+  if (currentSlide === 0) return <HumanReviewHowItWorks />
+  return <HumanReviewExample />
+}
+
+// Helper to get step box className based on step number
+function getStepBoxClassName(step: number): string {
+  if (step >= 2) return "border-green-200 bg-green-50"
+  if (step === 1) return "border-amber-300 bg-amber-50"
+  return "border-gray-200 bg-white"
+}
+
+// Helper to get progress indicator className
+function getProgressIndicatorClassName(isActive: boolean, type: HelpType): string {
+  if (!isActive) return "w-2 bg-gray-300 hover:bg-gray-400"
+  return type === "manualExecution"
+    ? "w-8 bg-purple-600 hover:bg-purple-600"
+    : "w-8 bg-blue-600 hover:bg-blue-600"
+}
+
+// Helper to get caption step opacity
+function getCaptionStepOpacity(active: boolean, completed: boolean): number {
+  if (active) return 1
+  if (completed) return 0.6
+  return 0.4
+}
+
+// Helper to get caption text className
+function getCaptionTextClassName(active: boolean, completed: boolean, textActive: string): string {
+  if (active) return textActive
+  if (completed) return "text-gray-600"
+  return "text-gray-400"
+}
+
+// Helper to get action button content
+function getActionButtonContent(action: string, keepLabel: string): string {
+  if (action === "approve") return "✓"
+  if (action === "keep") return keepLabel
+  return "✗"
+}
+
 export function StepOptionHelpModal({ isOpen, onClose, type }: StepOptionHelpModalProps) {
   const t = useTranslations()
   const [currentSlide, setCurrentSlide] = useState(0)
@@ -93,11 +141,7 @@ export function StepOptionHelpModal({ isOpen, onClose, type }: StepOptionHelpMod
               }}
               className={cn(
                 "h-2 min-w-0 rounded-full p-0 transition-all duration-300",
-                index === currentSlide
-                  ? type === "manualExecution"
-                    ? "w-8 bg-purple-600 hover:bg-purple-600"
-                    : "w-8 bg-blue-600 hover:bg-blue-600"
-                  : "w-2 bg-gray-300 hover:bg-gray-400"
+                getProgressIndicatorClassName(index === currentSlide, type)
               )}
               aria-label={`Go to slide ${index + 1}`}
             />
@@ -119,19 +163,7 @@ export function StepOptionHelpModal({ isOpen, onClose, type }: StepOptionHelpMod
                 opacity: { duration: 0.2 },
               }}
             >
-              {type === "manualExecution" ? (
-                currentSlide === 0 ? (
-                  <ManualExecutionHowItWorks />
-                ) : currentSlide === 1 ? (
-                  <ManualExecutionTriggerSlide />
-                ) : (
-                  <ManualExecutionAbandonSlide />
-                )
-              ) : currentSlide === 0 ? (
-                <HumanReviewHowItWorks />
-              ) : (
-                <HumanReviewExample />
-              )}
+              {renderSlideContent(type, currentSlide)}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -242,13 +274,7 @@ function ManualExecutionHowItWorks() {
               <motion.div
                 animate={step === 1 ? { borderColor: ["#fcd34d", "#f59e0b", "#fcd34d"] } : {}}
                 transition={{ duration: 0.5, repeat: step === 1 ? Infinity : 0 }}
-                className={`flex h-16 w-24 flex-col items-center justify-center rounded-lg border-2 shadow-sm ${
-                  step >= 2
-                    ? "border-green-200 bg-green-50"
-                    : step === 1
-                      ? "border-amber-300 bg-amber-50"
-                      : "border-gray-200 bg-white"
-                }`}
+                className={`flex h-16 w-24 flex-col items-center justify-center rounded-lg border-2 shadow-sm ${getStepBoxClassName(step)}`}
               >
                 <BrainIcon size="xs" className={step >= 2 ? "text-green-500" : "text-amber-500"} />
                 <span className="mt-0.5 text-[10px] font-medium text-gray-700">
@@ -718,7 +744,7 @@ function CaptionStep({
   return (
     <motion.div
       animate={{
-        opacity: active ? 1 : completed ? 0.6 : 0.4,
+        opacity: getCaptionStepOpacity(active, completed),
         scale: active ? 1.02 : 1,
       }}
       className={cn(
@@ -737,7 +763,7 @@ function CaptionStep({
       <span
         className={cn(
           "text-xs font-medium",
-          active ? textActive : completed ? "text-gray-600" : "text-gray-400"
+          getCaptionTextClassName(active, completed, textActive)
         )}
       >
         {text}
@@ -974,11 +1000,7 @@ function CandidateCard({ name, score, status, color, actions }: CandidateCardPro
                 : "bg-red-100 text-red-700 hover:bg-red-200"
             }`}
           >
-            {action === "approve"
-              ? "✓"
-              : action === "keep"
-                ? t("journeys.stepOptionHelp.keep")
-                : "✗"}
+            {getActionButtonContent(action, t("journeys.stepOptionHelp.keep"))}
           </Button>
         ))}
       </div>

@@ -114,6 +114,7 @@ module.exports = [
       "crocova/no-unused-api-client-methods": "error",
       "crocova/require-locale-compare-in-sort": "warn",
       "sonarjs/cognitive-complexity": ["warn", 15],
+      "crocova/no-nested-ternary-in-jsx": "warn",
     },
   },
 

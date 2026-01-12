@@ -314,6 +314,12 @@ function RadarChart({
   // Reset transform
   const resetTransform = () => setTransform({ x: 0, y: 0, scale: 1 })
 
+  // Get cursor style based on focus and drag state
+  function getCursorStyle() {
+    if (!isFocused) return "pointer"
+    return isDragging ? "grabbing" : "grab"
+  }
+
   return (
     <div className="relative m-4 flex flex-col items-center">
       {/* Interactive chart container with focus state */}
@@ -405,7 +411,7 @@ function RadarChart({
               height: containerSize,
               transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
               transformOrigin: "center center",
-              cursor: isFocused ? (isDragging ? "grabbing" : "grab") : "pointer",
+              cursor: getCursorStyle(),
               transition: isDragging ? "none" : "transform 0.1s ease-out",
             }}
             onMouseDown={handleMouseDown}
