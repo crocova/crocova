@@ -6,7 +6,7 @@ import { NotificationProvider, useNotificationContext } from "@/contexts/notific
 import { useNotification } from "../use-notification"
 
 // Wrapper component that provides the NotificationContext
-const wrapper = ({ children }: { children: React.ReactNode }) => (
+const wrapper = ({ children }: { readonly children: React.ReactNode }) => (
   <NotificationProvider>{children}</NotificationProvider>
 )
 

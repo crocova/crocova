@@ -12,6 +12,7 @@ import { Image } from "@/components/ui-v3/atoms/image"
 import { RichTextEditor } from "@/components/ui-v3/atoms/rich-text-editor"
 import { CollapsibleSection } from "@/components/ui-v3/molecules/collapsible-section"
 import { ColorPickerField } from "@/components/ui-v3/molecules/color-picker-field"
+import { ConfirmationModal } from "@/components/ui-v3/molecules/confirmation-modal"
 import { HeroImageUpload } from "@/components/ui-v3/molecules/hero-image-upload"
 import { PageHeader } from "@/components/ui-v3/molecules/page-header"
 import { PerksSection, WidgetSection } from "@/components/ui-v3/organisms/career-page-editor"
@@ -93,6 +94,7 @@ function CareerPageContent() {
   const [isPublishing, setIsPublishing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [showHelpModal, setShowHelpModal] = useState(false)
+  const [showUnpublishModal, setShowUnpublishModal] = useState(false)
 
   // Debounced save to API (500ms delay)
   const { debouncedFn: debouncedSave, isPending: isSavePending } = useDebouncedCallback(
@@ -211,6 +213,17 @@ function CareerPageContent() {
     } finally {
       setIsPublishing(false)
     }
+  }
+
+  // Show unpublish confirmation modal
+  const handleUnpublishClick = () => {
+    setShowUnpublishModal(true)
+  }
+
+  // Confirm unpublish action
+  const handleConfirmUnpublish = async () => {
+    await handleUnpublish()
+    setShowUnpublishModal(false)
   }
 
   // Cancel - go back to dashboard
@@ -361,7 +374,7 @@ function CareerPageContent() {
       onCancel={handleCancel}
       onSave={handleSave}
       onPublish={handlePublish}
-      onUnpublish={handleUnpublish}
+      onUnpublish={handleUnpublishClick}
       copyLinkAction={{
         label: t("careerPage.actions.copyLink"),
         onClick: handleCopyLink,
@@ -373,6 +386,12 @@ function CareerPageContent() {
         onClick: handleOpenLink,
         disabled: !isPublished,
         title: t("careerPage.actions.openLink"),
+      }}
+      versionHistoryConfig={{
+        label: t("careerPage.versionHistory.label"),
+        title: t("careerPage.versionHistory.title"),
+        organizationId: currentOrganization.id,
+        onRestore: fetchCareerPage,
       }}
     >
       {/* Header with Help Button */}
@@ -396,6 +415,18 @@ function CareerPageContent() {
       </div>
 
       <CareerPageHelpModal isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} />
+
+      <ConfirmationModal
+        isOpen={showUnpublishModal}
+        onClose={() => setShowUnpublishModal(false)}
+        onConfirm={handleConfirmUnpublish}
+        title={t("careerPage.unpublishConfirm.title")}
+        message={t("careerPage.unpublishConfirm.message")}
+        confirmLabel={t("careerPage.unpublish")}
+        cancelLabel={t("common.cancel")}
+        variant="warning"
+        isLoading={isPublishing}
+      />
 
       {/* Branding Section */}
       <CollapsibleSection

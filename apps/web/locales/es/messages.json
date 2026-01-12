@@ -773,6 +773,10 @@
     "unpublish": "Despublicar",
     "publishing": "Publicando...",
     "unpublishing": "Despublicando...",
+    "unpublishConfirm": {
+      "title": "Despublicar Página de Carreras",
+      "message": "¿Estás seguro de que deseas despublicar tu página de carreras? Ya no será visible para los candidatos hasta que la publiques nuevamente."
+    },
     "preview": "Vista Previa",
     "viewLive": "Ver Página en Vivo",
     "showForm": "Mostrar formulario",
@@ -1072,6 +1076,10 @@
           "title": "Incrusta en Cualquier Lugar",
           "description": "Agrega tus ofertas de trabajo a cualquier sitio web con un simple fragmento de código."
         },
+        "versionHistory": {
+          "title": "Nunca Pierdas Tu Trabajo",
+          "description": "Cada cambio se guarda automáticamente. ¿Cometiste un error? Restaura cualquier versión anterior con un clic."
+        },
         "publish": {
           "title": "¡Publica!",
           "description": "Publica tu página de carreras y compártela con el mundo."
@@ -1083,6 +1091,29 @@
         "next": "Siguiente",
         "getStarted": "Comenzar"
       }
+    },
+    "versionHistory": {
+      "label": "Historial",
+      "title": "Historial de Versiones",
+      "description": "Los últimos 30 cambios se guardan automáticamente",
+      "version": "Versión",
+      "current": "Actual",
+      "restore": "Restaurar",
+      "by": "por",
+      "noVersions": "Sin historial de versiones",
+      "noVersionsDescription": "Los cambios se guardarán automáticamente cuando actualices tu página de carreras",
+      "changeTypes": {
+        "update": "Actualizado",
+        "publish": "Publicado",
+        "unpublish": "Despublicado"
+      },
+      "restoreConfirm": {
+        "title": "Restaurar Versión",
+        "message": "¿Estás seguro de que deseas restaurar esta versión? Tus cambios actuales se guardarán como una nueva versión antes de restaurar."
+      },
+      "restored": "Versión restaurada exitosamente",
+      "restoreFailed": "Error al restaurar la versión",
+      "loadFailed": "Error al cargar el historial de versiones"
     }
   },
   "emailTemplates": {

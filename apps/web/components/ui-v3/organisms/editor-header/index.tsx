@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+
 import { cn } from "@/lib/utils"
 
 import { Button } from "../../atoms/button"
@@ -7,6 +9,7 @@ import { HeaderDivider } from "../../atoms/header-divider"
 import { Heading } from "../../atoms/heading"
 import { ChevronRightIcon } from "../../atoms/icons"
 import { EditorStatusBadge } from "../../molecules/editor-status-badge"
+import { VersionHistoryPopover } from "../../molecules/version-history-popover"
 import type { ButtonAction, EditorHeaderProps, LinkAction } from "./types"
 
 // Copy icon component
@@ -32,6 +35,20 @@ function ExternalLinkIcon() {
         strokeLinejoin="round"
         strokeWidth={2}
         d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+      />
+    </svg>
+  )
+}
+
+// History icon component (clock)
+function HistoryIcon() {
+  return (
+    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
       />
     </svg>
   )
@@ -90,6 +107,7 @@ export function EditorHeader({
   title,
   subtitle,
   status,
+  versionHistoryConfig,
   copyLinkAction,
   openLinkAction,
   cancelAction,
@@ -102,9 +120,13 @@ export function EditorHeader({
   // Check if we have any link actions
   const hasLinkActions = copyLinkAction || openLinkAction
 
+  // Version history popover state
+  const [isHistoryOpen, setIsHistoryOpen] = React.useState(false)
+  const historyButtonRef = React.useRef<HTMLButtonElement>(null)
+
   return (
     <div className={cn("sticky top-0 z-10 border-b border-gray-200 bg-white", className)}>
-      <div className="px-4 py-2.5">
+      <div className="px-6 py-2.5">
         <div className="flex items-center justify-between">
           {/* Left: Title Section */}
           <div className="min-w-0 flex-1">
@@ -116,10 +138,38 @@ export function EditorHeader({
 
           {/* Right: Actions (in consistent order) */}
           <div className="flex shrink-0 items-center gap-1.5">
-            {/* 1. Status Badge */}
+            {/* 1. Status Badge + Version History */}
             {status && (
               <>
                 <EditorStatusBadge config={status.config} />
+                {versionHistoryConfig && (
+                  <>
+                    <Button
+                      ref={historyButtonRef}
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => setIsHistoryOpen(!isHistoryOpen)}
+                      className={cn(
+                        "gap-1",
+                        isHistoryOpen
+                          ? "bg-gray-100 text-gray-900"
+                          : "text-gray-600 hover:text-gray-900"
+                      )}
+                      title={versionHistoryConfig.title}
+                    >
+                      <HistoryIcon />
+                      {versionHistoryConfig.label}
+                    </Button>
+                    <VersionHistoryPopover
+                      isOpen={isHistoryOpen}
+                      onClose={() => setIsHistoryOpen(false)}
+                      organizationId={versionHistoryConfig.organizationId}
+                      onRestore={versionHistoryConfig.onRestore}
+                      anchorRef={historyButtonRef}
+                    />
+                  </>
+                )}
                 <HeaderDivider />
               </>
             )}

@@ -79,9 +79,9 @@ export function RoleBadge({
   size = "sm",
   className,
 }: {
-  role: RoleVariant
-  size?: "sm" | "md"
-  className?: string
+  readonly role: RoleVariant
+  readonly size?: "sm" | "md"
+  readonly className?: string
 }) {
   return (
     <Badge variant={role} size={size} className={className}>
@@ -95,9 +95,9 @@ export function StatusBadge({
   size = "sm",
   className,
 }: {
-  status: InvitationStatusVariant | MemberStatusVariant
-  size?: "sm" | "md"
-  className?: string
+  readonly status: InvitationStatusVariant | MemberStatusVariant
+  readonly size?: "sm" | "md"
+  readonly className?: string
 }) {
   return (
     <Badge variant={status} size={size} className={className}>

@@ -28,7 +28,13 @@ export function getSocialIcon(platformName: string): IconType {
 /**
  * Render a social icon by platform name
  */
-export function SocialIcon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
+export function SocialIcon({
+  name,
+  className = "h-5 w-5",
+}: {
+  readonly name: string
+  readonly className?: string
+}) {
   const Icon = getSocialIcon(name)
   return <Icon className={className} />
 }

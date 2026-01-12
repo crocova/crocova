@@ -7,7 +7,7 @@ import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { Button } from "../atoms/button"
-import { ChevronLeftIcon, ChevronRightIcon } from "../atoms/icons"
+import { ChevronLeftIcon } from "../atoms/icons"
 import { CareerPagePreview } from "../molecules/career-page-preview"
 import { EditorHeader, getStatusConfig } from "../organisms/editor-header"
 import { PreviewWindowContainer } from "../organisms/preview-window-container"
@@ -81,6 +81,13 @@ interface LinkAction {
   title: string
 }
 
+interface VersionHistoryConfig {
+  label: string
+  title: string
+  organizationId: string
+  onRestore?: () => void
+}
+
 export interface CareerPageFormTemplateProps {
   // Data
   readonly careerPage: CareerPageFormData
@@ -105,11 +112,14 @@ export interface CareerPageFormTemplateProps {
   // Link actions (copy/open public page)
   readonly copyLinkAction?: LinkAction
   readonly openLinkAction?: LinkAction
+
+  // Version history config (for popover)
+  readonly versionHistoryConfig?: VersionHistoryConfig
 }
 
 // Resizable panel constants
 const STORAGE_KEY = "career-page-preview-width"
-const DEFAULT_WIDTH = 42 // percentage
+const DEFAULT_WIDTH = 67 // percentage
 const MIN_PREVIEW_WIDTH = 25 // preview collapse threshold
 const MAX_PREVIEW_WIDTH = 75 // form collapse threshold (100 - 25 = 75)
 const SNAP_ZONE = 8 // percentage - size of snap zone before collapse
@@ -191,6 +201,7 @@ export function CareerPageFormTemplate({
   onUnpublish,
   copyLinkAction,
   openLinkAction,
+  versionHistoryConfig,
 }: CareerPageFormTemplateProps) {
   const t = useTranslations()
 
@@ -274,7 +285,7 @@ export function CareerPageFormTemplate({
     [saveState]
   )
 
-  // Snap to default position (42%)
+  // Snap to default position (67%)
   const snapToDefault = useCallback(() => {
     setPreviewWidth(DEFAULT_WIDTH)
     setCollapsedPanel("none")
@@ -318,7 +329,7 @@ export function CareerPageFormTemplate({
         onClick: onUnpublish,
         disabled: isActionDisabled,
         isLoading: isPublishing,
-        variant: "outline" as const,
+        variant: "warning" as const,
       }
     : {
         label: t("careerPage.publish"),
@@ -340,6 +351,7 @@ export function CareerPageFormTemplate({
         title={t("careerPage.title")}
         subtitle={t("careerPage.subtitle")}
         status={{ value: status, config: statusConfig }}
+        versionHistoryConfig={versionHistoryConfig}
         copyLinkAction={copyLinkAction}
         openLinkAction={openLinkAction}
         cancelAction={cancelAction}
@@ -363,7 +375,7 @@ export function CareerPageFormTemplate({
               )}
               title={t("careerPage.showForm")}
             >
-              <ChevronRightIcon
+              <ChevronLeftIcon
                 size="sm"
                 className="text-gray-500 transition-colors group-hover:text-purple-600"
               />
@@ -487,7 +499,7 @@ export function CareerPageFormTemplate({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth={2}
-                  d="M13 5l7 7-7 7m-8-14l7 7-7 7"
+                  d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
                 />
               </svg>
             </Button>

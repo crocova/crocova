@@ -48,7 +48,13 @@ function parsePlural(value: string, params: Record<string, string | number>): st
   return result.replace(/#/g, count.toString())
 }
 
-export function I18nProvider({ children, locale }: { children: React.ReactNode; locale: Locale }) {
+export function I18nProvider({
+  children,
+  locale,
+}: {
+  readonly children: React.ReactNode
+  readonly locale: Locale
+}) {
   return (
     <I18nContext.Provider value={{ locale, messages: messages[locale] }}>
       {children}

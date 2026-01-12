@@ -7,15 +7,15 @@
   },
   "exports": {
     "./types": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/types/index.js",
-      "require": "./dist/types/index.js"
+      "types": "./src/types/index.ts",
+      "import": "./src/types/index.ts",
+      "require": "./src/types/index.ts"
     }
   },
   "typesVersions": {
     "*": {
       "types": [
-        "./dist/types/index.d.ts"
+        "./src/types/index.ts"
       ]
     }
   },
@@ -30,11 +30,12 @@
     "lint:fix": "eslint \"{src,apps,libs,test}/**/*.ts\" \"prisma/**/*.prisma\" --fix",
     "format": "prettier --write \"{src,test}/**/*.{js,ts,json}\" \"prisma/**/*.ts\"",
     "format:check": "prettier --check \"{src,test}/**/*.{js,ts,json}\" \"prisma/**/*.ts\"",
-    "test": "jest",
+    "test": "jest --silent",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test:e2e": "jest --config ./test/jest-e2e.json --silent",
+    "test:e2e:verbose": "jest --config ./test/jest-e2e.json --verbose",
     "test:e2e:watch": "jest --config ./test/jest-e2e.json --watch",
     "test:e2e:cov": "jest --config ./test/jest-e2e.json --coverage",
     "db:test:up": "docker-compose -f docker-compose.test.yml up -d",

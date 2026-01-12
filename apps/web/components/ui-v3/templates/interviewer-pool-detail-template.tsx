@@ -99,10 +99,10 @@ function PreviewAvatar({
   size = "sm",
   activeRingColor = "ring-purple-300",
 }: {
-  person: (typeof PREVIEW_INTERVIEWERS)[0]
-  isActive: boolean
-  size?: "xs" | "sm" | "md" | "lg"
-  activeRingColor?: string
+  readonly person: (typeof PREVIEW_INTERVIEWERS)[0]
+  readonly isActive: boolean
+  readonly size?: "xs" | "sm" | "md" | "lg"
+  readonly activeRingColor?: string
 }) {
   const [imgError, setImgError] = useState(false)
   const sizeClasses =
@@ -162,9 +162,9 @@ function MiniModePreview({
   isActive,
   size = "sm",
 }: {
-  mode: PoolSelectionMode
-  isActive: boolean
-  size?: "sm" | "lg"
+  readonly mode: PoolSelectionMode
+  readonly isActive: boolean
+  readonly size?: "sm" | "lg"
 }) {
   const [activeIndex, setActiveIndex] = useState(2) // Start on last avatar
   const t = useTranslations()
@@ -457,7 +457,7 @@ function CompactMemberRow({
 }
 
 // Workload bar component
-function WorkloadBar({ current, max }: { current: number; max: number }) {
+function WorkloadBar({ current, max }: { readonly current: number; readonly max: number }) {
   const percentage = getWorkloadPercentage(current, max)
   const color = getWorkloadColor(percentage)
 
@@ -490,11 +490,11 @@ function MemberRow({
   onRemove,
   showActions = true,
 }: {
-  member: InterviewerPoolMemberWithUserDto
-  onToggleAvailability: () => void
-  onOpenSettings: () => void
-  onRemove: () => void
-  showActions?: boolean
+  readonly member: InterviewerPoolMemberWithUserDto
+  readonly onToggleAvailability: () => void
+  readonly onOpenSettings: () => void
+  readonly onRemove: () => void
+  readonly showActions?: boolean
 }) {
   const t = useTranslations()
 

@@ -130,6 +130,8 @@ model User {
   createdInterviewerPools InterviewerPool[]         @relation("interviewer_pools_created_by")
   interviewerPoolMembers  InterviewerPoolMember[]   @relation("interviewer_pool_members")
   interviewParticipations InterviewParticipant[]    @relation("interview_participants")
+  // Career page version history
+  careerPageVersions      CareerPageVersion[]
 
   @@index([deletedAt])
   @@map("users")
@@ -282,8 +284,9 @@ model Organization {
   emailTemplateUsages EmailTemplateUsage[]
   emailTemplateEvents EmailTemplateEvent[]
   usersWithCurrentOrg User[]                    @relation("users_current_organization_idToorganizations")
-  // Career page relation
+  // Career page relations
   careerPage          CareerPage?
+  careerPageVersions  CareerPageVersion[]
   // Journey relations
   journeys            Journey[]
   journeyEvents       JourneyEvent[]
@@ -1673,8 +1676,9 @@ model CareerPage {
   deletedAt DateTime? @map("deleted_at")
 
   // Relations
-  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   perks        CareerPagePerk[]
+  versions     CareerPageVersion[]
 
   @@index([status])
   @@index([deletedAt])
@@ -1703,5 +1707,66 @@ model CareerPagePerk {
   @@index([order])
   @@index([deletedAt])
   @@map("career_page_perks")
+}
+
+// ============================================================================
+// CAREER PAGE VERSION MODEL - Version history for career page changes
+// ============================================================================
+
+enum CareerPageVersionChangeType {
+  UPDATE
+  PUBLISH
+  UNPUBLISH
+}
+
+model CareerPageVersion {
+  id             String                       @id @default(uuid(7))
+  careerPageId   String                       @map("career_page_id")
+  organizationId String                       @map("organization_id")
+  versionNumber  Int                          @map("version_number")
+
+  // Snapshot of career page state
+  status             CareerPageStatus
+  sectionsOrder      Json?   @map("sections_order")
+  primaryColor       String? @map("primary_color")
+  secondaryColor     String? @map("secondary_color")
+  heroImageUrl       String? @map("hero_image_url")
+  heroOverlayColor   String? @map("hero_overlay_color")
+  heroOverlayOpacity Float?  @map("hero_overlay_opacity")
+  heroHeadline       String? @map("hero_headline")
+  heroSubheadline    String? @map("hero_subheadline")
+  heroLogoPosition   String? @map("hero_logo_position")
+  heroLogoSize       String? @map("hero_logo_size")
+  heroShowHeadline   Boolean @default(true) @map("hero_show_headline")
+  heroShowBackground Boolean @default(true) @map("hero_show_background")
+  aboutTitle         String? @map("about_title")
+  aboutContent       String? @map("about_content") @db.Text
+  gaTrackingId       String? @map("ga_tracking_id")
+  customHeadCode     String? @map("custom_head_code") @db.Text
+  customBodyCode     String? @map("custom_body_code") @db.Text
+  socialLinks        Json?   @map("social_links")
+  jobsShowSearch     Boolean @default(true) @map("jobs_show_search")
+
+  // Snapshot of perks at this version (JSON array)
+  perksSnapshot Json? @map("perks_snapshot")
+
+  // Metadata
+  changeType    CareerPageVersionChangeType @map("change_type")
+  changeSummary String?                     @map("change_summary")
+  userId        String?                     @map("user_id")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  // Relations
+  careerPage   CareerPage   @relation(fields: [careerPageId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([careerPageId])
+  @@index([organizationId])
+  @@index([createdAt])
+  @@map("career_page_versions")
 }
 

@@ -3,7 +3,7 @@
 import { TOP_NAV_HEIGHT, TopNavigation } from "@/components/ui-v3/organisms/top-navigation"
 import { useRequireAuth } from "@/hooks/use-require-auth"
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function DashboardLayout({ children }: { readonly children: React.ReactNode }) {
   // Protect all dashboard pages - auto-redirect if not authenticated
   const { isLoading } = useRequireAuth()
 

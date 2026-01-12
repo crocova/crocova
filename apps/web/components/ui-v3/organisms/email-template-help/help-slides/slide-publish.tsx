@@ -12,7 +12,7 @@ import { ChevronRightIcon, EmailIcon, JourneyIcon } from "../../../atoms/icons"
 // Confetti particle colors
 const confettiColors = ["#a855f7", "#22c55e", "#3b82f6", "#f59e0b", "#ec4899"]
 
-function ConfettiParticle({ delay, color }: { delay: number; color: string }) {
+function ConfettiParticle({ delay, color }: { readonly delay: number; readonly color: string }) {
   const [randomValues] = useState(() => ({
     x: Math.random() * 200 - 100,
     rotate: Math.random() * 360,
@@ -50,7 +50,13 @@ const ripple: Variants = {
 }
 
 // Counter animation
-function AnimatedCounter({ value, isAnimating }: { value: number; isAnimating: boolean }) {
+function AnimatedCounter({
+  value,
+  isAnimating,
+}: {
+  readonly value: number
+  readonly isAnimating: boolean
+}) {
   const [displayValue, setDisplayValue] = useState(0)
 
   useEffect(() => {

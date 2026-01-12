@@ -25,7 +25,7 @@ export function JourneyNameSkeleton() {
 }
 
 // Pipeline stage skeleton (single stage)
-function PipelineStageSkeleton({ isFirst = false }: { isFirst?: boolean }) {
+function PipelineStageSkeleton({ isFirst = false }: { readonly isFirst?: boolean }) {
   return (
     <div className="flex items-center">
       {/* Connector line (not for first stage) */}

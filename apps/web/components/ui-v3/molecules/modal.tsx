@@ -202,8 +202,8 @@ export function ModalBody({
   children,
   className,
 }: {
-  children: React.ReactNode
-  className?: string
+  readonly children: React.ReactNode
+  readonly className?: string
 }) {
   return <div className={cn("text-gray-600", className)}>{children}</div>
 }
@@ -212,8 +212,8 @@ export function ModalFooter({
   children,
   className,
 }: {
-  children: React.ReactNode
-  className?: string
+  readonly children: React.ReactNode
+  readonly className?: string
 }) {
   return <div className={cn("mt-6 flex items-center justify-end gap-3", className)}>{children}</div>
 }

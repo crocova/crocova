@@ -18,7 +18,7 @@ import {
 // Confetti particle colors
 const confettiColors = ["#a855f7", "#22c55e", "#3b82f6", "#f59e0b", "#ec4899"]
 
-function ConfettiParticle({ delay, color }: { delay: number; color: string }) {
+function ConfettiParticle({ delay, color }: { readonly delay: number; readonly color: string }) {
   const randomX = Math.random() * 200 - 100
   const randomRotate = Math.random() * 360
 

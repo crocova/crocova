@@ -52,6 +52,7 @@ import type {
   ValidateTokenResponseDto,
 } from "@crocova/types"
 
+import type { CareerPageVersionListItem } from "../../types/career-page"
 import type {
   AvailableSlotDto,
   CreateAvailabilityDto,
@@ -1333,6 +1334,20 @@ class ApiClient {
     return this.request<SuccessResponseDto>(
       `/organizations/${organizationId}/career-page/perks/reorder`,
       { method: "PATCH", body: JSON.stringify({ ids }) }
+    )
+  }
+
+  // Career page versions
+  async getCareerPageVersions(organizationId: string): Promise<CareerPageVersionListItem[]> {
+    return this.request<CareerPageVersionListItem[]>(
+      `/organizations/${organizationId}/career-page/versions`
+    )
+  }
+
+  async restoreCareerPageVersion(organizationId: string, versionId: string): Promise<unknown> {
+    return this.request<unknown>(
+      `/organizations/${organizationId}/career-page/versions/${versionId}/restore`,
+      { method: "POST" }
     )
   }
 

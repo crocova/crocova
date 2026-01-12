@@ -6,7 +6,7 @@ export interface LoadingSkeletonProps {
   readonly className?: string
 }
 
-function SkeletonBox({ className }: { className?: string }) {
+function SkeletonBox({ className }: { readonly className?: string }) {
   return <div className={cn("animate-pulse rounded bg-gray-200", className)} />
 }
 

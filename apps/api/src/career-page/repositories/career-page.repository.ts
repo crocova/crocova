@@ -373,4 +373,99 @@ export class CareerPageRepository {
 
     return careerPage?.id || null
   }
+
+  // ============================================================================
+  // Version-related methods
+  // ============================================================================
+
+  /**
+   * Get raw career page with perks for version snapshot creation
+   */
+  async findRawWithPerks(
+    organizationId: string
+  ): Promise<(CareerPage & { perks: CareerPagePerk[] }) | null> {
+    return this.prisma.careerPage.findUnique({
+      where: { organizationId, deletedAt: null },
+      include: {
+        perks: { where: { deletedAt: null }, orderBy: { order: "asc" } },
+      },
+    })
+  }
+
+  /**
+   * Restore career page from version snapshot (atomic transaction)
+   */
+  async restoreFromVersion(
+    organizationId: string,
+    careerPageId: string,
+    data: {
+      sectionsOrder?: string[]
+      primaryColor?: string
+      secondaryColor?: string
+      heroImageUrl?: string
+      heroOverlayColor?: string
+      heroOverlayOpacity?: number
+      heroHeadline?: string
+      heroSubheadline?: string
+      heroLogoPosition?: string
+      heroLogoSize?: string
+      heroShowHeadline?: boolean
+      heroShowBackground?: boolean
+      aboutTitle?: string
+      aboutContent?: string
+      gaTrackingId?: string
+      customHeadCode?: string
+      customBodyCode?: string
+      socialLinks?: Record<string, string>
+      jobsShowSearch?: boolean
+    },
+    perks: { icon: string; title: string; description?: string; order: number }[]
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      // Update career page
+      await tx.careerPage.updateMany({
+        where: { organizationId, deletedAt: null },
+        data: {
+          sectionsOrder: data.sectionsOrder as Prisma.InputJsonValue,
+          primaryColor: data.primaryColor,
+          secondaryColor: data.secondaryColor,
+          heroImageUrl: data.heroImageUrl,
+          heroOverlayColor: data.heroOverlayColor,
+          heroOverlayOpacity: data.heroOverlayOpacity,
+          heroHeadline: data.heroHeadline,
+          heroSubheadline: data.heroSubheadline,
+          heroLogoPosition: data.heroLogoPosition,
+          heroLogoSize: data.heroLogoSize,
+          heroShowHeadline: data.heroShowHeadline,
+          heroShowBackground: data.heroShowBackground,
+          aboutTitle: data.aboutTitle,
+          aboutContent: data.aboutContent,
+          gaTrackingId: data.gaTrackingId,
+          customHeadCode: data.customHeadCode,
+          customBodyCode: data.customBodyCode,
+          socialLinks: data.socialLinks as Prisma.InputJsonValue,
+          jobsShowSearch: data.jobsShowSearch,
+        },
+      })
+
+      // Soft delete all current perks
+      await tx.careerPagePerk.updateMany({
+        where: { careerPageId, deletedAt: null },
+        data: { deletedAt: new Date() },
+      })
+
+      // Recreate perks from snapshot
+      if (perks.length > 0) {
+        await tx.careerPagePerk.createMany({
+          data: perks.map((perk) => ({
+            careerPageId,
+            icon: perk.icon,
+            title: perk.title,
+            description: perk.description,
+            order: perk.order,
+          })),
+        })
+      }
+    })
+  }
 }

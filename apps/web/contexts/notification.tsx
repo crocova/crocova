@@ -33,7 +33,7 @@ const MAX_NOTIFICATIONS = 5
 
 let notificationId = 0
 
-export function NotificationProvider({ children }: { children: ReactNode }) {
+export function NotificationProvider({ children }: { readonly children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([])
 
   const showNotification = useCallback(

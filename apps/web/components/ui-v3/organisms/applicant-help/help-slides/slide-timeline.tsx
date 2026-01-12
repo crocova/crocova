@@ -55,10 +55,10 @@ function TimelineStep({
   status,
   isLast = false,
 }: {
-  icon: React.ComponentType<{ size?: "xs" | "sm" | "md" | "lg"; className?: string }>
-  label: string
-  status: "completed" | "current" | "pending"
-  isLast?: boolean
+  readonly icon: React.ComponentType<{ size?: "xs" | "sm" | "md" | "lg"; className?: string }>
+  readonly label: string
+  readonly status: "completed" | "current" | "pending"
+  readonly isLast?: boolean
 }) {
   const iconColorClass =
     status === "completed"

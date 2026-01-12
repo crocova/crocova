@@ -26,11 +26,11 @@ function Fan({
   onDrag,
   onRotate,
 }: {
-  position: Position
-  rotation: number
-  isOn: boolean
-  onDrag: (pos: Position) => void
-  onRotate: (delta: number) => void
+  readonly position: Position
+  readonly rotation: number
+  readonly isOn: boolean
+  readonly onDrag: (pos: Position) => void
+  readonly onRotate: (delta: number) => void
 }) {
   const [isDragging, setIsDragging] = useState(false)
   const dragOffset = useRef({ x: 0, y: 0 })
@@ -149,14 +149,14 @@ function Plug({
   onDragEnd,
   onDisconnect,
 }: {
-  position: Position
-  wallPosition: Position
-  outletPosition: Position
-  isConnected: boolean
-  isNearOutlet: boolean
-  onDrag: (pos: Position) => void
-  onDragEnd: () => void
-  onDisconnect: () => void
+  readonly position: Position
+  readonly wallPosition: Position
+  readonly outletPosition: Position
+  readonly isConnected: boolean
+  readonly isNearOutlet: boolean
+  readonly onDrag: (pos: Position) => void
+  readonly onDragEnd: () => void
+  readonly onDisconnect: () => void
 }) {
   const [isDragging, setIsDragging] = useState(false)
   const [disconnectDrag, setDisconnectDrag] = useState<Position | null>(null)
@@ -281,7 +281,7 @@ function Plug({
 }
 
 // Wind swoosh animation component - curved lines radiating from fan
-function WindLines({ isOn, position }: { isOn: boolean; position: Position }) {
+function WindLines({ isOn, position }: { readonly isOn: boolean; readonly position: Position }) {
   if (!isOn) return null
 
   // Generate wind swooshes in 8 directions, 3 swooshes per direction
@@ -414,10 +414,10 @@ function Sparkle({
   delay,
   duration,
 }: {
-  x: number
-  y: number
-  delay: number
-  duration: number
+  readonly x: number
+  readonly y: number
+  readonly delay: number
+  readonly duration: number
 }) {
   return (
     <motion.circle
@@ -450,17 +450,17 @@ function WindAffectedPetal({
   screenPosition,
   weight = 0.5,
 }: {
-  className: string
-  baseRotation: number[]
-  rotationOffset: number
-  wind: WindState
-  position:
+  readonly className: string
+  readonly baseRotation: number[]
+  readonly rotationOffset: number
+  readonly wind: WindState
+  readonly position:
     | { left: string; top: string }
     | { right: string; top: string }
     | { left: string; bottom: string }
     | { right: string; bottom: string }
-  screenPosition: Position
-  weight?: number
+  readonly screenPosition: Position
+  readonly weight?: number
 }) {
   // Use physics-based calculation for directional wind
   const effect = calculateWindEffect(wind, screenPosition, weight)
@@ -505,12 +505,12 @@ function WindAffectedDot({
   screenPosition,
   weight = 1.5,
 }: {
-  className: string
-  baseY: number
-  wind: WindState
-  delay: number
-  screenPosition: Position
-  weight?: number
+  readonly className: string
+  readonly baseY: number
+  readonly wind: WindState
+  readonly delay: number
+  readonly screenPosition: Position
+  readonly weight?: number
 }) {
   // Use physics-based calculation for directional wind
   const effect = calculateWindEffect(wind, screenPosition, weight)
@@ -537,8 +537,8 @@ function FullPageFlowerAnimation({
   wind,
   windowSize,
 }: {
-  wind: WindState
-  windowSize: { width: number; height: number }
+  readonly wind: WindState
+  readonly windowSize: { width: number; height: number }
 }) {
   // Calculate screen positions for petals (approximate center of each)
   const { width, height } = windowSize

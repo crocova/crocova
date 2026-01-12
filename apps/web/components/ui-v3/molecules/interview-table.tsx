@@ -59,12 +59,12 @@ function ActionMenu({
   onComplete,
   onMarkNoShow,
 }: {
-  interview: ScheduledInterviewWithParticipantsDto
-  onViewDetails: () => void
-  onReschedule: () => void
-  onCancel: () => void
-  onComplete: () => void
-  onMarkNoShow: () => void
+  readonly interview: ScheduledInterviewWithParticipantsDto
+  readonly onViewDetails: () => void
+  readonly onReschedule: () => void
+  readonly onCancel: () => void
+  readonly onComplete: () => void
+  readonly onMarkNoShow: () => void
 }) {
   const t = useTranslations()
   const [isOpen, setIsOpen] = useState(false)

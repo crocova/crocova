@@ -31,10 +31,12 @@ import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
 import { FileValidationPipe } from "../../common/pipes/file-validation.pipe"
 import { OrganizationsService } from "../../organizations/services/organizations.service"
 import { UserDto } from "../../users/dtos/user.dto"
+import { CareerPageVersionListItemDto } from "../dtos/career-page-version.dto"
 import { CareerPagePerkDto, CareerPageWithDetailsDto } from "../dtos/career-page.dto"
 import { CreateCareerPageDto } from "../dtos/create-career-page.dto"
 import { CreatePerkDto, ReorderPerksDto, UpdatePerkDto } from "../dtos/perk.dto"
 import { UpdateCareerPageDto } from "../dtos/update-career-page.dto"
+import { CareerPageVersionsService } from "../services/career-page-versions.service"
 import { CareerPageService } from "../services/career-page.service"
 
 @ApiTags("career-page")
@@ -44,6 +46,7 @@ import { CareerPageService } from "../services/career-page.service"
 export class CareerPageController {
   constructor(
     private readonly careerPageService: CareerPageService,
+    private readonly versionsService: CareerPageVersionsService,
     private readonly organizationsService: OrganizationsService
   ) {}
 
@@ -107,7 +110,7 @@ export class CareerPageController {
       OrganizationRole.ADMIN,
     ])
 
-    return this.careerPageService.update(organizationId, updateDto)
+    return this.careerPageService.update(organizationId, updateDto, req.user.id)
   }
 
   @Post("publish")
@@ -128,7 +131,7 @@ export class CareerPageController {
       OrganizationRole.ADMIN,
     ])
 
-    return this.careerPageService.publish(organizationId)
+    return this.careerPageService.publish(organizationId, req.user.id)
   }
 
   @Post("unpublish")
@@ -149,7 +152,7 @@ export class CareerPageController {
       OrganizationRole.ADMIN,
     ])
 
-    return this.careerPageService.unpublish(organizationId)
+    return this.careerPageService.unpublish(organizationId, req.user.id)
   }
 
   // ============================================================================
@@ -294,5 +297,55 @@ export class CareerPageController {
     ])
 
     return this.careerPageService.deletePerk(organizationId, perkId)
+  }
+
+  // ============================================================================
+  // Version History
+  // ============================================================================
+
+  @Get("versions")
+  @ApiOperation({ summary: "Get version history for career page" })
+  @ApiParam({ name: "organizationId", description: "Organization ID" })
+  @ApiResponse({
+    status: 200,
+    description: "Version history list",
+    type: [CareerPageVersionListItemDto],
+  })
+  async getVersions(
+    @Param("organizationId") organizationId: string,
+    @Request() req: { user: UserDto }
+  ): Promise<CareerPageVersionListItemDto[]> {
+    await this.organizationsService.requireRole(organizationId, req.user.id, [
+      OrganizationRole.OWNER,
+      OrganizationRole.ADMIN,
+      OrganizationRole.MEMBER,
+      OrganizationRole.VIEWER,
+    ])
+
+    return this.versionsService.getVersions(organizationId)
+  }
+
+  @Post("versions/:versionId/restore")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Restore career page from a previous version" })
+  @ApiParam({ name: "organizationId", description: "Organization ID" })
+  @ApiParam({ name: "versionId", description: "Version ID to restore" })
+  @ApiResponse({
+    status: 200,
+    description: "Career page restored successfully",
+    type: CareerPageWithDetailsDto,
+  })
+  @ApiResponse({ status: 404, description: "Version not found" })
+  async restoreVersion(
+    @Param("organizationId") organizationId: string,
+    @Param("versionId") versionId: string,
+    @Request() req: { user: UserDto }
+  ): Promise<CareerPageWithDetailsDto> {
+    await this.organizationsService.requireRole(organizationId, req.user.id, [
+      OrganizationRole.OWNER,
+      OrganizationRole.ADMIN,
+    ])
+
+    return this.versionsService.restoreVersion(organizationId, versionId, req.user.id)
   }
 }

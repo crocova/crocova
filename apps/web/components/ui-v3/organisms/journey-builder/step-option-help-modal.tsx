@@ -704,11 +704,11 @@ function CaptionStep({
   completed,
   color,
 }: {
-  number: number
-  text: string
-  active: boolean
-  completed: boolean
-  color: "green" | "red"
+  readonly number: number
+  readonly text: string
+  readonly active: boolean
+  readonly completed: boolean
+  readonly color: "green" | "red"
 }) {
   const bgActive = color === "green" ? "bg-green-100" : "bg-red-100"
   const textActive = color === "green" ? "text-green-700" : "text-red-700"
@@ -899,7 +899,7 @@ function HumanReviewExample() {
 // Helper Components
 // =============================================================================
 
-function StepBadge({ number, text }: { number: number; text: string }) {
+function StepBadge({ number, text }: { readonly number: number; readonly text: string }) {
   return (
     <div className="flex items-center gap-1.5">
       <div className="flex h-4 w-4 items-center justify-center rounded-full bg-gray-200 text-[10px] font-medium text-gray-600">

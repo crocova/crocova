@@ -293,7 +293,7 @@ function formatNotificationDate(dateString: string): string {
 }
 
 // Arrow icon for sender → recipient flow
-function ArrowRightIcon({ className }: { className?: string }) {
+function ArrowRightIcon({ className }: { readonly className?: string }) {
   return (
     <svg className={className} width="12" height="12" viewBox="0 0 12 12" fill="none">
       <path
@@ -314,10 +314,10 @@ function NotificationCard({
   stepCompletedAt,
   t,
 }: {
-  notification: StepNotification
-  stepStatus: TimelineStepStatus
-  stepCompletedAt?: string
-  t: ReturnType<typeof useTranslations>
+  readonly notification: StepNotification
+  readonly stepStatus: TimelineStepStatus
+  readonly stepCompletedAt?: string
+  readonly t: ReturnType<typeof useTranslations>
 }) {
   const config = CHANNEL_CONFIG[notification.channel]
   const Icon = config.icon
@@ -426,10 +426,10 @@ function StepNotifications({
   stepCompletedAt,
   t,
 }: {
-  notifications?: StepNotification[]
-  stepStatus: TimelineStepStatus
-  stepCompletedAt?: string
-  t: ReturnType<typeof useTranslations>
+  readonly notifications?: StepNotification[]
+  readonly stepStatus: TimelineStepStatus
+  readonly stepCompletedAt?: string
+  readonly t: ReturnType<typeof useTranslations>
 }) {
   if (!notifications?.length) return null
 

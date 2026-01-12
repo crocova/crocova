@@ -12,7 +12,7 @@ afterEach(() => {
 vi.mock("@/lib/i18n", () => ({
   useTranslations: () => (key: string, _params?: Record<string, string | number>) => key,
   useLocale: () => "en",
-  I18nProvider: ({ children }: { children: React.ReactNode }) => children,
+  I18nProvider: ({ children }: { readonly children: React.ReactNode }) => children,
 }))
 
 // Mock Next.js router
@@ -39,7 +39,14 @@ vi.mock("next/image", () => ({
 
 // Mock Next.js Link component
 vi.mock("next/link", () => ({
-  default: ({ children, href, ...props }: { children: React.ReactNode; href: string }) => {
+  default: ({
+    children,
+    href,
+    ...props
+  }: {
+    readonly children: React.ReactNode
+    readonly href: string
+  }) => {
     return (
       <a href={href} {...props}>
         {children}
