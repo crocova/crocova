@@ -12,6 +12,7 @@ import type { CareerPageVersionChangeType, CareerPageVersionListItem } from "@/t
 
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
+import { Heading } from "../atoms/heading"
 import { ConfirmationModal } from "./confirmation-modal"
 
 // Restore icon (circular arrow)
@@ -184,30 +185,37 @@ export function VersionHistoryPopover({
       <div
         ref={popoverRef}
         style={{ top: position.top, right: position.right }}
-        className="fixed z-50 w-[300px] overflow-hidden rounded-sm border border-gray-200 bg-white shadow-lg"
+        className="fixed z-50 w-[340px] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl"
       >
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/50 px-4 py-3">
+          <Heading level={3} size="sm" className="font-semibold text-gray-900">
+            {t("careerPage.versionHistory.title")}
+          </Heading>
+        </div>
+
         {/* Content */}
-        <div className="max-h-[320px] overflow-y-auto">
+        <div className="max-h-[360px] overflow-y-auto">
           {isLoading ? (
-            <div className="flex items-center justify-center py-8">
-              <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-purple-600" />
+            <div className="flex items-center justify-center py-12">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-gray-300 border-t-purple-600" />
             </div>
           ) : versions.length === 0 ? (
-            <div className="flex flex-col items-center justify-center px-4 py-8">
-              <ClockIcon className="mb-2 text-gray-300" />
+            <div className="flex flex-col items-center justify-center px-4 py-12">
+              <ClockIcon className="mb-3 text-gray-300" />
               <p className="text-sm text-gray-500">{t("careerPage.versionHistory.noVersions")}</p>
             </div>
           ) : (
-            <div className="py-1">
+            <div className="divide-y divide-gray-100">
               {versions.map((version, index) => (
-                <div key={version.id} className="group px-3 py-2.5 hover:bg-gray-50">
-                  {/* Top row: version number + action */}
+                <div key={version.id} className="px-4 py-3 transition-colors hover:bg-gray-50/50">
+                  {/* Row 1: Version number + badge/restore */}
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-gray-900">
-                      v{version.versionNumber}
+                    <span className="text-sm font-semibold text-gray-900">
+                      {t("careerPage.versionHistory.version")} {version.versionNumber}
                     </span>
                     {index === 0 ? (
-                      <Badge variant="info" size="sm" className="text-xs">
+                      <Badge variant="info" size="sm">
                         {t("careerPage.versionHistory.current")}
                       </Badge>
                     ) : (
@@ -216,27 +224,29 @@ export function VersionHistoryPopover({
                         variant="ghost"
                         size="xs"
                         onClick={() => setRestoreVersion(version)}
-                        className="h-auto min-w-0 rounded-sm p-1 text-gray-400 opacity-0 transition-all group-hover:opacity-100 hover:bg-gray-100 hover:text-gray-600"
-                        title={t("careerPage.versionHistory.restore")}
+                        className="h-7 gap-1.5 rounded-md px-2 text-xs text-gray-500 hover:bg-gray-100 hover:text-gray-700"
                       >
-                        <RestoreIcon />
+                        <RestoreIcon className="h-3.5 w-3.5" />
+                        {t("careerPage.versionHistory.restore")}
                       </Button>
                     )}
                   </div>
-                  {/* Bottom row: change type, time, user */}
-                  <div className="mt-0.5 flex items-center gap-1.5 text-xs text-gray-500">
-                    <span>{getChangeTypeLabel(t, version.changeType)}</span>
+
+                  {/* Row 2: Change type + time */}
+                  <div className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
+                    <span className="font-medium">{getChangeTypeLabel(t, version.changeType)}</span>
                     <span className="text-gray-300">·</span>
                     <span>
                       {formatDistanceToNow(new Date(version.createdAt), { addSuffix: true })}
                     </span>
-                    {version.userName && (
-                      <>
-                        <span className="text-gray-300">·</span>
-                        <span className="truncate">{version.userName}</span>
-                      </>
-                    )}
                   </div>
+
+                  {/* Row 3: User name */}
+                  {version.userName && (
+                    <div className="mt-1 text-xs text-gray-400">
+                      {t("careerPage.versionHistory.by")} {version.userName}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -244,7 +254,7 @@ export function VersionHistoryPopover({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-100 bg-gray-50 px-3 py-2">
+        <div className="border-t border-gray-100 bg-gray-50/50 px-4 py-2.5">
           <p className="text-center text-xs text-gray-400">
             {t("careerPage.versionHistory.description")}
           </p>

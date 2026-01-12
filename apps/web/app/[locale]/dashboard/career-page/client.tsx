@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useCallback, useEffect, useState } from "react"
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 
@@ -21,8 +21,8 @@ import {
   CareerPageFormTemplate,
   type CareerPageFormData,
 } from "@/components/ui-v3/templates/career-page-form-template"
+import { useNavigationGuard } from "@/contexts/navigation-guard"
 import { useOrganization } from "@/contexts/organization"
-import { useDebouncedCallback } from "@/hooks/use-debounce"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
@@ -85,6 +85,7 @@ function CareerPageContent() {
   const { currentOrganization, canManageTeams: canManage } = useOrganization()
   const t = useTranslations()
   const notify = useNotification()
+  const { setGuard, requestNavigation } = useNavigationGuard()
 
   // State - careerPage is the server state, formData is the local UI state
   const [careerPage, setCareerPage] = useState<CareerPageData | null>(null)
@@ -96,27 +97,45 @@ function CareerPageContent() {
   const [showHelpModal, setShowHelpModal] = useState(false)
   const [showUnpublishModal, setShowUnpublishModal] = useState(false)
 
-  // Debounced save to API (500ms delay)
-  const { debouncedFn: debouncedSave, isPending: isSavePending } = useDebouncedCallback(
-    async (data: Partial<CareerPageData>) => {
-      if (!currentOrganization || !careerPage) return
+  // Track if form has unsaved changes (dirty state)
+  const isDirty = useMemo(() => {
+    if (!formData || !careerPage) return false
 
-      setIsSaving(true)
-      try {
-        const updated = (await apiClient.updateCareerPage(
-          currentOrganization.id,
-          data
-        )) as CareerPageData
-        setCareerPage(updated)
-      } catch (error) {
-        console.error("Failed to update career page:", error)
-        notify.error(t("careerPage.notifications.saveFailed"))
-      } finally {
-        setIsSaving(false)
+    // Compare form fields (not perks - they're synced immediately via separate API calls)
+    return (
+      formData.heroHeadline !== careerPage.heroHeadline ||
+      formData.heroSubheadline !== careerPage.heroSubheadline ||
+      formData.primaryColor !== careerPage.primaryColor ||
+      formData.secondaryColor !== careerPage.secondaryColor ||
+      formData.heroImageUrl !== careerPage.heroImageUrl ||
+      formData.heroOverlayColor !== careerPage.heroOverlayColor ||
+      formData.heroOverlayOpacity !== careerPage.heroOverlayOpacity ||
+      formData.heroLogoPosition !== careerPage.heroLogoPosition ||
+      formData.heroLogoSize !== careerPage.heroLogoSize ||
+      formData.heroShowHeadline !== careerPage.heroShowHeadline ||
+      formData.heroShowBackground !== careerPage.heroShowBackground ||
+      formData.aboutTitle !== careerPage.aboutTitle ||
+      formData.aboutContent !== careerPage.aboutContent ||
+      formData.gaTrackingId !== careerPage.gaTrackingId ||
+      formData.customHeadCode !== careerPage.customHeadCode ||
+      formData.customBodyCode !== careerPage.customBodyCode ||
+      JSON.stringify(formData.socialLinks) !== JSON.stringify(careerPage.socialLinks) ||
+      formData.jobsShowSearch !== careerPage.jobsShowSearch
+    )
+  }, [formData, careerPage])
+
+  // Warn user before leaving page with unsaved changes (browser close/refresh)
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault()
+        e.returnValue = "" // Required for Chrome
       }
-    },
-    500
-  )
+    }
+
+    window.addEventListener("beforeunload", handleBeforeUnload)
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload)
+  }, [isDirty])
 
   // Fetch career page
   const fetchCareerPage = useCallback(async () => {
@@ -166,29 +185,78 @@ function CareerPageContent() {
     }
   }
 
-  // Update handler - immediate local update + debounced API save
+  // Update handler - immediate local update only (no auto-save)
   const handleUpdate = (data: Partial<CareerPageData>) => {
-    // Immediate local update for responsive UI
+    // Immediate local update for responsive UI preview
     setFormData((prev) => (prev ? { ...prev, ...data } : null))
-
-    // Debounced API save
-    debouncedSave(data)
   }
 
-  // Save handler for template - flush any pending saves
-  const handleSave = async () => {
-    // Flush any pending debounced saves
-    notify.success(t("common.saved"))
-  }
+  // Build the payload for saving career page data
+  const buildSavePayload = useCallback(
+    (data: CareerPageData) => ({
+      heroHeadline: data.heroHeadline,
+      heroSubheadline: data.heroSubheadline,
+      primaryColor: data.primaryColor,
+      secondaryColor: data.secondaryColor,
+      heroImageUrl: data.heroImageUrl,
+      heroOverlayColor: data.heroOverlayColor,
+      heroOverlayOpacity: data.heroOverlayOpacity,
+      heroLogoPosition: data.heroLogoPosition,
+      heroLogoSize: data.heroLogoSize,
+      heroShowHeadline: data.heroShowHeadline,
+      heroShowBackground: data.heroShowBackground,
+      aboutTitle: data.aboutTitle,
+      aboutContent: data.aboutContent,
+      gaTrackingId: data.gaTrackingId,
+      customHeadCode: data.customHeadCode,
+      customBodyCode: data.customBodyCode,
+      socialLinks: data.socialLinks,
+      jobsShowSearch: data.jobsShowSearch,
+    }),
+    []
+  )
 
-  // Publish
+  // Save handler - explicitly save all form changes to the server
+  const handleSave = useCallback(async () => {
+    if (!currentOrganization || !formData || !isDirty) return
+
+    setIsSaving(true)
+    try {
+      const updated = (await apiClient.updateCareerPage(
+        currentOrganization.id,
+        buildSavePayload(formData)
+      )) as CareerPageData
+      setCareerPage(updated)
+      setFormData(updated)
+      notify.success(t("common.saved"))
+    } catch (error) {
+      console.error("Failed to save career page:", error)
+      notify.error(t("careerPage.notifications.saveFailed"))
+    } finally {
+      setIsSaving(false)
+    }
+  }, [currentOrganization, formData, isDirty, notify, t, buildSavePayload])
+
+  // Register with navigation guard for in-app navigation
+  useEffect(() => {
+    setGuard({ isDirty })
+    return () => setGuard(null) // Cleanup on unmount
+  }, [isDirty, setGuard])
+
+  // Publish (auto-saves first if there are unsaved changes)
   const handlePublish = async () => {
     if (!currentOrganization || !careerPage) return
 
     setIsPublishing(true)
     try {
+      // Auto-save any pending changes first
+      if (isDirty && formData) {
+        await apiClient.updateCareerPage(currentOrganization.id, buildSavePayload(formData))
+      }
+
       const data = (await apiClient.publishCareerPage(currentOrganization.id)) as CareerPageData
       setCareerPage(data)
+      setFormData(data)
       notify.success(t("careerPage.notifications.published"))
     } catch (error) {
       console.error("Failed to publish career page:", error)
@@ -226,9 +294,13 @@ function CareerPageContent() {
     setShowUnpublishModal(false)
   }
 
-  // Cancel - go back to dashboard
+  // Cancel - go back to dashboard (navigation guard handles unsaved changes)
   const handleCancel = () => {
-    router.push(`/${locale}/dashboard`)
+    const dashboardUrl = `/${locale}/dashboard`
+    const allowed = requestNavigation(dashboardUrl)
+    if (allowed) {
+      router.push(dashboardUrl)
+    }
   }
 
   // Copy public URL to clipboard
@@ -369,8 +441,9 @@ function CareerPageContent() {
       organizationLogo={currentOrganization.logo ?? undefined}
       organizationSlug={currentOrganization.slug}
       locale={locale}
-      isSaving={isSaving || isSavePending}
+      isSaving={isSaving}
       isPublishing={isPublishing}
+      isDirty={isDirty}
       onCancel={handleCancel}
       onSave={handleSave}
       onPublish={handlePublish}

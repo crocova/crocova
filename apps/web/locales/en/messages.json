@@ -84,6 +84,12 @@
     "none": "None",
     "settings": "Settings",
     "copy": "Copy",
+    "unsavedChanges": {
+      "title": "Unsaved Changes",
+      "message": "You have unsaved changes. Leave without saving?",
+      "stay": "Stay",
+      "leaveWithoutSaving": "Leave Without Saving"
+    },
     "table": {
       "showing": "Showing",
       "of": "of",

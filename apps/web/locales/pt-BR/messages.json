@@ -84,6 +84,12 @@
     "none": "Nenhum",
     "settings": "Configurações",
     "copy": "Copiar",
+    "unsavedChanges": {
+      "title": "Alterações Não Salvas",
+      "message": "Você tem alterações não salvas. Sair sem salvar?",
+      "stay": "Ficar",
+      "leaveWithoutSaving": "Sair Sem Salvar"
+    },
     "table": {
       "showing": "Mostrando",
       "of": "de",

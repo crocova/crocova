@@ -1,9 +1,10 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
+
+import { GuardedLink } from "../atoms/guarded-link"
 
 interface SidebarNavItemProps {
   readonly icon: React.ReactNode
@@ -34,7 +35,7 @@ export function SidebarNavItem({
   // Collapsed mode - icon only with white button style
   if (collapsed) {
     return (
-      <Link
+      <GuardedLink
         href={href}
         title={label}
         className={cn(
@@ -62,13 +63,13 @@ export function SidebarNavItem({
             {badge > 99 ? "99+" : badge}
           </span>
         )}
-      </Link>
+      </GuardedLink>
     )
   }
 
   // Expanded mode - icon + label with white/transparent styling
   return (
-    <Link
+    <GuardedLink
       href={href}
       className={cn(
         "group relative flex h-11 w-full items-center gap-3 rounded-lg px-3",
@@ -103,6 +104,6 @@ export function SidebarNavItem({
           {badge > 99 ? "99+" : badge}
         </span>
       )}
-    </Link>
+    </GuardedLink>
   )
 }

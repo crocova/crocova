@@ -84,6 +84,12 @@
     "none": "Ninguno",
     "settings": "Configuración",
     "copy": "Copiar",
+    "unsavedChanges": {
+      "title": "Cambios Sin Guardar",
+      "message": "Tienes cambios sin guardar. ¿Salir sin guardar?",
+      "stay": "Quedarme",
+      "leaveWithoutSaving": "Salir Sin Guardar"
+    },
     "table": {
       "showing": "Mostrando",
       "of": "de",
