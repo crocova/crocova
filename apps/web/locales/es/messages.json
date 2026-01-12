@@ -2056,6 +2056,11 @@
     "search": "Buscar procesos...",
     "noJourneys": "Sin procesos aún",
     "noJourneysDescription": "Crea tu primer proceso para automatizar tu proceso de contratación con secuencias inteligentes",
+    "prerequisites": {
+      "title": "Para comenzar, necesitarás:",
+      "jobDescription": "Descripción de puesto",
+      "emailTemplate": "Plantilla de correo"
+    },
     "noResults": "Ningún proceso coincide con tus filtros",
     "clearFilters": "Limpiar filtros",
     "deleteTitle": "Eliminar Proceso",

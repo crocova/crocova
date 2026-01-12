@@ -145,7 +145,7 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
       key={item.href}
       href={item.href}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
+        "flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-all duration-150",
         isActive(item.href)
           ? "bg-purple-50 text-purple-700"
           : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
@@ -206,22 +206,22 @@ export function SidebarUserSection({ collapsed, className }: SidebarUserSectionP
         >
           {/* People Section */}
           {peopleItems.length > 0 && (
-            <div className="border-b border-gray-100 p-2">{peopleItems.map(renderMenuItem)}</div>
+            <div className="border-b border-gray-100 p-1.5">{peopleItems.map(renderMenuItem)}</div>
           )}
 
           {/* Settings Section */}
-          <div className="border-b border-gray-100 p-2">
+          <div className="border-b border-gray-100 p-1.5">
             {settingsItems.map(renderMenuItem)}
             {superadminItems.map(renderMenuItem)}
           </div>
 
           {/* Sign Out */}
-          <div className="p-2">
+          <div className="p-1.5">
             <Button
               variant="ghost"
               onClick={logout}
               className={cn(
-                "flex h-auto w-full items-center justify-start gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
+                "flex h-auto w-full items-center justify-start gap-3 rounded-sm px-3 py-2.5 text-sm transition-all duration-150",
                 "text-gray-600 hover:bg-red-50 hover:text-red-700"
               )}
             >

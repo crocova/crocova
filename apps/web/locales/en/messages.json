@@ -2056,6 +2056,11 @@
     "search": "Search journeys...",
     "noJourneys": "No journeys yet",
     "noJourneysDescription": "Create your first journey to automate your hiring process with intelligent sequences",
+    "prerequisites": {
+      "title": "To get started, you'll need:",
+      "jobDescription": "Job description",
+      "emailTemplate": "Email template"
+    },
     "noResults": "No journeys match your filters",
     "clearFilters": "Clear filters",
     "deleteTitle": "Delete Journey",

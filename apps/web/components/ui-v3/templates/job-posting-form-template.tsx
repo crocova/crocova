@@ -482,7 +482,7 @@ export function JobPostingFormTemplate({
       />
 
       {/* Main Content - Split Layout */}
-      <div ref={resizable.containerRef} className="flex flex-1">
+      <div ref={resizable.containerRef} className="flex flex-1 overflow-hidden">
         {/* Form Panel - Collapsed rail */}
         {resizable.collapsedPanel === "form" ? (
           <div className="flex w-14 flex-col items-center border-r border-gray-200 bg-gray-100/80 pt-6">
@@ -515,7 +515,7 @@ export function JobPostingFormTemplate({
                 : { width: `${100 - resizable.previewWidth}%` }
             }
             className={cn(
-              "isolate min-w-0 overflow-y-auto",
+              "isolate min-h-0 min-w-0 overflow-y-auto",
               "transition-[width] duration-150",
               resizable.isDragging && "transition-none select-none"
             )}

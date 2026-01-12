@@ -1,5 +1,7 @@
 "use client"
 
+import { useParams } from "next/navigation"
+
 import { useTranslations } from "@/lib/i18n"
 
 import { Button } from "../atoms/button"
@@ -10,6 +12,7 @@ import { AddJourneyCard, JourneyCard, type JourneySummary } from "../molecules/j
 import { JourneyTable } from "../molecules/journey-table"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
+import { PrerequisitesWarning } from "../molecules/prerequisites-warning"
 import { ViewToggle, type ViewMode } from "../molecules/view-toggle"
 
 export type SortColumn = "name" | "status" | "triggerType" | "stepsCount" | "createdAt"
@@ -23,17 +26,83 @@ type ContentViewType = "no-organization" | "no-journeys" | "cards" | "table"
 /**
  * Determine which view type to render based on state.
  */
-function getContentViewType(
-  hasOrganization: boolean,
-  hasAnyJourneys: boolean,
-  hasActiveFilters: boolean,
-  isLoading: boolean,
+function getContentViewType(params: {
+  hasOrganization: boolean
+  hasAnyJourneys: boolean
+  hasActiveFilters: boolean
+  isLoading: boolean
   viewMode: ViewMode
-): ContentViewType {
+}): ContentViewType {
+  const { hasOrganization, hasAnyJourneys, hasActiveFilters, isLoading, viewMode } = params
   if (!hasOrganization) return "no-organization"
   if (!hasAnyJourneys && !hasActiveFilters && !isLoading) return "no-journeys"
-  if (viewMode === "cards") return "cards"
-  return "table"
+  return viewMode === "cards" ? "cards" : "table"
+}
+
+/**
+ * Cards grid view component - extracted to reduce complexity
+ */
+function JourneysCardsView({
+  journeys,
+  canManageJourneys,
+  hasActiveFilters,
+  isRefreshing,
+  highlightedJourneyId,
+  onCreateJourney,
+  onViewJourney,
+  onEditJourney,
+  onDeleteJourney,
+  onClearFilters,
+  t,
+}: {
+  readonly journeys: JourneySummary[]
+  readonly canManageJourneys: boolean
+  readonly hasActiveFilters: boolean
+  readonly isRefreshing: boolean
+  readonly highlightedJourneyId?: string | null
+  readonly onCreateJourney: () => void
+  readonly onViewJourney: (id: string) => void
+  readonly onEditJourney: (id: string) => void
+  readonly onDeleteJourney: (journey: JourneySummary) => void
+  readonly onClearFilters?: () => void
+  readonly t: ReturnType<typeof useTranslations>
+}) {
+  return (
+    <div
+      className={
+        isRefreshing ? "pointer-events-none opacity-50 transition-opacity duration-200" : ""
+      }
+    >
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {canManageJourneys && <AddJourneyCard onClick={onCreateJourney} />}
+
+        {journeys.length === 0 && hasActiveFilters && (
+          <div className="col-span-full py-12 text-center">
+            <p className="text-gray-500">{t("journeys.noResults")}</p>
+            <Button
+              variant="ghost"
+              onClick={() => onClearFilters?.()}
+              className="mt-2 text-purple-600"
+            >
+              {t("journeys.clearFilters")}
+            </Button>
+          </div>
+        )}
+
+        {journeys.map((journey) => (
+          <JourneyCard
+            key={journey.id}
+            journey={journey}
+            onView={() => onViewJourney(journey.id)}
+            onEdit={() => onEditJourney(journey.id)}
+            onDelete={() => onDeleteJourney(journey)}
+            canManage={canManageJourneys}
+            isHighlighted={journey.id === highlightedJourneyId}
+          />
+        ))}
+      </div>
+    </div>
+  )
 }
 
 interface JourneysListTemplateProps {
@@ -45,6 +114,8 @@ interface JourneysListTemplateProps {
   readonly isLoading: boolean
   readonly canManageJourneys: boolean
   readonly hasOrganization?: boolean
+  readonly hasJobDescriptions?: boolean
+  readonly hasEmailTemplates?: boolean
 
   // Filters
   readonly searchQuery: string
@@ -91,6 +162,8 @@ export function JourneysListTemplate({
   isLoading,
   canManageJourneys,
   hasOrganization = true,
+  hasJobDescriptions = true,
+  hasEmailTemplates = true,
   searchQuery,
   viewMode,
   sortColumn,
@@ -119,6 +192,8 @@ export function JourneysListTemplate({
   highlightedJourneyId,
 }: JourneysListTemplateProps) {
   const t = useTranslations()
+  const params = useParams()
+  const locale = params.locale as string
 
   // Use totalItems for determining if we should show filters (data exists in DB)
   const hasAnyJourneys = totalItems > 0 || (totalJourneysCount ?? journeys.length) > 0
@@ -127,14 +202,17 @@ export function JourneysListTemplate({
   // Loading state - for subtle loading indicator (same for initial and refresh)
   const isRefreshing = isLoading
 
+  // Check if prerequisites for journey creation are met
+  const hasPrerequisites = hasJobDescriptions && hasEmailTemplates
+
   // Determine view type
-  const contentViewType = getContentViewType(
+  const contentViewType = getContentViewType({
     hasOrganization,
     hasAnyJourneys,
     hasActiveFilters,
     isLoading,
-    viewMode
-  )
+    viewMode,
+  })
 
   // No organization state
   if (contentViewType === "no-organization") {
@@ -190,54 +268,51 @@ export function JourneysListTemplate({
 
       {/* Content */}
       {contentViewType === "no-journeys" ? (
-        <EmptyState
-          icon={<JourneyIcon size="lg" />}
-          title={t("journeys.noJourneys")}
-          description={t("journeys.noJourneysDescription")}
-          action={
-            canManageJourneys
-              ? { label: t("journeys.create"), onClick: onCreateJourney }
-              : undefined
-          }
-        />
-      ) : contentViewType === "cards" ? (
-        <div
-          className={
-            isRefreshing ? "pointer-events-none opacity-50 transition-opacity duration-200" : ""
-          }
-        >
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {/* Add Card */}
-            {canManageJourneys && <AddJourneyCard onClick={onCreateJourney} />}
-
-            {/* No results message for card view */}
-            {journeys.length === 0 && hasActiveFilters && (
-              <div className="col-span-full py-12 text-center">
-                <p className="text-gray-500">{t("journeys.noResults")}</p>
-                <Button
-                  variant="ghost"
-                  onClick={() => onClearFilters?.()}
-                  className="mt-2 text-purple-600"
-                >
-                  {t("journeys.clearFilters")}
-                </Button>
-              </div>
-            )}
-
-            {/* Journey Cards */}
-            {journeys.map((journey) => (
-              <JourneyCard
-                key={journey.id}
-                journey={journey}
-                onView={() => onViewJourney(journey.id)}
-                onEdit={() => onEditJourney(journey.id)}
-                onDelete={() => onDeleteJourney(journey)}
-                canManage={canManageJourneys}
-                isHighlighted={journey.id === highlightedJourneyId}
-              />
-            ))}
-          </div>
+        <div className="flex flex-col items-center">
+          <EmptyState
+            icon={<JourneyIcon size="lg" />}
+            title={t("journeys.noJourneys")}
+            description={t("journeys.noJourneysDescription")}
+            action={
+              canManageJourneys && hasPrerequisites
+                ? { label: t("journeys.create"), onClick: onCreateJourney }
+                : undefined
+            }
+          />
+          {!hasPrerequisites && canManageJourneys && (
+            <PrerequisitesWarning
+              title={t("journeys.prerequisites.title")}
+              items={[
+                {
+                  label: t("journeys.prerequisites.jobDescription"),
+                  met: hasJobDescriptions,
+                  createHref: `/${locale}/dashboard/job-postings/new`,
+                  createLabel: t("common.create"),
+                },
+                {
+                  label: t("journeys.prerequisites.emailTemplate"),
+                  met: hasEmailTemplates,
+                  createHref: `/${locale}/dashboard/email-templates/new`,
+                  createLabel: t("common.create"),
+                },
+              ]}
+            />
+          )}
         </div>
+      ) : contentViewType === "cards" ? (
+        <JourneysCardsView
+          journeys={journeys}
+          canManageJourneys={canManageJourneys}
+          hasActiveFilters={hasActiveFilters}
+          isRefreshing={isRefreshing}
+          highlightedJourneyId={highlightedJourneyId}
+          onCreateJourney={onCreateJourney}
+          onViewJourney={onViewJourney}
+          onEditJourney={onEditJourney}
+          onDeleteJourney={onDeleteJourney}
+          onClearFilters={onClearFilters}
+          t={t}
+        />
       ) : (
         /* List View */
         <JourneyTable

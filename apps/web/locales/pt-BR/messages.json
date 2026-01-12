@@ -2056,6 +2056,11 @@
     "search": "Buscar jornadas...",
     "noJourneys": "Nenhuma jornada ainda",
     "noJourneysDescription": "Crie sua primeira jornada para automatizar seu processo de contratação com sequências inteligentes",
+    "prerequisites": {
+      "title": "Para começar, você vai precisar de:",
+      "jobDescription": "Descrição de vaga",
+      "emailTemplate": "Modelo de e-mail"
+    },
     "noResults": "Nenhuma jornada corresponde aos seus filtros",
     "clearFilters": "Limpar filtros",
     "deleteTitle": "Excluir Jornada",
