@@ -42,6 +42,13 @@ const ChannelIcon = {
   LINEAR: LinearIcon,
 }
 
+// Get badge variant based on trigger type
+function getTriggerBadgeVariant(triggerOn: string): "success" | "error" | "neutral" {
+  if (triggerOn === "success") return "success"
+  if (triggerOn === "failure") return "error"
+  return "neutral"
+}
+
 function getNotificationSummary(notification: JourneyNotificationFormState): string {
   switch (notification.channel) {
     case "EMAIL": {
@@ -134,15 +141,7 @@ export function NotificationCard({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-gray-900">{channelMeta.label}</span>
-              <Badge
-                variant={
-                  notification.triggerOn === "success"
-                    ? "success"
-                    : notification.triggerOn === "failure"
-                      ? "error"
-                      : "neutral"
-                }
-              >
+              <Badge variant={getTriggerBadgeVariant(notification.triggerOn)}>
                 {triggerMeta.label}
               </Badge>
               {/* Warning badge when not configured */}

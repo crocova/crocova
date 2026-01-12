@@ -121,6 +121,36 @@ export function ImageUpload({
 
   const displayUrl = previewUrl || currentImageUrl
 
+  // Render image content based on URL state
+  function renderImageContent() {
+    if (!displayUrl) {
+      return <span className="text-2xl font-bold text-[#a800b7]">{placeholderText}</span>
+    }
+
+    if (previewUrl) {
+      return (
+        /* eslint-disable-next-line crocova/no-html-in-compositions -- Use native img for data URL previews (Next.js Image doesn't support data URLs well) */
+        <img
+          src={previewUrl}
+          alt={altText || t("settings.logoAlt")}
+          className="h-full w-full object-contain"
+        />
+      )
+    }
+
+    return (
+      <div className="relative h-full w-full">
+        <Image
+          src={currentImageUrl!}
+          alt={altText || t("settings.logoAlt")}
+          fill
+          className="object-contain"
+          sizes="80px"
+        />
+      </div>
+    )
+  }
+
   return (
     <div className={cn("space-y-3", className)}>
       <div className="flex items-center gap-6">
@@ -135,28 +165,7 @@ export function ImageUpload({
           onDragOver={!disabled ? handleDragOver : undefined}
           onDragLeave={!disabled ? handleDragLeave : undefined}
         >
-          {displayUrl ? (
-            previewUrl ? (
-              /* eslint-disable-next-line crocova/no-html-in-compositions -- Use native img for data URL previews (Next.js Image doesn't support data URLs well) */
-              <img
-                src={previewUrl}
-                alt={altText || t("settings.logoAlt")}
-                className="h-full w-full object-contain"
-              />
-            ) : (
-              <div className="relative h-full w-full">
-                <Image
-                  src={currentImageUrl!}
-                  alt={altText || t("settings.logoAlt")}
-                  fill
-                  className="object-contain"
-                  sizes="80px"
-                />
-              </div>
-            )
-          ) : (
-            <span className="text-2xl font-bold text-[#a800b7]">{placeholderText}</span>
-          )}
+          {renderImageContent()}
         </div>
 
         {!disabled && (

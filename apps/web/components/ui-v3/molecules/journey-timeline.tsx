@@ -452,6 +452,20 @@ function StepNotifications({
   )
 }
 
+// Render step icon based on status
+function renderStepIcon(
+  status: TimelineStepStatus,
+  StepIcon: React.ComponentType<{ size?: "xs" | "sm" | "md" | "lg" }>
+) {
+  if (status === "completed") {
+    return <CheckCircleIcon size="xs" />
+  }
+  if (status === "failed") {
+    return <CloseIcon size="xs" />
+  }
+  return <StepIcon size="xs" />
+}
+
 export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
   const t = useTranslations()
   const [expandedStepId, setExpandedStepId] = React.useState<string | null>(null)
@@ -505,13 +519,7 @@ export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
                       step.status === "failed" && "border-red-500 bg-red-500 text-white"
                     )}
                   >
-                    {step.status === "completed" ? (
-                      <CheckCircleIcon size="xs" />
-                    ) : step.status === "failed" ? (
-                      <CloseIcon size="xs" />
-                    ) : (
-                      <StepIcon size="xs" />
-                    )}
+                    {renderStepIcon(step.status, StepIcon)}
                   </div>
                 </div>
 

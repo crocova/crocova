@@ -73,6 +73,45 @@ export function PoolMemberSelector({
   // Get selected members for display
   const selectedMembers = members.filter((m) => selectedIds.includes(m.id))
 
+  // Render members list based on loading/filter state
+  function renderMembersList() {
+    if (isLoading) {
+      return (
+        <div className="flex items-center justify-center py-8">
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-purple-600 border-t-transparent" />
+        </div>
+      )
+    }
+
+    if (filteredMembers.length === 0) {
+      return <div className="py-8 text-center text-sm text-gray-500">{t("common.noResults")}</div>
+    }
+
+    return filteredMembers.map((member) => {
+      const isSelected = selectedIds.includes(member.id)
+      return (
+        <div
+          key={member.id}
+          onClick={() => handleToggle(member.id)}
+          className={cn(
+            "flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors",
+            isSelected ? "bg-purple-50" : "hover:bg-gray-50"
+          )}
+        >
+          <Checkbox checked={isSelected} />
+          <Avatar src={member.image} alt={member.name || member.email} size="sm" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-gray-900">
+              {member.name || member.email}
+            </p>
+            {member.name && <p className="truncate text-xs text-gray-500">{member.email}</p>}
+          </div>
+          {member.title && <span className="shrink-0 text-xs text-gray-400">{member.title}</span>}
+        </div>
+      )
+    })
+  }
+
   return (
     <div className="space-y-3">
       {/* Label */}
@@ -122,45 +161,7 @@ export function PoolMemberSelector({
             </div>
 
             {/* Members List */}
-            <div className="max-h-64 overflow-y-auto">
-              {isLoading ? (
-                <div className="flex items-center justify-center py-8">
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-purple-600 border-t-transparent" />
-                </div>
-              ) : filteredMembers.length === 0 ? (
-                <div className="py-8 text-center text-sm text-gray-500">
-                  {t("common.noResults")}
-                </div>
-              ) : (
-                filteredMembers.map((member) => {
-                  const isSelected = selectedIds.includes(member.id)
-                  return (
-                    <div
-                      key={member.id}
-                      onClick={() => handleToggle(member.id)}
-                      className={cn(
-                        "flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors",
-                        isSelected ? "bg-purple-50" : "hover:bg-gray-50"
-                      )}
-                    >
-                      <Checkbox checked={isSelected} />
-                      <Avatar src={member.image} alt={member.name || member.email} size="sm" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-gray-900">
-                          {member.name || member.email}
-                        </p>
-                        {member.name && (
-                          <p className="truncate text-xs text-gray-500">{member.email}</p>
-                        )}
-                      </div>
-                      {member.title && (
-                        <span className="shrink-0 text-xs text-gray-400">{member.title}</span>
-                      )}
-                    </div>
-                  )
-                })
-              )}
-            </div>
+            <div className="max-h-64 overflow-y-auto">{renderMembersList()}</div>
           </div>
         )}
       </div>

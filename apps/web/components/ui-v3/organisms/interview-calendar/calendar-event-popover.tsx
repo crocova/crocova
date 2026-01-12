@@ -14,6 +14,18 @@ import { getInterviewerColor } from "./constants"
 import type { CalendarInterview } from "./types"
 import { formatDateFull, formatTime, getInterviewDuration } from "./utils"
 
+// Status badge style lookup
+const STATUS_BADGE_CLASSES: Record<string, string> = {
+  COMPLETED: "bg-green-100 text-green-700",
+  CANCELLED: "bg-gray-200 text-gray-600",
+  NO_SHOW: "bg-red-100 text-red-700",
+  DEFAULT: "bg-yellow-100 text-yellow-700",
+}
+
+function getStatusBadgeClassName(status: string): string {
+  return STATUS_BADGE_CLASSES[status] ?? STATUS_BADGE_CLASSES.DEFAULT
+}
+
 interface CalendarEventPopoverProps {
   readonly interview: CalendarInterview
   readonly onClose: () => void
@@ -58,15 +70,7 @@ export function CalendarEventPopover({
             </Heading>
             {interview.status !== "SCHEDULED" && (
               <span
-                className={`mt-1 inline-block rounded px-2 py-0.5 text-xs font-medium ${
-                  interview.status === "COMPLETED"
-                    ? "bg-green-100 text-green-700"
-                    : interview.status === "CANCELLED"
-                      ? "bg-gray-200 text-gray-600"
-                      : interview.status === "NO_SHOW"
-                        ? "bg-red-100 text-red-700"
-                        : "bg-yellow-100 text-yellow-700"
-                }`}
+                className={`mt-1 inline-block rounded px-2 py-0.5 text-xs font-medium ${getStatusBadgeClassName(interview.status)}`}
               >
                 {t(`calendar.status.${interview.status.toLowerCase()}`)}
               </span>

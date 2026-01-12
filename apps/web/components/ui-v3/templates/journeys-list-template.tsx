@@ -214,6 +214,97 @@ export function JourneysListTemplate({
     viewMode,
   })
 
+  /**
+   * Render content based on view type - extracted to avoid nested ternaries
+   */
+  function renderContent() {
+    if (contentViewType === "no-journeys") {
+      return (
+        <div className="flex flex-col items-center">
+          <EmptyState
+            icon={<JourneyIcon size="lg" />}
+            title={t("journeys.noJourneys")}
+            description={t("journeys.noJourneysDescription")}
+            action={
+              canManageJourneys && hasPrerequisites
+                ? { label: t("journeys.create"), onClick: onCreateJourney }
+                : undefined
+            }
+          />
+          {!hasPrerequisites && canManageJourneys && (
+            <PrerequisitesWarning
+              title={t("journeys.prerequisites.title")}
+              items={[
+                {
+                  label: t("journeys.prerequisites.jobDescription"),
+                  met: hasJobDescriptions,
+                  createHref: `/${locale}/dashboard/job-postings/new`,
+                  createLabel: t("common.create"),
+                },
+                {
+                  label: t("journeys.prerequisites.emailTemplate"),
+                  met: hasEmailTemplates,
+                  createHref: `/${locale}/dashboard/email-templates/new`,
+                  createLabel: t("common.create"),
+                },
+              ]}
+            />
+          )}
+        </div>
+      )
+    }
+
+    if (contentViewType === "cards") {
+      return (
+        <JourneysCardsView
+          journeys={journeys}
+          canManageJourneys={canManageJourneys}
+          hasActiveFilters={hasActiveFilters}
+          isRefreshing={isRefreshing}
+          highlightedJourneyId={highlightedJourneyId}
+          onCreateJourney={onCreateJourney}
+          onViewJourney={onViewJourney}
+          onEditJourney={onEditJourney}
+          onDeleteJourney={onDeleteJourney}
+          onClearFilters={onClearFilters}
+          t={t}
+        />
+      )
+    }
+
+    // Table view (default)
+    return (
+      <JourneyTable
+        journeys={journeys}
+        onView={onViewJourney}
+        onEdit={onEditJourney}
+        onDelete={onDeleteJourney}
+        onRestore={onRestoreJourney}
+        canManage={canManageJourneys}
+        sortColumn={sortColumn}
+        sortDirection={sortDirection}
+        onSort={onSort}
+        totalItems={totalItems}
+        currentPage={currentPage}
+        itemsPerPage={itemsPerPage}
+        onPageChange={onPageChange}
+        onItemsPerPageChange={onItemsPerPageChange}
+        isRefreshing={isRefreshing}
+        highlightedJourneyId={highlightedJourneyId}
+        emptyState={
+          hasActiveFilters ? (
+            <div className="text-center">
+              <p className="text-gray-500">{t("journeys.noResults")}</p>
+              <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
+                {t("jobPostings.clearFilters")}
+              </Button>
+            </div>
+          ) : undefined
+        }
+      />
+    )
+  }
+
   // No organization state
   if (contentViewType === "no-organization") {
     return (
@@ -267,83 +358,7 @@ export function JourneysListTemplate({
       )}
 
       {/* Content */}
-      {contentViewType === "no-journeys" ? (
-        <div className="flex flex-col items-center">
-          <EmptyState
-            icon={<JourneyIcon size="lg" />}
-            title={t("journeys.noJourneys")}
-            description={t("journeys.noJourneysDescription")}
-            action={
-              canManageJourneys && hasPrerequisites
-                ? { label: t("journeys.create"), onClick: onCreateJourney }
-                : undefined
-            }
-          />
-          {!hasPrerequisites && canManageJourneys && (
-            <PrerequisitesWarning
-              title={t("journeys.prerequisites.title")}
-              items={[
-                {
-                  label: t("journeys.prerequisites.jobDescription"),
-                  met: hasJobDescriptions,
-                  createHref: `/${locale}/dashboard/job-postings/new`,
-                  createLabel: t("common.create"),
-                },
-                {
-                  label: t("journeys.prerequisites.emailTemplate"),
-                  met: hasEmailTemplates,
-                  createHref: `/${locale}/dashboard/email-templates/new`,
-                  createLabel: t("common.create"),
-                },
-              ]}
-            />
-          )}
-        </div>
-      ) : contentViewType === "cards" ? (
-        <JourneysCardsView
-          journeys={journeys}
-          canManageJourneys={canManageJourneys}
-          hasActiveFilters={hasActiveFilters}
-          isRefreshing={isRefreshing}
-          highlightedJourneyId={highlightedJourneyId}
-          onCreateJourney={onCreateJourney}
-          onViewJourney={onViewJourney}
-          onEditJourney={onEditJourney}
-          onDeleteJourney={onDeleteJourney}
-          onClearFilters={onClearFilters}
-          t={t}
-        />
-      ) : (
-        /* List View */
-        <JourneyTable
-          journeys={journeys}
-          onView={onViewJourney}
-          onEdit={onEditJourney}
-          onDelete={onDeleteJourney}
-          onRestore={onRestoreJourney}
-          canManage={canManageJourneys}
-          sortColumn={sortColumn}
-          sortDirection={sortDirection}
-          onSort={onSort}
-          totalItems={totalItems}
-          currentPage={currentPage}
-          itemsPerPage={itemsPerPage}
-          onPageChange={onPageChange}
-          onItemsPerPageChange={onItemsPerPageChange}
-          isRefreshing={isRefreshing}
-          highlightedJourneyId={highlightedJourneyId}
-          emptyState={
-            hasActiveFilters ? (
-              <div className="text-center">
-                <p className="text-gray-500">{t("journeys.noResults")}</p>
-                <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
-                  {t("jobPostings.clearFilters")}
-                </Button>
-              </div>
-            ) : undefined
-          }
-        />
-      )}
+      {renderContent()}
 
       {/* Delete/Archive Confirmation Modal */}
       <Modal

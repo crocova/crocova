@@ -421,6 +421,17 @@ export function TokenizedInput({
     })
   }
 
+  // Get border className based on error and drag state
+  function getBorderClassName() {
+    if (error) {
+      return "border-red-600 focus:border-red-600 focus:ring-red-600"
+    }
+    if (isDragOver) {
+      return "border-dashed border-purple-500 focus:ring-purple-600"
+    }
+    return "border-dashed border-gray-300 focus:border-purple-600 focus:ring-purple-600"
+  }
+
   return (
     <div className="relative">
       <div
@@ -449,11 +460,7 @@ export function TokenizedInput({
           "transition-colors outline-none",
           "focus:ring-2 focus:ring-offset-0",
           // Border styles
-          error
-            ? "border-red-600 focus:border-red-600 focus:ring-red-600"
-            : isDragOver
-              ? "border-dashed border-purple-500 focus:ring-purple-600"
-              : "border-dashed border-gray-300 focus:border-purple-600 focus:ring-purple-600",
+          getBorderClassName(),
           // Disabled state
           disabled && "cursor-not-allowed bg-gray-50 opacity-50",
           // Empty state for placeholder positioning

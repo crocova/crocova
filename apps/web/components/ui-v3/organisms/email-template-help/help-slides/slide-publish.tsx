@@ -83,6 +83,23 @@ function AnimatedCounter({
   return <span>{displayValue}</span>
 }
 
+// Helper to get button animation based on state
+function getButtonAnimationForState(isPublishing: boolean, isPublished: boolean) {
+  if (isPublishing) {
+    return { scale: [1, 0.95, 1] }
+  }
+  if (isPublished) {
+    return {}
+  }
+  return {
+    boxShadow: [
+      "0 0 0 0 rgba(168, 0, 183, 0)",
+      "0 0 0 8px rgba(168, 0, 183, 0.15)",
+      "0 0 0 0 rgba(168, 0, 183, 0)",
+    ],
+  }
+}
+
 export function SlidePublish() {
   const t = useTranslations()
   const [isPublishing, setIsPublishing] = useState(false)
@@ -205,19 +222,7 @@ export function SlidePublish() {
               </AnimatePresence>
 
               <motion.div
-                animate={
-                  isPublishing
-                    ? { scale: [1, 0.95, 1] }
-                    : isPublished
-                      ? {}
-                      : {
-                          boxShadow: [
-                            "0 0 0 0 rgba(168, 0, 183, 0)",
-                            "0 0 0 8px rgba(168, 0, 183, 0.15)",
-                            "0 0 0 0 rgba(168, 0, 183, 0)",
-                          ],
-                        }
-                }
+                animate={getButtonAnimationForState(isPublishing, isPublished)}
                 transition={isPublishing ? { duration: 0.2 } : { duration: 2, repeat: Infinity }}
                 className={`relative flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium text-white shadow-md transition-colors ${
                   isPublished ? "bg-green-500" : "bg-gradient-to-r from-purple-600 to-purple-500"

@@ -504,38 +504,51 @@ function FormField({
   const baseClasses = "w-full text-sm border border-gray-300 rounded-lg bg-white"
   const disabledClasses = disabled ? "text-gray-400" : "text-gray-900"
 
+  // Helper to render the appropriate input element
+  function renderInput() {
+    if (type === "textarea") {
+      if (disabled) {
+        return (
+          <div className={cn(baseClasses, disabledClasses, "h-24 px-4 py-3")}>{placeholder}</div>
+        )
+      }
+      return (
+        <textarea
+          id={name}
+          name={name}
+          required={required}
+          placeholder={placeholder}
+          className={cn(baseClasses, "h-24 px-4 py-3")}
+        />
+      )
+    }
+    // Text input
+    if (disabled) {
+      return (
+        <div className={cn(baseClasses, disabledClasses, "flex h-12 items-center px-4 py-3")}>
+          {placeholder || "Type here..."}
+        </div>
+      )
+    }
+    return (
+      <input
+        id={name}
+        name={name}
+        type={name === "email" ? "email" : "text"}
+        required={required}
+        placeholder={placeholder}
+        className={cn(baseClasses, "h-12 px-4 py-3")}
+      />
+    )
+  }
+
   return (
     <div>
       <Label htmlFor={name} className="mb-2 block text-sm font-medium text-gray-900">
         {label}
         {required && <span className="ml-0.5 text-red-500">*</span>}
       </Label>
-      {type === "textarea" ? (
-        disabled ? (
-          <div className={cn(baseClasses, disabledClasses, "h-24 px-4 py-3")}>{placeholder}</div>
-        ) : (
-          <textarea
-            id={name}
-            name={name}
-            required={required}
-            placeholder={placeholder}
-            className={cn(baseClasses, "h-24 px-4 py-3")}
-          />
-        )
-      ) : disabled ? (
-        <div className={cn(baseClasses, disabledClasses, "flex h-12 items-center px-4 py-3")}>
-          {placeholder || "Type here..."}
-        </div>
-      ) : (
-        <input
-          id={name}
-          name={name}
-          type={name === "email" ? "email" : "text"}
-          required={required}
-          placeholder={placeholder}
-          className={cn(baseClasses, "h-12 px-4 py-3")}
-        />
-      )}
+      {renderInput()}
     </div>
   )
 }
@@ -573,7 +586,17 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
         />
       )
 
-    case "RADIO":
+    case "RADIO": {
+      // Helper to get radio option className
+      const getRadioOptionClassName = (isFirst: boolean) => {
+        if (disabled) {
+          return isFirst
+            ? "border-gray-900 bg-white text-gray-900"
+            : "border-gray-300 bg-white text-gray-600"
+        }
+        return "cursor-pointer border-gray-300 bg-white text-gray-600 hover:border-gray-400"
+      }
+
       return (
         <div>
           <Label className="mb-3 block text-sm font-medium text-gray-900">
@@ -587,11 +610,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
                   key={option.id}
                   className={cn(
                     "rounded-lg border px-5 py-2.5 text-sm transition-colors",
-                    disabled
-                      ? idx === 0
-                        ? "border-gray-900 bg-white text-gray-900"
-                        : "border-gray-300 bg-white text-gray-600"
-                      : "cursor-pointer border-gray-300 bg-white text-gray-600 hover:border-gray-400"
+                    getRadioOptionClassName(idx === 0)
                   )}
                 >
                   <input
@@ -613,6 +632,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
           </div>
         </div>
       )
+    }
 
     case "DROPDOWN":
       return (

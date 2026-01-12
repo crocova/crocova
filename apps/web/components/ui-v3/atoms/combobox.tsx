@@ -163,6 +163,43 @@ export function Combobox({
   const showEmptyMessage = !isLoading && query.length >= minChars && options.length === 0
   const showOptions = options.length > 0
 
+  // Render right side icon based on state
+  function renderRightIcon() {
+    if (isLoading) {
+      return (
+        <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-purple-600" />
+      )
+    }
+
+    if (value) {
+      return (
+        <button
+          type="button"
+          onClick={handleClear}
+          disabled={disabled}
+          className="text-gray-400 hover:text-gray-600 focus:outline-none disabled:opacity-50"
+          aria-label={t("combobox.clearSelection")}
+        >
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      )
+    }
+
+    return (
+      <ChevronDownIcon
+        size="sm"
+        className={cn("text-gray-400 transition-transform", isOpen && "rotate-180")}
+      />
+    )
+  }
+
   return (
     <div ref={containerRef} className={cn("relative", className)}>
       {/* Input */}
@@ -193,31 +230,7 @@ export function Combobox({
 
         {/* Right side icons */}
         <div className="absolute inset-y-0 right-0 flex items-center gap-1 pr-3">
-          {isLoading ? (
-            <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-purple-600" />
-          ) : value ? (
-            <button
-              type="button"
-              onClick={handleClear}
-              disabled={disabled}
-              className="text-gray-400 hover:text-gray-600 focus:outline-none disabled:opacity-50"
-              aria-label={t("combobox.clearSelection")}
-            >
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          ) : (
-            <ChevronDownIcon
-              size="sm"
-              className={cn("text-gray-400 transition-transform", isOpen && "rotate-180")}
-            />
-          )}
+          {renderRightIcon()}
         </div>
       </div>
 

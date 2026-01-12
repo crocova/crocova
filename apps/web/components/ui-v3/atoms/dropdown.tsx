@@ -83,6 +83,17 @@ export function Dropdown({
     setIsOpen(!isOpen)
   }
 
+  // Get option button class based on state
+  function getOptionClassName(option: DropdownOption) {
+    if (option.disabled) {
+      return "cursor-not-allowed text-gray-400"
+    }
+    if (option.value === value) {
+      return "bg-purple-50 font-medium text-purple-700"
+    }
+    return "text-gray-700 hover:bg-gray-50"
+  }
+
   return (
     <div ref={dropdownRef} className={`relative ${className}`}>
       {/* Trigger Button */}
@@ -139,13 +150,7 @@ export function Dropdown({
                     type="button"
                     onClick={() => handleSelect(option)}
                     disabled={option.disabled}
-                    className={`font-secondary flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm transition-colors ${
-                      option.disabled
-                        ? "cursor-not-allowed text-gray-400"
-                        : option.value === value
-                          ? "bg-purple-50 font-medium text-purple-700"
-                          : "text-gray-700 hover:bg-gray-50"
-                    }`}
+                    className={`font-secondary flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm transition-colors ${getOptionClassName(option)}`}
                     role="option"
                     aria-selected={option.value === value}
                     aria-disabled={option.disabled}

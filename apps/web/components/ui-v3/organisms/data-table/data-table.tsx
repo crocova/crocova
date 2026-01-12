@@ -325,6 +325,100 @@ export function DataTable<T>({
   // Calculate number of columns for empty state colspan
   const totalColumnCount = displayedColumns.length + (hasActions ? 1 : 0)
 
+  // Render table body based on refreshing/empty/data state
+  function renderTableBody() {
+    // Refreshing state - show skeleton rows matching previous count
+    if (isRefreshing) {
+      return (
+        <TableBody className="[&_tr:last-child]:border-0">
+          {Array.from({ length: previousRowCountRef.current || 5 }).map((_, i) => (
+            <TableRow key={`skeleton-${i}`} className="animate-pulse border-b border-gray-100">
+              {displayedColumns.map((column) => (
+                <TableCell
+                  key={column.key}
+                  className={cn(column.className, densityStyles[effectiveDensity])}
+                >
+                  <div className="h-4 rounded bg-gray-200" />
+                </TableCell>
+              ))}
+              {hasActions && (
+                <TableCell align="right" className={densityStyles[effectiveDensity]}>
+                  <div className="h-4 w-16 rounded bg-gray-200" />
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+        </TableBody>
+      )
+    }
+
+    // Empty state - no data
+    if (paginatedData.length === 0) {
+      return (
+        <TableBody>
+          <TableRow>
+            <TableCell colSpan={totalColumnCount} className="h-[200px]">
+              <div className="flex h-full items-center justify-center text-gray-500">
+                {emptyState ?? t("common.table.noData")}
+              </div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      )
+    }
+
+    // Normal state - animated data rows with staggered appearance
+    return (
+      <motion.tbody
+        className="[&_tr:last-child]:border-0"
+        variants={tableBodyVariants}
+        initial="hidden"
+        animate="visible"
+        key={paginatedData.map(getRowKey).join("-")}
+      >
+        {paginatedData.map((item) => {
+          const rowKey = getRowKey(item)
+          const isHighlighted = rowKey === highlightedRowKey
+          return (
+            <motion.tr
+              key={rowKey}
+              ref={isHighlighted ? highlightedRowRef : undefined}
+              variants={isHighlighted ? highlightedRowVariants : tableRowVariants}
+              initial={isHighlighted ? "initial" : "hidden"}
+              animate={isHighlighted ? "highlight" : "visible"}
+              className={cn(
+                "border-b border-gray-100 transition-colors",
+                onRowClick && "cursor-pointer hover:bg-gray-50",
+                "group",
+                isHighlighted && "ring-2 ring-purple-400 ring-inset"
+              )}
+              onClick={() => onRowClick?.(item)}
+            >
+              {displayedColumns.map((column) => (
+                <TableCell
+                  key={column.key}
+                  className={cn(column.className, densityStyles[effectiveDensity])}
+                >
+                  {column.render(item)}
+                </TableCell>
+              ))}
+              {hasActions && (
+                <TableCell align="right" className={densityStyles[effectiveDensity]}>
+                  <div
+                    className="flex items-center justify-end gap-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {renderActions(item)}
+                  </div>
+                </TableCell>
+              )}
+            </motion.tr>
+          )
+        })}
+      </motion.tbody>
+    )
+  }
+
   return (
     <CardContainer padding="none" shadow="sm">
       <div className="overflow-x-auto">
@@ -361,88 +455,7 @@ export function DataTable<T>({
               )}
             </TableRow>
           </TableHeader>
-          {isRefreshing ? (
-            // Refreshing state - show skeleton rows matching previous count (instant swap, no animation)
-            <TableBody className="[&_tr:last-child]:border-0">
-              {Array.from({ length: previousRowCountRef.current || 5 }).map((_, i) => (
-                <TableRow key={`skeleton-${i}`} className="animate-pulse border-b border-gray-100">
-                  {displayedColumns.map((column) => (
-                    <TableCell
-                      key={column.key}
-                      className={cn(column.className, densityStyles[effectiveDensity])}
-                    >
-                      <div className="h-4 rounded bg-gray-200" />
-                    </TableCell>
-                  ))}
-                  {hasActions && (
-                    <TableCell align="right" className={densityStyles[effectiveDensity]}>
-                      <div className="h-4 w-16 rounded bg-gray-200" />
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          ) : paginatedData.length === 0 ? (
-            // Empty state - no data
-            <TableBody>
-              <TableRow>
-                <TableCell colSpan={totalColumnCount} className="h-[200px]">
-                  <div className="flex h-full items-center justify-center text-gray-500">
-                    {emptyState ?? t("common.table.noData")}
-                  </div>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          ) : (
-            // Normal state - animated data rows with staggered appearance
-            <motion.tbody
-              className="[&_tr:last-child]:border-0"
-              variants={tableBodyVariants}
-              initial="hidden"
-              animate="visible"
-              key={paginatedData.map(getRowKey).join("-")}
-            >
-              {paginatedData.map((item) => {
-                const rowKey = getRowKey(item)
-                const isHighlighted = rowKey === highlightedRowKey
-                return (
-                  <motion.tr
-                    key={rowKey}
-                    ref={isHighlighted ? highlightedRowRef : undefined}
-                    variants={isHighlighted ? highlightedRowVariants : tableRowVariants}
-                    initial={isHighlighted ? "initial" : "hidden"}
-                    animate={isHighlighted ? "highlight" : "visible"}
-                    className={cn(
-                      "border-b border-gray-100 transition-colors",
-                      onRowClick && "cursor-pointer hover:bg-gray-50",
-                      "group",
-                      isHighlighted && "ring-2 ring-purple-400 ring-inset"
-                    )}
-                    onClick={() => onRowClick?.(item)}
-                  >
-                    {displayedColumns.map((column) => (
-                      <TableCell
-                        key={column.key}
-                        className={cn(column.className, densityStyles[effectiveDensity])}
-                      >
-                        {column.render(item)}
-                      </TableCell>
-                    ))}
-                    {hasActions && (
-                      <TableCell align="right" className={densityStyles[effectiveDensity]}>
-                        <div
-                          className="flex items-center justify-end gap-1"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {renderActions(item)}
-                        </div>
-                      </TableCell>
-                    )}
-                  </motion.tr>
-                )
-              })}
-            </motion.tbody>
-          )}
+          {renderTableBody()}
         </Table>
       </div>
 

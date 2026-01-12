@@ -60,6 +60,68 @@ const STEP_ICONS: Record<
 // Size variants for adaptive pipeline sizing based on step count
 export type PipelineSizeVariant = "default" | "medium" | "large"
 
+// Helper to render action badges (shared between step and trigger stages)
+interface ActionBadgesProps {
+  readonly notificationCount: number
+  readonly needsSetup?: boolean
+  readonly showSetupNeeded?: boolean
+  readonly emailCount: number
+  readonly slackCount: number
+  readonly linearCount: number
+  readonly unconfiguredCount: number
+  readonly noActionsLabel: string
+}
+
+function renderStepActionBadges({
+  notificationCount,
+  needsSetup = false,
+  showSetupNeeded = false,
+  emailCount,
+  slackCount,
+  linearCount,
+  unconfiguredCount,
+  noActionsLabel,
+}: ActionBadgesProps) {
+  // Show "no actions" label when no notifications and no setup needed
+  if (notificationCount === 0 && !needsSetup && !showSetupNeeded) {
+    return <span className="text-[10px] text-gray-300">{noActionsLabel}</span>
+  }
+
+  // Show notification badges when there are notifications
+  if (notificationCount > 0) {
+    return (
+      <>
+        {emailCount > 0 && (
+          <div className="flex items-center gap-0.5 rounded bg-blue-50 px-1.5 py-0.5">
+            <EmailIcon size="xs" className="text-blue-500" />
+            <span className="text-[10px] font-medium text-blue-600">{emailCount}</span>
+          </div>
+        )}
+        {slackCount > 0 && (
+          <div className="flex items-center gap-0.5 rounded bg-purple-50 px-1.5 py-0.5">
+            <SlackIcon size="xs" className="text-purple-500" />
+            <span className="text-[10px] font-medium text-purple-600">{slackCount}</span>
+          </div>
+        )}
+        {linearCount > 0 && (
+          <div className="flex items-center gap-0.5 rounded bg-indigo-50 px-1.5 py-0.5">
+            <LinearIcon size="xs" className="text-indigo-500" />
+            <span className="text-[10px] font-medium text-indigo-600">{linearCount}</span>
+          </div>
+        )}
+        {unconfiguredCount > 0 && (
+          <div className="flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5">
+            <WarningIcon size="xs" className="text-amber-500" />
+            <span className="text-[10px] font-medium text-amber-600">{unconfiguredCount}</span>
+          </div>
+        )}
+      </>
+    )
+  }
+
+  return null
+}
+
 // Helper to get size classes based on variant
 const SIZE_CLASSES: Record<PipelineSizeVariant, { width: string; padding: string }> = {
   default: { width: "min-w-[130px]", padding: "px-4 py-3" },
@@ -205,40 +267,15 @@ export function PipelineStepStage({
             </span>
           </div>
         )}
-        {step.notifications.length === 0 && !needsSetup ? (
-          <span className="text-[10px] text-gray-300">{t("journeys.actions.noActions")}</span>
-        ) : step.notifications.length > 0 ? (
-          <>
-            {/* Email count */}
-            {emailCount > 0 && (
-              <div className="flex items-center gap-0.5 rounded bg-blue-50 px-1.5 py-0.5">
-                <EmailIcon size="xs" className="text-blue-500" />
-                <span className="text-[10px] font-medium text-blue-600">{emailCount}</span>
-              </div>
-            )}
-            {/* Slack count */}
-            {slackCount > 0 && (
-              <div className="flex items-center gap-0.5 rounded bg-purple-50 px-1.5 py-0.5">
-                <SlackIcon size="xs" className="text-purple-500" />
-                <span className="text-[10px] font-medium text-purple-600">{slackCount}</span>
-              </div>
-            )}
-            {/* Linear count */}
-            {linearCount > 0 && (
-              <div className="flex items-center gap-0.5 rounded bg-indigo-50 px-1.5 py-0.5">
-                <LinearIcon size="xs" className="text-indigo-500" />
-                <span className="text-[10px] font-medium text-indigo-600">{linearCount}</span>
-              </div>
-            )}
-            {/* Unconfigured warning */}
-            {unconfiguredCount > 0 && (
-              <div className="flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5">
-                <WarningIcon size="xs" className="text-amber-500" />
-                <span className="text-[10px] font-medium text-amber-600">{unconfiguredCount}</span>
-              </div>
-            )}
-          </>
-        ) : null}
+        {renderStepActionBadges({
+          notificationCount: step.notifications.length,
+          needsSetup,
+          emailCount,
+          slackCount,
+          linearCount,
+          unconfiguredCount,
+          noActionsLabel: t("journeys.actions.noActions"),
+        })}
       </div>
 
       {/* Error indicator */}
@@ -353,41 +390,15 @@ export function PipelineTriggerStage({
             </span>
           </div>
         )}
-        {notifications.length === 0 &&
-        (triggerType !== "APPLICATION_RECEIVED" || jobPostingsCount > 0) ? (
-          <span className="text-[10px] text-gray-300">{t("journeys.actions.noActions")}</span>
-        ) : notifications.length > 0 ? (
-          <>
-            {/* Email count */}
-            {emailCount > 0 && (
-              <div className="flex items-center gap-0.5 rounded bg-blue-50 px-1.5 py-0.5">
-                <EmailIcon size="xs" className="text-blue-500" />
-                <span className="text-[10px] font-medium text-blue-600">{emailCount}</span>
-              </div>
-            )}
-            {/* Slack count */}
-            {slackCount > 0 && (
-              <div className="flex items-center gap-0.5 rounded bg-purple-50 px-1.5 py-0.5">
-                <SlackIcon size="xs" className="text-purple-500" />
-                <span className="text-[10px] font-medium text-purple-600">{slackCount}</span>
-              </div>
-            )}
-            {/* Linear count */}
-            {linearCount > 0 && (
-              <div className="flex items-center gap-0.5 rounded bg-indigo-50 px-1.5 py-0.5">
-                <LinearIcon size="xs" className="text-indigo-500" />
-                <span className="text-[10px] font-medium text-indigo-600">{linearCount}</span>
-              </div>
-            )}
-            {/* Unconfigured warning */}
-            {unconfiguredCount > 0 && (
-              <div className="flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5">
-                <WarningIcon size="xs" className="text-amber-500" />
-                <span className="text-[10px] font-medium text-amber-600">{unconfiguredCount}</span>
-              </div>
-            )}
-          </>
-        ) : null}
+        {renderStepActionBadges({
+          notificationCount: notifications.length,
+          showSetupNeeded: triggerType === "APPLICATION_RECEIVED" && jobPostingsCount === 0,
+          emailCount,
+          slackCount,
+          linearCount,
+          unconfiguredCount,
+          noActionsLabel: t("journeys.actions.noActions"),
+        })}
       </div>
 
       {/* Error indicator */}

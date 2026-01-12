@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
@@ -12,14 +12,14 @@ import { ChevronIcon } from "../atoms/icons"
 
 interface DropdownItem {
   href: string
-  icon: React.ReactNode
+  icon: ReactNode
   label: string
   badge?: number
 }
 
 interface TopNavDropdownProps {
   readonly label: string
-  readonly icon: React.ReactNode
+  readonly icon: ReactNode
   readonly items: DropdownItem[]
   readonly align?: "left" | "right"
   readonly minWidth?: string

@@ -282,6 +282,17 @@ export function TimezoneSelector({
     return `${cities} (UTC${tz.utcOffset})`
   }
 
+  // Get display text for trigger button
+  function getTriggerDisplayText() {
+    if (isLoading) {
+      return t("common.loading")
+    }
+    if (selectedTimezone) {
+      return formatTriggerLabel(selectedTimezone)
+    }
+    return displayPlaceholder
+  }
+
   return (
     <div className={cn("space-y-1.5", className)}>
       {showLabel && (
@@ -313,11 +324,7 @@ export function TimezoneSelector({
           aria-disabled={disabled || isLoading}
         >
           <span className={cn("flex-1 truncate text-left", !selectedTimezone && "text-gray-400")}>
-            {isLoading
-              ? t("common.loading")
-              : selectedTimezone
-                ? formatTriggerLabel(selectedTimezone)
-                : displayPlaceholder}
+            {getTriggerDisplayText()}
           </span>
           <ChevronDownIcon
             size={size === "sm" ? "xs" : "sm"}

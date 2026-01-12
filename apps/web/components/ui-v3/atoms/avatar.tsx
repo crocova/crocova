@@ -17,6 +17,13 @@ const sizeClasses = {
   lg: "h-12 w-12 text-base",
 }
 
+const sizePx = {
+  xs: "24px",
+  sm: "32px",
+  md: "40px",
+  lg: "48px",
+}
+
 export function Avatar({
   src,
   alt = "User avatar",
@@ -35,13 +42,7 @@ export function Avatar({
       )}
     >
       {src ? (
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          className="object-cover"
-          sizes={size === "lg" ? "48px" : size === "md" ? "40px" : size === "sm" ? "32px" : "24px"}
-        />
+        <Image src={src} alt={alt} fill className="object-cover" sizes={sizePx[size]} />
       ) : (
         <span>{fallback || alt.slice(0, 2).toUpperCase()}</span>
       )}
