@@ -43,19 +43,6 @@ const TableBody = React.forwardRef<
 ))
 TableBody.displayName = "TableBody"
 
-// =========== TableFooter ===========
-const TableFooter = React.forwardRef<
-  HTMLTableSectionElement,
-  React.HTMLAttributes<HTMLTableSectionElement>
->(({ className, ...props }, ref) => (
-  <tfoot
-    ref={ref}
-    className={cn("border-t bg-gray-50 font-medium [&>tr]:last:border-b-0", className)}
-    {...props}
-  />
-))
-TableFooter.displayName = "TableFooter"
-
 // =========== TableRow ===========
 export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
   /** Enable hover effect */
@@ -126,13 +113,4 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
 )
 TableCell.displayName = "TableCell"
 
-// =========== TableCaption ===========
-const TableCaption = React.forwardRef<
-  HTMLTableCaptionElement,
-  React.HTMLAttributes<HTMLTableCaptionElement>
->(({ className, ...props }, ref) => (
-  <caption ref={ref} className={cn("mt-4 text-sm text-gray-500", className)} {...props} />
-))
-TableCaption.displayName = "TableCaption"
-
-export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption }
+export { Table, TableHeader, TableBody, TableHead, TableRow, TableCell }

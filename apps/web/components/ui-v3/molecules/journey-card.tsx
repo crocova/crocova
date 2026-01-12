@@ -17,13 +17,11 @@ import {
   BriefcaseIcon,
   CalendarIcon,
   EditIcon,
-  ExecutionIcon,
   JourneyIcon,
   LayersIcon,
   TrashIcon,
   TriggerIcon,
 } from "../atoms/icons"
-import { TableCell, TableRow } from "../atoms/table"
 import { CardContainer } from "./card-container"
 
 // Animation for highlighted card glow effect
@@ -267,147 +265,5 @@ export function AddJourneyCard({ onClick }: AddJourneyCardProps) {
       </div>
       <span className="text-sm font-medium">{t("journeys.createNew")}</span>
     </Button>
-  )
-}
-
-// Journey List Row (for table/list view)
-interface JourneyListRowProps {
-  readonly journey: JourneySummary
-  readonly onView: () => void
-  readonly onEdit: () => void
-  readonly onDelete: () => void
-  readonly canManage: boolean
-}
-
-export function JourneyListRow({
-  journey,
-  onView,
-  onEdit,
-  onDelete,
-  canManage,
-}: JourneyListRowProps) {
-  const t = useTranslations()
-  const statusMeta = JOURNEY_STATUS_META[journey.status]
-  const triggerMeta = TRIGGER_TYPE_META[journey.triggerType]
-
-  const formatDate = (date: string | Date) => {
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    })
-  }
-
-  return (
-    <TableRow className="group">
-      {/* Name & Description */}
-      <TableCell className="py-3">
-        <Button
-          variant="ghost"
-          onClick={onView}
-          className="h-auto w-full justify-start p-0 text-left"
-        >
-          <div className="min-w-0">
-            <span className="block font-medium text-gray-900 transition-colors group-hover:text-purple-700">
-              {journey.name}
-            </span>
-            {journey.description && (
-              <span className="block truncate text-sm text-gray-500">{journey.description}</span>
-            )}
-          </div>
-        </Button>
-      </TableCell>
-
-      {/* Status */}
-      <TableCell className="py-3">
-        <Badge variant={statusVariantMap[journey.status]}>{statusMeta.label}</Badge>
-      </TableCell>
-
-      {/* Trigger */}
-      <TableCell className="py-3">
-        <div className="flex items-center gap-1.5 text-sm text-gray-600">
-          <TriggerIcon size="xs" className="text-purple-500" />
-          <span>{triggerMeta.label}</span>
-        </div>
-      </TableCell>
-
-      {/* Steps */}
-      <TableCell align="center" className="py-3">
-        <div className="flex items-center justify-center gap-1.5 text-sm text-gray-600">
-          <LayersIcon size="xs" className="text-blue-500" />
-          <span>{journey.stepsCount}</span>
-        </div>
-      </TableCell>
-
-      {/* Notifications */}
-      <TableCell align="center" className="py-3">
-        <div className="flex items-center justify-center gap-1.5 text-sm text-gray-600">
-          <BellIcon size="xs" className="text-amber-500" />
-          <span>{journey.notificationCount}</span>
-        </div>
-      </TableCell>
-
-      {/* Executions */}
-      <TableCell align="center" className="py-3">
-        <div className="flex items-center justify-center gap-1.5 text-sm text-gray-600">
-          <ExecutionIcon size="xs" className="text-cyan-500" />
-          <span>{journey.executionCount}</span>
-        </div>
-      </TableCell>
-
-      {/* Job Postings */}
-      <TableCell className="max-w-[200px] py-3">
-        {journey.jobPostings.length > 0 ? (
-          <div className="flex items-center gap-1.5 text-sm text-gray-600">
-            <BriefcaseIcon size="xs" className="shrink-0 text-green-500" />
-            <span className="truncate">
-              {journey.jobPostings.length === 1
-                ? journey.jobPostings[0].title
-                : `${journey.jobPostings.length} ${t("journeys.positions")}`}
-            </span>
-          </div>
-        ) : (
-          <span className="text-sm text-gray-400">—</span>
-        )}
-      </TableCell>
-
-      {/* Dates */}
-      <TableCell className="py-3">
-        <div className="text-sm text-gray-500">
-          <div>{formatDate(journey.createdAt)}</div>
-          {new Date(journey.updatedAt).getTime() !== new Date(journey.createdAt).getTime() && (
-            <div className="text-xs text-gray-400">
-              {t("journeys.updated")} {formatDate(journey.updatedAt)}
-            </div>
-          )}
-        </div>
-      </TableCell>
-
-      {/* Actions */}
-      {canManage && (
-        <TableCell align="right" className="py-3">
-          <div className="flex items-center justify-end gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onEdit}
-              className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-              title={t("common.edit")}
-            >
-              <EditIcon size="sm" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onDelete}
-              className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
-              title={t("common.delete")}
-            >
-              <TrashIcon size="sm" />
-            </Button>
-          </div>
-        </TableCell>
-      )}
-    </TableRow>
   )
 }

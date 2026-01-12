@@ -55,16 +55,4 @@ const Main = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
 )
 Main.displayName = "Main"
 
-// =========== Aside ===========
-const Aside = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
-  ({ className, ...props }, ref) => <aside ref={ref} className={cn(className)} {...props} />
-)
-Aside.displayName = "Aside"
-
-// =========== Article ===========
-const Article = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
-  ({ className, ...props }, ref) => <article ref={ref} className={cn(className)} {...props} />
-)
-Article.displayName = "Article"
-
-export { Section, Nav, Header, Footer, Main, Aside, Article }
+export { Section, Nav, Header, Footer, Main }

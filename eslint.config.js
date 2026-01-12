@@ -130,6 +130,22 @@ module.exports = [
     },
   },
 
+  // UI Components - detect unused atoms, molecules, organisms, templates, pages
+  {
+    files: ["apps/web/components/ui-v3/**/*.tsx"],
+    ignores: ["apps/web/components/ui-v3/atoms/icons/**"],
+    rules: {
+      "crocova/no-unused-ui-components": [
+        "warn",
+        {
+          whitelist: [
+            // Add any intentionally unused components here
+          ],
+        },
+      ],
+    },
+  },
+
   // Prisma schema files configuration
   {
     files: ["**/*.prisma"],

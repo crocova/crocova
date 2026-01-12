@@ -199,34 +199,3 @@ export function CriterionCard({
     </div>
   )
 }
-
-/**
- * Compact version for read-only display
- */
-export function CriterionCardCompact({
-  criterion,
-  className,
-}: {
-  readonly criterion: CriterionConfig
-  readonly className?: string
-}) {
-  const t = useTranslations()
-
-  return (
-    <div
-      className={cn(
-        "flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50 px-3 py-2",
-        className
-      )}
-    >
-      <div className="flex items-center gap-2">
-        <span className="text-sm font-medium text-gray-700">{criterion.name}</span>
-        {criterion.isRequired && (
-          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-700">
-            {t("journeys.cvAnalysis.required")}
-          </span>
-        )}
-      </div>
-    </div>
-  )
-}
