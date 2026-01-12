@@ -1,11 +1,12 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 
+import { useNavigationGuard } from "@/contexts/navigation-guard"
 import { cn } from "@/lib/utils"
 
 import { Button } from "../atoms/button"
+import { GuardedLink } from "../atoms/guarded-link"
 import { ChevronIcon } from "../atoms/icons"
 import { NavLink } from "../atoms/nav-link"
 import { SidebarPopover } from "../atoms/sidebar-popover"
@@ -89,6 +90,7 @@ export function SidebarNavSection({
 }: SidebarNavSectionProps) {
   const pathname = usePathname()
   const router = useRouter()
+  const { requestNavigation } = useNavigationGuard()
   const hasChildren = items.length > 0
 
   // Check if section or any of its children is active
@@ -108,7 +110,7 @@ export function SidebarNavSection({
   if (!hasChildren && href) {
     if (sidebarCollapsed) {
       return (
-        <Link
+        <GuardedLink
           href={href}
           className={cn(
             "group relative flex h-auto w-full flex-col items-center justify-center gap-1.5 py-3 transition-all duration-300 ease-out",
@@ -131,7 +133,7 @@ export function SidebarNavSection({
           >
             {label}
           </span>
-        </Link>
+        </GuardedLink>
       )
     }
 
@@ -192,7 +194,10 @@ export function SidebarNavSection({
           onToggle?.()
           // Navigate to first item when clicking section header
           if (items.length > 0) {
-            router.push(items[0].href)
+            const allowed = requestNavigation(items[0].href)
+            if (allowed) {
+              router.push(items[0].href)
+            }
           }
         }}
         className={cn(

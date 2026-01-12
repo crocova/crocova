@@ -1,9 +1,10 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
+
+import { GuardedLink } from "../atoms/guarded-link"
 
 interface TopNavItemProps {
   readonly icon: React.ReactNode
@@ -22,7 +23,7 @@ export function TopNavItem({ icon, label, href, exactMatch = false, className }:
     : pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <Link
+    <GuardedLink
       href={href}
       className={cn(
         "relative flex items-center gap-1.5 px-3 py-1.5 text-[13px]",
@@ -45,6 +46,6 @@ export function TopNavItem({ icon, label, href, exactMatch = false, className }:
       {isActive && (
         <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-white" />
       )}
-    </Link>
+    </GuardedLink>
   )
 }

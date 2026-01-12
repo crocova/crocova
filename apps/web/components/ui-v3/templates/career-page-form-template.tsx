@@ -9,7 +9,11 @@ import { cn } from "@/lib/utils"
 import { Button } from "../atoms/button"
 import { ChevronLeftIcon } from "../atoms/icons"
 import { CareerPagePreview } from "../molecules/career-page-preview"
-import { EditorHeader, getStatusConfig } from "../organisms/editor-header"
+import {
+  EditorHeader,
+  getStatusConfig,
+  type VersionHistoryConfig,
+} from "../organisms/editor-header"
 import { PreviewWindowContainer } from "../organisms/preview-window-container"
 
 // Career page types (matching client.tsx)
@@ -81,13 +85,6 @@ interface LinkAction {
   title: string
 }
 
-interface VersionHistoryConfig {
-  label: string
-  title: string
-  organizationId: string
-  onRestore?: () => void
-}
-
 export interface CareerPageFormTemplateProps {
   // Data
   readonly careerPage: CareerPageFormData
@@ -99,6 +96,7 @@ export interface CareerPageFormTemplateProps {
   // Loading states
   readonly isSaving: boolean
   readonly isPublishing: boolean
+  readonly isDirty?: boolean // Has unsaved changes
 
   // Content
   readonly children: React.ReactNode
@@ -194,6 +192,7 @@ export function CareerPageFormTemplate({
   locale,
   isSaving,
   isPublishing,
+  isDirty = false,
   children,
   onCancel,
   onSave,
@@ -314,10 +313,10 @@ export function CareerPageFormTemplate({
   }
 
   const saveAction = {
-    label: t("common.saveChanges"),
+    label: isDirty ? t("common.saveChanges") : t("common.saved"),
     loadingLabel: t("common.saving"),
     onClick: onSave,
-    disabled: isActionDisabled,
+    disabled: isActionDisabled || !isDirty,
     isLoading: isSaving,
     variant: "outline" as const,
   }

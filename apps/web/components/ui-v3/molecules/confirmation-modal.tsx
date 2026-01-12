@@ -13,6 +13,7 @@ export interface ConfirmationModalProps {
   readonly isOpen: boolean
   readonly onClose: () => void
   readonly onConfirm: () => void | Promise<void>
+  readonly onCancel?: () => void // Optional: called when cancel button clicked (defaults to onClose)
   readonly title: string
   readonly message: string
   readonly confirmLabel?: string
@@ -49,6 +50,7 @@ export function ConfirmationModal({
   isOpen,
   onClose,
   onConfirm,
+  onCancel,
   title,
   message,
   confirmLabel = "Confirm",
@@ -63,8 +65,17 @@ export function ConfirmationModal({
     await onConfirm()
   }
 
+  const handleCancel = () => {
+    // Use onCancel if provided, otherwise fall back to onClose
+    if (onCancel) {
+      onCancel()
+    } else {
+      onClose()
+    }
+  }
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} showCloseButton={false} size="sm">
+    <Modal isOpen={isOpen} onClose={onClose} showCloseButton={false} size="md">
       <div className="text-center">
         {/* Icon */}
         <div
@@ -86,7 +97,7 @@ export function ConfirmationModal({
 
         {/* Actions */}
         <div className="mt-6 flex justify-center gap-3">
-          <Button type="button" variant="outline" onClick={onClose} disabled={isLoading}>
+          <Button type="button" variant="outline" onClick={handleCancel} disabled={isLoading}>
             {cancelLabel}
           </Button>
           <Button

@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
 import { useParams, usePathname } from "next/navigation"
 
 import { useAuth } from "@/contexts/auth"
@@ -14,6 +13,7 @@ import { cn } from "@/lib/utils"
 import { Avatar } from "../atoms/avatar"
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
+import { GuardedLink } from "../atoms/guarded-link"
 import {
   BarChartIcon,
   BriefcaseIcon,
@@ -155,7 +155,7 @@ export function TopNavigation() {
   const isActive = (href: string) => pathname === href || pathname?.startsWith(href + "/")
 
   const renderMenuItem = (item: MenuItem) => (
-    <Link
+    <GuardedLink
       key={item.href}
       href={item.href}
       className={cn(
@@ -174,7 +174,7 @@ export function TopNavigation() {
           {item.badge}
         </Badge>
       )}
-    </Link>
+    </GuardedLink>
   )
 
   return (
@@ -187,11 +187,11 @@ export function TopNavigation() {
     >
       <div className="flex h-full items-center">
         {/* Logo - touches left, top, bottom edges */}
-        <Link href={`/${locale}/dashboard`}>
+        <GuardedLink href={`/${locale}/dashboard`}>
           <div className="flex h-12 w-12 items-center justify-center bg-black/20">
             <Logo size="sm" />
           </div>
-        </Link>
+        </GuardedLink>
 
         {/* Nav Items + Right section */}
         <div className="flex flex-1 items-center justify-between px-4">
@@ -234,7 +234,7 @@ export function TopNavigation() {
                   )}
                 >
                   <div className="p-2">
-                    <Link
+                    <GuardedLink
                       href={`/${locale}/dashboard/career-page`}
                       className={cn(
                         "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
@@ -254,8 +254,8 @@ export function TopNavigation() {
                         <BriefcaseIcon size="sm" />
                       </span>
                       <span>{t("navigation.careerPage")}</span>
-                    </Link>
-                    <Link
+                    </GuardedLink>
+                    <GuardedLink
                       href={`/${locale}/dashboard/job-postings`}
                       className={cn(
                         "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
@@ -275,7 +275,7 @@ export function TopNavigation() {
                         <BriefcaseIcon size="sm" />
                       </span>
                       <span>{t("navigation.jobPostings")}</span>
-                    </Link>
+                    </GuardedLink>
                   </div>
                 </div>
               )}

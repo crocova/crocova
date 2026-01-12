@@ -1,9 +1,10 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
+
+import { GuardedLink } from "./guarded-link"
 
 interface NavLinkProps {
   readonly href: string
@@ -34,7 +35,7 @@ export function NavLink({
     : pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <Link
+    <GuardedLink
       href={href}
       className={cn(
         "group relative flex items-center gap-3 rounded-sm text-sm font-medium",
@@ -80,6 +81,6 @@ export function NavLink({
           )}
         </>
       )}
-    </Link>
+    </GuardedLink>
   )
 }

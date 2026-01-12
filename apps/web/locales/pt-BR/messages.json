@@ -84,6 +84,12 @@
     "none": "Nenhum",
     "settings": "Configurações",
     "copy": "Copiar",
+    "unsavedChanges": {
+      "title": "Alterações Não Salvas",
+      "message": "Você tem alterações não salvas. Sair sem salvar?",
+      "stay": "Ficar",
+      "leaveWithoutSaving": "Sair Sem Salvar"
+    },
     "table": {
       "showing": "Mostrando",
       "of": "de",
@@ -776,6 +782,12 @@
     "unpublishConfirm": {
       "title": "Despublicar Página de Carreiras",
       "message": "Tem certeza de que deseja despublicar sua página de carreiras? Ela não será mais visível para os candidatos até que você a publique novamente."
+    },
+    "unsavedChanges": {
+      "title": "Alterações Não Salvas",
+      "message": "Você tem alterações não salvas. Sair sem salvar?",
+      "stay": "Ficar",
+      "leaveWithoutSaving": "Sair Sem Salvar"
     },
     "preview": "Prévia",
     "viewLive": "Ver Página ao Vivo",
