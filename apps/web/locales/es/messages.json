@@ -783,12 +783,6 @@
       "title": "Despublicar Página de Carreras",
       "message": "¿Estás seguro de que deseas despublicar tu página de carreras? Ya no será visible para los candidatos hasta que la publiques nuevamente."
     },
-    "unsavedChanges": {
-      "title": "Cambios Sin Guardar",
-      "message": "Tienes cambios sin guardar. ¿Salir sin guardar?",
-      "stay": "Quedarme",
-      "leaveWithoutSaving": "Salir Sin Guardar"
-    },
     "preview": "Vista Previa",
     "viewLive": "Ver Página en Vivo",
     "showForm": "Mostrar formulario",

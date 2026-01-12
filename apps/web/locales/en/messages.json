@@ -783,12 +783,6 @@
       "title": "Unpublish Career Page",
       "message": "Are you sure you want to unpublish your career page? It will no longer be visible to candidates until you publish it again."
     },
-    "unsavedChanges": {
-      "title": "Unsaved Changes",
-      "message": "You have unsaved changes. Leave without saving?",
-      "stay": "Stay",
-      "leaveWithoutSaving": "Leave Without Saving"
-    },
     "preview": "Preview",
     "viewLive": "View Live Page",
     "showForm": "Show form",

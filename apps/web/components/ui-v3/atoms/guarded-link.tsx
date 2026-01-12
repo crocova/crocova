@@ -7,7 +7,8 @@ import { useNavigationGuard } from "@/contexts/navigation-guard"
 
 type LinkProps = React.ComponentProps<typeof Link>
 
-interface GuardedLinkProps extends Omit<LinkProps, "children"> {
+// Omit onNavigate to prevent consumers from accidentally overriding our guard handler
+interface GuardedLinkProps extends Omit<LinkProps, "children" | "onNavigate"> {
   readonly children: React.ReactNode
 }
 
@@ -24,8 +25,20 @@ interface GuardedLinkProps extends Omit<LinkProps, "children"> {
 export function GuardedLink({ href, onClick, children, ...props }: GuardedLinkProps) {
   const { requestNavigation } = useNavigationGuard()
 
+  // Build full URL including query and hash for accurate tracking
+  const getUrlString = (h: typeof href): string => {
+    if (typeof h === "string") return h
+    if (typeof h === "object" && h !== null) {
+      const pathname = h.pathname ?? ""
+      const search = h.search ?? ""
+      const hash = h.hash ?? ""
+      return `${pathname}${search}${hash}`
+    }
+    return ""
+  }
+
   const handleNavigate = (e: { preventDefault: () => void }) => {
-    const url = typeof href === "string" ? href : href.pathname || ""
+    const url = getUrlString(href)
     const allowed = requestNavigation(url)
 
     if (!allowed) {
