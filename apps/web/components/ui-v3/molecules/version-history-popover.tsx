@@ -15,7 +15,7 @@ import { Button } from "../atoms/button"
 import { ConfirmationModal } from "./confirmation-modal"
 
 // Restore icon (circular arrow)
-function RestoreIcon({ className }: { className?: string }) {
+function RestoreIcon({ className }: { readonly className?: string }) {
   return (
     <svg className={cn("h-4 w-4", className)} fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
@@ -29,7 +29,7 @@ function RestoreIcon({ className }: { className?: string }) {
 }
 
 // Clock icon for empty state
-function ClockIcon({ className }: { className?: string }) {
+function ClockIcon({ className }: { readonly className?: string }) {
   return (
     <svg className={cn("h-8 w-8", className)} fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
@@ -42,11 +42,17 @@ function ClockIcon({ className }: { className?: string }) {
   )
 }
 
-// Change type labels
-const CHANGE_TYPE_LABELS: Record<CareerPageVersionChangeType, string> = {
-  UPDATE: "Updated",
-  PUBLISH: "Published",
-  UNPUBLISH: "Unpublished",
+// Get translated change type label
+function getChangeTypeLabel(
+  t: (key: string) => string,
+  changeType: CareerPageVersionChangeType
+): string {
+  const keyMap: Record<CareerPageVersionChangeType, string> = {
+    UPDATE: "careerPage.versionHistory.changeTypes.update",
+    PUBLISH: "careerPage.versionHistory.changeTypes.publish",
+    UNPUBLISH: "careerPage.versionHistory.changeTypes.unpublish",
+  }
+  return t(keyMap[changeType])
 }
 
 export interface VersionHistoryPopoverProps {
@@ -219,7 +225,7 @@ export function VersionHistoryPopover({
                   </div>
                   {/* Bottom row: change type, time, user */}
                   <div className="mt-0.5 flex items-center gap-1.5 text-xs text-gray-500">
-                    <span>{CHANGE_TYPE_LABELS[version.changeType]}</span>
+                    <span>{getChangeTypeLabel(t, version.changeType)}</span>
                     <span className="text-gray-300">·</span>
                     <span>
                       {formatDistanceToNow(new Date(version.createdAt), { addSuffix: true })}

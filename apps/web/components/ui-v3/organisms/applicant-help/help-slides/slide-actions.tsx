@@ -44,7 +44,7 @@ const approveGlow: Variants = {
 }
 
 // Confetti particle component
-function ConfettiParticle({ delay, x }: { delay: number; x: number }) {
+function ConfettiParticle({ delay, x }: { readonly delay: number; readonly x: number }) {
   const colors = ["#22c55e", "#8a0194", "#3b82f6", "#f59e0b", "#ec4899"]
   const color = colors[Math.floor(Math.random() * colors.length)]
 

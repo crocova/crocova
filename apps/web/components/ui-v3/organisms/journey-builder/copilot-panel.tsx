@@ -132,9 +132,9 @@ function EmptyState({
   tryAsking,
   suggestions,
 }: {
-  title: string
-  tryAsking: string
-  suggestions: string[]
+  readonly title: string
+  readonly tryAsking: string
+  readonly suggestions: string[]
 }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-4 text-center">
@@ -152,7 +152,7 @@ function EmptyState({
   )
 }
 
-function MessageBubble({ message }: { message: Message }) {
+function MessageBubble({ message }: { readonly message: Message }) {
   const isUser = message.role === "user"
 
   return (

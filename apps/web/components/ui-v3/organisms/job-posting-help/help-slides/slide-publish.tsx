@@ -10,7 +10,7 @@ import { Heading } from "../../../atoms/heading"
 import { BriefcaseIcon, ChevronRightIcon } from "../../../atoms/icons"
 
 // Simple link icon for demo animation
-function LinkIcon({ className }: { className?: string }) {
+function LinkIcon({ className }: { readonly className?: string }) {
   return (
     <svg
       className={className}
@@ -30,7 +30,7 @@ function LinkIcon({ className }: { className?: string }) {
 // Confetti particle colors
 const confettiColors = ["#a855f7", "#22c55e", "#3b82f6", "#f59e0b", "#ec4899"]
 
-function ConfettiParticle({ delay, color }: { delay: number; color: string }) {
+function ConfettiParticle({ delay, color }: { readonly delay: number; readonly color: string }) {
   const randomX = Math.random() * 200 - 100
   const randomRotate = Math.random() * 360
 

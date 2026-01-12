@@ -80,7 +80,7 @@ export interface CareerPageProps {
 // Hero Section - Compact Design
 // =============================================================================
 
-function HeroSection({ data }: { data: CareerPageData }) {
+function HeroSection({ data }: { readonly data: CareerPageData }) {
   const hasBackground = (data.heroShowBackground ?? true) && Boolean(data.heroImageUrl)
   const overlayOpacity = data.heroOverlayOpacity ?? 0.5
   const primaryColor = data.primaryColor || "#fcfcfd"
@@ -182,7 +182,7 @@ function HeroSection({ data }: { data: CareerPageData }) {
 // Social Links Bar - Below Hero
 // =============================================================================
 
-function SocialLinksBar({ data }: { data: CareerPageData }) {
+function SocialLinksBar({ data }: { readonly data: CareerPageData }) {
   const socialLinks = data.socialLinks
   if (!socialLinks) return null
 
@@ -240,7 +240,7 @@ function processAboutContent(content: string): string {
     .join("<br>")
 }
 
-function AboutSection({ data }: { data: CareerPageData }) {
+function AboutSection({ data }: { readonly data: CareerPageData }) {
   if (!data.aboutTitle && !data.aboutContent) return null
 
   // Sanitize HTML content to prevent XSS while preserving formatting
@@ -269,7 +269,13 @@ function AboutSection({ data }: { data: CareerPageData }) {
 // Perks Section - Compact Design
 // =============================================================================
 
-function PerksSection({ data, t }: { data: CareerPageData; t: (key: string) => string }) {
+function PerksSection({
+  data,
+  t,
+}: {
+  readonly data: CareerPageData
+  readonly t: (key: string) => string
+}) {
   const [isExpanded, setIsExpanded] = useState(true)
 
   if (data.perks.length === 0) return null
@@ -321,10 +327,10 @@ function JobsSection({
   locale,
   mode,
 }: {
-  data: CareerPageData
-  jobs: JobPosting[]
-  locale: string
-  mode: "public" | "preview"
+  readonly data: CareerPageData
+  readonly jobs: JobPosting[]
+  readonly locale: string
+  readonly mode: "public" | "preview"
 }) {
   const t = useTranslations()
   const [searchQuery, setSearchQuery] = useState("")
@@ -529,10 +535,10 @@ function JobCard({
   mode,
   secondaryColor,
 }: {
-  job: JobPosting
-  locale: string
-  mode: "public" | "preview"
-  secondaryColor?: string
+  readonly job: JobPosting
+  readonly locale: string
+  readonly mode: "public" | "preview"
+  readonly secondaryColor?: string
 }) {
   const hoverColor = secondaryColor || "#a800b7"
 
@@ -626,7 +632,7 @@ function JobCard({
 // Footer
 // =============================================================================
 
-function Footer({ t }: { t: (key: string) => string }) {
+function Footer({ t }: { readonly t: (key: string) => string }) {
   return (
     <footer className="bg-[#fcfcfd]">
       {/* Full-width border */}

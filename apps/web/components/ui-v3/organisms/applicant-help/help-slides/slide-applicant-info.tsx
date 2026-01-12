@@ -10,7 +10,7 @@ import { Heading } from "../../../atoms/heading"
 import { CheckIcon, MailIcon } from "../../../atoms/icons"
 
 // Simple copy icon component (inline since CopyIcon doesn't exist in the design system)
-function CopyIconInline({ className }: { className?: string }) {
+function CopyIconInline({ className }: { readonly className?: string }) {
   return (
     <svg
       className={className}

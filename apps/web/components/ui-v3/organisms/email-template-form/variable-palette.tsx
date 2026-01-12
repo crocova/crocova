@@ -32,11 +32,11 @@ function VariableRow({
   onInsert,
   isHighlighted,
 }: {
-  variable: EmailVariable
-  previewValue: string
-  onPreviewValueChange: (value: string) => void
-  onInsert: () => void
-  isHighlighted?: boolean
+  readonly variable: EmailVariable
+  readonly previewValue: string
+  readonly onPreviewValueChange: (value: string) => void
+  readonly onInsert: () => void
+  readonly isHighlighted?: boolean
 }) {
   const rowRef = useRef<HTMLDivElement>(null)
 

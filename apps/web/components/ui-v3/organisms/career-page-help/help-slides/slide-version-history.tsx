@@ -9,7 +9,7 @@ import { useTranslations } from "@/lib/i18n"
 import { Heading } from "../../../atoms/heading"
 
 // Restore icon (circular arrow)
-function RestoreIcon({ className }: { className?: string }) {
+function RestoreIcon({ className }: { readonly className?: string }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
@@ -23,7 +23,7 @@ function RestoreIcon({ className }: { className?: string }) {
 }
 
 // Clock/history icon
-function HistoryIcon({ className }: { className?: string }) {
+function HistoryIcon({ className }: { readonly className?: string }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
@@ -83,7 +83,7 @@ const errorShake: Variants = {
 // Confetti colors
 const confettiColors = ["#a855f7", "#22c55e", "#3b82f6", "#f59e0b"]
 
-function ConfettiParticle({ delay, color }: { delay: number; color: string }) {
+function ConfettiParticle({ delay, color }: { readonly delay: number; readonly color: string }) {
   const randomX = Math.random() * 120 - 60
   const randomRotate = Math.random() * 360
 

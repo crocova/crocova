@@ -187,11 +187,11 @@ function WidgetPreview({
   primaryColor,
   t,
 }: {
-  theme: "light" | "dark"
-  showFilters: boolean
-  groupBy: string
-  primaryColor: string
-  t: (key: string) => string
+  readonly theme: "light" | "dark"
+  readonly showFilters: boolean
+  readonly groupBy: string
+  readonly primaryColor: string
+  readonly t: (key: string) => string
 }) {
   const isDark = theme === "dark"
   const textColor = isDark ? "text-gray-100" : "text-gray-900"
@@ -253,9 +253,9 @@ function JobPreviewCard({
   isDark,
   primaryColor: _primaryColor,
 }: {
-  job: { title: string; department: string; location: string }
-  isDark: boolean
-  primaryColor: string
+  readonly job: { title: string; department: string; location: string }
+  readonly isDark: boolean
+  readonly primaryColor: string
 }) {
   const bgColor = isDark ? "bg-gray-800" : "bg-white"
   const borderColor = isDark ? "border-gray-700" : "border-gray-200"

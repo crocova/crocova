@@ -20,7 +20,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: { readonly children: React.ReactNode }) {
   const [user, setUser] = useState<UserDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -138,7 +138,7 @@ export function useAuth() {
 }
 
 // Protected route component
-export function ProtectedRoute({ children }: { children: React.ReactNode }) {
+export function ProtectedRoute({ children }: { readonly children: React.ReactNode }) {
   const { user, isLoading } = useAuth()
   const router = useRouter()
 
@@ -164,7 +164,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 // Admin-only route component
-export function AdminRoute({ children }: { children: React.ReactNode }) {
+export function AdminRoute({ children }: { readonly children: React.ReactNode }) {
   const { user, isLoading } = useAuth()
   const router = useRouter()
 

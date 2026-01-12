@@ -10,7 +10,7 @@ import { Heading } from "../../../atoms/heading"
 import { BrainIcon, CheckCircleIcon, ClockIcon, LockIcon, PhoneIcon } from "../../../atoms/icons"
 
 // Simple document icon for demo animation
-function DocumentIcon({ className }: { className?: string }) {
+function DocumentIcon({ className }: { readonly className?: string }) {
   return (
     <svg
       className={className}

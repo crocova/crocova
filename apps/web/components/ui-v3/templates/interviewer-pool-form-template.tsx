@@ -62,10 +62,10 @@ function PreviewAvatar({
   size = "md",
   activeRingColor = "ring-purple-300",
 }: {
-  person: (typeof PREVIEW_INTERVIEWERS)[0]
-  isActive: boolean
-  size?: "sm" | "md"
-  activeRingColor?: string
+  readonly person: (typeof PREVIEW_INTERVIEWERS)[0]
+  readonly isActive: boolean
+  readonly size?: "sm" | "md"
+  readonly activeRingColor?: string
 }) {
   const [imgError, setImgError] = useState(false)
   const sizeClasses = size === "md" ? "h-12 w-12" : "h-10 w-10"
@@ -102,9 +102,9 @@ function SelectionModeSelector({
   onChange,
   disabled,
 }: {
-  value: PoolSelectionMode
-  onChange: (mode: PoolSelectionMode) => void
-  disabled?: boolean
+  readonly value: PoolSelectionMode
+  readonly onChange: (mode: PoolSelectionMode) => void
+  readonly disabled?: boolean
 }) {
   const t = useTranslations()
 
@@ -142,10 +142,10 @@ function SelectionModeCard({
   onClick,
   disabled,
 }: {
-  mode: PoolSelectionMode
-  selected: boolean
-  onClick: () => void
-  disabled?: boolean
+  readonly mode: PoolSelectionMode
+  readonly selected: boolean
+  readonly onClick: () => void
+  readonly disabled?: boolean
 }) {
   const t = useTranslations()
 
@@ -192,7 +192,13 @@ function SelectionModeCard({
 }
 
 // Compact animation preview for cards
-function MiniModePreview({ mode, isActive }: { mode: PoolSelectionMode; isActive: boolean }) {
+function MiniModePreview({
+  mode,
+  isActive,
+}: {
+  readonly mode: PoolSelectionMode
+  readonly isActive: boolean
+}) {
   const [activeIndex, setActiveIndex] = useState(2) // Start on last avatar
   const t = useTranslations()
 

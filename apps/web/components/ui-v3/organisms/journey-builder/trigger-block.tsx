@@ -119,9 +119,9 @@ function ChannelBadge({
   count,
   label,
 }: {
-  channel: JourneyNotificationChannel
-  count: number
-  label: string
+  readonly channel: JourneyNotificationChannel
+  readonly count: number
+  readonly label: string
 }) {
   const Icon = { EMAIL: EmailIcon, SLACK: SlackIcon, LINEAR: LinearIcon }[channel]
   const colors = {

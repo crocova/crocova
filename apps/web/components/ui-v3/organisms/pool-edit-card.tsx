@@ -54,10 +54,10 @@ function PreviewAvatar({
   size = "sm",
   activeRingColor = "ring-purple-300",
 }: {
-  person: (typeof PREVIEW_INTERVIEWERS)[0]
-  isActive: boolean
-  size?: "xs" | "sm" | "md" | "lg"
-  activeRingColor?: string
+  readonly person: (typeof PREVIEW_INTERVIEWERS)[0]
+  readonly isActive: boolean
+  readonly size?: "xs" | "sm" | "md" | "lg"
+  readonly activeRingColor?: string
 }) {
   const [imgError, setImgError] = useState(false)
   const sizeClasses =
@@ -115,9 +115,9 @@ function MiniModePreview({
   isActive,
   size = "lg",
 }: {
-  mode: PoolSelectionMode
-  isActive: boolean
-  size?: "sm" | "lg"
+  readonly mode: PoolSelectionMode
+  readonly isActive: boolean
+  readonly size?: "sm" | "lg"
 }) {
   const [activeIndex, setActiveIndex] = useState(2)
   const t = useTranslations()
@@ -299,9 +299,9 @@ function SelectionModeSelector({
   onChange,
   disabled,
 }: {
-  value: PoolSelectionMode
-  onChange: (mode: PoolSelectionMode) => void
-  disabled?: boolean
+  readonly value: PoolSelectionMode
+  readonly onChange: (mode: PoolSelectionMode) => void
+  readonly disabled?: boolean
 }) {
   const t = useTranslations()
 

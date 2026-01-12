@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation"
 import { TOP_NAV_HEIGHT, TopNavigation } from "@/components/ui-v3/organisms/top-navigation"
 import { useAuth } from "@/contexts/auth"
 
-export default function SuperadminLayout({ children }: { children: React.ReactNode }) {
+export default function SuperadminLayout({ children }: { readonly children: React.ReactNode }) {
   const router = useRouter()
   const params = useParams()
   const locale = (params?.locale as string) || "en"

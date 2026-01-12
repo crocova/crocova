@@ -5,7 +5,7 @@ import { render, RenderOptions } from "@testing-library/react"
 import { NotificationProvider } from "@/contexts/notification"
 
 // Mock i18n context for tests
-const MockI18nProvider = ({ children }: { children: ReactNode }) => {
+const MockI18nProvider = ({ children }: { readonly children: ReactNode }) => {
   return <>{children}</>
 }
 
@@ -44,7 +44,7 @@ export { customRender as render }
  * Useful when you need different provider configurations
  */
 export const createWrapper = (providers: { withNotifications?: boolean }) => {
-  return function Wrapper({ children }: { children: ReactNode }) {
+  return function Wrapper({ children }: { readonly children: ReactNode }) {
     let content = children
 
     if (providers.withNotifications !== false) {

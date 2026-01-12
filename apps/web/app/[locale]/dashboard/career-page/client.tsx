@@ -222,8 +222,8 @@ function CareerPageContent() {
 
   // Confirm unpublish action
   const handleConfirmUnpublish = async () => {
-    setShowUnpublishModal(false)
     await handleUnpublish()
+    setShowUnpublishModal(false)
   }
 
   // Cancel - go back to dashboard

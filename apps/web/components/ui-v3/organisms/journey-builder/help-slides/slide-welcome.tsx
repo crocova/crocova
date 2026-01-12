@@ -42,8 +42,8 @@ function MiniStepCard({
   icon: Icon,
   colorClass,
 }: {
-  icon: React.ComponentType<{ size?: "xs" | "sm" | "md" | "lg"; className?: string }>
-  colorClass: string
+  readonly icon: React.ComponentType<{ size?: "xs" | "sm" | "md" | "lg"; className?: string }>
+  readonly colorClass: string
 }) {
   return (
     <motion.div

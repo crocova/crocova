@@ -566,7 +566,7 @@ export function EmailPreview({
 }
 
 // Sidebar icon component
-function SidebarIcon({ name, active }: { name: string; active?: boolean }) {
+function SidebarIcon({ name, active }: { readonly name: string; readonly active?: boolean }) {
   const iconClass = cn("h-5 w-5", active ? "text-[#001d35]" : "text-gray-600")
 
   switch (name) {

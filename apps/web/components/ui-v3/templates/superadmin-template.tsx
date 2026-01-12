@@ -21,7 +21,7 @@ import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
 
 // Building icon for organizations
-function BuildingIcon({ className }: { className?: string }) {
+function BuildingIcon({ className }: { readonly className?: string }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path

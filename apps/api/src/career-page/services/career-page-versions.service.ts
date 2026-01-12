@@ -102,47 +102,48 @@ export class CareerPageVersionsService {
       `State before restoring version ${version.versionNumber}`
     )
 
-    // Update career page with version data (excluding status to avoid publish/unpublish side effects)
-    await this.careerPageRepository.update(organizationId, {
-      sectionsOrder: version.sectionsOrder,
-      primaryColor: version.primaryColor ?? undefined,
-      secondaryColor: version.secondaryColor ?? undefined,
-      heroImageUrl: version.heroImageUrl ?? undefined,
-      heroOverlayColor: version.heroOverlayColor ?? undefined,
-      heroOverlayOpacity: version.heroOverlayOpacity ?? undefined,
-      heroHeadline: version.heroHeadline ?? undefined,
-      heroSubheadline: version.heroSubheadline ?? undefined,
-      heroLogoPosition: version.heroLogoPosition ?? undefined,
-      heroLogoSize: version.heroLogoSize ?? undefined,
-      heroShowHeadline: version.heroShowHeadline,
-      heroShowBackground: version.heroShowBackground,
-      aboutTitle: version.aboutTitle ?? undefined,
-      aboutContent: version.aboutContent ?? undefined,
-      gaTrackingId: version.gaTrackingId ?? undefined,
-      customHeadCode: version.customHeadCode ?? undefined,
-      customBodyCode: version.customBodyCode ?? undefined,
-      socialLinks: (version.socialLinks as Record<string, string>) ?? undefined,
-      jobsShowSearch: version.jobsShowSearch,
-    })
-
-    // Restore perks: Delete current perks and recreate from snapshot
+    // Get career page ID for atomic restore
     const careerPageId = await this.careerPageRepository.getCareerPageId(organizationId)
 
-    if (careerPageId) {
-      // Soft delete all current perks using repository
-      await this.careerPageRepository.softDeleteAllPerks(careerPageId)
-
-      // Recreate perks from snapshot using repository
-      if (version.perksSnapshot && version.perksSnapshot.length > 0) {
-        const perksToCreate = version.perksSnapshot.map((perk) => ({
-          icon: perk.icon,
-          title: perk.title,
-          description: perk.description,
-          order: perk.order,
-        }))
-        await this.careerPageRepository.createPerks(careerPageId, perksToCreate)
-      }
+    if (!careerPageId) {
+      throw new NotFoundException("Career page not found")
     }
+
+    // Prepare perks data from snapshot
+    const perksToCreate = (version.perksSnapshot || []).map((perk) => ({
+      icon: perk.icon,
+      title: perk.title,
+      description: perk.description,
+      order: perk.order,
+    }))
+
+    // Restore career page and perks atomically in a single transaction
+    await this.careerPageRepository.restoreFromVersion(
+      organizationId,
+      careerPageId,
+      {
+        sectionsOrder: version.sectionsOrder,
+        primaryColor: version.primaryColor ?? undefined,
+        secondaryColor: version.secondaryColor ?? undefined,
+        heroImageUrl: version.heroImageUrl ?? undefined,
+        heroOverlayColor: version.heroOverlayColor ?? undefined,
+        heroOverlayOpacity: version.heroOverlayOpacity ?? undefined,
+        heroHeadline: version.heroHeadline ?? undefined,
+        heroSubheadline: version.heroSubheadline ?? undefined,
+        heroLogoPosition: version.heroLogoPosition ?? undefined,
+        heroLogoSize: version.heroLogoSize ?? undefined,
+        heroShowHeadline: version.heroShowHeadline,
+        heroShowBackground: version.heroShowBackground,
+        aboutTitle: version.aboutTitle ?? undefined,
+        aboutContent: version.aboutContent ?? undefined,
+        gaTrackingId: version.gaTrackingId ?? undefined,
+        customHeadCode: version.customHeadCode ?? undefined,
+        customBodyCode: version.customBodyCode ?? undefined,
+        socialLinks: (version.socialLinks as Record<string, string>) ?? undefined,
+        jobsShowSearch: version.jobsShowSearch,
+      },
+      perksToCreate
+    )
 
     this.logger.log("Career page restored from version", {
       organizationId,

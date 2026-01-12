@@ -285,7 +285,7 @@ export function CareerPageFormTemplate({
     [saveState]
   )
 
-  // Snap to default position (42%)
+  // Snap to default position (67%)
   const snapToDefault = useCallback(() => {
     setPreviewWidth(DEFAULT_WIDTH)
     setCollapsedPanel("none")

@@ -12,7 +12,7 @@ interface SidebarContextValue {
 
 const SidebarContext = createContext<SidebarContextValue | null>(null)
 
-export function SidebarProvider({ children }: { children: ReactNode }) {
+export function SidebarProvider({ children }: { readonly children: ReactNode }) {
   // Initialize from localStorage synchronously
   const [collapsed, setCollapsedState] = useState<boolean>(() => {
     if (typeof window === "undefined") return false

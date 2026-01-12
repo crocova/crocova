@@ -36,7 +36,7 @@ interface OrganizationContextType {
 
 const OrganizationContext = createContext<OrganizationContextType | undefined>(undefined)
 
-export function OrganizationProvider({ children }: { children: React.ReactNode }) {
+export function OrganizationProvider({ children }: { readonly children: React.ReactNode }) {
   const { user, isLoading: authLoading } = useAuth()
   const notify = useNotification()
   const t = useTranslations()

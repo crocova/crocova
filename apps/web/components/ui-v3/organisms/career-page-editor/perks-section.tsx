@@ -49,9 +49,9 @@ function IconPicker({
   onChange,
   disabled,
 }: {
-  value: string
-  onChange: (icon: string) => void
-  disabled?: boolean
+  readonly value: string
+  readonly onChange: (icon: string) => void
+  readonly disabled?: boolean
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const [position, setPosition] = useState({ top: 0, left: 0 })
@@ -139,13 +139,13 @@ function SortablePerkItem({
   disabled,
   isDeleting,
 }: {
-  perk: Perk
-  localTitle: string
-  onTitleChange: (title: string) => void
-  onIconChange: (icon: string) => void
-  onDelete: () => void
-  disabled?: boolean
-  isDeleting: boolean
+  readonly perk: Perk
+  readonly localTitle: string
+  readonly onTitleChange: (title: string) => void
+  readonly onIconChange: (icon: string) => void
+  readonly onDelete: () => void
+  readonly disabled?: boolean
+  readonly isDeleting: boolean
 }) {
   const t = useTranslations()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({

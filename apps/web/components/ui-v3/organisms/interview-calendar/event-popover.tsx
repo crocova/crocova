@@ -92,7 +92,13 @@ function calculateSmartPosition(
 }
 
 // Status badge component
-function StatusBadge({ status, t }: { status: string; t: (key: string) => string }) {
+function StatusBadge({
+  status,
+  t,
+}: {
+  readonly status: string
+  readonly t: (key: string) => string
+}) {
   const variants: Record<string, { bg: string; text: string; labelKey: string }> = {
     SCHEDULED: { bg: "bg-blue-50", text: "text-blue-700", labelKey: "calendar.status.scheduled" },
     COMPLETED: { bg: "bg-green-50", text: "text-green-700", labelKey: "calendar.status.completed" },
@@ -126,7 +132,13 @@ function StatusBadge({ status, t }: { status: string; t: (key: string) => string
 }
 
 // Format badge component
-function FormatBadge({ format, t }: { format: string; t: (key: string) => string }) {
+function FormatBadge({
+  format,
+  t,
+}: {
+  readonly format: string
+  readonly t: (key: string) => string
+}) {
   const config: Record<string, { icon: React.ReactNode; labelKey: string; color: string }> = {
     VIDEO_CALL: {
       icon: <VideoIcon size="xs" />,

@@ -35,8 +35,8 @@ function AnimatedScoreCircle({
   targetScore,
   pendingReviewLabel,
 }: {
-  targetScore: number
-  pendingReviewLabel: string
+  readonly targetScore: number
+  readonly pendingReviewLabel: string
 }) {
   const [score, setScore] = useState(0)
 

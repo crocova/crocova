@@ -38,7 +38,7 @@ export function PdfViewer({ file, width = 380, className, onError }: PdfViewerPr
     setError(null)
   }, [file])
 
-  const onDocumentLoadSuccess = React.useCallback(({ numPages }: { numPages: number }) => {
+  const onDocumentLoadSuccess = React.useCallback(({ numPages }: { readonly numPages: number }) => {
     setNumPages(numPages)
     setIsLoading(false)
     setError(null)

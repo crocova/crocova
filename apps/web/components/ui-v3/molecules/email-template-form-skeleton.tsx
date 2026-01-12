@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { SkeletonBox } from "./loading-skeleton"
 
 // Reusable form field skeleton
-function FormFieldSkeleton({ wide = false }: { wide?: boolean }) {
+function FormFieldSkeleton({ wide = false }: { readonly wide?: boolean }) {
   return (
     <div className={cn("space-y-2", wide && "lg:col-span-2")}>
       {/* Label */}

@@ -79,7 +79,13 @@ export function getPerkIcon(iconName: string): IconType {
 /**
  * Render a perk icon by name
  */
-export function PerkIcon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
+export function PerkIcon({
+  name,
+  className = "h-5 w-5",
+}: {
+  readonly name: string
+  readonly className?: string
+}) {
   const Icon = getPerkIcon(name)
   return <Icon className={className} />
 }

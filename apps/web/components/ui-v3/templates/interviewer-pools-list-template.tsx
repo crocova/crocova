@@ -63,7 +63,7 @@ interface InterviewerPoolsListTemplateProps {
   readonly onCancelDelete: () => void
 }
 
-function SelectionModeBadge({ mode }: { mode: PoolSelectionMode }) {
+function SelectionModeBadge({ mode }: { readonly mode: PoolSelectionMode }) {
   const t = useTranslations()
   const style = SELECTION_MODE_STYLES[mode]
 
@@ -85,12 +85,12 @@ function PoolCard({
   onEdit,
   onDelete,
 }: {
-  pool: InterviewerPoolWithDetailsDto
-  canManage: boolean
-  isHighlighted: boolean
-  onView: () => void
-  onEdit: () => void
-  onDelete: () => void
+  readonly pool: InterviewerPoolWithDetailsDto
+  readonly canManage: boolean
+  readonly isHighlighted: boolean
+  readonly onView: () => void
+  readonly onEdit: () => void
+  readonly onDelete: () => void
 }) {
   const t = useTranslations()
 

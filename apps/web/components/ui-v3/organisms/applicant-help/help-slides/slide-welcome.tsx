@@ -44,9 +44,9 @@ function MiniSection({
   colorClass,
   label,
 }: {
-  icon: React.ComponentType<{ size?: "xs" | "sm" | "md" | "lg"; className?: string }>
-  colorClass: string
-  label: string
+  readonly icon: React.ComponentType<{ size?: "xs" | "sm" | "md" | "lg"; className?: string }>
+  readonly colorClass: string
+  readonly label: string
 }) {
   return (
     <motion.div
