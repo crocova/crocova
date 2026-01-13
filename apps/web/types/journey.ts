@@ -82,26 +82,6 @@ export interface CriterionConfig {
   isRequired: boolean
 }
 
-/**
- * CV Analysis Template definition
- */
-export interface CVAnalysisTemplate {
-  /** Unique template ID */
-  id: string
-  /** Display name */
-  name: string
-  /** Description of when to use this template */
-  description: string
-  /** Category for grouping */
-  category: "technical" | "creative" | "executive" | "entry_level" | "sales" | "custom"
-  /** Icon identifier */
-  icon: string
-  /** Pre-configured criteria */
-  criteria: CriterionConfig[]
-  /** Whether this is a system template */
-  isSystemTemplate: boolean
-}
-
 export interface AnalyzeCVConfig {
   /** Criteria to evaluate */
   criteria?: CriterionConfig[]

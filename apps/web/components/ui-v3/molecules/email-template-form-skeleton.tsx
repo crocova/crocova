@@ -121,11 +121,3 @@ export function EmailTemplateFormSkeleton({
     </div>
   )
 }
-
-// Export individual components for custom compositions
-export {
-  BasicInfoSectionSkeleton,
-  EmailBodySectionSkeleton,
-  VariablePaletteSkeleton,
-  FormFieldSkeleton,
-}

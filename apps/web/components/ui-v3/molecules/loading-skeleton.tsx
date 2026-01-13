@@ -103,11 +103,4 @@ export function LoadingSkeleton({ variant = "card", count = 1, className }: Load
 }
 
 // Export individual skeleton components for custom compositions
-export {
-  SkeletonBox,
-  CardSkeleton,
-  TableRowSkeleton,
-  ListItemSkeleton,
-  TextSkeleton,
-  PageHeaderSkeleton,
-}
+export { SkeletonBox, PageHeaderSkeleton }

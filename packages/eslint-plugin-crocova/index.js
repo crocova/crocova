@@ -21,6 +21,7 @@ const noUnusedEndpoints = require("./rules/no-unused-endpoints")
 const noUnusedApiClientMethods = require("./rules/no-unused-api-client-methods")
 const noUnusedServiceMethods = require("./rules/no-unused-service-methods")
 const noUnusedRepositoryMethods = require("./rules/no-unused-repository-methods")
+const noUnusedUIComponents = require("./rules/no-unused-ui-components")
 const noConsoleOrNestjsLogger = require("./rules/no-console-or-nestjs-logger")
 const requireLocaleCompareInSort = require("./rules/require-locale-compare-in-sort")
 const noNestedTernaryInJsx = require("./rules/no-nested-ternary-in-jsx")
@@ -65,6 +66,7 @@ module.exports = {
     "no-unused-api-client-methods": noUnusedApiClientMethods,
     "no-unused-service-methods": noUnusedServiceMethods,
     "no-unused-repository-methods": noUnusedRepositoryMethods,
+    "no-unused-ui-components": noUnusedUIComponents,
     "no-console-or-nestjs-logger": noConsoleOrNestjsLogger,
     "require-locale-compare-in-sort": requireLocaleCompareInSort,
     "no-nested-ternary-in-jsx": noNestedTernaryInJsx,

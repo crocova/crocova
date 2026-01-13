@@ -164,12 +164,3 @@ export function JobPostingFormSkeleton({ className }: JobPostingFormSkeletonProp
     </div>
   )
 }
-
-// Export individual components for custom compositions
-export {
-  BasicInfoSectionSkeleton,
-  DescriptionSectionSkeleton,
-  InternalNotesSectionSkeleton,
-  CustomFieldsSectionSkeleton,
-  FormFieldSkeleton,
-}

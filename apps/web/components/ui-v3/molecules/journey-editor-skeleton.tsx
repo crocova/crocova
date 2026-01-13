@@ -1,7 +1,5 @@
 "use client"
 
-import { cn } from "@/lib/utils"
-
 import { SkeletonBox } from "./loading-skeleton"
 
 // Journey name section skeleton (matches editable name section)
@@ -119,31 +117,6 @@ export function StepConfigurationPanelSkeleton() {
           {/* Add notification button */}
           <SkeletonBox className="h-10 w-full rounded-md" />
         </div>
-      </div>
-    </div>
-  )
-}
-
-export interface JourneyEditorSkeletonProps {
-  readonly className?: string
-}
-
-/**
- * Combined skeleton for the journey editor content.
- * Matches the visual structure of JourneyEditorTemplate for seamless loading.
- */
-export function JourneyEditorSkeleton({ className }: JourneyEditorSkeletonProps) {
-  return (
-    <div className={cn("space-y-6", className)}>
-      {/* Card 1: Journey Overview */}
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-        <JourneyNameSkeleton />
-        <HorizontalPipelineBarSkeleton />
-      </div>
-
-      {/* Card 2: Step Configuration */}
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-        <StepConfigurationPanelSkeleton />
       </div>
     </div>
   )
