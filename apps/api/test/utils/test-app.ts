@@ -114,6 +114,12 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     get careerPageVersion() {
       return prisma.careerPageVersion
     },
+    get jobQuestionGroup() {
+      return prisma.jobQuestionGroup
+    },
+    get jobPostingQuestionGroupReference() {
+      return prisma.jobPostingQuestionGroupReference
+    },
     // Prisma client methods
     $connect: () => prisma.$connect(),
     $disconnect: () => prisma.$disconnect(),

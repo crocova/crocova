@@ -21,6 +21,7 @@ import {
   InterviewersIcon,
   InvitationsIcon,
   JourneyIcon,
+  LayersIcon,
   LogoutIcon,
   MailIcon,
   MembersIcon,
@@ -100,6 +101,11 @@ export function TopNavigation() {
       href: `/${locale}/dashboard/job-postings`,
       icon: <BriefcaseIcon size="sm" />,
       label: t("navigation.jobPostings"),
+    },
+    {
+      href: `/${locale}/dashboard/job-questions`,
+      icon: <LayersIcon size="sm" />,
+      label: t("navigation.jobQuestions"),
     },
   ]
 

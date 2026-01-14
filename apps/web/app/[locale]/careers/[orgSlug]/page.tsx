@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { notFound, useParams } from "next/navigation"
 
-import { motion } from "framer-motion"
+import { motion } from "motion/react"
 
 import { CareerPage } from "@/components/ui-v3/pages"
 import type { CareerPageData, JobPosting } from "@/components/ui-v3/pages"
@@ -36,10 +36,10 @@ function setFavicon(url: string): void {
  * It fetches data from the API and renders the shared CareerPage component.
  */
 export default function CareersPage() {
+  const t = useTranslations()
   const params = useParams()
   const orgSlug = params.orgSlug as string
   const locale = params.locale as string
-  const t = useTranslations()
 
   const [careerPage, setCareerPage] = useState<CareerPageData | null>(null)
   const [jobs, setJobs] = useState<JobPosting[]>([])
@@ -118,10 +118,10 @@ export default function CareersPage() {
     }
   }, [careerPage?.gaTrackingId])
 
-  // Loading state
+  // Loading state - breathing animation (same as job page)
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#fcfcfd]">
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <motion.div
           className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100"
           initial={{ scale: 0.7, opacity: 0 }}

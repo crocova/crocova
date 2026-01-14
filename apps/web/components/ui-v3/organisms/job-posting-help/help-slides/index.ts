@@ -1,5 +1,5 @@
 export { SlideWelcome } from "./slide-welcome"
 export { SlidePreview } from "./slide-preview"
+export { SlideLayoutStyles } from "./slide-layout-styles"
 export { SlideApplicationForm } from "./slide-application-form"
-export { SlideFastReview } from "./slide-fast-review"
 export { SlidePublish } from "./slide-publish"

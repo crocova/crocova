@@ -24,6 +24,7 @@ import { HealthModule } from "./health/health.module"
 import { InterviewerPoolsModule } from "./interviewer-pools/interviewer-pools.module"
 import { InvitationsModule } from "./invitations/invitations.module"
 import { JobPostingsModule } from "./job-postings/job-postings.module"
+import { JobQuestionGroupsModule } from "./job-question-groups/job-question-groups.module"
 import { JourneysModule } from "./journeys/journeys.module"
 import { LocationsModule } from "./locations/locations.module"
 import { OrganizationInvitationsModule } from "./organization-invitations/organization-invitations.module"
@@ -72,6 +73,7 @@ import { UsersModule } from "./users/users.module"
     OrganizationMembersModule,
     OrganizationInvitationsModule,
     DepartmentsModule,
+    JobQuestionGroupsModule,
     JobPostingsModule,
     CareerPageModule,
     LocationsModule,

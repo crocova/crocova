@@ -55,6 +55,9 @@ export interface EditorHeaderProps {
   readonly title: string
   readonly subtitle?: string
 
+  // Back navigation (optional - shows back arrow before title)
+  readonly onBack?: () => void
+
   // Status badge (optional - only shown in edit mode typically)
   readonly status?: {
     readonly value: EditorStatus

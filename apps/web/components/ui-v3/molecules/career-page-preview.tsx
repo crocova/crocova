@@ -22,7 +22,7 @@ interface SocialLinks {
   website?: string
 }
 
-interface CareerPageFormData {
+export interface CareerPageFormData {
   id: string
   organizationId: string
   status: "DRAFT" | "PUBLISHED"
@@ -55,6 +55,48 @@ interface CareerPagePreviewProps {
   readonly organizationSlug?: string
 }
 
+// =============================================================================
+// Empty State
+// =============================================================================
+
+function EmptyPreview() {
+  const t = useTranslations()
+
+  return (
+    <div className="flex h-full min-h-[400px] flex-col items-center justify-center px-6 py-12 text-center">
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-sm bg-gray-100">
+        <svg
+          className="h-8 w-8 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+          />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+          />
+        </svg>
+      </div>
+      <p className="mb-1 text-sm font-medium text-gray-900">{t("careerPage.preview.emptyTitle")}</p>
+      <p className="max-w-[200px] text-xs text-gray-500">
+        {t("careerPage.preview.emptyDescription")}
+      </p>
+    </div>
+  )
+}
+
+// =============================================================================
+// Main Component
+// =============================================================================
+
 /**
  * Career Page Preview Component
  *
@@ -71,6 +113,15 @@ export function CareerPagePreview({
   organizationSlug = "preview",
 }: CareerPagePreviewProps) {
   const t = useTranslations()
+
+  // Check if there's any content to preview
+  const hasContent =
+    data.heroHeadline || data.aboutTitle || data.aboutContent || data.perks.length > 0
+
+  // Show empty state if no content
+  if (!hasContent) {
+    return <EmptyPreview />
+  }
 
   // Mock jobs for preview
   const mockJobs: JobPosting[] = [

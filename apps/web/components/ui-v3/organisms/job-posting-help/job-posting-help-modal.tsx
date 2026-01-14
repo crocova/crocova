@@ -12,7 +12,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "../../atoms/icons"
 import { Modal } from "../../molecules/modal"
 import {
   SlideApplicationForm,
-  SlideFastReview,
+  SlideLayoutStyles,
   SlidePreview,
   SlidePublish,
   SlideWelcome,
@@ -24,7 +24,7 @@ interface JobPostingHelpModalProps {
 }
 
 // Slide components array
-const SLIDES = [SlideWelcome, SlidePreview, SlideApplicationForm, SlideFastReview, SlidePublish]
+const SLIDES = [SlideWelcome, SlidePreview, SlideLayoutStyles, SlideApplicationForm, SlidePublish]
 
 // Slide transition variants
 const slideVariants = {

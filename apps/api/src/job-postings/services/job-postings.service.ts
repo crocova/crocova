@@ -44,6 +44,14 @@ export class JobPostingsService {
       locations: data.locations,
     })
 
+    // Create question group references if provided
+    if (data.questionGroupReferences && data.questionGroupReferences.length > 0) {
+      await this.jobPostingsRepository.replaceQuestionGroupReferences(
+        jobPosting.id,
+        data.questionGroupReferences
+      )
+    }
+
     await this.eventsService.logCreated(jobPosting.id, createdByUserId, {
       title: jobPosting.title,
     })
@@ -109,6 +117,14 @@ export class JobPostingsService {
     // Handle locations update - replace all if provided
     if (data.locations !== undefined) {
       await this.jobPostingsRepository.replaceLocations(jobPostingId, data.locations)
+    }
+
+    // Handle question group references update - replace all if provided
+    if (data.questionGroupReferences !== undefined) {
+      await this.jobPostingsRepository.replaceQuestionGroupReferences(
+        jobPostingId,
+        data.questionGroupReferences
+      )
     }
 
     const jobPosting = await this.jobPostingsRepository.update(jobPostingId, organizationId, {

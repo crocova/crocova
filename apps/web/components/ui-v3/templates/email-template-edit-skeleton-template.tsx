@@ -7,7 +7,7 @@ import { initialTemplatePreviewData } from "@/types/email-template"
 
 import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
-import { ChevronRightIcon } from "../atoms/icons"
+import { ChevronLeftIcon, ChevronRightIcon } from "../atoms/icons"
 import { EmailPreview } from "../molecules/email-preview"
 import { EmailTemplateFormSkeleton } from "../molecules/email-template-form-skeleton"
 import { SkeletonBox } from "../molecules/loading-skeleton"
@@ -24,30 +24,42 @@ export function EmailTemplateEditSkeletonTemplate() {
 
   return (
     <div className="h-screen overflow-hidden bg-gray-50">
-      {/* Header - matches EmailTemplateFormTemplate header */}
+      {/* Header - matches EditorHeader structure */}
       <div className="sticky top-0 z-10 border-b border-gray-200 bg-white">
-        <div className="px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-start justify-between">
-            <div>
-              <Heading level={1} size="xl">
-                {t("emailTemplates.edit")}
-              </Heading>
-              <p className="mt-0.5 text-sm text-gray-500">{t("emailTemplates.editSubtitle")}</p>
+        <div className="px-6 py-2.5">
+          <div className="flex items-center justify-between">
+            {/* Left: Title Section */}
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                disabled
+                className="shrink-0 text-gray-500"
+              >
+                <ChevronLeftIcon size="sm" />
+              </Button>
+              <div className="min-w-0">
+                <Heading level={1} size="lg">
+                  {t("emailTemplates.edit")}
+                </Heading>
+                <p className="truncate text-xs text-gray-500">{t("emailTemplates.editSubtitle")}</p>
+              </div>
             </div>
 
-            {/* Header Actions - skeleton state */}
-            <div className="flex items-center gap-2">
+            {/* Right: Actions - skeleton state */}
+            <div className="flex shrink-0 items-center gap-1.5">
               {/* Status badge skeleton */}
-              <SkeletonBox className="h-8 w-20 rounded-full" />
-              <div className="mx-1 h-6 w-px bg-gray-200" />
+              <SkeletonBox className="h-6 w-20 rounded-full" />
+              <div className="mx-1 h-4 w-px bg-gray-200" />
 
               {/* Buttons (disabled during load) */}
-              <Button type="button" variant="ghost" size="sm" disabled>
+              <Button type="button" variant="ghost" size="xs" disabled>
                 {t("common.cancel")}
               </Button>
-              <Button type="button" size="sm" disabled className="gap-1 bg-[#a800b7]">
+              <Button type="button" size="xs" disabled className="gap-0.5 bg-[#a800b7]">
                 {t("common.saveChanges")}
-                <ChevronRightIcon size="sm" />
+                <ChevronRightIcon size="xs" />
               </Button>
             </div>
           </div>
@@ -55,7 +67,7 @@ export function EmailTemplateEditSkeletonTemplate() {
       </div>
 
       {/* Content - Split Panel */}
-      <div className="flex h-[calc(100vh-73px)] overflow-hidden">
+      <div className="flex h-[calc(100vh-48px)] overflow-hidden">
         {/* Form Panel with skeleton */}
         <div className="min-w-0 flex-1 overflow-y-auto border-r border-gray-200 bg-gray-50">
           <EmailTemplateFormSkeleton showVariablePalette={true} />

@@ -107,6 +107,154 @@ export class CustomFieldDto {
   options?: CustomFieldOptionDto[]
 }
 
+// ============================================================================
+// QUESTION ITEM DTO (lightweight, for preview within question group references)
+// ============================================================================
+
+export class QuestionItemDto {
+  @ApiProperty({ description: "Question unique identifier" })
+  @Expose()
+  id: string
+
+  @ApiProperty({
+    description: "Question type",
+    enum: ["TEXT", "TEXTAREA", "NUMBER", "DATE", "CHECKBOX", "RADIO", "DROPDOWN"],
+  })
+  @Expose()
+  type: CustomFieldType
+
+  @ApiProperty({ description: "Question label" })
+  @Expose()
+  label: string
+
+  @ApiPropertyOptional({ description: "Placeholder text", nullable: true })
+  @Expose()
+  placeholder?: string | null
+
+  @ApiProperty({ description: "Whether the question is required" })
+  @Expose()
+  required: boolean
+
+  @ApiPropertyOptional({
+    description: "Options for RADIO/DROPDOWN types",
+    nullable: true,
+    type: [CustomFieldOptionDto],
+  })
+  @Expose()
+  @Type(() => CustomFieldOptionDto)
+  options?: CustomFieldOptionDto[]
+}
+
+// ============================================================================
+// QUESTION GROUP REFERENCE DTOs (for live references to question groups)
+// ============================================================================
+
+export class QuestionGroupReferenceDto {
+  @ApiProperty({ description: "Reference unique identifier" })
+  @Expose()
+  id: string
+
+  @ApiProperty({ description: "Referenced question group ID" })
+  @Expose()
+  questionGroupId: string
+
+  @ApiProperty({ description: "Question group name" })
+  @Expose()
+  questionGroupName: string
+
+  @ApiPropertyOptional({ description: "Question group description", nullable: true })
+  @Expose()
+  questionGroupDescription?: string | null
+
+  @ApiProperty({ description: "Number of questions in the group" })
+  @Expose()
+  questionCount: number
+
+  @ApiProperty({ description: "Order position relative to other fields/references" })
+  @Expose()
+  order: number
+
+  @ApiProperty({ description: "When the reference was created" })
+  @Expose()
+  createdAt: Date
+
+  @ApiPropertyOptional({
+    description: "Questions in the group (for preview)",
+    type: [QuestionItemDto],
+  })
+  @Expose()
+  @Type(() => QuestionItemDto)
+  questions?: QuestionItemDto[]
+}
+
+export class ExpandedCustomFieldDto extends CustomFieldDto {
+  @ApiProperty({
+    description: "Source type: inline (one-off) or group (from question group)",
+    enum: ["inline", "group"],
+  })
+  @Expose()
+  sourceType: "inline" | "group"
+
+  @ApiPropertyOptional({ description: "Source question group ID (if from group)", nullable: true })
+  @Expose()
+  sourceGroupId?: string | null
+
+  @ApiPropertyOptional({
+    description: "Source question group name (if from group)",
+    nullable: true,
+  })
+  @Expose()
+  sourceGroupName?: string | null
+}
+
+export class FormFieldSnapshotDto {
+  @ApiProperty({ description: "Field ID used in form responses" })
+  @Expose()
+  fieldId: string
+
+  @ApiProperty({ description: "Field label at submission time" })
+  @Expose()
+  label: string
+
+  @ApiProperty({
+    description: "Field type",
+    enum: ["TEXT", "TEXTAREA", "NUMBER", "DATE", "CHECKBOX", "RADIO", "DROPDOWN"],
+  })
+  @Expose()
+  type: CustomFieldType
+
+  @ApiProperty({ description: "Whether the field was required" })
+  @Expose()
+  required: boolean
+
+  @ApiPropertyOptional({
+    description: "Field options at submission time",
+    nullable: true,
+    type: [CustomFieldOptionDto],
+  })
+  @Expose()
+  @Type(() => CustomFieldOptionDto)
+  options?: CustomFieldOptionDto[]
+
+  @ApiProperty({
+    description: "Source type at submission time",
+    enum: ["inline", "group"],
+  })
+  @Expose()
+  sourceType: "inline" | "group"
+
+  @ApiPropertyOptional({ description: "Source question group ID", nullable: true })
+  @Expose()
+  sourceGroupId?: string | null
+
+  @ApiPropertyOptional({
+    description: "Source question group name at submission time",
+    nullable: true,
+  })
+  @Expose()
+  sourceGroupName?: string | null
+}
+
 export class JobPostingDto {
   @ApiProperty({ description: "Job posting unique identifier" })
   @Expose()
@@ -258,6 +406,22 @@ export class JobPostingWithDetailsDto extends JobPostingDto {
   @Expose()
   @Type(() => UserSummaryDto)
   updatedBy?: UserSummaryDto | null
+
+  @ApiProperty({
+    description: "Referenced question groups (live references, not copies)",
+    type: [QuestionGroupReferenceDto],
+  })
+  @Expose()
+  @Type(() => QuestionGroupReferenceDto)
+  questionGroupReferences: QuestionGroupReferenceDto[]
+
+  @ApiProperty({
+    description: "Expanded custom fields (inline fields + resolved group questions)",
+    type: [ExpandedCustomFieldDto],
+  })
+  @Expose()
+  @Type(() => ExpandedCustomFieldDto)
+  expandedCustomFields: ExpandedCustomFieldDto[]
 }
 
 export class PublicJobPostingDto {
@@ -289,6 +453,14 @@ export class PublicJobPostingDto {
   @Expose()
   organizationDefaultLocale: string
 
+  @ApiPropertyOptional({ description: "Organization slug for career page URL" })
+  @Expose()
+  organizationSlug?: string
+
+  @ApiProperty({ description: "Whether the organization has a published career page" })
+  @Expose()
+  careerPagePublished: boolean
+
   @ApiProperty({ description: "Locations", type: [JobPostingLocationDto] })
   @Expose()
   @Type(() => JobPostingLocationDto)
@@ -302,9 +474,13 @@ export class PublicJobPostingDto {
   @Expose()
   fixedFieldsOrder: string[]
 
-  @ApiProperty({ description: "Custom fields", type: [CustomFieldDto] })
+  @ApiProperty({
+    description: "Expanded custom fields (inline + resolved group questions)",
+    type: [ExpandedCustomFieldDto],
+  })
   @Expose()
-  customFields: CustomFieldDto[]
+  @Type(() => ExpandedCustomFieldDto)
+  customFields: ExpandedCustomFieldDto[]
 
   @ApiProperty({ enum: PreviewLayout, description: "Preview layout" })
   @Expose()

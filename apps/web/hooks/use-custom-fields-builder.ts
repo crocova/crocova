@@ -20,6 +20,7 @@ type CustomFieldAction =
   | { type: "DELETE_OPTION"; fieldId: string; optionId: string }
   | { type: "REORDER_OPTIONS"; fieldId: string; activeId: string; overId: string }
   | { type: "SET_FIELDS"; fields: CustomFieldFormState[] }
+  | { type: "IMPORT_FIELDS"; fields: CustomFieldFormState[] }
 
 // Generate unique ID
 function generateId(): string {
@@ -115,6 +116,9 @@ function customFieldsReducer(
     case "SET_FIELDS":
       return action.fields
 
+    case "IMPORT_FIELDS":
+      return [...state, ...action.fields]
+
     default:
       return state
   }
@@ -163,6 +167,10 @@ export function useCustomFieldsBuilder(initialFields: CustomFieldFormState[] = [
     dispatch({ type: "SET_FIELDS", fields })
   }, [])
 
+  const importFields = useCallback((fields: CustomFieldFormState[]) => {
+    dispatch({ type: "IMPORT_FIELDS", fields })
+  }, [])
+
   return {
     fields,
     addField,
@@ -174,5 +182,6 @@ export function useCustomFieldsBuilder(initialFields: CustomFieldFormState[] = [
     deleteOption,
     reorderOptions,
     setFields,
+    importFields,
   }
 }

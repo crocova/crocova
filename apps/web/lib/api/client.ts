@@ -2,6 +2,7 @@ import type {
   AddPoolMemberDto,
   AdminOrganizationDto,
   AdminStatsDto,
+  AffectedJobsResponseDto,
   ApplicationAnalyticsDto,
   ApplicationDto,
   ApplicationTimeSeriesDto,
@@ -14,6 +15,7 @@ import type {
   CreateDepartmentDto,
   CreateEmailTemplateDto,
   CreateJobPostingDto,
+  CreateJobQuestionGroupDto,
   CreateJourneyDto,
   CreateOrganizationInvitationDto,
   CreateOrganizationWithOwnerDto,
@@ -29,6 +31,9 @@ import type {
   JobPostingDto,
   JobPostingsListResponseDto,
   JobPostingWithDetailsDto,
+  JobQuestionGroupDto,
+  JobQuestionGroupsListResponseDto,
+  JobQuestionGroupWithCreatorDto,
   JourneyDto,
   JourneyQueryDto,
   JourneysListResponseDto,
@@ -44,6 +49,7 @@ import type {
   TeamWithDetailsDto,
   UpdateEmailTemplateDto,
   UpdateJobPostingDto,
+  UpdateJobQuestionGroupDto,
   UpdateJourneyDto,
   UpdateOrganizationDto,
   UploadLogoResponseDto,
@@ -490,6 +496,89 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify(data),
     })
+  }
+
+  // ========================================
+  // Job Question Group endpoints (Reusable question groups)
+  // ========================================
+
+  async getJobQuestionGroups(
+    organizationId: string,
+    options?: {
+      page?: number
+      limit?: number
+      search?: string
+      sortBy?: string
+      sortOrder?: "asc" | "desc"
+    }
+  ): Promise<JobQuestionGroupsListResponseDto> {
+    const params = new URLSearchParams()
+    if (options?.page) params.append("page", options.page.toString())
+    if (options?.limit) params.append("limit", options.limit.toString())
+    if (options?.search) params.append("search", options.search)
+    if (options?.sortBy) params.append("sortBy", options.sortBy)
+    if (options?.sortOrder) params.append("sortOrder", options.sortOrder)
+
+    const query = params.toString()
+    const path = `/organizations/${organizationId}/job-question-groups${query ? `?${query}` : ""}`
+    return this.request<JobQuestionGroupsListResponseDto>(path)
+  }
+
+  async getJobQuestionGroup(
+    organizationId: string,
+    groupId: string
+  ): Promise<JobQuestionGroupWithCreatorDto> {
+    return this.request<JobQuestionGroupWithCreatorDto>(
+      `/organizations/${organizationId}/job-question-groups/${groupId}`
+    )
+  }
+
+  async getJobQuestionGroupAffectedJobs(
+    organizationId: string,
+    groupId: string
+  ): Promise<AffectedJobsResponseDto> {
+    return this.request<AffectedJobsResponseDto>(
+      `/organizations/${organizationId}/job-question-groups/${groupId}/affected-jobs`
+    )
+  }
+
+  async createJobQuestionGroup(
+    organizationId: string,
+    data: CreateJobQuestionGroupDto
+  ): Promise<JobQuestionGroupDto> {
+    return this.request<JobQuestionGroupDto>(
+      `/organizations/${organizationId}/job-question-groups`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async updateJobQuestionGroup(
+    organizationId: string,
+    groupId: string,
+    data: UpdateJobQuestionGroupDto
+  ): Promise<JobQuestionGroupDto> {
+    return this.request<JobQuestionGroupDto>(
+      `/organizations/${organizationId}/job-question-groups/${groupId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async deleteJobQuestionGroup(
+    organizationId: string,
+    groupId: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/job-question-groups/${groupId}`,
+      {
+        method: "DELETE",
+      }
+    )
   }
 
   // ========================================

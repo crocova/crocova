@@ -410,6 +410,7 @@ export function EmailTemplateFormTemplate({
       <EditorHeader
         title={title}
         subtitle={subtitle}
+        onBack={onCancel}
         status={
           mode === "edit" && status && statusConfig
             ? { value: status, config: statusConfig }

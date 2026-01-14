@@ -157,6 +157,169 @@
       "descriptionTooLong": "A descricao deve ter menos de 500 caracteres"
     }
   },
+  "jobQuestions": {
+    "title": "Perguntas de Vagas",
+    "subtitle": "Crie grupos de perguntas para importar em vagas",
+    "create": "Criar Grupo",
+    "edit": "Editar Grupo",
+    "createGroup": "Criar Grupo de Perguntas",
+    "editGroup": "Editar Grupo de Perguntas",
+    "createGroupSubtitle": "Crie um grupo de perguntas reutilizável para vagas",
+    "editGroupSubtitle": "Atualize os detalhes e perguntas deste grupo",
+    "groupName": "Nome do Grupo de Perguntas",
+    "groupNamePlaceholder": "ex. Triagem Técnica",
+    "groupNameHelper": "Nome para identificar este grupo de perguntas",
+    "groupNameHint": "Um nome descritivo para este grupo de perguntas",
+    "description": "Descrição",
+    "descriptionPlaceholder": "Descreva para que é este grupo",
+    "descriptionHelper": "Descrição opcional para uso interno",
+    "descriptionHint": "Descrição opcional para referência interna",
+    "questionsCount": "{count} pergunta(s)",
+    "questionsLabel": "Perguntas",
+    "questions": "Perguntas",
+    "questionsHint": "Adicione perguntas que os candidatos responderão",
+    "addQuestion": "Adicionar Pergunta",
+    "addFirstQuestion": "Adicionar Primeira Pergunta",
+    "editQuestion": "Editar Pergunta",
+    "doneEditing": "Pronto",
+    "questionType": "Tipo de Pergunta",
+    "questionLabel": "Texto da Pergunta",
+    "questionLabelPlaceholder": "ex. Quantos anos de experiência você tem?",
+    "placeholder": "Texto de Marcador",
+    "placeholderPlaceholder": "ex. Digite um número",
+    "required": "Obrigatório",
+    "requiredHelper": "Os candidatos devem responder esta pergunta",
+    "requiredHint": "Marcar esta pergunta como obrigatória",
+    "options": "Opções",
+    "addOption": "Adicionar Opção",
+    "optionLabel": "Rótulo da Opção",
+    "optionPlaceholder": "Digite o rótulo da opção",
+    "noOptionsYet": "Nenhuma opção adicionada ainda",
+    "optionValue": "Valor da Opção",
+    "untitledQuestion": "Pergunta sem título",
+    "optionsCount": "{count} opções",
+    "typeLabel": "Tipo:",
+    "placeholderLabel": "Marcador:",
+    "optionsLabel": "Opções:",
+    "emptyQuestionsHint": "Nenhuma pergunta ainda. Adicione perguntas a este grupo.",
+    "createdAt": "Criado",
+    "noResults": "Nenhum grupo de perguntas encontrado",
+    "clearFilters": "Limpar filtros",
+    "creating": "Criando...",
+    "saving": "Salvando...",
+    "types": {
+      "text": "Texto Curto",
+      "textarea": "Texto Longo",
+      "radio": "Seleção Única",
+      "dropdown": "Lista Suspensa"
+    },
+    "typeHints": {
+      "text": "Entrada de uma linha para respostas curtas como nomes ou números",
+      "textarea": "Entrada multilinha para respostas longas como cartas de apresentação",
+      "radio": "Mostra todas as opções como botões de rádio para seleção rápida",
+      "dropdown": "Menu suspenso compacto, ideal para muitas opções"
+    },
+    "placeholderHint": "Texto de exemplo exibido dentro do campo para guiar os candidatos",
+    "empty": {
+      "title": "Nenhum grupo de perguntas ainda",
+      "description": "Crie grupos de perguntas reutilizáveis para agilizar seus formulários de vagas"
+    },
+    "deleteConfirm": {
+      "title": "Excluir Grupo de Perguntas",
+      "message": "Tem certeza de que deseja excluir este grupo de perguntas? Isso não afetará vagas existentes."
+    },
+    "deleteQuestionConfirm": {
+      "title": "Excluir Pergunta",
+      "message": "Tem certeza de que deseja excluir esta pergunta do grupo?"
+    },
+    "confirmSave": {
+      "title": "Confirmar Alterações",
+      "messageWithJobs": "Isso atualizará {count} vaga(s):",
+      "messageNoJobs": "Nenhuma vaga usa atualmente este grupo de perguntas. Salvar as alterações?",
+      "confirmationHint": "As alterações serão aplicadas imediatamente em todas as vagas vinculadas.",
+      "confirm": "Salvar Alterações"
+    },
+    "notifications": {
+      "created": "Grupo de perguntas criado com sucesso",
+      "updated": "Grupo de perguntas atualizado com sucesso",
+      "deleted": "Grupo de perguntas excluído com sucesso",
+      "fetchFailed": "Falha ao carregar grupos de perguntas",
+      "createFailed": "Falha ao criar grupo de perguntas",
+      "updateFailed": "Falha ao atualizar grupo de perguntas",
+      "deleteFailed": "Falha ao excluir grupo de perguntas",
+      "fetchAffectedJobsFailed": "Erro ao carregar as vagas afetadas"
+    },
+    "validation": {
+      "nameRequired": "O nome do grupo é obrigatório",
+      "nameTooShort": "O nome deve ter pelo menos 2 caracteres",
+      "nameTooLong": "O nome deve ter menos de 100 caracteres",
+      "descriptionTooLong": "A descrição deve ter menos de 500 caracteres",
+      "questionsRequired": "Pelo menos uma pergunta é necessária",
+      "labelRequired": "O texto da pergunta é obrigatório",
+      "labelTooLong": "O texto da pergunta deve ter menos de 500 caracteres",
+      "optionsRequired": "Pelo menos uma opção é necessária para este tipo de pergunta"
+    },
+    "picker": {
+      "title": "Adicionar Grupos de Perguntas",
+      "subtitle": "Selecione grupos de perguntas para referenciar nesta vaga",
+      "searchPlaceholder": "Buscar grupos...",
+      "import": "Importar Perguntas",
+      "importing": "Importando...",
+      "imported": "{count} pergunta(s) importada(s) de {groups} grupo(s)",
+      "addReference": "Adicionar Referência",
+      "referenceHint": "Os grupos referenciados atualizam automaticamente quando você modifica o grupo de perguntas original.",
+      "noResults": "Nenhum grupo de perguntas encontrado",
+      "noGroups": "Nenhum grupo de perguntas disponível",
+      "noGroupsDescription": "Crie grupos de perguntas reutilizáveis no menu Perguntas de Vagas primeiro",
+      "selectionSummary": "{groups} grupo(s) selecionado(s) ({questions} perguntas)",
+      "questionsPreview": "Perguntas neste grupo:",
+      "selectGroup": "Selecionar {name}",
+      "expandGroup": "Mostrar perguntas",
+      "collapseGroup": "Ocultar perguntas"
+    },
+    "help": {
+      "navigation": {
+        "skip": "Pular",
+        "back": "Voltar",
+        "next": "Próximo",
+        "gotIt": "Entendi"
+      },
+      "slides": {
+        "welcome": {
+          "title": "Grupos de Perguntas Reutilizáveis",
+          "description": "Crie grupos de perguntas uma vez e reutilize-os em várias vagas. Mantenha seus formulários consistentes e economize tempo.",
+          "demoGroupName": "Triagem Técnica",
+          "demoQ1": "Anos de experiência?",
+          "demoQ2": "Por que esta vaga?",
+          "demoQ3": "Preferência de trabalho"
+        },
+        "questionTypes": {
+          "title": "Quatro Tipos de Perguntas",
+          "description": "Escolha o tipo de entrada certo para cada pergunta. De campos de texto simples a seleções estruturadas.",
+          "text": "Texto Curto",
+          "textDesc": "Entrada de uma linha",
+          "textarea": "Texto Longo",
+          "textareaDesc": "Entrada multilinha",
+          "radio": "Escolha Única",
+          "radioDesc": "Botões de rádio",
+          "dropdown": "Menu Suspenso",
+          "dropdownDesc": "Selecionar da lista"
+        },
+        "placeholders": {
+          "title": "Texto de Placeholder",
+          "description": "Adicione texto de exemplo para guiar os candidatos. Bons placeholders levam a respostas mais relevantes e consistentes.",
+          "exampleLabel": "Anos de experiência?",
+          "examplePlaceholder": "ex. 5"
+        },
+        "liveUpdates": {
+          "title": "Atualizações Automáticas",
+          "description": "Quando você edita um grupo de perguntas, todas as vagas que o usam são atualizadas automaticamente. Não é necessário editar cada vaga individualmente.",
+          "groupLabel": "Grupo de Perguntas",
+          "updated": "Atualizado"
+        }
+      }
+    }
+  },
   "browserFrame": {
     "closeWindow": "Fechar janela",
     "minimizeWindow": "Minimizar janela",
@@ -397,6 +560,7 @@
     "journeys": "Jornadas",
     "jobs": "Vagas",
     "jobPostings": "Vagas",
+    "jobQuestions": "Perguntas de Vagas",
     "jobDescriptions": "Descrições",
     "careerPage": "Página de Carreiras",
     "emailTemplates": "Modelos de Email",
@@ -514,6 +678,9 @@
       "customFieldsLabel": "Campos Personalizados",
       "customFieldsDescription": "Adicione perguntas personalizadas para os candidatos",
       "addField": "Adicionar Campo",
+      "importQuestions": "Importar",
+      "referencedGroups": "Grupos de Perguntas Referenciados",
+      "referenceAutoUpdate": "As perguntas atualizam automaticamente quando o grupo é modificado",
       "fixedFields": "Campos Padrão",
       "fixedFieldsHelper": "Esses campos estão sempre incluídos. Ative obrigatório conforme necessário.",
       "fullName": "Nome",
@@ -599,6 +766,16 @@
       "date": "Data",
       "checkbox": "Caixa de Seleção"
     },
+    "fieldTypeHints": {
+      "text": "Entrada de uma linha para respostas curtas como nomes ou números",
+      "textarea": "Entrada multilinha para respostas longas como cartas de apresentação",
+      "number": "Entrada numérica para quantidades, anos ou porcentagens",
+      "date": "Seletor de data para escolher uma data específica",
+      "checkbox": "Caixa sim/não para confirmações ou acordos",
+      "radio": "Mostra todas as opções como botões de rádio para seleção rápida",
+      "dropdown": "Menu suspenso compacto, ideal para muitas opções"
+    },
+    "placeholderHint": "Texto de exemplo exibido dentro do campo para guiar os candidatos",
     "status": {
       "draft": "Rascunho",
       "published": "Publicado",
@@ -669,7 +846,8 @@
       "locationType": "Tipo de Localização",
       "postedDate": "Data de Publicação",
       "applyForJob": "Candidatar-se a esta Vaga",
-      "typeHere": "Digite aqui..."
+      "typeHere": "Digite aqui...",
+      "questionsFromGroup": "As perguntas deste grupo aparecerão aqui"
     },
     "application": {
       "submitted": "Candidatura Enviada!",
@@ -704,6 +882,7 @@
       "footer": "Esta vaga pode ter sido removida ou o link esta incorreto."
     },
     "loading": "Carregando vaga...",
+    "backToCareers": "Voltar para carreiras",
     "templates": {
       "chooseTemplate": "Escolha um modelo",
       "subtitle": "Escolha uma estrutura para sua vaga, ou comece do zero",
@@ -743,13 +922,17 @@
           "title": "Veja o Que os Candidatos Veem",
           "description": "Veja sua vaga ganhar vida enquanto edita. Alterne entre layouts Clássico e Moderno para encontrar seu estilo perfeito."
         },
+        "layoutStyles": {
+          "title": "Escolha Seu Estilo de Layout",
+          "description": "Escolha como sua vaga aparece para os candidatos. Clássico é limpo e centralizado. Moderno inclui barra lateral e navegação por abas.",
+          "classic": "Clássico",
+          "classicDesc": "Centralizado, tradicional",
+          "modern": "Moderno",
+          "modernDesc": "Barra lateral com abas"
+        },
         "applicationForm": {
           "title": "Personalize Suas Perguntas",
           "description": "Construa seu formulário de candidatura perfeito. Adicione perguntas personalizadas, reordene campos com arrastar e soltar, e marque o que é obrigatório."
-        },
-        "fastReview": {
-          "title": "Acelere Sua Triagem",
-          "description": "Ative o AI Fast Review para avaliar candidatos automaticamente. O telefone de contato se torna obrigatório para chamadas com IA."
         },
         "publish": {
           "title": "Publique!",
@@ -761,7 +944,37 @@
         "skip": "Pular",
         "back": "Voltar",
         "next": "Próximo",
-        "getStarted": "Começar"
+        "getStarted": "Começar",
+        "gotIt": "Entendi"
+      },
+      "customFields": {
+        "slides": {
+          "customQuestions": {
+            "title": "Adicione Perguntas Personalizadas",
+            "description": "Vá além do básico. Crie suas próprias perguntas para obter exatamente as informações que você precisa dos candidatos.",
+            "demoLabel": "Campos Personalizados",
+            "demoAddField": "Adicionar Campo",
+            "demoQuestion": "Anos de experiência?",
+            "demoFieldType": "Texto Curto"
+          },
+          "questionTypes": {
+            "title": "Escolha o Formato Certo",
+            "description": "Perguntas diferentes precisam de formatos diferentes. Escolha o tipo que trará as melhores respostas."
+          },
+          "importReuse": {
+            "title": "Importe e Reutilize",
+            "description": "Crie grupos de perguntas uma vez, use em todos os lugares. Atualizações em um grupo são aplicadas automaticamente a todas as vagas que o usam.",
+            "autoUpdate": "Auto-atualização"
+          },
+          "placeholders": {
+            "title": "Guie com Placeholders",
+            "description": "Ajude os candidatos a entender o que você procura. Bons placeholders geram respostas melhores e mais relevantes.",
+            "placeholderLabel": "Placeholder",
+            "helperText": "Mostra texto de exemplo no campo",
+            "demoQuestion": "Anos de experiência?",
+            "demoPlaceholder": "ex., 5 anos de experiência com React..."
+          }
+        }
       }
     }
   },
@@ -783,7 +996,11 @@
       "title": "Despublicar Página de Carreiras",
       "message": "Tem certeza de que deseja despublicar sua página de carreiras? Ela não será mais visível para os candidatos até que você a publique novamente."
     },
-    "preview": "Prévia",
+    "preview": {
+      "label": "Prévia",
+      "emptyTitle": "Nada para visualizar ainda",
+      "emptyDescription": "Comece a preencher o formulário para ver uma prévia"
+    },
     "viewLive": "Ver Página ao Vivo",
     "showForm": "Mostrar formulário",
     "showPreview": "Mostrar prévia",
