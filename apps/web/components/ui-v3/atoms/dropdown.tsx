@@ -135,7 +135,7 @@ export function Dropdown({
               // Skeleton loading items
               <div className="py-1">
                 {Array.from({ length: loadingItemCount }).map((_, i) => (
-                  <div key={i} className="flex items-center gap-2 px-3 py-1.5">
+                  <div key={`skeleton-${i}`} className="flex items-center gap-2 px-3 py-1.5">
                     <div className="h-5 w-5 animate-pulse rounded-full bg-gray-200" />
                     <div className="h-4 flex-1 animate-pulse rounded bg-gray-200" />
                   </div>

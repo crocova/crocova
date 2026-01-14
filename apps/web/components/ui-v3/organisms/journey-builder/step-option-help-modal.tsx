@@ -131,7 +131,7 @@ export function StepOptionHelpModal({ isOpen, onClose, type }: StepOptionHelpMod
         <div className="mb-4 flex justify-center gap-2">
           {Array.from({ length: totalSlides }).map((_, index) => (
             <Button
-              key={index}
+              key={`slide-${index}`}
               type="button"
               variant="ghost"
               size="sm"

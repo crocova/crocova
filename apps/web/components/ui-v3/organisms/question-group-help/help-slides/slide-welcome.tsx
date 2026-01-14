@@ -91,7 +91,7 @@ export function SlideWelcome() {
               {/* Questions List */}
               <div className="space-y-1 p-2">
                 {questions.map((q, index) => (
-                  <AnimatePresence key={index}>
+                  <AnimatePresence key={`question-${q.label}`}>
                     {visibleQuestions > index && (
                       <motion.div
                         variants={questionVariants}

@@ -95,7 +95,10 @@ function CustomFieldsSectionSkeleton() {
         <SkeletonBox className="h-5 w-24" /> {/* "Fixed Fields" label */}
         <div className="space-y-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 rounded-lg border border-gray-200 p-3">
+            <div
+              key={`skeleton-${i}`}
+              className="flex items-center gap-3 rounded-lg border border-gray-200 p-3"
+            >
               <SkeletonBox className="h-4 w-4" />
               <SkeletonBox className="h-4 w-6" />
               <SkeletonBox className="h-4 w-20" />

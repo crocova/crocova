@@ -315,7 +315,7 @@ export function DataTable<T>({
         <div className="animate-pulse">
           <div className="h-12 bg-gray-100" />
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-16 border-t border-gray-100 bg-gray-50" />
+            <div key={`skeleton-${i}`} className="h-16 border-t border-gray-100 bg-gray-50" />
           ))}
         </div>
       </CardContainer>

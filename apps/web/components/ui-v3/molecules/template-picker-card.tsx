@@ -130,9 +130,9 @@ export function TemplatePickerCard({
         {/* Preview sections */}
         {template.previewSections.length > 0 && (
           <div className="flex flex-wrap gap-1">
-            {template.previewSections.slice(0, 3).map((section, i) => (
+            {template.previewSections.slice(0, 3).map((section) => (
               <span
-                key={i}
+                key={`section-${section}`}
                 className="inline-flex items-center rounded-sm bg-gray-100 px-2 py-0.5 text-xs text-gray-600"
               >
                 {section}

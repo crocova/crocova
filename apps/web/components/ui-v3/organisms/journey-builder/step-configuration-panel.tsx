@@ -1004,7 +1004,7 @@ function ScheduleInterviewStepConfig({
 
             return (
               <div
-                key={index}
+                key={`slot-${index}`}
                 className={cn(
                   "flex items-center gap-3 rounded-lg border bg-white p-3 transition-all duration-150",
                   hasSelection

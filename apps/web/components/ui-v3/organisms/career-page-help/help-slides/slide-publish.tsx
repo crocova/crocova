@@ -238,7 +238,7 @@ export function SlidePublish() {
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 {Array.from({ length: 12 }).map((_, i) => (
                   <ConfettiParticle
-                    key={i}
+                    key={`confetti-${i}`}
                     delay={i * 0.05}
                     color={confettiColors[i % confettiColors.length]}
                   />

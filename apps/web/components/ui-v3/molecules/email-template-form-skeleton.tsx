@@ -143,7 +143,7 @@ function VariablePaletteSkeleton() {
             <div className="space-y-1 px-4 pb-2">
               {/* 2-3 variable placeholders per category */}
               {Array.from({ length: category.key === "applicant" ? 3 : 2 }).map((_, i) => (
-                <div key={i} className="flex flex-col gap-1.5 py-2">
+                <div key={`${category.key}-skeleton-${i}`} className="flex flex-col gap-1.5 py-2">
                   <SkeletonBox className="h-4 w-24" /> {/* Label */}
                   <SkeletonBox className="h-6 w-28 rounded-full" /> {/* Chip */}
                   <SkeletonBox className="h-7 w-full rounded-md" /> {/* Input */}

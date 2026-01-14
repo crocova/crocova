@@ -411,7 +411,7 @@ export function TokenizedInput({
       }
       return (
         <VariableChip
-          key={`${token.key}-${index}`}
+          key={`token-${token.key}-${index}`}
           variableKey={token.key}
           syntax={token.syntax}
           onRemove={() => handleRemoveVariable(index)}

@@ -155,9 +155,9 @@ export function SlideContent() {
               animate={showPerks ? "show" : "hidden"}
               className="grid grid-cols-2 gap-2"
             >
-              {perkIcons.map((perk, index) => (
+              {perkIcons.map((perk) => (
                 <motion.div
-                  key={index}
+                  key={`perk-${perk.color}`}
                   variants={perkPop}
                   className={`flex h-8 w-8 items-center justify-center rounded-lg ${perk.color}`}
                 >

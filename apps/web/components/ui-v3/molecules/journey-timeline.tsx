@@ -439,9 +439,9 @@ function StepNotifications({
 
   return (
     <div className="mt-3 space-y-2">
-      {enabledNotifications.map((notification, idx) => (
+      {enabledNotifications.map((notification) => (
         <NotificationCard
-          key={idx}
+          key={`notification-${notification.channel}-${notification.triggerOn}`}
           notification={notification}
           stepStatus={stepStatus}
           stepCompletedAt={stepCompletedAt}
@@ -620,7 +620,7 @@ export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
                               <List spacing="sm">
                                 {step.cvAnalysisOutput.strengths.slice(0, 3).map((s, i) => (
                                   <ListItem
-                                    key={i}
+                                    key={`strength-${s.category}-${i}`}
                                     className="flex items-start gap-2 text-sm text-gray-600"
                                   >
                                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-green-400" />
@@ -647,7 +647,7 @@ export function JourneyTimeline({ steps, className }: JourneyTimelineProps) {
                               <List spacing="sm">
                                 {step.cvAnalysisOutput.concerns.slice(0, 3).map((c, i) => (
                                   <ListItem
-                                    key={i}
+                                    key={`concern-${c.category}-${i}`}
                                     className="flex items-start gap-2 text-sm text-gray-600"
                                   >
                                     <span

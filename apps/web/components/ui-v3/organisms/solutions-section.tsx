@@ -20,9 +20,9 @@ export function SolutionsSection({ title, subtitle, solutions }: SolutionsSectio
       <div className="mx-auto max-w-7xl px-8">
         <SectionHeader title={title} subtitle={subtitle} />
         <div className="mt-16 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-16">
-          {solutions.map((solution, index) => (
+          {solutions.map((solution) => (
             <IconCard
-              key={index}
+              key={`solution-${solution.title}`}
               icon={solution.icon}
               title={solution.title}
               description={solution.description}

@@ -231,16 +231,26 @@ function WidgetPreview({
             {/* eslint-disable-next-line crocova/no-html-in-compositions -- Preview group heading */}
             <h4 className={`mb-2 text-sm font-semibold ${textColor}`}>{group}</h4>
             <div className="space-y-2">
-              {jobs.map((job, i) => (
-                <JobPreviewCard key={i} job={job} isDark={isDark} primaryColor={primaryColor} />
+              {jobs.map((job) => (
+                <JobPreviewCard
+                  key={`job-${job.title}`}
+                  job={job}
+                  isDark={isDark}
+                  primaryColor={primaryColor}
+                />
               ))}
             </div>
           </div>
         ))
       ) : (
         <div className="space-y-2">
-          {mockJobs.map((job, i) => (
-            <JobPreviewCard key={i} job={job} isDark={isDark} primaryColor={primaryColor} />
+          {mockJobs.map((job) => (
+            <JobPreviewCard
+              key={`job-${job.title}`}
+              job={job}
+              isDark={isDark}
+              primaryColor={primaryColor}
+            />
           ))}
         </div>
       )}

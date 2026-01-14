@@ -135,9 +135,9 @@ export function SlideQuestionTypes() {
       {/* Animation Area */}
       <div className="mb-8 flex h-48 w-full items-center justify-center rounded-xl bg-gradient-to-br from-gray-50 to-purple-50/30 p-4">
         <div className="grid grid-cols-2 gap-3">
-          {types.map((type, index) => (
+          {types.map((type) => (
             <TypeCard
-              key={index}
+              key={`type-${type.label}`}
               icon={type.icon}
               label={type.label}
               description={type.description}

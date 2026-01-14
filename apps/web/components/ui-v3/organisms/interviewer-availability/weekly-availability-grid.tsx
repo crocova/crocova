@@ -131,7 +131,7 @@ function DayAvailability({
         {dayWindows.length === 0 ? (
           <span className="text-sm text-gray-400">{t("availability.notAvailable")}</span>
         ) : (
-          dayWindows.map((window, idx) => {
+          dayWindows.map((window) => {
             const windowIndex = windows.findIndex(
               (w) =>
                 w.dayOfWeek === day &&
@@ -140,7 +140,7 @@ function DayAvailability({
             )
             return (
               <TimeSlotInput
-                key={`${day}-${idx}`}
+                key={`${day}-${window.startTime}-${window.endTime}`}
                 startTime={window.startTime}
                 endTime={window.endTime}
                 onStartTimeChange={(time) => onUpdateWindow(windowIndex, "startTime", time)}
