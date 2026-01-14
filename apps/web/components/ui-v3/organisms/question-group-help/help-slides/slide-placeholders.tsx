@@ -147,8 +147,8 @@ export function SlidePlaceholders() {
             {/* Helper text */}
             <p className="mt-1.5 text-[10px] text-gray-400">
               {phase === "placeholder" || phase === "empty"
-                ? "Placeholder guides the applicant"
-                : "Clear, relevant answer"}
+                ? t("jobQuestions.help.slides.placeholders.helperPlaceholder")
+                : t("jobQuestions.help.slides.placeholders.helperAnswer")}
             </p>
           </div>
         </div>

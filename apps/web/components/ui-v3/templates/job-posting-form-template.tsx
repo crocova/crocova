@@ -892,7 +892,9 @@ export function JobPostingFormTemplate({
           isOpen={isQuestionPickerOpen}
           onClose={() => setIsQuestionPickerOpen(false)}
           onImportReferences={onImportReferences}
-          currentMaxOrder={sortableItems.length}
+          currentMaxOrder={
+            sortableItems.length > 0 ? Math.max(...sortableItems.map((item) => item.order)) + 1 : 0
+          }
         />
       )}
     </div>

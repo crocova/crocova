@@ -346,7 +346,10 @@ function ApplicationForm({
     }))
 
   const hasFields =
-    enabledFixedFields.length > 0 || customFields.length > 0 || questionGroupReferences.length > 0
+    enabledFixedFields.length > 0 ||
+    customFields.length > 0 ||
+    questionGroupReferences.length > 0 ||
+    (sortableItems && sortableItems.length > 0)
 
   if (!hasFields) return null
 
@@ -699,7 +702,7 @@ function QuestionGroupPreviewCard({ reference }: QuestionGroupPreviewCardProps) 
       {/* Questions */}
       {questions.length > 0 && (
         <div className="space-y-4 border-t border-purple-200 pt-4">
-          {questions.map((question) => (
+          {questions.map((question, index) => (
             <CustomFormField
               key={question.id}
               field={{
@@ -708,6 +711,7 @@ function QuestionGroupPreviewCard({ reference }: QuestionGroupPreviewCardProps) 
                 label: question.label,
                 placeholder: question.placeholder || "",
                 required: question.required,
+                order: index,
                 options: (question.options || []).map((opt) => ({
                   id: opt.id,
                   label: opt.label,

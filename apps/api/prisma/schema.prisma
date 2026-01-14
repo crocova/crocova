@@ -559,7 +559,8 @@ model JobQuestionGroup {
   createdBy            User                                @relation("job_question_groups_created_by", fields: [createdById], references: [id])
   jobPostingReferences JobPostingQuestionGroupReference[]
 
-  @@unique([organizationId, name, deletedAt])
+  // Uniqueness for active records is enforced by a partial unique index:
+  // job_question_groups_organization_id_name_active_key WHERE deleted_at IS NULL
   @@index([organizationId])
   @@index([deletedAt])
   @@map("job_question_groups")

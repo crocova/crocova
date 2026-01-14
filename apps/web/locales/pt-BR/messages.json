@@ -309,7 +309,9 @@
           "title": "Texto de Placeholder",
           "description": "Adicione texto de exemplo para guiar os candidatos. Bons placeholders levam a respostas mais relevantes e consistentes.",
           "exampleLabel": "Anos de experiência?",
-          "examplePlaceholder": "ex. 5"
+          "examplePlaceholder": "ex. 5",
+          "helperPlaceholder": "O placeholder guia o candidato",
+          "helperAnswer": "Resposta clara e relevante"
         },
         "liveUpdates": {
           "title": "Atualizações Automáticas",

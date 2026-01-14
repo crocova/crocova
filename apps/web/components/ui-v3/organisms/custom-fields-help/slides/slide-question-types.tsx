@@ -54,9 +54,13 @@ export function SlideQuestionTypes() {
   const [visibleTypes, setVisibleTypes] = useState<string[]>([])
 
   useEffect(() => {
-    const timeoutIds: NodeJS.Timeout[] = []
+    let timeoutIds: NodeJS.Timeout[] = []
 
     const runAnimation = () => {
+      // Clear any pending timeouts from previous cycle
+      timeoutIds.forEach(clearTimeout)
+      timeoutIds = []
+
       // Reset
       setVisibleTypes([])
 

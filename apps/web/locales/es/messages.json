@@ -309,7 +309,9 @@
           "title": "Texto de Marcador",
           "description": "Agrega texto de ejemplo para guiar a los candidatos. Buenos marcadores llevan a respuestas más relevantes y consistentes.",
           "exampleLabel": "¿Años de experiencia?",
-          "examplePlaceholder": "ej. 5"
+          "examplePlaceholder": "ej. 5",
+          "helperPlaceholder": "El marcador guía al candidato",
+          "helperAnswer": "Respuesta clara y relevante"
         },
         "liveUpdates": {
           "title": "Actualizaciones Automáticas",

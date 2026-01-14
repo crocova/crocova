@@ -52,7 +52,8 @@ export function JobQuestionGroupTable({
 
   const formatDate = (date: Date | string) => {
     const d = date instanceof Date ? date : new Date(date)
-    return d.toLocaleDateString("en-US", {
+    // Use browser's default locale for consistent i18n formatting
+    return d.toLocaleDateString(undefined, {
       month: "short",
       day: "numeric",
       year: "numeric",

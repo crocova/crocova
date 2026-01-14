@@ -125,9 +125,11 @@ export function JobQuestionsListTemplate({
           hasActiveFilters ? (
             <div className="text-center">
               <p className="text-gray-500">{t("jobQuestions.noResults")}</p>
-              <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
-                {t("jobQuestions.clearFilters")}
-              </Button>
+              {onClearFilters && (
+                <Button variant="ghost" onClick={onClearFilters} className="mt-2 text-purple-600">
+                  {t("jobQuestions.clearFilters")}
+                </Button>
+              )}
             </div>
           ) : undefined
         }

@@ -247,7 +247,11 @@ export class JobPostingsRepository {
         for (const question of questions) {
           expandedFields.push({
             ...question,
-            order: ref.order, // Use reference order for group positioning
+            // Combine reference order with question order using fractional ordering:
+            // - Group position from ref.order (integer part)
+            // - Individual question order within group (fractional part: 0.001 per question)
+            // Example: ref.order=1 with questions 0,1,2 → orders 1.000, 1.001, 1.002
+            order: ref.order + (question.order ?? 0) * 0.001,
             sourceType: "group",
             sourceGroupId: ref.questionGroup.id,
             sourceGroupName: ref.questionGroup.name,

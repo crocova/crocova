@@ -46,7 +46,7 @@ function arrayMove<T>(array: T[], fromIndex: number, toIndex: number): T[] {
 }
 
 // Create new custom field with default values
-function createNewCustomField(fieldType: CustomFieldType): CustomFieldFormState {
+function createNewCustomField(fieldType: CustomFieldType, order: number): CustomFieldFormState {
   const needsOptions = fieldType === "RADIO" || fieldType === "DROPDOWN"
   return {
     id: generateId("field"),
@@ -54,16 +54,29 @@ function createNewCustomField(fieldType: CustomFieldType): CustomFieldFormState 
     label: "",
     placeholder: "",
     required: false,
+    order,
     options: needsOptions ? [{ id: generateId("opt"), label: "", value: "" }] : [],
   }
 }
 
 // Recalculate order values after any modification
 function recalculateOrders(items: SortableFormItem[]): SortableFormItem[] {
-  return items.map((item, index) => ({
-    ...item,
-    order: index,
-  }))
+  return items.map((item, index): SortableFormItem => {
+    // Update order on both the wrapper and the inner data
+    if (isCustomFieldItem(item)) {
+      return {
+        ...item,
+        order: index,
+        data: { ...item.data, order: index },
+      }
+    }
+    // Must be questionGroupRef since SortableFormItem is a discriminated union
+    return {
+      ...item,
+      order: index,
+      data: { ...item.data, order: index },
+    }
+  })
 }
 
 // Reducer function
@@ -73,11 +86,12 @@ function sortableFormItemsReducer(
 ): SortableFormItem[] {
   switch (action.type) {
     case "ADD_CUSTOM_FIELD": {
-      const newField = createNewCustomField(action.fieldType)
+      const order = state.length
+      const newField = createNewCustomField(action.fieldType, order)
       const newItem: SortableFormItem = {
         itemType: "customField",
         id: newField.id,
-        order: state.length,
+        order,
         data: newField,
       }
       return [...state, newItem]

@@ -90,6 +90,7 @@ export interface CustomFieldFormState {
   label: string
   placeholder: string
   required: boolean
+  order: number
   options: CustomFieldOptionFormState[]
 }
 
@@ -153,10 +154,10 @@ export function toSortableItems(
   customFields: CustomFieldFormState[],
   references: QuestionGroupReferenceFormState[]
 ): SortableFormItem[] {
-  const customFieldItems: SortableFormItem[] = customFields.map((field, index) => ({
+  const customFieldItems: SortableFormItem[] = customFields.map((field) => ({
     itemType: "customField" as const,
     id: field.id,
-    order: index,
+    order: field.order,
     data: field,
   }))
 
@@ -218,6 +219,7 @@ export function toCustomFieldFormState(field: CustomFieldDto): CustomFieldFormSt
     label: field.label,
     placeholder: field.placeholder || "",
     required: field.required,
+    order: field.order,
     options: (field.options || []).map((opt) => ({
       id: opt.id,
       label: opt.label,

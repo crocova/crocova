@@ -88,7 +88,10 @@ export async function createJobQuestionGroupFixture(
     const org = await prisma.organization.findUnique({
       where: { id: organizationId },
     })
-    createdById = org!.ownerId
+    if (!org) {
+      throw new Error(`Organization with id ${organizationId} not found in fixture setup`)
+    }
+    createdById = org.ownerId
   }
 
   const questions = input.questions ?? getDefaultQuestions()
