@@ -81,6 +81,7 @@ import type {
   UpdateInterviewerPoolDto,
   UpdatePoolMemberDto,
 } from "../../types/interview-template"
+import type { JobPostingVersionListItem } from "../../types/job-posting-version"
 import type {
   ApproveExecutionRequest,
   JourneyExecutionsResponse,
@@ -645,6 +646,27 @@ class ApiClient {
       {
         method: "DELETE",
       }
+    )
+  }
+
+  // Job posting versions
+  async getJobPostingVersions(
+    organizationId: string,
+    jobPostingId: string
+  ): Promise<JobPostingVersionListItem[]> {
+    return this.request<JobPostingVersionListItem[]>(
+      `/organizations/${organizationId}/job-postings/${jobPostingId}/versions`
+    )
+  }
+
+  async restoreJobPostingVersion(
+    organizationId: string,
+    jobPostingId: string,
+    versionId: string
+  ): Promise<unknown> {
+    return this.request<unknown>(
+      `/organizations/${organizationId}/job-postings/${jobPostingId}/versions/${versionId}/restore`,
+      { method: "POST" }
     )
   }
 

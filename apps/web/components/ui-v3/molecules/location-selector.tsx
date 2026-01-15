@@ -249,7 +249,7 @@ export function LocationSelector({
       <div className="space-y-2">
         {value.map((loc, index) => (
           <div
-            key={`location-${getLocationLabel(loc)}`}
+            key={`${loc.countryId}-${loc.cityId || "no-city"}-${loc.isRemote}`}
             className={cn(
               "flex items-center justify-between rounded-sm border bg-white px-3 py-2",
               error ? "border-red-300" : "border-gray-200"

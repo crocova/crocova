@@ -106,7 +106,7 @@ function VariablePaletteSkeleton() {
   ]
 
   return (
-    <div className="h-[600px] overflow-hidden rounded-sm border border-gray-200 bg-white shadow-sm">
+    <div className="flex h-[600px] flex-col overflow-hidden rounded-sm border border-gray-200 bg-white shadow-sm">
       {/* Header - real text */}
       <div className="border-b border-gray-100 px-4 py-3">
         <Heading level={3} size="sm" className="text-gray-900">

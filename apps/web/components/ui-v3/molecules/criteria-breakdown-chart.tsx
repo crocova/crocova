@@ -451,7 +451,7 @@ function RadarChart({
                 const endY = center + maxRadius * Math.sin(angle)
                 return (
                   <line
-                    key={`axis-${point.criterion.criterionName}`}
+                    key={`axis-${point.criterion.criterionId}`}
                     x1={center}
                     y1={center}
                     x2={endX}
@@ -473,7 +473,7 @@ function RadarChart({
 
               {/* Data points with scores */}
               {points.map((point) => (
-                <g key={`point-${point.criterion.criterionName}`}>
+                <g key={`point-${point.criterion.criterionId}`}>
                   <circle
                     cx={point.x}
                     cy={point.y}
@@ -497,7 +497,7 @@ function RadarChart({
             {/* HTML Labels positioned around the SVG */}
             {points.map((point) => (
               <div
-                key={`label-${point.criterion.criterionName}`}
+                key={`label-${point.criterion.criterionId}`}
                 className="absolute text-[11px] font-medium whitespace-nowrap text-gray-700"
                 style={{
                   left: labelPadding + point.labelX,

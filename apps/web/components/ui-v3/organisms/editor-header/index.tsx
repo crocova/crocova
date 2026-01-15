@@ -9,6 +9,7 @@ import { HeaderDivider } from "../../atoms/header-divider"
 import { Heading } from "../../atoms/heading"
 import { ChevronLeftIcon, ChevronRightIcon } from "../../atoms/icons"
 import { EditorStatusBadge } from "../../molecules/editor-status-badge"
+import { JobPostingVersionHistoryPopover } from "../../molecules/job-posting-version-history-popover"
 import { VersionHistoryPopover } from "../../molecules/version-history-popover"
 import type { ButtonAction, EditorHeaderProps, LinkAction } from "./types"
 
@@ -175,13 +176,24 @@ export function EditorHeader({
                       <HistoryIcon />
                       {versionHistoryConfig.label}
                     </Button>
-                    <VersionHistoryPopover
-                      isOpen={isHistoryOpen}
-                      onClose={() => setIsHistoryOpen(false)}
-                      organizationId={versionHistoryConfig.organizationId}
-                      onRestore={versionHistoryConfig.onRestore}
-                      anchorRef={historyButtonRef}
-                    />
+                    {versionHistoryConfig.jobPostingId ? (
+                      <JobPostingVersionHistoryPopover
+                        isOpen={isHistoryOpen}
+                        onClose={() => setIsHistoryOpen(false)}
+                        organizationId={versionHistoryConfig.organizationId}
+                        jobPostingId={versionHistoryConfig.jobPostingId}
+                        onRestore={versionHistoryConfig.onRestore}
+                        anchorRef={historyButtonRef}
+                      />
+                    ) : (
+                      <VersionHistoryPopover
+                        isOpen={isHistoryOpen}
+                        onClose={() => setIsHistoryOpen(false)}
+                        organizationId={versionHistoryConfig.organizationId}
+                        onRestore={versionHistoryConfig.onRestore}
+                        anchorRef={historyButtonRef}
+                      />
+                    )}
                   </>
                 )}
                 <HeaderDivider />

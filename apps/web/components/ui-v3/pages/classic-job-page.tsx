@@ -657,6 +657,14 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
 // Question Group Preview Card
 // =============================================================================
 
+// Valid question types that CustomFormField can render
+const VALID_QUESTION_TYPES = ["TEXT", "TEXTAREA", "RADIO", "DROPDOWN"] as const
+type ValidQuestionType = (typeof VALID_QUESTION_TYPES)[number]
+
+function isValidQuestionType(type: string): type is ValidQuestionType {
+  return (VALID_QUESTION_TYPES as readonly string[]).includes(type)
+}
+
 interface QuestionGroupPreviewCardProps {
   readonly reference: QuestionGroupReferenceFormState
 }
@@ -702,25 +710,27 @@ function QuestionGroupPreviewCard({ reference }: QuestionGroupPreviewCardProps) 
       {/* Questions */}
       {questions.length > 0 && (
         <div className="space-y-4 border-t border-purple-200 pt-4">
-          {questions.map((question, index) => (
-            <CustomFormField
-              key={question.id}
-              field={{
-                id: question.id,
-                type: question.type as CustomFieldFormState["type"],
-                label: question.label,
-                placeholder: question.placeholder || "",
-                required: question.required,
-                order: index,
-                options: (question.options || []).map((opt) => ({
-                  id: opt.id,
-                  label: opt.label,
-                  value: opt.value,
-                })),
-              }}
-              disabled={true}
-            />
-          ))}
+          {questions
+            .filter((q) => isValidQuestionType(q.type))
+            .map((question, index) => (
+              <CustomFormField
+                key={question.id}
+                field={{
+                  id: question.id,
+                  type: question.type as CustomFieldFormState["type"],
+                  label: question.label,
+                  placeholder: question.placeholder || "",
+                  required: question.required,
+                  order: index,
+                  options: (question.options || []).map((opt) => ({
+                    id: opt.id,
+                    label: opt.label,
+                    value: opt.value,
+                  })),
+                }}
+                disabled={true}
+              />
+            ))}
         </div>
       )}
     </div>

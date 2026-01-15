@@ -31,6 +31,7 @@ export interface VersionHistoryConfig {
   readonly label: string
   readonly title: string
   readonly organizationId: string
+  readonly jobPostingId?: string // Optional: for job posting version history
   readonly onRestore?: () => void
 }
 

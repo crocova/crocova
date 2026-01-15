@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
 import { arrayMove } from "@dnd-kit/sortable"
@@ -32,6 +32,7 @@ import {
   type JobPostingFormState,
   type PreviewLayout,
   type QuestionGroupReferenceFormState,
+  type SortableFormItem,
 } from "@/types/job-posting"
 
 export function EditJobPostingClient() {
@@ -60,6 +61,10 @@ export function EditJobPostingClient() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isChangingStatus, setIsChangingStatus] = useState(false)
 
+  // Server state (for dirty state comparison)
+  const [serverFormState, setServerFormState] = useState<JobPostingFormState | null>(null)
+  const [serverSortableItems, setServerSortableItems] = useState<SortableFormItem[]>([])
+
   // Unified sortable form items (custom fields + question group references)
   const {
     items: sortableItems,
@@ -86,74 +91,112 @@ export function EditJobPostingClient() {
     })
   }, [])
 
-  // Load job posting data
-  useEffect(() => {
+  // Fetch job posting data (extracted as callback for reuse with onRestore)
+  const fetchJobPosting = useCallback(async () => {
     if (!jobPostingId || !currentOrganization) return
 
-    async function fetchJobPosting() {
-      setIsLoadingJobPosting(true)
+    setIsLoadingJobPosting(true)
 
-      try {
-        const jobPosting = await apiClient.getJobPosting(currentOrganization!.id, jobPostingId)
+    try {
+      const jobPosting = await apiClient.getJobPosting(currentOrganization.id, jobPostingId)
 
-        // Set form state
-        const defaultFixedFields = {
-          name: { enabled: true, required: true },
-          email: { enabled: true, required: true },
-          cv: { enabled: true, required: true },
-          phone: { enabled: false, required: false },
-        }
-        const fixedFields = {
-          name: jobPosting.fixedFields?.name || defaultFixedFields.name,
-          email: jobPosting.fixedFields?.email || defaultFixedFields.email,
-          cv: jobPosting.fixedFields?.cv || defaultFixedFields.cv,
-          phone: jobPosting.fixedFields?.phone || defaultFixedFields.phone,
-        }
-
-        setFormState({
-          title: jobPosting.title,
-          description: jobPosting.description,
-          internalNotes: jobPosting.internalNotes || "",
-          status: jobPosting.status,
-          departmentId: jobPosting.department?.id || null,
-          departmentName: jobPosting.department?.name,
-          locations: jobPosting.locations.map((loc) => ({
-            countryId: loc.countryId,
-            cityId: loc.cityId ?? undefined,
-            isRemote: loc.isRemote ?? false,
-            cityName: loc.cityName ?? undefined,
-            countryName: loc.countryName ?? undefined,
-          })),
-          fixedFields,
-          fixedFieldsOrder: (jobPosting.fixedFieldsOrder || [
-            "name",
-            "email",
-            "cv",
-            "phone",
-          ]) as FixedFieldKey[],
-          customFields: [], // Managed by sortable items
-          questionGroupReferences: [], // Managed by sortable items
-          previewLayout: jobPosting.previewLayout === "MODERN" ? "modern" : "classic",
-          fastTrack: jobPosting.fastTrack || false,
-        })
-
-        // Convert API data to sortable items and set them
-        const loadedCustomFields = (jobPosting.customFields || []).map(toCustomFieldFormState)
-        const loadedReferences = (jobPosting.questionGroupReferences || []).map(
-          toQuestionGroupReferenceFormState
-        )
-        const items = toSortableItems(loadedCustomFields, loadedReferences)
-        setItems(items)
-
-        setIsLoadingJobPosting(false)
-      } catch {
-        setNotFound(true)
-        setIsLoadingJobPosting(false)
+      // Set form state
+      const defaultFixedFields = {
+        name: { enabled: true, required: true },
+        email: { enabled: true, required: true },
+        cv: { enabled: true, required: true },
+        phone: { enabled: false, required: false },
       }
-    }
+      const fixedFields = {
+        name: jobPosting.fixedFields?.name || defaultFixedFields.name,
+        email: jobPosting.fixedFields?.email || defaultFixedFields.email,
+        cv: jobPosting.fixedFields?.cv || defaultFixedFields.cv,
+        phone: jobPosting.fixedFields?.phone || defaultFixedFields.phone,
+      }
 
-    fetchJobPosting()
+      // Build form state object
+      const newFormState: JobPostingFormState = {
+        title: jobPosting.title,
+        description: jobPosting.description,
+        internalNotes: jobPosting.internalNotes || "",
+        status: jobPosting.status,
+        departmentId: jobPosting.department?.id || null,
+        departmentName: jobPosting.department?.name,
+        locations: jobPosting.locations.map((loc) => ({
+          countryId: loc.countryId,
+          cityId: loc.cityId ?? undefined,
+          isRemote: loc.isRemote ?? false,
+          cityName: loc.cityName ?? undefined,
+          countryName: loc.countryName ?? undefined,
+        })),
+        fixedFields,
+        fixedFieldsOrder: (jobPosting.fixedFieldsOrder || [
+          "name",
+          "email",
+          "cv",
+          "phone",
+        ]) as FixedFieldKey[],
+        customFields: [], // Managed by sortable items
+        questionGroupReferences: [], // Managed by sortable items
+        previewLayout: jobPosting.previewLayout === "MODERN" ? "modern" : "classic",
+        fastTrack: jobPosting.fastTrack || false,
+      }
+
+      // Convert API data to sortable items
+      const loadedCustomFields = (jobPosting.customFields || []).map(toCustomFieldFormState)
+      const loadedReferences = (jobPosting.questionGroupReferences || []).map(
+        toQuestionGroupReferenceFormState
+      )
+      const items = toSortableItems(loadedCustomFields, loadedReferences)
+
+      // Set both form state and server state (for dirty comparison)
+      setFormState(newFormState)
+      setServerFormState(newFormState)
+      setItems(items)
+      setServerSortableItems(items)
+
+      setIsLoadingJobPosting(false)
+    } catch {
+      setNotFound(true)
+      setIsLoadingJobPosting(false)
+    }
   }, [jobPostingId, currentOrganization, setItems])
+
+  // Load job posting data on mount
+  useEffect(() => {
+    fetchJobPosting()
+  }, [fetchJobPosting])
+
+  // Calculate dirty state (whether form has unsaved changes)
+  const isDirty = useMemo(() => {
+    if (!serverFormState) return false
+
+    // Compare basic fields
+    if (formState.title !== serverFormState.title) return true
+    if (formState.description !== serverFormState.description) return true
+    if (formState.internalNotes !== serverFormState.internalNotes) return true
+    if (formState.departmentId !== serverFormState.departmentId) return true
+    if (formState.previewLayout !== serverFormState.previewLayout) return true
+    if (formState.fastTrack !== serverFormState.fastTrack) return true
+
+    // Compare locations (array)
+    if (JSON.stringify(formState.locations) !== JSON.stringify(serverFormState.locations))
+      return true
+
+    // Compare fixed fields
+    if (JSON.stringify(formState.fixedFields) !== JSON.stringify(serverFormState.fixedFields))
+      return true
+    if (
+      JSON.stringify(formState.fixedFieldsOrder) !==
+      JSON.stringify(serverFormState.fixedFieldsOrder)
+    )
+      return true
+
+    // Compare sortable items (custom fields + question group refs)
+    if (JSON.stringify(sortableItems) !== JSON.stringify(serverSortableItems)) return true
+
+    return false
+  }, [formState, serverFormState, sortableItems, serverSortableItems])
 
   // Handle entry animation completion (event-driven sequencing)
   const handleTransitionEnd = useCallback(
@@ -377,6 +420,14 @@ export function EditJobPostingClient() {
           status={formState.status}
           onStatusChange={handleStatusChange}
           isChangingStatus={isChangingStatus}
+          isDirty={isDirty}
+          versionHistoryConfig={{
+            label: t("jobPostings.versionHistory.label"),
+            title: t("jobPostings.versionHistory.title"),
+            organizationId: currentOrganization.id,
+            jobPostingId: jobPostingId,
+            onRestore: fetchJobPosting,
+          }}
         />
       )}
     </div>
