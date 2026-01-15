@@ -20,7 +20,7 @@ export function getTestCacheManager(app: INestApplication): Cache {
  */
 export async function clearTestCache(app: INestApplication): Promise<void> {
   const cache = getTestCacheManager(app)
-  await cache.reset()
+  await cache.clear()
 }
 
 /**

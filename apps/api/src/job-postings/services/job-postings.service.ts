@@ -30,7 +30,7 @@ export class JobPostingsService {
     private readonly jobPostingsRepository: JobPostingsRepository,
     private readonly eventsService: JobPostingEventsService,
     private readonly eventEmitter: EventEmitter2,
-    private readonly publicCacheService: PublicCacheService
+    private readonly publicCacheService: PublicCacheService,
     private readonly versionsService: JobPostingVersionsService
   ) {}
 
