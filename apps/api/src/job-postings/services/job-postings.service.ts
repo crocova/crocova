@@ -1,7 +1,13 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common"
+import { EventEmitter2 } from "@nestjs/event-emitter"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
+import {
+  JobPostingChangedEvent,
+  JobPostingChangeType,
+} from "../../common/cache/events/public-cache.events"
+import { PublicCacheService } from "../../common/cache/services/public-cache.service"
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { CreateJobPostingDto } from "../dtos/create-job-posting.dto"
 import { JobPostingQueryDto } from "../dtos/job-posting-query.dto"
@@ -23,6 +29,8 @@ export class JobPostingsService {
     private readonly logger: CrocovaLogger,
     private readonly jobPostingsRepository: JobPostingsRepository,
     private readonly eventsService: JobPostingEventsService,
+    private readonly eventEmitter: EventEmitter2,
+    private readonly publicCacheService: PublicCacheService
     private readonly versionsService: JobPostingVersionsService
   ) {}
 
@@ -63,6 +71,10 @@ export class JobPostingsService {
       organizationId,
       title: jobPosting.title,
     })
+
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(jobPosting.id, organizationId, "create")
+
     return jobPosting
   }
 
@@ -88,13 +100,15 @@ export class JobPostingsService {
   }
 
   async findPublicById(jobPostingId: string): Promise<PublicJobPostingDto> {
-    const jobPosting = await this.jobPostingsRepository.findPublicById(jobPostingId)
+    return this.publicCacheService.getJobPosting(jobPostingId, async () => {
+      const jobPosting = await this.jobPostingsRepository.findPublicById(jobPostingId)
 
-    if (!jobPosting) {
-      throw new NotFoundException("Job posting not found or not published")
-    }
+      if (!jobPosting) {
+        throw new NotFoundException("Job posting not found or not published")
+      }
 
-    return jobPosting
+      return jobPosting
+    })
   }
 
   async update(
@@ -175,9 +189,19 @@ export class JobPostingsService {
         oldStatus: existing.status,
         newStatus: data.status,
       })
+      // Emit cache invalidation event for status change
+      await this.emitCacheInvalidation(
+        jobPostingId,
+        organizationId,
+        "status_change",
+        existing.status,
+        data.status
+      )
     } else if (changedFields.length > 0) {
       await this.eventsService.logUpdated(jobPostingId, updatedByUserId, changedFields)
       this.logger.log("Job posting updated", { jobPostingId, changedFields })
+      // Emit cache invalidation event for update
+      await this.emitCacheInvalidation(jobPostingId, organizationId, "update")
     }
 
     return jobPosting
@@ -205,6 +229,10 @@ export class JobPostingsService {
     })
 
     this.logger.log("Job posting deleted", { jobPostingId, title: jobPosting.title })
+
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(jobPostingId, organizationId, "delete")
+
     return { success: true }
   }
 
@@ -216,5 +244,28 @@ export class JobPostingsService {
     }
 
     return organizationId
+  }
+
+  private async emitCacheInvalidation(
+    jobPostingId: string,
+    organizationId: string,
+    changeType: JobPostingChangeType,
+    previousStatus?: string,
+    newStatus?: string
+  ): Promise<void> {
+    const orgSlug = await this.jobPostingsRepository.getOrgSlug(organizationId)
+    if (orgSlug) {
+      this.eventEmitter.emit(
+        JobPostingChangedEvent.eventName,
+        new JobPostingChangedEvent(
+          jobPostingId,
+          organizationId,
+          orgSlug,
+          changeType,
+          previousStatus,
+          newStatus
+        )
+      )
+    }
   }
 }

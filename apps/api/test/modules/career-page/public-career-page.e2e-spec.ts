@@ -11,6 +11,7 @@ import {
 } from "../../fixtures"
 import {
   cleanDatabase,
+  clearTestCache,
   closeTestApp,
   createTestApp,
   getTestPrismaClient,
@@ -32,6 +33,7 @@ describe("Public Career Page (e2e)", () => {
 
   beforeEach(async () => {
     await cleanDatabase()
+    await clearTestCache(app)
     MockJwtAuthGuard.resetUser()
   })
 

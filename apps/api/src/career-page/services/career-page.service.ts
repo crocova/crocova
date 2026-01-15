@@ -1,7 +1,13 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common"
+import { EventEmitter2 } from "@nestjs/event-emitter"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
+import {
+  CareerPageChangedEvent,
+  CareerPageChangeType,
+} from "../../common/cache/events/public-cache.events"
+import { PublicCacheService } from "../../common/cache/services/public-cache.service"
 import { S3Service } from "../../s3/services/s3.service"
 import {
   CareerPagePerkDto,
@@ -22,7 +28,9 @@ export class CareerPageService {
     private readonly logger: CrocovaLogger,
     private readonly careerPageRepository: CareerPageRepository,
     private readonly versionsService: CareerPageVersionsService,
-    private readonly s3Service: S3Service
+    private readonly s3Service: S3Service,
+    private readonly eventEmitter: EventEmitter2,
+    private readonly publicCacheService: PublicCacheService
   ) {}
 
   // ============================================================================
@@ -34,13 +42,15 @@ export class CareerPageService {
   }
 
   async findPublicByOrgSlug(orgSlug: string): Promise<PublicCareerPageDto> {
-    const careerPage = await this.careerPageRepository.findPublicByOrgSlug(orgSlug)
+    return this.publicCacheService.getCareerPage(orgSlug, async () => {
+      const careerPage = await this.careerPageRepository.findPublicByOrgSlug(orgSlug)
 
-    if (!careerPage) {
-      throw new NotFoundException("Career page not found or not published")
-    }
+      if (!careerPage) {
+        throw new NotFoundException("Career page not found or not published")
+      }
 
-    return careerPage
+      return careerPage
+    })
   }
 
   async create(
@@ -85,6 +95,9 @@ export class CareerPageService {
 
     this.logger.log("Career page updated", { organizationId, careerPageId: existing.id })
 
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(organizationId, "update")
+
     return this.careerPageRepository.findByOrganizationId(
       organizationId
     ) as Promise<CareerPageWithDetailsDto>
@@ -108,6 +121,9 @@ export class CareerPageService {
 
     this.logger.log("Career page published", { organizationId, careerPageId: existing.id })
 
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(organizationId, "publish")
+
     return this.careerPageRepository.findByOrganizationId(
       organizationId
     ) as Promise<CareerPageWithDetailsDto>
@@ -130,6 +146,9 @@ export class CareerPageService {
     await this.careerPageRepository.update(organizationId, { status: "DRAFT" as const })
 
     this.logger.log("Career page unpublished", { organizationId, careerPageId: existing.id })
+
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(organizationId, "unpublish")
 
     return this.careerPageRepository.findByOrganizationId(
       organizationId
@@ -172,6 +191,9 @@ export class CareerPageService {
 
     this.logger.log("Hero image uploaded", { organizationId, url: result.url })
 
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(organizationId, "hero_change")
+
     return { url: result.url }
   }
 
@@ -195,6 +217,9 @@ export class CareerPageService {
 
     this.logger.log("Hero image deleted", { organizationId })
 
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(organizationId, "hero_change")
+
     return { success: true }
   }
 
@@ -207,6 +232,10 @@ export class CareerPageService {
     const perk = await this.careerPageRepository.createPerk(careerPageId, data)
 
     this.logger.log("Perk created", { organizationId, perkId: perk.id })
+
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(organizationId, "perk_change")
+
     return perk
   }
 
@@ -223,6 +252,10 @@ export class CareerPageService {
     }
 
     this.logger.log("Perk updated", { organizationId, perkId })
+
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(organizationId, "perk_change")
+
     return perk
   }
 
@@ -235,6 +268,10 @@ export class CareerPageService {
     }
 
     this.logger.log("Perk deleted", { organizationId, perkId })
+
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(organizationId, "perk_change")
+
     return { success: true }
   }
 
@@ -243,6 +280,10 @@ export class CareerPageService {
     await this.careerPageRepository.reorderPerks(careerPageId, ids)
 
     this.logger.log("Perks reordered", { organizationId })
+
+    // Emit cache invalidation event
+    await this.emitCacheInvalidation(organizationId, "perk_change")
+
     return { success: true }
   }
 
@@ -251,14 +292,16 @@ export class CareerPageService {
   // ============================================================================
 
   async findPublishedJobs(orgSlug: string): Promise<PublicJobPostingSummaryDto[]> {
-    const result = await this.careerPageRepository.findPublishedJobsByOrgSlug(orgSlug)
+    return this.publicCacheService.getJobsList(orgSlug, async () => {
+      const result = await this.careerPageRepository.findPublishedJobsByOrgSlug(orgSlug)
 
-    // If the result is null, org was not found
-    if (result === null) {
-      throw new NotFoundException("Organization not found")
-    }
+      // If the result is null, org was not found
+      if (result === null) {
+        throw new NotFoundException("Organization not found")
+      }
 
-    return result
+      return result
+    })
   }
 
   // ============================================================================
@@ -273,5 +316,18 @@ export class CareerPageService {
     }
 
     return careerPageId
+  }
+
+  private async emitCacheInvalidation(
+    organizationId: string,
+    changeType: CareerPageChangeType
+  ): Promise<void> {
+    const orgSlug = await this.careerPageRepository.getOrgSlug(organizationId)
+    if (orgSlug) {
+      this.eventEmitter.emit(
+        CareerPageChangedEvent.eventName,
+        new CareerPageChangedEvent(organizationId, orgSlug, changeType)
+      )
+    }
   }
 }

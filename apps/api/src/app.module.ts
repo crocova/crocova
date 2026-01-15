@@ -13,6 +13,7 @@ import { ApplicationsModule } from "./applications/applications.module"
 import { AuthModule } from "./auth/auth.module"
 import { AvailabilityModule } from "./availability/availability.module"
 import { CareerPageModule } from "./career-page/career-page.module"
+import { PublicCacheModule } from "./common/cache/cache.module"
 import { CommonModule } from "./common/common.module"
 import configuration from "./config/configuration"
 import { validate } from "./config/env.validation"
@@ -62,6 +63,7 @@ import { UsersModule } from "./users/users.module"
       },
     }),
     CommonModule,
+    PublicCacheModule,
     PrismaModule,
     EmailModule,
     AuthModule,

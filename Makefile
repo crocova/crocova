@@ -1,7 +1,7 @@
 # E2E Test Environment - Mirrors GitHub Actions CI workflow
 # Usage: make test-e2e
 
-.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate db-migrate db-seed db-migrate-seed check playwright playwright-ui playwright-headed playwright-install
+.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate db-migrate db-seed db-migrate-seed check playwright playwright-ui playwright-headed playwright-install setup-git-hooks
 
 # Paths
 API_DIR := apps/api
@@ -92,8 +92,21 @@ playwright-headed:
 	@echo "Running Playwright E2E tests in headed mode..."
 	cd $(WEB_DIR) && bun run test:e2e:headed
 
+# Setup git hooks path for worktree compatibility
+# In git worktrees, .git is a file pointing to the actual git dir, not a directory
+# Tools like knip that scan .git/hooks need core.hooksPath set to work correctly
+setup-git-hooks:
+	@if [ -f .git ]; then \
+		HOOKS_PATH="$$(git rev-parse --git-common-dir)/hooks"; \
+		CURRENT_PATH="$$(git config core.hooksPath 2>/dev/null || echo '')"; \
+		if [ "$$CURRENT_PATH" != "$$HOOKS_PATH" ]; then \
+			echo "Setting up git hooks path for worktree..."; \
+			git config core.hooksPath "$$HOOKS_PATH"; \
+		fi \
+	fi
+
 # Full code quality check pipeline
-check:
+check: setup-git-hooks
 	@echo "Running format..."
 	bun run format
 	@echo "Running knip..."

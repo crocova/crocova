@@ -222,4 +222,13 @@ export class JobQuestionGroupsRepository {
       { excludeExtraneousValues: true }
     )
   }
+
+  async getOrgSlug(organizationId: string): Promise<string | null> {
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: organizationId, deletedAt: null },
+      select: { slug: true },
+    })
+
+    return organization?.slug || null
+  }
 }
