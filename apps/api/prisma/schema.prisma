@@ -132,6 +132,8 @@ model User {
   interviewParticipations InterviewParticipant[]    @relation("interview_participants")
   // Career page version history
   careerPageVersions      CareerPageVersion[]
+  // Job posting version history
+  jobPostingVersions      JobPostingVersion[]
   // Questions (reusable custom fields)
   createdJobQuestionGroups JobQuestionGroup[]       @relation("job_question_groups_created_by")
 
@@ -299,6 +301,8 @@ model Organization {
   // Interviewer pool relations
   interviewerPools    InterviewerPool[]
   scheduledInterviews ScheduledInterview[]
+  // Job posting version history
+  jobPostingVersions  JobPostingVersion[]
 
   @@index([deletedAt])
   @@index([ownerId])
@@ -494,6 +498,13 @@ enum JobPostingEventAction {
   LOCATION_REMOVED
 }
 
+enum JobPostingVersionChangeType {
+  UPDATE
+  PUBLISH
+  CLOSE
+  DRAFT
+}
+
 enum ApplicationStatus {
   PENDING
   REVIEWING
@@ -585,6 +596,9 @@ model JobPostingQuestionGroupReference {
   jobPosting    JobPosting       @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
   questionGroup JobQuestionGroup @relation(fields: [questionGroupId], references: [id], onDelete: Cascade)
 
+  // Note: Actual uniqueness is enforced by a partial unique index
+  // (job_posting_question_group_references_active_key) WHERE deleted_at IS NULL
+  // This allows soft-deleted records to coexist with new active records
   @@unique([jobPostingId, questionGroupId])
   @@index([jobPostingId])
   @@index([questionGroupId])
@@ -625,6 +639,8 @@ model JobPosting {
   journeyJobPostings          JourneyJobPosting[]
   // Question group references (live references, not copies)
   questionGroupReferences     JobPostingQuestionGroupReference[]
+  // Version history
+  versions                    JobPostingVersion[]
 
   @@index([organizationId])
   @@index([departmentId])
@@ -682,6 +698,54 @@ model JobPostingEvent {
   @@index([createdAt])
   @@index([deletedAt])
   @@map("job_posting_events")
+}
+
+// ============================================================================
+// JOB POSTING VERSION MODEL (Version history for job posting changes)
+// ============================================================================
+
+model JobPostingVersion {
+  id             String                      @id @default(uuid(7))
+  jobPostingId   String                      @map("job_posting_id")
+  organizationId String                      @map("organization_id")
+  versionNumber  Int                         @map("version_number")
+
+  // Snapshot of job posting state
+  status           JobPostingStatus
+  title            String
+  description      String                    @db.Text
+  internalNotes    String?                   @map("internal_notes") @db.Text
+  departmentId     String?                   @map("department_id")
+  fixedFields      Json                      @map("fixed_fields")
+  fixedFieldsOrder Json                      @map("fixed_fields_order")
+  customFields     Json                      @map("custom_fields")
+  previewLayout    PreviewLayout             @map("preview_layout")
+  fastTrack        Boolean                   @map("fast_track")
+
+  // Snapshot of related data (JSON arrays)
+  locationsSnapshot               Json?      @map("locations_snapshot")
+  questionGroupReferencesSnapshot Json?      @map("question_group_references_snapshot")
+
+  // Metadata
+  changeType    JobPostingVersionChangeType  @map("change_type")
+  changeSummary String?                      @map("change_summary")
+  userId        String?                      @map("user_id")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  // Relations
+  jobPosting   JobPosting   @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([jobPostingId])
+  @@unique([jobPostingId, versionNumber])
+  @@index([organizationId])
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@map("job_posting_versions")
 }
 
 // ============================================================================

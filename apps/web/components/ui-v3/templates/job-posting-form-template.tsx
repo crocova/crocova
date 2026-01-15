@@ -32,6 +32,7 @@ import {
   EditorHeader,
   getStatusConfig,
   JOB_POSTING_STATUS_CONFIG,
+  type VersionHistoryConfig,
 } from "../organisms/editor-header"
 import {
   BasicInfoSection,
@@ -107,6 +108,12 @@ interface JobPostingFormTemplateProps {
   readonly status?: JobPostingStatus
   readonly onStatusChange?: (status: JobPostingStatus) => void
   readonly isChangingStatus?: boolean
+
+  // Dirty state (edit mode only - whether form has unsaved changes)
+  readonly isDirty?: boolean
+
+  // Version history (edit mode only)
+  readonly versionHistoryConfig?: VersionHistoryConfig
 }
 
 // Section divider component
@@ -282,6 +289,8 @@ export function JobPostingFormTemplate({
   status,
   onStatusChange,
   isChangingStatus,
+  isDirty,
+  versionHistoryConfig,
 }: JobPostingFormTemplateProps) {
   const t = useTranslations()
   const params = useParams()
@@ -425,11 +434,15 @@ export function JobPostingFormTemplate({
   // Build save action from config lookup
   const saveLabels = JP_SAVE_LABELS[modeStatus]
   const saveStyles = JP_SAVE_STYLES[modeStatus]
+
+  // Determine if save should be disabled (no changes in edit mode)
+  const isSaveDisabled = isActionDisabled || (mode === "edit" && isDirty === false)
+
   const saveActionConfig = {
-    label: t(saveLabels.labelKey),
+    label: mode === "edit" && isDirty === false ? t("common.saved") : t(saveLabels.labelKey),
     loadingLabel: t(saveLabels.loadingLabelKey),
     onClick: onSubmit,
-    disabled: isActionDisabled,
+    disabled: isSaveDisabled,
     isLoading: isSubmitting,
     ...saveStyles,
   }
@@ -488,6 +501,7 @@ export function JobPostingFormTemplate({
         }
         saveAction={saveActionConfig}
         primaryAction={primaryActionConfig}
+        versionHistoryConfig={versionHistoryConfig}
       />
 
       {/* Main Content - Split Layout */}
@@ -529,7 +543,7 @@ export function JobPostingFormTemplate({
               resizable.isDragging && "transition-none select-none"
             )}
           >
-            <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl px-4 py-4">
               <Form
                 onSubmit={(e) => {
                   e.preventDefault()

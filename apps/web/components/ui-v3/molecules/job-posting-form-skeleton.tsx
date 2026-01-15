@@ -153,7 +153,7 @@ export interface JobPostingFormSkeletonProps {
  */
 export function JobPostingFormSkeleton({ className }: JobPostingFormSkeletonProps) {
   return (
-    <div className={cn("px-6 py-8", className)}>
+    <div className={cn("px-4 py-4", className)}>
       {/* Form Card */}
       <div className="overflow-hidden rounded-sm border border-gray-200 bg-white shadow-sm">
         <BasicInfoSectionSkeleton />

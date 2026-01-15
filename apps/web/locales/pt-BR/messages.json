@@ -978,6 +978,29 @@
           }
         }
       }
+    },
+    "versionHistory": {
+      "label": "Histórico",
+      "title": "Histórico de Versões",
+      "description": "As últimas 30 alterações são salvas automaticamente",
+      "version": "Versão",
+      "current": "Atual",
+      "restore": "Restaurar",
+      "by": "por",
+      "noVersions": "Ainda não há histórico de versões",
+      "changeTypes": {
+        "update": "Atualizado",
+        "publish": "Publicado",
+        "close": "Fechado",
+        "draft": "Alterado para Rascunho"
+      },
+      "restoreConfirm": {
+        "title": "Restaurar Versão",
+        "message": "Tem certeza de que deseja restaurar esta versão? Suas alterações atuais serão salvas como uma nova versão antes de restaurar. Nota: O status da vaga não será alterado."
+      },
+      "restored": "Versão restaurada com sucesso",
+      "restoreFailed": "Falha ao restaurar a versão",
+      "loadFailed": "Falha ao carregar o histórico de versões"
     }
   },
   "careerPage": {

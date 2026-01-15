@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Patch,
   Post,
@@ -20,12 +22,14 @@ import { OrganizationsService } from "../../organizations/services/organizations
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateJobPostingDto } from "../dtos/create-job-posting.dto"
 import { JobPostingQueryDto } from "../dtos/job-posting-query.dto"
+import { JobPostingVersionListItemDto } from "../dtos/job-posting-version.dto"
 import {
   JobPostingDto,
   JobPostingSummaryDto,
   JobPostingWithDetailsDto,
 } from "../dtos/job-posting.dto"
 import { UpdateJobPostingDto } from "../dtos/update-job-posting.dto"
+import { JobPostingVersionsService } from "../services/job-posting-versions.service"
 import { JobPostingsService } from "../services/job-postings.service"
 
 @ApiTags("job-postings")
@@ -35,6 +39,7 @@ import { JobPostingsService } from "../services/job-postings.service"
 export class JobPostingsController {
   constructor(
     private readonly jobPostingsService: JobPostingsService,
+    private readonly versionsService: JobPostingVersionsService,
     private readonly organizationsService: OrganizationsService
   ) {}
 
@@ -154,5 +159,60 @@ export class JobPostingsController {
     ])
 
     return this.jobPostingsService.delete(jobPostingId, organizationId, req.user.id)
+  }
+
+  // ============================================================================
+  // Version History
+  // ============================================================================
+
+  @Get(":jobPostingId/versions")
+  @ApiOperation({ summary: "Get version history for job posting" })
+  @ApiParam({ name: "organizationId", description: "Organization ID" })
+  @ApiParam({ name: "jobPostingId", description: "Job Posting ID" })
+  @ApiResponse({
+    status: 200,
+    description: "Version history list",
+    type: [JobPostingVersionListItemDto],
+  })
+  @ApiResponse({ status: 404, description: "Job posting not found" })
+  async getVersions(
+    @Param("organizationId") organizationId: string,
+    @Param("jobPostingId") jobPostingId: string,
+    @Request() req: { user: UserDto }
+  ): Promise<JobPostingVersionListItemDto[]> {
+    await this.organizationsService.requireRole(organizationId, req.user.id, [
+      OrganizationRole.OWNER,
+      OrganizationRole.ADMIN,
+      OrganizationRole.MEMBER,
+      OrganizationRole.VIEWER,
+    ])
+
+    return this.versionsService.getVersions(jobPostingId, organizationId)
+  }
+
+  @Post(":jobPostingId/versions/:versionId/restore")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Restore job posting from a previous version" })
+  @ApiParam({ name: "organizationId", description: "Organization ID" })
+  @ApiParam({ name: "jobPostingId", description: "Job Posting ID" })
+  @ApiParam({ name: "versionId", description: "Version ID to restore" })
+  @ApiResponse({
+    status: 200,
+    description: "Job posting restored successfully",
+    type: JobPostingWithDetailsDto,
+  })
+  @ApiResponse({ status: 404, description: "Version not found" })
+  async restoreVersion(
+    @Param("organizationId") organizationId: string,
+    @Param("jobPostingId") jobPostingId: string,
+    @Param("versionId") versionId: string,
+    @Request() req: { user: UserDto }
+  ): Promise<JobPostingWithDetailsDto> {
+    await this.organizationsService.requireRole(organizationId, req.user.id, [
+      OrganizationRole.OWNER,
+      OrganizationRole.ADMIN,
+    ])
+
+    return this.versionsService.restoreVersion(jobPostingId, organizationId, versionId, req.user.id)
   }
 }

@@ -14,6 +14,7 @@ import {
 import { UpdateJobPostingDto } from "../dtos/update-job-posting.dto"
 import { JobPostingsRepository } from "../repositories/job-postings.repository"
 import { JobPostingEventsService } from "./job-posting-events.service"
+import { JobPostingVersionsService } from "./job-posting-versions.service"
 
 @Injectable()
 export class JobPostingsService {
@@ -21,7 +22,8 @@ export class JobPostingsService {
     @Inject(getLoggerToken(JobPostingsService.name))
     private readonly logger: CrocovaLogger,
     private readonly jobPostingsRepository: JobPostingsRepository,
-    private readonly eventsService: JobPostingEventsService
+    private readonly eventsService: JobPostingEventsService,
+    private readonly versionsService: JobPostingVersionsService
   ) {}
 
   async create(
@@ -113,6 +115,22 @@ export class JobPostingsService {
 
     // Check for status change
     const statusChanged = data.status && data.status !== existing.status
+
+    // Determine change type for version history
+    let changeType: "UPDATE" | "PUBLISH" | "CLOSE" | "DRAFT" = "UPDATE"
+    if (statusChanged) {
+      if (data.status === "PUBLISHED") changeType = "PUBLISH"
+      else if (data.status === "CLOSED") changeType = "CLOSE"
+      else if (data.status === "DRAFT") changeType = "DRAFT"
+    }
+
+    // Create version snapshot BEFORE making changes
+    await this.versionsService.createVersion(
+      jobPostingId,
+      organizationId,
+      changeType,
+      updatedByUserId
+    )
 
     // Handle locations update - replace all if provided
     if (data.locations !== undefined) {

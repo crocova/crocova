@@ -657,6 +657,14 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
 // Question Group Preview Card
 // =============================================================================
 
+// Valid question types that CustomFormField can render
+const VALID_QUESTION_TYPES = ["TEXT", "TEXTAREA", "RADIO", "DROPDOWN"] as const
+type ValidQuestionType = (typeof VALID_QUESTION_TYPES)[number]
+
+function isValidQuestionType(type: string): type is ValidQuestionType {
+  return (VALID_QUESTION_TYPES as readonly string[]).includes(type)
+}
+
 interface QuestionGroupPreviewCardProps {
   readonly reference: QuestionGroupReferenceFormState
 }
@@ -664,6 +672,7 @@ interface QuestionGroupPreviewCardProps {
 function QuestionGroupPreviewCard({ reference }: QuestionGroupPreviewCardProps) {
   const t = useTranslations()
   const questions = reference.questions || []
+  const validQuestions = questions.filter((q) => isValidQuestionType(q.type))
 
   return (
     <div className="rounded-sm border-2 border-dashed border-purple-200 bg-purple-50/50 p-4">
@@ -688,7 +697,7 @@ function QuestionGroupPreviewCard({ reference }: QuestionGroupPreviewCardProps) 
           <div className="flex items-center gap-2">
             <span className="font-medium text-purple-900">{reference.questionGroupName}</span>
             <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs text-purple-700">
-              {t("jobQuestions.questionsCount", { count: reference.questionCount })}
+              {t("jobQuestions.questionsCount", { count: validQuestions.length })}
             </span>
           </div>
           {reference.questionGroupDescription && (
@@ -700,9 +709,9 @@ function QuestionGroupPreviewCard({ reference }: QuestionGroupPreviewCardProps) 
       </div>
 
       {/* Questions */}
-      {questions.length > 0 && (
+      {validQuestions.length > 0 && (
         <div className="space-y-4 border-t border-purple-200 pt-4">
-          {questions.map((question, index) => (
+          {validQuestions.map((question, index) => (
             <CustomFormField
               key={question.id}
               field={{

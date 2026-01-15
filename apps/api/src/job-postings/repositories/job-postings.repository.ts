@@ -529,55 +529,62 @@ export class JobPostingsRepository {
     jobPostingId: string,
     locations: { cityId?: string; countryId: string; isRemote?: boolean }[]
   ): Promise<void> {
-    // Soft delete all existing locations
-    await this.prisma.jobPostingLocation.updateMany({
-      where: { jobPostingId, deletedAt: null },
-      data: { deletedAt: new Date() },
-    })
-
     // Deduplicate locations before creating
     const uniqueLocations = this.deduplicateLocations(locations)
 
-    // Create new locations
-    if (uniqueLocations.length > 0) {
-      await this.prisma.jobPostingLocation.createMany({
-        data: uniqueLocations.map((loc) => ({
-          jobPostingId,
-          cityId: loc.cityId,
-          countryId: loc.countryId,
-          isRemote: loc.isRemote || false,
-        })),
+    // Use a transaction to ensure atomicity
+    await this.prisma.$transaction(async (tx) => {
+      // Soft delete all existing locations
+      await tx.jobPostingLocation.updateMany({
+        where: { jobPostingId, deletedAt: null },
+        data: { deletedAt: new Date() },
       })
-    }
+
+      // Create new locations
+      if (uniqueLocations.length > 0) {
+        await tx.jobPostingLocation.createMany({
+          data: uniqueLocations.map((loc) => ({
+            jobPostingId,
+            cityId: loc.cityId,
+            countryId: loc.countryId,
+            isRemote: loc.isRemote || false,
+          })),
+        })
+      }
+    })
   }
 
   /**
    * Replaces all question group references for a job posting.
-   * Soft deletes existing references and creates new ones.
+   * Uses a transaction to hard-delete existing references and create new ones atomically.
+   * Hard delete is safe here because version snapshots capture the historical state.
    */
   async replaceQuestionGroupReferences(
     jobPostingId: string,
     references: QuestionGroupReferenceInputDto[]
   ): Promise<void> {
-    // Soft delete all existing references
-    await this.prisma.jobPostingQuestionGroupReference.updateMany({
-      where: { jobPostingId, deletedAt: null },
-      data: { deletedAt: new Date() },
-    })
-
     // Deduplicate references (one group can only be referenced once)
     const uniqueRefs = this.deduplicateReferences(references)
 
-    // Create new references
-    if (uniqueRefs.length > 0) {
-      await this.prisma.jobPostingQuestionGroupReference.createMany({
-        data: uniqueRefs.map((ref) => ({
-          jobPostingId,
-          questionGroupId: ref.questionGroupId,
-          order: ref.order,
-        })),
+    // Use a transaction to ensure atomicity
+    await this.prisma.$transaction(async (tx) => {
+      // Hard delete all existing references (both active and soft-deleted)
+      // This is safe because version snapshots capture historical state
+      await tx.jobPostingQuestionGroupReference.deleteMany({
+        where: { jobPostingId },
       })
-    }
+
+      // Create new references
+      if (uniqueRefs.length > 0) {
+        await tx.jobPostingQuestionGroupReference.createMany({
+          data: uniqueRefs.map((ref) => ({
+            jobPostingId,
+            questionGroupId: ref.questionGroupId,
+            order: ref.order,
+          })),
+        })
+      }
+    })
   }
 
   /**
@@ -600,12 +607,14 @@ export class JobPostingsRepository {
    * Two locations are considered duplicates if they have the same countryId and cityId.
    * The first occurrence is kept, subsequent duplicates are removed.
    */
-  private deduplicateLocations<T extends { cityId?: string; countryId: string }>(
-    locations: T[]
-  ): T[] {
+  private deduplicateLocations<
+    T extends { cityId?: string; countryId: string; isRemote?: boolean },
+  >(locations: T[]): T[] {
     const seen = new Set<string>()
     return locations.filter((loc) => {
-      const key = `${loc.countryId}:${loc.cityId ?? "null"}`
+      // Include isRemote in the key because a job can have both remote and on-site
+      // options for the same country/city
+      const key = `${loc.countryId}:${loc.cityId ?? "null"}:${loc.isRemote ?? false}`
       if (seen.has(key)) {
         return false
       }
@@ -621,5 +630,34 @@ export class JobPostingsRepository {
     })
 
     return jobPosting?.organizationId || null
+  }
+
+  /**
+   * Find raw job posting with all relations for version snapshot.
+   * Returns the raw Prisma object (not transformed to DTO).
+   * Used by the versioning service to create complete snapshots.
+   */
+  async findRawWithRelations(jobPostingId: string, organizationId: string) {
+    return this.prisma.jobPosting.findFirst({
+      where: { id: jobPostingId, organizationId, deletedAt: null },
+      include: {
+        locations: {
+          where: { deletedAt: null },
+          include: {
+            city: { select: { id: true, name: true } },
+            country: { select: { id: true, name: true } },
+          },
+        },
+        questionGroupReferences: {
+          where: { deletedAt: null },
+          orderBy: { order: "asc" },
+          select: {
+            id: true,
+            questionGroupId: true,
+            order: true,
+          },
+        },
+      },
+    })
   }
 }

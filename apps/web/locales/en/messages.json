@@ -978,6 +978,29 @@
           }
         }
       }
+    },
+    "versionHistory": {
+      "label": "History",
+      "title": "Version History",
+      "description": "Last 30 changes are saved automatically",
+      "version": "Version",
+      "current": "Current",
+      "restore": "Restore",
+      "by": "by",
+      "noVersions": "No version history yet",
+      "changeTypes": {
+        "update": "Updated",
+        "publish": "Published",
+        "close": "Closed",
+        "draft": "Set to Draft"
+      },
+      "restoreConfirm": {
+        "title": "Restore Version",
+        "message": "Are you sure you want to restore this version? Your current changes will be saved as a new version before restoring. Note: The job posting status will not be changed."
+      },
+      "restored": "Version restored successfully",
+      "restoreFailed": "Failed to restore version",
+      "loadFailed": "Failed to load version history"
     }
   },
   "careerPage": {

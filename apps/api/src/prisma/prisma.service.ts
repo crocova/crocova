@@ -80,6 +80,9 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get jobPostingQuestionGroupReference() {
     return this.prismaClient.jobPostingQuestionGroupReference
   }
+  get jobPostingVersion() {
+    return this.prismaClient.jobPostingVersion
+  }
   get applicant() {
     return this.prismaClient.applicant
   }

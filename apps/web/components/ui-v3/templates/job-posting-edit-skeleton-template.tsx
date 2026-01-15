@@ -5,6 +5,7 @@ import { useTranslations } from "@/lib/i18n"
 import { initialJobPostingFormState } from "@/types/job-posting"
 
 import { Button } from "../atoms/button"
+import { HeaderDivider } from "../atoms/header-divider"
 import { Heading } from "../atoms/heading"
 import { ChevronLeftIcon, ChevronRightIcon } from "../atoms/icons"
 import { ApplicationPreview } from "../molecules/application-preview"
@@ -12,9 +13,52 @@ import { JobPostingFormSkeleton } from "../molecules/job-posting-form-skeleton"
 import { SkeletonBox } from "../molecules/loading-skeleton"
 import { PreviewWindowContainer } from "../organisms/preview-window-container"
 
+// History icon component (matches EditorHeader)
+function HistoryIcon() {
+  return (
+    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+      />
+    </svg>
+  )
+}
+
+// Copy icon component (matches EditorHeader)
+function CopyIcon() {
+  return (
+    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
+      />
+    </svg>
+  )
+}
+
+// External link icon component (matches EditorHeader)
+function ExternalLinkIcon() {
+  return (
+    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+      />
+    </svg>
+  )
+}
+
 /**
  * Skeleton template for the job posting edit page.
  * Shows a loading state that matches the structure of JobPostingFormTemplate.
+ * Includes all possible header buttons in disabled state to minimize layout shift.
  */
 export function JobPostingEditSkeletonTemplate() {
   const t = useTranslations()
@@ -22,7 +66,7 @@ export function JobPostingEditSkeletonTemplate() {
 
   return (
     <div className="h-screen overflow-hidden bg-gray-50">
-      {/* Header - matches EditorHeader structure */}
+      {/* Header - matches EditorHeader structure exactly */}
       <div className="sticky top-0 z-10 border-b border-gray-200 bg-white">
         <div className="px-6 py-2.5">
           <div className="flex items-center justify-between">
@@ -47,20 +91,72 @@ export function JobPostingEditSkeletonTemplate() {
               </div>
             </div>
 
-            {/* Right: Actions - skeleton state */}
+            {/* Right: Actions - skeleton state matching EditorHeader order */}
             <div className="flex shrink-0 items-center gap-1.5">
-              {/* Status badge skeleton */}
+              {/* 1. Status Badge (skeleton) */}
               <SkeletonBox className="h-6 w-20 rounded-full" />
-              <div className="mx-1 h-4 w-px bg-gray-200" />
 
-              {/* Buttons (disabled during load) */}
-              <Button type="button" variant="ghost" size="xs" disabled>
+              {/* 2. Version History Button (disabled) */}
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                disabled
+                className="gap-1 text-gray-400"
+              >
+                <HistoryIcon />
+                {t("jobPostings.versionHistory.label")}
+              </Button>
+
+              <HeaderDivider />
+
+              {/* 3. Copy Link (disabled) */}
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                disabled
+                className="gap-1 text-gray-400"
+              >
+                <CopyIcon />
+                {t("jobPostings.actions.copyLink")}
+              </Button>
+
+              {/* 4. Open Link (disabled) */}
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                disabled
+                className="gap-1 text-gray-400"
+              >
+                <ExternalLinkIcon />
+                {t("jobPostings.actions.openLink")}
+              </Button>
+
+              <HeaderDivider />
+
+              {/* 5. Cancel (disabled) */}
+              <Button type="button" variant="ghost" size="xs" disabled className="text-gray-400">
                 {t("common.cancel")}
               </Button>
-              <Button type="button" size="xs" variant="outline" disabled>
+
+              {/* 6. Close Position placeholder (skeleton - shown for PUBLISHED) */}
+              <SkeletonBox className="h-7 w-24 rounded-md" />
+
+              {/* 7. Save Changes (disabled) */}
+              <Button type="button" size="xs" variant="outline" disabled className="gap-0.5">
                 {t("common.saveChanges")}
+                <ChevronRightIcon size="xs" />
               </Button>
-              <Button type="button" size="xs" disabled className="gap-0.5 bg-[#a800b7]">
+
+              {/* 8. Publish (disabled) */}
+              <Button
+                type="button"
+                size="xs"
+                disabled
+                className="gap-0.5 bg-[#a800b7] text-white opacity-50"
+              >
                 {t("jobPostings.actions.publish")}
                 <ChevronRightIcon size="xs" />
               </Button>
