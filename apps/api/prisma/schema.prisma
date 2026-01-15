@@ -741,6 +741,7 @@ model JobPostingVersion {
   user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([jobPostingId])
+  @@unique([jobPostingId, versionNumber])
   @@index([organizationId])
   @@index([createdAt])
   @@index([deletedAt])
