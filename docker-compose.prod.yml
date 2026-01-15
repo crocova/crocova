@@ -19,6 +19,20 @@ services:
     networks:
       - crocova-network
 
+  redis:
+    image: redis:7-alpine
+    container_name: crocova-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - crocova-network
+
   api:
     build:
       context: .
@@ -30,6 +44,7 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://crocova:password@postgres:5432/crocova_db
+      REDIS_URL: redis://redis:6379
       JWT_SECRET: your-jwt-secret-here
       PORT: 4000
       CORS_ORIGIN: http://localhost:3003
@@ -38,6 +53,8 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-your-google-client-secret}
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - crocova-network
@@ -85,4 +102,6 @@ networks:
 
 volumes:
   postgres_data:
+    driver: local
+  redis_data:
     driver: local

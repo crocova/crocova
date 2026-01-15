@@ -62,6 +62,10 @@ export interface PrivateS3Config {
   endpoint?: string
 }
 
+export interface RedisConfig {
+  url: string
+}
+
 export interface Configuration {
   server: ServerConfig
   database: DatabaseConfig
@@ -71,6 +75,7 @@ export interface Configuration {
   app: AppConfig
   s3: S3Config | null
   privateS3: PrivateS3Config | null
+  redis: RedisConfig
 }
 
 export function getConfiguration(): Configuration {
@@ -155,6 +160,9 @@ export function getConfiguration(): Configuration {
           endpoint: process.env.AWS_S3_ENDPOINT || undefined,
         }
       : null,
+    redis: {
+      url: process.env.REDIS_URL || "",
+    },
   }
 
   return config

@@ -5,9 +5,11 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common"
+import { EventEmitter2 } from "@nestjs/event-emitter"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
+import { QuestionGroupChangedEvent } from "../../common/cache/events/public-cache.events"
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { AffectedJobsResponseDto } from "../dtos/affected-jobs.dto"
 import { CreateJobQuestionGroupDto } from "../dtos/create-job-question-group.dto"
@@ -27,7 +29,8 @@ export class JobQuestionGroupsService {
   constructor(
     @Inject(getLoggerToken(JobQuestionGroupsService.name))
     private readonly logger: CrocovaLogger,
-    private readonly repository: JobQuestionGroupsRepository
+    private readonly repository: JobQuestionGroupsRepository,
+    private readonly eventEmitter: EventEmitter2
   ) {}
 
   private validateQuestions(questions: QuestionItemInputDto[]): QuestionItemInputDto[] {
@@ -153,6 +156,9 @@ export class JobQuestionGroupsService {
       questionCount: validatedQuestions?.length ?? group.questionCount,
     })
 
+    // Emit cache invalidation event for affected job postings
+    await this.emitCacheInvalidationForAffectedJobs(groupId, organizationId)
+
     return updated
   }
 
@@ -193,5 +199,27 @@ export class JobQuestionGroupsService {
     }
 
     return this.repository.findAffectedJobs(groupId)
+  }
+
+  private async emitCacheInvalidationForAffectedJobs(
+    groupId: string,
+    organizationId: string
+  ): Promise<void> {
+    const affected = await this.repository.findAffectedJobs(groupId)
+
+    // Only emit for published job postings (they're the ones cached on public endpoints)
+    const affectedJobIds = affected.jobs
+      .filter((job) => job.status === "PUBLISHED")
+      .map((job) => job.id)
+
+    if (affectedJobIds.length > 0) {
+      const orgSlug = await this.repository.getOrgSlug(organizationId)
+      if (orgSlug) {
+        this.eventEmitter.emit(
+          QuestionGroupChangedEvent.eventName,
+          new QuestionGroupChangedEvent(groupId, organizationId, orgSlug, affectedJobIds)
+        )
+      }
+    }
   }
 }

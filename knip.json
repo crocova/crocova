@@ -33,7 +33,7 @@
     "semantic-release-monorepo",
     "eslint-plugin-crocova"
   ],
-  "ignoreBinaries": ["prisma"],
+  "ignoreBinaries": [],
   "rules": {
     "duplicates": "off",
     "classMembers": "warn"

@@ -1,5 +1,6 @@
 export * from "./test-app"
 export * from "./test-auth"
+export * from "./test-cache"
 export * from "./test-database"
 export * from "./test-prisma"
 export * from "./auth-test-helpers"
