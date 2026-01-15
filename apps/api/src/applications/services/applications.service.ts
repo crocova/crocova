@@ -138,12 +138,27 @@ export class ApplicationsService {
       throw new ConflictException("You have already applied to this job posting")
     }
 
+    // Create form fields snapshot for historical accuracy
+    // This preserves the exact questions and structure at the time of submission,
+    // even if the question groups are later updated
+    const formFieldsSnapshot = jobPosting.customFields.map((field) => ({
+      fieldId: field.id,
+      label: field.label,
+      type: field.type,
+      required: field.required,
+      options: field.options,
+      sourceType: field.sourceType,
+      sourceGroupId: field.sourceGroupId,
+      sourceGroupName: field.sourceGroupName,
+    }))
+
     // Create the application
     const application = await this.applicationsRepository.create({
       applicantId: applicant.id,
       jobPostingId: data.jobPostingId,
       organizationId,
       formResponses: data.formResponses,
+      formFieldsSnapshot,
       resumeUrl: data.resumeUrl,
       resumeFileName: data.resumeFileName,
       coverLetter: data.coverLetter,

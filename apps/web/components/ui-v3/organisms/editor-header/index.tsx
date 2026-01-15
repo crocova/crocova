@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "../../atoms/button"
 import { HeaderDivider } from "../../atoms/header-divider"
 import { Heading } from "../../atoms/heading"
-import { ChevronRightIcon } from "../../atoms/icons"
+import { ChevronLeftIcon, ChevronRightIcon } from "../../atoms/icons"
 import { EditorStatusBadge } from "../../molecules/editor-status-badge"
 import { VersionHistoryPopover } from "../../molecules/version-history-popover"
 import type { ButtonAction, EditorHeaderProps, LinkAction } from "./types"
@@ -106,6 +106,7 @@ function ActionButton({ action }: { readonly action: ButtonAction }) {
 export function EditorHeader({
   title,
   subtitle,
+  onBack,
   status,
   versionHistoryConfig,
   copyLinkAction,
@@ -129,11 +130,24 @@ export function EditorHeader({
       <div className="px-6 py-2.5">
         <div className="flex items-center justify-between">
           {/* Left: Title Section */}
-          <div className="min-w-0 flex-1">
-            <Heading level={1} size={headingSize}>
-              {title}
-            </Heading>
-            {subtitle && <p className="truncate text-xs text-gray-500">{subtitle}</p>}
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            {onBack && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={onBack}
+                className="shrink-0 text-gray-500 hover:text-gray-900"
+              >
+                <ChevronLeftIcon size="sm" />
+              </Button>
+            )}
+            <div className="min-w-0">
+              <Heading level={1} size={headingSize}>
+                {title}
+              </Heading>
+              {subtitle && <p className="truncate text-xs text-gray-500">{subtitle}</p>}
+            </div>
           </div>
 
           {/* Right: Actions (in consistent order) */}

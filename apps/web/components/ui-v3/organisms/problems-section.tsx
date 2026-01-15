@@ -19,9 +19,9 @@ export function ProblemsSection({ title, problems }: ProblemsSectionProps) {
       <div className="mx-auto max-w-7xl px-8">
         <SectionHeader title={title} />
         <div className="mt-16 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-16">
-          {problems.map((problem, index) => (
+          {problems.map((problem) => (
             <IconCard
-              key={index}
+              key={`problem-${problem.title}`}
               icon={problem.icon}
               title={problem.title}
               description={problem.description}

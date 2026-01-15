@@ -13,7 +13,11 @@ import {
 } from "class-validator"
 
 import { UniqueLocations } from "../../common/validators/unique-locations.validator"
-import { CustomFieldInputDto, FixedFieldConfigInputDto } from "./create-job-posting.dto"
+import {
+  CustomFieldInputDto,
+  FixedFieldConfigInputDto,
+  QuestionGroupReferenceInputDto,
+} from "./create-job-posting.dto"
 
 export class UpdateLocationDto {
   @ApiPropertyOptional({ description: "City ID" })
@@ -70,12 +74,25 @@ export class UpdateJobPostingDto {
   @IsString({ each: true })
   fixedFieldsOrder?: string[]
 
-  @ApiPropertyOptional({ description: "Custom fields", type: [CustomFieldInputDto] })
+  @ApiPropertyOptional({
+    description: "Custom fields (inline one-off questions)",
+    type: [CustomFieldInputDto],
+  })
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CustomFieldInputDto)
   customFields?: CustomFieldInputDto[]
+
+  @ApiPropertyOptional({
+    description: "Question group references (replaces all existing references)",
+    type: [QuestionGroupReferenceInputDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => QuestionGroupReferenceInputDto)
+  questionGroupReferences?: QuestionGroupReferenceInputDto[]
 
   @ApiPropertyOptional({ enum: PreviewLayout, description: "Preview layout" })
   @IsOptional()

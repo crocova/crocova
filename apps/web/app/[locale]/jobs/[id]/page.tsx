@@ -9,7 +9,8 @@ import { motion } from "framer-motion"
 import type { FixedFieldConfig, PublicJobPostingDto } from "@crocova/types"
 
 import { RecaptchaProvider } from "@/components/providers/recaptcha-provider"
-import { ClassicJobPage, ModernJobPage } from "@/components/ui-v3/pages"
+import { ClassicJobPage } from "@/components/ui-v3/pages/classic-job-page"
+import { ModernJobPage } from "@/components/ui-v3/pages/modern-job-page"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
@@ -407,6 +408,16 @@ function JobPageContent() {
     )
   }
 
+  // PreviewLayout from API is uppercase enum (CLASSIC, MODERN)
+  // Cast to string for comparison since enum type doesn't match string literal
+  const isModernLayout = (jobPosting.previewLayout as string) === "MODERN"
+
+  // Build careers page URL for back navigation
+  const careersUrl =
+    jobPosting.careerPagePublished && jobPosting.organizationSlug
+      ? `/${urlLocale}/careers/${jobPosting.organizationSlug}`
+      : null
+
   // Convert job posting to page props
   const pageProps: JobPageProps = {
     title: jobPosting.title,
@@ -427,23 +438,20 @@ function JobPageContent() {
     mode: "live",
     onSubmit: handleSubmit,
     onFileSelect: handleFileSelect,
+    careersUrl: careersUrl ?? undefined,
   }
-
-  // PreviewLayout from API is uppercase enum (CLASSIC, MODERN)
-  // Cast to string for comparison since enum type doesn't match string literal
-  const isModernLayout = (jobPosting.previewLayout as string) === "MODERN"
 
   return (
     <div className="min-h-screen bg-white">
       <div
-        className={`mx-auto max-w-4xl px-4 py-8 transition-opacity duration-300 ${
+        className={`mx-auto max-w-4xl px-4 transition-opacity duration-300 ${
           isSubmitting ? "pointer-events-none opacity-50" : "opacity-100"
         }`}
       >
         {/* Error alert */}
         {submitError && (
           <div
-            className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4"
+            className="mt-4 mb-6 rounded-lg border border-red-200 bg-red-50 p-4"
             role="alert"
             aria-live="polite"
           >

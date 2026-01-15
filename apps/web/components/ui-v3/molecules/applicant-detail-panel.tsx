@@ -452,7 +452,10 @@ export function ApplicantDetailPanel({
                       </ListItem>
                     ) : (
                       cvAnalysisResult.strengths.map((s, i) => (
-                        <ListItem key={i} className="flex items-start gap-2">
+                        <ListItem
+                          key={`strength-${s.category}-${i}`}
+                          className="flex items-start gap-2"
+                        >
                           <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-green-400" />
                           <div className="flex-1">
                             <div className="mb-1 flex flex-wrap items-center gap-1.5">
@@ -490,7 +493,10 @@ export function ApplicantDetailPanel({
                       </ListItem>
                     ) : (
                       cvAnalysisResult.concerns.map((c, i) => (
-                        <ListItem key={i} className="flex items-start gap-2">
+                        <ListItem
+                          key={`concern-${c.category}-${i}`}
+                          className="flex items-start gap-2"
+                        >
                           <span
                             className={cn(
                               "mt-1.5 h-2 w-2 shrink-0 rounded-full",

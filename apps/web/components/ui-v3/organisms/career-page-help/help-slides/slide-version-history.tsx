@@ -286,7 +286,7 @@ export function SlideVersionHistory() {
                       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                         {Array.from({ length: 8 }).map((_, i) => (
                           <ConfettiParticle
-                            key={i}
+                            key={`confetti-${i}`}
                             delay={i * 0.04}
                             color={confettiColors[i % confettiColors.length]}
                           />

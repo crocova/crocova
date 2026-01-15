@@ -65,6 +65,9 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get department() {
     return this.prismaClient.department
   }
+  get jobQuestionGroup() {
+    return this.prismaClient.jobQuestionGroup
+  }
   get jobPosting() {
     return this.prismaClient.jobPosting
   }
@@ -73,6 +76,9 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   }
   get jobPostingEvent() {
     return this.prismaClient.jobPostingEvent
+  }
+  get jobPostingQuestionGroupReference() {
+    return this.prismaClient.jobPostingQuestionGroupReference
   }
   get applicant() {
     return this.prismaClient.applicant

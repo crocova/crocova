@@ -30,7 +30,7 @@ function RecaptchaNotice({ text, privacyLabel, termsLabel }: RecaptchaNoticeProp
         if (part === "{privacyPolicy}") {
           return (
             <Link
-              key={index}
+              key={`part-${index}`}
               href={googlePrivacyUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -43,7 +43,7 @@ function RecaptchaNotice({ text, privacyLabel, termsLabel }: RecaptchaNoticeProp
         if (part === "{termsOfService}") {
           return (
             <Link
-              key={index}
+              key={`part-${index}`}
               href={googleTermsUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -53,7 +53,7 @@ function RecaptchaNotice({ text, privacyLabel, termsLabel }: RecaptchaNoticeProp
             </Link>
           )
         }
-        return <span key={index}>{part}</span>
+        return <span key={`part-${index}`}>{part}</span>
       })}
     </>
   )

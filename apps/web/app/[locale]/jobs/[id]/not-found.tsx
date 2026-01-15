@@ -484,7 +484,7 @@ function WindAffectedPetal({
         <g transform="translate(100, 100)">
           {PETAL_COLORS.map((color, index) => (
             <path
-              key={index}
+              key={`petal-${color}`}
               fill={color}
               d={PETAL_PATH}
               transform={`rotate(${index * 72 + rotationOffset})`}
@@ -888,7 +888,7 @@ export default function NotFound() {
         >
           {["4", "0", "4"].map((char, index) => (
             <motion.span
-              key={index}
+              key={`char-${index}`}
               className="font-primary text-[120px] leading-none font-black text-[#a800b7] sm:text-[180px]"
               initial={{ opacity: 0, y: -50, scale: 0.5 }}
               animate={{

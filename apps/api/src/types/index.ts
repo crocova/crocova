@@ -117,6 +117,23 @@ export type { DepartmentDto, DepartmentWithCountDto } from "../departments/dtos"
 export type { CreateDepartmentDto } from "../departments/dtos"
 export type { UpdateDepartmentDto } from "../departments/dtos"
 
+// Job Question Group DTOs
+export type {
+  JobQuestionGroupDto,
+  JobQuestionGroupWithCreatorDto,
+} from "../job-question-groups/dtos"
+export type { CreateJobQuestionGroupDto } from "../job-question-groups/dtos"
+export type { UpdateJobQuestionGroupDto } from "../job-question-groups/dtos"
+export type { JobQuestionGroupQueryDto } from "../job-question-groups/dtos"
+export type {
+  QuestionItemDto,
+  QuestionItemInputDto,
+  QuestionOptionDto,
+  QuestionOptionInputDto,
+  QuestionItemType,
+} from "../job-question-groups/dtos"
+export type { AffectedJobDto, AffectedJobsResponseDto } from "../job-question-groups/dtos"
+
 // Job Posting DTOs
 export type {
   JobPostingDto,
@@ -128,6 +145,9 @@ export type {
   CustomFieldDto,
   CustomFieldOptionDto,
   CustomFieldType,
+  ExpandedCustomFieldDto,
+  QuestionGroupReferenceDto,
+  FormFieldSnapshotDto,
 } from "../job-postings/dtos"
 export type {
   CreateJobPostingDto,

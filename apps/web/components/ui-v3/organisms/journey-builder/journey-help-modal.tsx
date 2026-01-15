@@ -94,7 +94,7 @@ export function JourneyHelpModal({ isOpen, onClose }: JourneyHelpModalProps) {
         <div className="mb-6 flex justify-center gap-2">
           {SLIDES.map((_, index) => (
             <Button
-              key={index}
+              key={`slide-${index}`}
               type="button"
               variant="ghost"
               onClick={() => goToSlide(index)}

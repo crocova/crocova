@@ -2,9 +2,11 @@ import type {
   CreateJobPostingLocationDto,
   CustomFieldDto,
   CustomFieldType,
+  ExpandedCustomFieldDto,
   FixedFieldConfig,
   JobPostingLocationDto,
   JobPostingStatus,
+  QuestionGroupReferenceDto,
 } from "@crocova/types"
 
 // Fixed field keys for ordering
@@ -37,6 +39,11 @@ export interface JobPageProps {
   }
   readonly fixedFieldsOrder: FixedFieldKey[]
   readonly customFields: CustomFieldFormState[]
+  readonly questionGroupReferences?: QuestionGroupReferenceFormState[]
+
+  // For preview: unified sortable items (custom fields + references in order)
+  // When provided, components should render items in this order instead of separate arrays
+  readonly sortableItems?: SortableFormItem[]
 
   // AI Fast Review mode
   readonly fastTrack: boolean
@@ -49,6 +56,9 @@ export interface JobPageProps {
 
   // Optional: callback when CV file is selected
   readonly onFileSelect?: (file: File | null) => void
+
+  // Optional: URL to careers page for back navigation
+  readonly careersUrl?: string
 }
 
 // Form state for creating/editing job postings
@@ -67,7 +77,8 @@ export interface JobPostingFormState {
     phone: FixedFieldConfig
   }
   fixedFieldsOrder: FixedFieldKey[]
-  customFields: CustomFieldFormState[]
+  customFields: CustomFieldFormState[] // Inline one-off questions
+  questionGroupReferences: QuestionGroupReferenceFormState[] // Referenced question groups
   previewLayout: PreviewLayout
   fastTrack: boolean
 }
@@ -79,6 +90,7 @@ export interface CustomFieldFormState {
   label: string
   placeholder: string
   required: boolean
+  order: number
   options: CustomFieldOptionFormState[]
 }
 
@@ -87,6 +99,81 @@ export interface CustomFieldOptionFormState {
   label: string
   value: string
 }
+
+// Question item for preview (subset of full question data)
+export interface QuestionItemPreview {
+  id: string
+  type: string
+  label: string
+  placeholder?: string
+  required: boolean
+  options?: Array<{ id: string; label: string; value: string }>
+}
+
+// Question group reference form state (for referenced question groups)
+export interface QuestionGroupReferenceFormState {
+  id: string // Reference ID
+  questionGroupId: string
+  questionGroupName: string
+  questionGroupDescription?: string | null
+  questionCount: number
+  order: number
+  // Questions for preview purposes (optional, only used in form builder preview)
+  questions?: QuestionItemPreview[]
+}
+
+// =============================================================================
+// Sortable Form Items - Unified drag-and-drop for custom fields + references
+// =============================================================================
+
+// Discriminated union for unified sortable list
+export type SortableFormItem =
+  | { itemType: "customField"; id: string; order: number; data: CustomFieldFormState }
+  | {
+      itemType: "questionGroupRef"
+      id: string
+      order: number
+      data: QuestionGroupReferenceFormState
+    }
+
+// Type guards
+export function isCustomFieldItem(
+  item: SortableFormItem
+): item is Extract<SortableFormItem, { itemType: "customField" }> {
+  return item.itemType === "customField"
+}
+
+export function isQuestionGroupRefItem(
+  item: SortableFormItem
+): item is Extract<SortableFormItem, { itemType: "questionGroupRef" }> {
+  return item.itemType === "questionGroupRef"
+}
+
+// Convert separate arrays to unified sortable items
+export function toSortableItems(
+  customFields: CustomFieldFormState[],
+  references: QuestionGroupReferenceFormState[]
+): SortableFormItem[] {
+  const customFieldItems: SortableFormItem[] = customFields.map((field) => ({
+    itemType: "customField" as const,
+    id: field.id,
+    order: field.order,
+    data: field,
+  }))
+
+  const referenceItems: SortableFormItem[] = references.map((ref) => ({
+    itemType: "questionGroupRef" as const,
+    id: ref.id,
+    order: ref.order,
+    data: ref,
+  }))
+
+  // Merge and sort by order
+  return [...customFieldItems, ...referenceItems].sort((a, b) => a.order - b.order)
+}
+
+// Re-export the expanded custom field type for convenience
+export type { ExpandedCustomFieldDto, QuestionGroupReferenceDto }
 
 // Validation errors
 export interface JobPostingFormErrors {
@@ -119,6 +206,7 @@ export const initialJobPostingFormState: JobPostingFormState = {
   },
   fixedFieldsOrder: ["name", "email", "cv", "phone"],
   customFields: [],
+  questionGroupReferences: [],
   previewLayout: "classic",
   fastTrack: false,
 }
@@ -131,6 +219,7 @@ export function toCustomFieldFormState(field: CustomFieldDto): CustomFieldFormSt
     label: field.label,
     placeholder: field.placeholder || "",
     required: field.required,
+    order: field.order,
     options: (field.options || []).map((opt) => ({
       id: opt.id,
       label: opt.label,
@@ -157,5 +246,40 @@ export function toCustomFieldDto(field: CustomFieldFormState, order: number) {
             order: idx,
           }))
         : undefined,
+  }
+}
+
+// Helper to convert QuestionGroupReferenceDto to QuestionGroupReferenceFormState
+export function toQuestionGroupReferenceFormState(
+  ref: QuestionGroupReferenceDto
+): QuestionGroupReferenceFormState {
+  return {
+    id: ref.id,
+    questionGroupId: ref.questionGroupId,
+    questionGroupName: ref.questionGroupName,
+    questionGroupDescription: ref.questionGroupDescription,
+    questionCount: ref.questionCount,
+    order: ref.order,
+    // Map questions for preview (if available from API)
+    questions: ref.questions?.map((q) => ({
+      id: q.id,
+      type: q.type,
+      label: q.label,
+      placeholder: q.placeholder ?? undefined,
+      required: q.required,
+      options: q.options?.map((opt) => ({
+        id: opt.id,
+        label: opt.label,
+        value: opt.value,
+      })),
+    })),
+  }
+}
+
+// Helper to convert QuestionGroupReferenceFormState to API input format
+export function toQuestionGroupReferenceInputDto(ref: QuestionGroupReferenceFormState) {
+  return {
+    questionGroupId: ref.questionGroupId,
+    order: ref.order,
   }
 }

@@ -83,7 +83,7 @@ export function StepConfigurationPanelSkeleton() {
             <SkeletonBox className="h-4 w-28" />
             <div className="space-y-2">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-3">
+                <div key={`skeleton-${i}`} className="flex items-center gap-3">
                   <SkeletonBox className="h-5 w-5 rounded" />
                   <SkeletonBox className="h-4 w-40" />
                 </div>
@@ -104,7 +104,10 @@ export function StepConfigurationPanelSkeleton() {
         {/* Notification items */}
         <div className="space-y-3">
           {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="rounded-lg border border-gray-200 p-4">
+            <div
+              key={`notification-skeleton-${i}`}
+              className="rounded-lg border border-gray-200 p-4"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <SkeletonBox className="h-8 w-8 rounded" />

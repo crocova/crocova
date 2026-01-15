@@ -20,6 +20,7 @@ type CustomFieldAction =
   | { type: "DELETE_OPTION"; fieldId: string; optionId: string }
   | { type: "REORDER_OPTIONS"; fieldId: string; activeId: string; overId: string }
   | { type: "SET_FIELDS"; fields: CustomFieldFormState[] }
+  | { type: "IMPORT_FIELDS"; fields: CustomFieldFormState[] }
 
 // Generate unique ID
 function generateId(): string {
@@ -35,7 +36,7 @@ function arrayMove<T>(array: T[], fromIndex: number, toIndex: number): T[] {
 }
 
 // Create new field with default values
-function createNewField(fieldType: CustomFieldType): CustomFieldFormState {
+function createNewField(fieldType: CustomFieldType, order: number): CustomFieldFormState {
   const needsOptions = fieldType === "RADIO" || fieldType === "DROPDOWN"
   return {
     id: generateId(),
@@ -43,6 +44,7 @@ function createNewField(fieldType: CustomFieldType): CustomFieldFormState {
     label: "",
     placeholder: "",
     required: false,
+    order,
     options: needsOptions ? [{ id: generateId(), label: "", value: "" }] : [],
   }
 }
@@ -54,21 +56,26 @@ function customFieldsReducer(
 ): CustomFieldFormState[] {
   switch (action.type) {
     case "ADD_FIELD":
-      return [...state, createNewField(action.fieldType)]
+      return [...state, createNewField(action.fieldType, state.length)]
 
     case "UPDATE_FIELD":
       return state.map((field) =>
         field.id === action.id ? { ...field, ...action.updates } : field
       )
 
-    case "DELETE_FIELD":
-      return state.filter((field) => field.id !== action.id)
+    case "DELETE_FIELD": {
+      const filtered = state.filter((field) => field.id !== action.id)
+      // Recalculate order values after deletion
+      return filtered.map((field, index) => ({ ...field, order: index }))
+    }
 
     case "REORDER_FIELDS": {
       const oldIndex = state.findIndex((f) => f.id === action.activeId)
       const newIndex = state.findIndex((f) => f.id === action.overId)
       if (oldIndex === -1 || newIndex === -1) return state
-      return arrayMove(state, oldIndex, newIndex)
+      const reordered = arrayMove(state, oldIndex, newIndex)
+      // Update order values after reordering
+      return reordered.map((field, index) => ({ ...field, order: index }))
     }
 
     case "ADD_OPTION":
@@ -114,6 +121,9 @@ function customFieldsReducer(
 
     case "SET_FIELDS":
       return action.fields
+
+    case "IMPORT_FIELDS":
+      return [...state, ...action.fields]
 
     default:
       return state
@@ -163,6 +173,10 @@ export function useCustomFieldsBuilder(initialFields: CustomFieldFormState[] = [
     dispatch({ type: "SET_FIELDS", fields })
   }, [])
 
+  const importFields = useCallback((fields: CustomFieldFormState[]) => {
+    dispatch({ type: "IMPORT_FIELDS", fields })
+  }, [])
+
   return {
     fields,
     addField,
@@ -174,5 +188,6 @@ export function useCustomFieldsBuilder(initialFields: CustomFieldFormState[] = [
     deleteOption,
     reorderOptions,
     setFields,
+    importFields,
   }
 }

@@ -115,7 +115,7 @@ export function CalendarMiniMonth({
       <div className="grid grid-cols-7 border-t border-gray-100/50 px-2">
         {DAY_HEADERS.map((day, index) => (
           <div
-            key={`${day}-${index}`}
+            key={`day-${day}`}
             className={cn(
               "py-2 text-center text-[10px] font-semibold tracking-wide uppercase",
               index >= 5 ? "text-gray-300" : "text-gray-400"

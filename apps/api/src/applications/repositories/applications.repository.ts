@@ -103,6 +103,7 @@ export class ApplicationsRepository {
     jobPostingId: string
     organizationId: string
     formResponses?: Record<string, unknown>
+    formFieldsSnapshot?: unknown[] // Snapshot of form fields at submission time for historical accuracy
     resumeUrl?: string
     resumeFileName?: string
     coverLetter?: string
@@ -116,6 +117,7 @@ export class ApplicationsRepository {
         jobPostingId: data.jobPostingId,
         organizationId: data.organizationId,
         formResponses: (data.formResponses || {}) as InputJsonValue,
+        formFieldsSnapshot: (data.formFieldsSnapshot || []) as InputJsonValue,
         resumeUrl: data.resumeUrl,
         resumeFileName: data.resumeFileName,
         coverLetter: data.coverLetter,

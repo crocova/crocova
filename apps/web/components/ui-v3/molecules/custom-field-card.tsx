@@ -204,6 +204,11 @@ export function CustomFieldCard({
       {/* Content */}
       {isExpanded && (
         <div className="space-y-4 p-4">
+          {/* Type Hint */}
+          <p className="text-[11px] text-gray-400">
+            {t(`jobPostings.fieldTypeHints.${field.type.toLowerCase()}`)}
+          </p>
+
           {/* Label Field */}
           <div className="space-y-2">
             <Label>
@@ -221,13 +226,14 @@ export function CustomFieldCard({
 
           {/* Placeholder Field (for TEXT and TEXTAREA) */}
           {(field.type === "TEXT" || field.type === "TEXTAREA") && (
-            <div className="space-y-2">
+            <div className="space-y-1">
               <Label>{t("jobPostings.form.placeholderText")}</Label>
               <Input
                 value={field.placeholder}
                 onChange={(e) => onUpdate({ placeholder: e.target.value })}
                 placeholder={t("jobPostings.form.placeholderTextPlaceholder")}
               />
+              <p className="text-[11px] text-gray-400">{t("jobPostings.placeholderHint")}</p>
             </div>
           )}
 

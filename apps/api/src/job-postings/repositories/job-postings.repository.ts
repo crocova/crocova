@@ -5,6 +5,7 @@ import { plainToInstance } from "class-transformer"
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { DepartmentDto } from "../../departments/dtos/department.dto"
 import { PrismaService } from "../../prisma/prisma.service"
+import { QuestionGroupReferenceInputDto } from "../dtos/create-job-posting.dto"
 import { JobPostingQueryDto } from "../dtos/job-posting-query.dto"
 import {
   JobPostingDto,
@@ -12,10 +13,47 @@ import {
   JobPostingSummaryDto,
   JobPostingWithDetailsDto,
   PublicJobPostingDto,
+  QuestionGroupReferenceDto,
 } from "../dtos/job-posting.dto"
 
+type QuestionGroupReferenceWithGroup = {
+  id: string
+  questionGroupId: string
+  order: number
+  createdAt: Date
+  questionGroup: {
+    id: string
+    name: string
+    description: string | null
+    questions: unknown // JSON array
+  }
+}
+
+// JSON structure for questions stored in the database
+interface QuestionOptionJson {
+  id: string
+  label: string
+  value: string
+  order: number
+}
+
+interface QuestionJson {
+  id: string
+  type: string
+  label: string
+  placeholder?: string
+  required: boolean
+  options?: QuestionOptionJson[]
+}
+
 type JobPostingWithRelations = JobPosting & {
-  organization?: { name: string; logo: string | null; defaultLocale: string }
+  organization?: {
+    name: string
+    logo: string | null
+    defaultLocale: string
+    slug?: string
+    careerPage?: { status: string } | null
+  }
   department?: { id: string; name: string; description: string | null } | null
   locations?: {
     id: string
@@ -29,6 +67,7 @@ type JobPostingWithRelations = JobPosting & {
   updatedBy?: { id: string; name: string | null; email: string; image: string | null } | null
   _count?: { applications?: number }
   journeyJobPostings?: { journey: { id: string; name: string } }[]
+  questionGroupReferences?: QuestionGroupReferenceWithGroup[]
 }
 
 const userSelect = {
@@ -41,6 +80,17 @@ const userSelect = {
 const locationInclude = {
   city: { select: { id: true, name: true } },
   country: { select: { id: true, name: true } },
+}
+
+const questionGroupReferenceInclude = {
+  questionGroup: {
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      questions: true,
+    },
+  },
 }
 
 @Injectable()
@@ -75,6 +125,44 @@ export class JobPostingsRepository {
     )
   }
 
+  private toQuestionGroupReferenceDto(
+    ref: QuestionGroupReferenceWithGroup
+  ): QuestionGroupReferenceDto {
+    const questions = ref.questionGroup.questions as QuestionJson[]
+
+    // Map questions for preview (include full question data)
+    const mappedQuestions = Array.isArray(questions)
+      ? questions.map((q) => ({
+          id: q.id,
+          type: q.type,
+          label: q.label,
+          placeholder: q.placeholder,
+          required: q.required,
+          options: q.options?.map((opt) => ({
+            id: opt.id,
+            label: opt.label,
+            value: opt.value,
+            order: opt.order,
+          })),
+        }))
+      : []
+
+    return plainToInstance(
+      QuestionGroupReferenceDto,
+      {
+        id: ref.id,
+        questionGroupId: ref.questionGroupId,
+        questionGroupName: ref.questionGroup.name,
+        questionGroupDescription: ref.questionGroup.description,
+        questionCount: mappedQuestions.length,
+        order: ref.order,
+        createdAt: ref.createdAt,
+        questions: mappedQuestions,
+      },
+      { excludeExtraneousValues: true }
+    )
+  }
+
   private toSummaryDto(jobPosting: JobPostingWithRelations): JobPostingSummaryDto {
     const firstJourney = jobPosting.journeyJobPostings?.[0]?.journey
 
@@ -99,6 +187,14 @@ export class JobPostingsRepository {
   }
 
   private toWithDetailsDto(jobPosting: JobPostingWithRelations): JobPostingWithDetailsDto {
+    // Convert question group references to DTOs
+    const questionGroupReferences = (jobPosting.questionGroupReferences || [])
+      .map((ref) => this.toQuestionGroupReferenceDto(ref))
+      .sort((a, b) => a.order - b.order)
+
+    // Compute expanded custom fields (inline fields + resolved group questions)
+    const expandedCustomFields = this.expandCustomFields(jobPosting)
+
     return plainToInstance(
       JobPostingWithDetailsDto,
       {
@@ -116,12 +212,66 @@ export class JobPostingsRepository {
         updatedBy: jobPosting.updatedBy
           ? plainToInstance(UserSummaryDto, jobPosting.updatedBy, { excludeExtraneousValues: true })
           : null,
+        questionGroupReferences,
+        expandedCustomFields,
       },
       { excludeExtraneousValues: true }
     )
   }
 
+  /**
+   * Expands custom fields by combining inline fields with resolved question group questions.
+   * Used for rendering the complete form with all questions.
+   */
+  private expandCustomFields(jobPosting: JobPostingWithRelations): unknown[] {
+    const expandedFields: unknown[] = []
+
+    // Add inline custom fields with source tracking
+    const inlineFields = jobPosting.customFields as { id: string; order?: number }[]
+    if (Array.isArray(inlineFields)) {
+      for (const field of inlineFields) {
+        expandedFields.push({
+          ...field,
+          sourceType: "inline",
+          sourceGroupId: null,
+          sourceGroupName: null,
+        })
+      }
+    }
+
+    // Add questions from referenced groups
+    const refs = jobPosting.questionGroupReferences || []
+    for (const ref of refs) {
+      const questions = ref.questionGroup.questions as { id: string; order?: number }[]
+      if (Array.isArray(questions)) {
+        for (const question of questions) {
+          expandedFields.push({
+            ...question,
+            // Combine reference order with question order using fractional ordering:
+            // - Group position from ref.order (integer part)
+            // - Individual question order within group (fractional part: 0.001 per question)
+            // Example: ref.order=1 with questions 0,1,2 → orders 1.000, 1.001, 1.002
+            order: ref.order + (question.order ?? 0) * 0.001,
+            sourceType: "group",
+            sourceGroupId: ref.questionGroup.id,
+            sourceGroupName: ref.questionGroup.name,
+          })
+        }
+      }
+    }
+
+    // Sort all fields by order
+    return expandedFields.sort((a, b) => {
+      const orderA = (a as { order?: number }).order ?? 0
+      const orderB = (b as { order?: number }).order ?? 0
+      return orderA - orderB
+    })
+  }
+
   private toPublicDto(jobPosting: JobPostingWithRelations): PublicJobPostingDto {
+    // For public pages, always return expanded custom fields (inline + resolved groups)
+    const expandedCustomFields = this.expandCustomFields(jobPosting)
+
     return plainToInstance(
       PublicJobPostingDto,
       {
@@ -132,10 +282,12 @@ export class JobPostingsRepository {
         organizationName: jobPosting.organization?.name,
         organizationLogo: jobPosting.organization?.logo,
         organizationDefaultLocale: jobPosting.organization?.defaultLocale ?? "en",
+        organizationSlug: jobPosting.organization?.slug,
+        careerPagePublished: jobPosting.organization?.careerPage?.status === "PUBLISHED",
         locations: (jobPosting.locations || []).map((l) => this.toLocationDto(l)),
         fixedFields: jobPosting.fixedFields as Record<string, unknown>,
         fixedFieldsOrder: jobPosting.fixedFieldsOrder as string[],
-        customFields: jobPosting.customFields as unknown[],
+        customFields: expandedCustomFields,
         previewLayout: jobPosting.previewLayout,
         fastTrack: jobPosting.fastTrack,
       },
@@ -154,6 +306,11 @@ export class JobPostingsRepository {
         locations: { where: { deletedAt: null }, include: locationInclude },
         createdBy: { select: userSelect },
         updatedBy: { select: userSelect },
+        questionGroupReferences: {
+          where: { deletedAt: null },
+          orderBy: { order: "asc" },
+          include: questionGroupReferenceInclude,
+        },
       },
     })
 
@@ -164,9 +321,22 @@ export class JobPostingsRepository {
     const jobPosting = await this.prisma.jobPosting.findUnique({
       where: { id: jobPostingId, deletedAt: null, status: JobPostingStatus.PUBLISHED },
       include: {
-        organization: { select: { name: true, logo: true, defaultLocale: true } },
+        organization: {
+          select: {
+            name: true,
+            logo: true,
+            defaultLocale: true,
+            slug: true,
+            careerPage: { select: { status: true } },
+          },
+        },
         department: { select: { id: true, name: true, description: true } },
         locations: { where: { deletedAt: null }, include: locationInclude },
+        questionGroupReferences: {
+          where: { deletedAt: null },
+          orderBy: { order: "asc" },
+          include: questionGroupReferenceInclude,
+        },
       },
     })
 
@@ -379,6 +549,50 @@ export class JobPostingsRepository {
         })),
       })
     }
+  }
+
+  /**
+   * Replaces all question group references for a job posting.
+   * Soft deletes existing references and creates new ones.
+   */
+  async replaceQuestionGroupReferences(
+    jobPostingId: string,
+    references: QuestionGroupReferenceInputDto[]
+  ): Promise<void> {
+    // Soft delete all existing references
+    await this.prisma.jobPostingQuestionGroupReference.updateMany({
+      where: { jobPostingId, deletedAt: null },
+      data: { deletedAt: new Date() },
+    })
+
+    // Deduplicate references (one group can only be referenced once)
+    const uniqueRefs = this.deduplicateReferences(references)
+
+    // Create new references
+    if (uniqueRefs.length > 0) {
+      await this.prisma.jobPostingQuestionGroupReference.createMany({
+        data: uniqueRefs.map((ref) => ({
+          jobPostingId,
+          questionGroupId: ref.questionGroupId,
+          order: ref.order,
+        })),
+      })
+    }
+  }
+
+  /**
+   * Removes duplicate references from the array.
+   * Each question group can only be referenced once per job posting.
+   */
+  private deduplicateReferences<T extends { questionGroupId: string }>(references: T[]): T[] {
+    const seen = new Set<string>()
+    return references.filter((ref) => {
+      if (seen.has(ref.questionGroupId)) {
+        return false
+      }
+      seen.add(ref.questionGroupId)
+      return true
+    })
   }
 
   /**

@@ -346,8 +346,11 @@ export default function ResponsePage() {
                 {t("scheduling.response.otherInterviewers")}
               </p>
               <div className="space-y-1">
-                {interview.otherParticipants.map((p, idx) => (
-                  <div key={idx} className="flex items-center justify-between text-sm">
+                {interview.otherParticipants.map((p) => (
+                  <div
+                    key={`participant-${p.name}`}
+                    className="flex items-center justify-between text-sm"
+                  >
                     <span className="text-gray-700">{p.name}</span>
                     {getStatusBadge(p.status)}
                   </div>

@@ -349,6 +349,7 @@ export function CareerPageFormTemplate({
       <EditorHeader
         title={t("careerPage.title")}
         subtitle={t("careerPage.subtitle")}
+        onBack={onCancel}
         status={{ value: status, config: statusConfig }}
         versionHistoryConfig={versionHistoryConfig}
         copyLinkAction={copyLinkAction}
@@ -525,7 +526,7 @@ export function CareerPageFormTemplate({
               />
             </Button>
             <span className="mt-3 rotate-180 text-xs font-medium text-gray-400 [writing-mode:vertical-rl]">
-              {t("careerPage.preview")}
+              {t("careerPage.preview.label")}
             </span>
           </div>
         ) : (

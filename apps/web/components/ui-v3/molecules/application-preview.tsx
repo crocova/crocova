@@ -5,13 +5,14 @@ import { type RefObject } from "react"
 import { useOrganization } from "@/contexts/organization"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { CustomFieldFormState, JobPageProps, JobPostingFormState } from "@/types/job-posting"
+import type { JobPageProps, JobPostingFormState, SortableFormItem } from "@/types/job-posting"
+import { isCustomFieldItem, isQuestionGroupRefItem } from "@/types/job-posting"
 
 import { ClassicJobPage, ModernJobPage } from "../pages"
 
 interface ApplicationPreviewProps {
   readonly formState: JobPostingFormState
-  readonly customFields: CustomFieldFormState[]
+  readonly sortableItems: SortableFormItem[]
   readonly className?: string
   readonly scrollRef?: RefObject<HTMLDivElement | null>
 }
@@ -26,11 +27,17 @@ interface ApplicationPreviewProps {
  */
 export function ApplicationPreview({
   formState,
-  customFields,
+  sortableItems,
   className,
   scrollRef,
 }: ApplicationPreviewProps) {
   const { currentOrganization } = useOrganization()
+
+  // Compute separate arrays for backward compatibility (needed for some components)
+  const customFields = sortableItems.filter(isCustomFieldItem).map((item) => item.data)
+  const questionGroupReferences = sortableItems
+    .filter(isQuestionGroupRefItem)
+    .map((item) => ({ ...item.data, order: item.order }))
 
   const hasContent =
     formState.title ||
@@ -62,8 +69,11 @@ export function ApplicationPreview({
     fixedFields: formState.fixedFields,
     fixedFieldsOrder: formState.fixedFieldsOrder,
     customFields,
+    questionGroupReferences,
+    sortableItems, // Pass unified items for correct order rendering
     fastTrack: formState.fastTrack,
     mode: "preview",
+    careersUrl: "#", // Placeholder URL to show back arrow in preview
   }
 
   // Render preview content based on state
@@ -72,10 +82,10 @@ export function ApplicationPreview({
       return <EmptyPreview />
     }
 
+    // Render the layout component directly (logo and arrow are inside the component)
     if (layout === "modern") {
       return <ModernJobPage {...pageProps} />
     }
-
     return <ClassicJobPage {...pageProps} />
   }
 

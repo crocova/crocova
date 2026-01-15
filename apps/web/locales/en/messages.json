@@ -157,6 +157,171 @@
       "descriptionTooLong": "Description must be less than 500 characters"
     }
   },
+  "jobQuestions": {
+    "title": "Job Questions",
+    "subtitle": "Create question groups to import into job postings",
+    "create": "Create Group",
+    "edit": "Edit Group",
+    "createGroup": "Create Question Group",
+    "editGroup": "Edit Question Group",
+    "createGroupSubtitle": "Create a reusable group of questions for job postings",
+    "editGroupSubtitle": "Update this question group's details and questions",
+    "groupName": "Question Group Name",
+    "groupNamePlaceholder": "e.g. Technical Screening",
+    "groupNameHelper": "Name to identify this question group",
+    "groupNameHint": "A descriptive name for this question group",
+    "description": "Description",
+    "descriptionPlaceholder": "Describe what this group is for",
+    "descriptionHelper": "Optional description for internal use",
+    "descriptionHint": "Optional description for internal reference",
+    "questionsCount": "{count} question(s)",
+    "questionsLabel": "Questions",
+    "questions": "Questions",
+    "questionsHint": "Add questions that applicants will answer",
+    "addQuestion": "Add Question",
+    "addFirstQuestion": "Add First Question",
+    "editQuestion": "Edit Question",
+    "doneEditing": "Done",
+    "questionType": "Question Type",
+    "questionLabel": "Question Text",
+    "questionLabelPlaceholder": "e.g. How many years of experience do you have?",
+    "placeholder": "Placeholder Text",
+    "placeholderPlaceholder": "e.g. Enter a number",
+    "required": "Required",
+    "requiredHelper": "Applicants must answer this question",
+    "requiredHint": "Mark this question as mandatory",
+    "options": "Options",
+    "addOption": "Add Option",
+    "optionLabel": "Option Label",
+    "optionPlaceholder": "Enter option label",
+    "noOptionsYet": "No options added yet",
+    "untitledQuestion": "Untitled question",
+    "optionsCount": "{count} options",
+    "typeLabel": "Type:",
+    "placeholderLabel": "Placeholder:",
+    "optionsLabel": "Options:",
+    "emptyQuestionsHint": "No questions yet. Add questions to this group.",
+    "optionValue": "Option Value",
+    "createdAt": "Created",
+    "noResults": "No question groups found",
+    "clearFilters": "Clear filters",
+    "creating": "Creating...",
+    "saving": "Saving...",
+    "types": {
+      "text": "Short Text",
+      "textarea": "Long Text",
+      "radio": "Single Choice",
+      "dropdown": "Dropdown"
+    },
+    "typeHints": {
+      "text": "Single-line input for short answers like names or numbers",
+      "textarea": "Multi-line input for longer responses like cover letters",
+      "radio": "Show all options as radio buttons for quick selection",
+      "dropdown": "Compact dropdown menu, ideal for many options"
+    },
+    "placeholderHint": "Example text shown inside the input to guide applicants",
+    "empty": {
+      "title": "No question groups yet",
+      "description": "Create reusable question groups to streamline your job posting forms"
+    },
+    "deleteConfirm": {
+      "title": "Delete Question Group",
+      "message": "Are you sure you want to delete this question group? This won't affect existing job postings."
+    },
+    "deleteQuestionConfirm": {
+      "title": "Delete Question",
+      "message": "Are you sure you want to delete this question from the group?"
+    },
+    "confirmSave": {
+      "title": "Confirm Changes",
+      "messageWithJobs": "This will update {count} job posting(s):",
+      "messageNoJobs": "No job postings currently use this question group. Save your changes?",
+      "confirmationHint": "Changes will take effect immediately on all linked job postings.",
+      "confirm": "Save Changes"
+    },
+    "notifications": {
+      "created": "Question group created successfully",
+      "updated": "Question group updated successfully",
+      "deleted": "Question group deleted successfully",
+      "fetchFailed": "Failed to load question groups",
+      "createFailed": "Failed to create question group",
+      "updateFailed": "Failed to update question group",
+      "deleteFailed": "Failed to delete question group",
+      "fetchAffectedJobsFailed": "Failed to load affected jobs"
+    },
+    "validation": {
+      "nameRequired": "Group name is required",
+      "nameTooShort": "Name must be at least 2 characters",
+      "nameTooLong": "Name must be less than 100 characters",
+      "descriptionTooLong": "Description must be less than 500 characters",
+      "questionsRequired": "At least one question is required",
+      "labelRequired": "Question text is required",
+      "labelTooLong": "Question text must be less than 500 characters",
+      "optionsRequired": "At least one option is required for this question type"
+    },
+    "picker": {
+      "title": "Add Question Groups",
+      "subtitle": "Select question groups to reference in this job posting",
+      "searchPlaceholder": "Search groups...",
+      "import": "Import Questions",
+      "importing": "Importing...",
+      "imported": "{count} question(s) imported from {groups} group(s)",
+      "addReference": "Add Reference",
+      "referenceHint": "Referenced groups auto-update when you modify the original question group.",
+      "noResults": "No question groups found",
+      "noGroups": "No question groups available",
+      "noGroupsDescription": "Create reusable question groups from the Job Questions menu first",
+      "selectionSummary": "{groups} group(s) selected ({questions} questions)",
+      "questionsPreview": "Questions in this group:",
+      "selectGroup": "Select {name}",
+      "expandGroup": "Show questions",
+      "collapseGroup": "Hide questions"
+    },
+    "help": {
+      "navigation": {
+        "skip": "Skip",
+        "back": "Back",
+        "next": "Next",
+        "gotIt": "Got it"
+      },
+      "slides": {
+        "welcome": {
+          "title": "Reusable Question Sets",
+          "description": "Create question groups once and reuse them across multiple job postings. Keep your application forms consistent and save time.",
+          "demoGroupName": "Technical Screening",
+          "demoQ1": "Years of experience?",
+          "demoQ2": "Why this role?",
+          "demoQ3": "Work preference"
+        },
+        "questionTypes": {
+          "title": "Four Question Types",
+          "description": "Choose the right input type for each question. From simple text fields to structured selections.",
+          "text": "Short Text",
+          "textDesc": "Single-line input",
+          "textarea": "Long Text",
+          "textareaDesc": "Multi-line input",
+          "radio": "Single Choice",
+          "radioDesc": "Radio buttons",
+          "dropdown": "Dropdown",
+          "dropdownDesc": "Select from list"
+        },
+        "placeholders": {
+          "title": "Placeholder Text",
+          "description": "Add example text to guide applicants. Good placeholders lead to more relevant, consistent answers.",
+          "exampleLabel": "Years of experience?",
+          "examplePlaceholder": "e.g. 5",
+          "helperPlaceholder": "Placeholder guides the applicant",
+          "helperAnswer": "Clear, relevant answer"
+        },
+        "liveUpdates": {
+          "title": "Automatic Updates",
+          "description": "When you edit a question group, all job postings using it are automatically updated. No need to edit each posting individually.",
+          "groupLabel": "Question Group",
+          "updated": "Updated"
+        }
+      }
+    }
+  },
   "browserFrame": {
     "closeWindow": "Close window",
     "minimizeWindow": "Minimize window",
@@ -397,6 +562,7 @@
     "journeys": "Journeys",
     "jobs": "Jobs",
     "jobPostings": "Job Postings",
+    "jobQuestions": "Job Questions",
     "jobDescriptions": "Job Descriptions",
     "careerPage": "Career Page",
     "emailTemplates": "Email Templates",
@@ -530,6 +696,9 @@
       "customFieldsLabel": "Custom Fields",
       "customFieldsDescription": "Add custom questions for applicants",
       "addField": "Add Field",
+      "importQuestions": "Import",
+      "referencedGroups": "Referenced Question Groups",
+      "referenceAutoUpdate": "Questions update automatically when the group is modified",
       "fixedFields": "Standard Fields",
       "fixedFieldsHelper": "These fields are always included. Toggle required as needed.",
       "fullName": "Name",
@@ -599,6 +768,16 @@
       "radio": "Single Choice",
       "dropdown": "Dropdown"
     },
+    "fieldTypeHints": {
+      "text": "Single-line input for short answers like names or numbers",
+      "textarea": "Multi-line input for longer responses like cover letters",
+      "number": "Numeric input for quantities, years, or percentages",
+      "date": "Date picker for selecting a specific date",
+      "checkbox": "Yes/no toggle for confirmations or agreements",
+      "radio": "Show all options as radio buttons for quick selection",
+      "dropdown": "Compact dropdown menu, ideal for many options"
+    },
+    "placeholderHint": "Example text shown inside the input to guide applicants",
     "status": {
       "draft": "Draft",
       "published": "Published",
@@ -669,7 +848,8 @@
       "locationType": "Location Type",
       "postedDate": "Posted Date",
       "applyForJob": "Apply for this Job",
-      "typeHere": "Type here..."
+      "typeHere": "Type here...",
+      "questionsFromGroup": "Questions from this group will appear here"
     },
     "application": {
       "submitted": "Application Submitted!",
@@ -704,6 +884,7 @@
       "footer": "This job posting may have been removed or the link is incorrect."
     },
     "loading": "Loading job posting...",
+    "backToCareers": "Back to careers",
     "templates": {
       "chooseTemplate": "Choose a template",
       "subtitle": "Pick a structure for your job posting, or start fresh",
@@ -743,13 +924,17 @@
           "title": "See What Applicants See",
           "description": "Watch your job posting come to life as you edit. Toggle between Classic and Modern layouts to find your perfect style."
         },
+        "layoutStyles": {
+          "title": "Choose Your Layout Style",
+          "description": "Pick how your job posting appears to applicants. Classic is clean and centered. Modern features a sidebar and tabbed navigation.",
+          "classic": "Classic",
+          "classicDesc": "Centered, traditional",
+          "modern": "Modern",
+          "modernDesc": "Sidebar with tabs"
+        },
         "applicationForm": {
           "title": "Customize Your Questions",
           "description": "Build your perfect application form. Add custom questions, reorder fields with drag-and-drop, and mark what's required."
-        },
-        "fastReview": {
-          "title": "Accelerate Your Screening",
-          "description": "Enable AI Fast Review to automatically screen candidates. Phone contact becomes required for AI-powered phone screenings."
         },
         "publish": {
           "title": "Go Live!",
@@ -761,7 +946,37 @@
         "skip": "Skip",
         "back": "Back",
         "next": "Next",
-        "getStarted": "Get Started"
+        "getStarted": "Get Started",
+        "gotIt": "Got It"
+      },
+      "customFields": {
+        "slides": {
+          "customQuestions": {
+            "title": "Add Custom Questions",
+            "description": "Go beyond the basics. Create your own questions to learn exactly what you need from candidates.",
+            "demoLabel": "Custom Fields",
+            "demoAddField": "Add Field",
+            "demoQuestion": "Years of experience?",
+            "demoFieldType": "Short Text"
+          },
+          "questionTypes": {
+            "title": "Choose the Right Format",
+            "description": "Different questions need different formats. Pick the type that gets you the best answers."
+          },
+          "importReuse": {
+            "title": "Import & Reuse",
+            "description": "Create question groups once, use them everywhere. Updates to a group automatically apply to all job postings using it.",
+            "autoUpdate": "Auto-updates"
+          },
+          "placeholders": {
+            "title": "Guide with Placeholders",
+            "description": "Help applicants understand what you're looking for. Good placeholders lead to better, more relevant answers.",
+            "placeholderLabel": "Placeholder",
+            "helperText": "Shows example text in the field",
+            "demoQuestion": "Years of experience?",
+            "demoPlaceholder": "e.g., 5 years of React experience..."
+          }
+        }
       }
     }
   },
@@ -783,7 +998,11 @@
       "title": "Unpublish Career Page",
       "message": "Are you sure you want to unpublish your career page? It will no longer be visible to candidates until you publish it again."
     },
-    "preview": "Preview",
+    "preview": {
+      "label": "Preview",
+      "emptyTitle": "Nothing to preview yet",
+      "emptyDescription": "Start filling out the form to see a live preview"
+    },
     "viewLive": "View Live Page",
     "showForm": "Show form",
     "showPreview": "Show preview",

@@ -16,6 +16,8 @@ import type {
   JobPostingFormErrors,
   JobPostingFormState,
   PreviewLayout,
+  QuestionGroupReferenceFormState,
+  SortableFormItem,
 } from "@/types/job-posting"
 
 import { Button } from "../atoms/button"
@@ -24,6 +26,7 @@ import { Form } from "../atoms/form"
 import { ChevronLeftIcon, ChevronRightIcon, ClockIcon } from "../atoms/icons"
 import { ApplicationPreview } from "../molecules/application-preview"
 import { ConfirmationModal } from "../molecules/confirmation-modal"
+import { JobQuestionGroupPickerModal } from "../molecules/job-question-group-picker-modal"
 import { LayoutSelector } from "../molecules/layout-selector"
 import {
   EditorHeader,
@@ -45,7 +48,7 @@ interface JobPostingFormTemplateProps {
 
   // Form state
   readonly formState: JobPostingFormState
-  readonly customFields: CustomFieldFormState[]
+  readonly sortableItems: SortableFormItem[]
 
   // Form errors
   readonly errors: JobPostingFormErrors
@@ -74,11 +77,11 @@ interface JobPostingFormTemplateProps {
   // Form handlers - Fast Track
   readonly onFastTrackChange: (enabled: boolean) => void
 
-  // Form handlers - Custom Fields
+  // Form handlers - Sortable Items (unified custom fields + references)
   readonly onAddField: (fieldType: CustomFieldType) => void
   readonly onUpdateField: (id: string, updates: Partial<CustomFieldFormState>) => void
-  readonly onDeleteField: (id: string) => void
-  readonly onReorderFields: (activeId: string, overId: string) => void
+  readonly onDeleteItem: (id: string) => void
+  readonly onReorderItems: (activeId: string, overId: string) => void
   readonly onAddOption: (fieldId: string) => void
   readonly onUpdateOption: (
     fieldId: string,
@@ -87,6 +90,9 @@ interface JobPostingFormTemplateProps {
   ) => void
   readonly onDeleteOption: (fieldId: string, optionId: string) => void
   readonly onReorderOptions: (fieldId: string, activeId: string, overId: string) => void
+
+  // Form handlers - Question Group References (import only)
+  readonly onImportReferences?: (references: QuestionGroupReferenceFormState[]) => void
 
   // Form handlers - Preview Layout
   readonly onPreviewLayoutChange: (layout: PreviewLayout) => void
@@ -248,7 +254,7 @@ export function JobPostingFormTemplate({
   mode,
   jobPostingId,
   formState,
-  customFields,
+  sortableItems,
   errors,
   isSubmitting,
   onTitleChange,
@@ -260,12 +266,13 @@ export function JobPostingFormTemplate({
   onReorderFixedFields,
   onAddField,
   onUpdateField,
-  onDeleteField,
-  onReorderFields,
+  onDeleteItem,
+  onReorderItems,
   onAddOption,
   onUpdateOption,
   onDeleteOption,
   onReorderOptions,
+  onImportReferences,
   onPreviewLayoutChange,
   onFastTrackChange,
   onSubmit,
@@ -296,6 +303,7 @@ export function JobPostingFormTemplate({
   // Additional state
   const [syncScroll, setSyncScroll] = useState(false)
   const [showCloseConfirmModal, setShowCloseConfirmModal] = useState(false)
+  const [isQuestionPickerOpen, setIsQuestionPickerOpen] = useState(false)
 
   // Refs for sync scroll
   const formScrollRef = useRef<HTMLDivElement>(null)
@@ -443,6 +451,7 @@ export function JobPostingFormTemplate({
       <EditorHeader
         title={title}
         subtitle={subtitle}
+        onBack={onCancel}
         status={
           mode === "edit" && status && statusConfig
             ? { value: status, config: statusConfig }
@@ -617,18 +626,21 @@ export function JobPostingFormTemplate({
                     <CustomFieldsSection
                       fixedFields={formState.fixedFields}
                       fixedFieldsOrder={formState.fixedFieldsOrder}
-                      customFields={customFields}
+                      sortableItems={sortableItems}
                       fastTrack={formState.fastTrack}
                       onFixedFieldChange={onFixedFieldChange}
                       onReorderFixedFields={onReorderFixedFields}
                       onAddField={onAddField}
                       onUpdateField={onUpdateField}
-                      onDeleteField={onDeleteField}
-                      onReorderFields={onReorderFields}
+                      onDeleteItem={onDeleteItem}
+                      onReorderItems={onReorderItems}
                       onAddOption={onAddOption}
                       onUpdateOption={onUpdateOption}
                       onDeleteOption={onDeleteOption}
                       onReorderOptions={onReorderOptions}
+                      onOpenQuestionPicker={
+                        onImportReferences ? () => setIsQuestionPickerOpen(true) : undefined
+                      }
                       errors={errors.customFields}
                     />
                   </div>
@@ -847,7 +859,7 @@ export function JobPostingFormTemplate({
             >
               <ApplicationPreview
                 formState={formState}
-                customFields={customFields}
+                sortableItems={sortableItems}
                 className="h-full"
                 scrollRef={previewScrollRef}
               />
@@ -873,6 +885,18 @@ export function JobPostingFormTemplate({
         variant="danger"
         isLoading={isChangingStatus}
       />
+
+      {/* Question Group Picker Modal */}
+      {onImportReferences && (
+        <JobQuestionGroupPickerModal
+          isOpen={isQuestionPickerOpen}
+          onClose={() => setIsQuestionPickerOpen(false)}
+          onImportReferences={onImportReferences}
+          currentMaxOrder={
+            sortableItems.length > 0 ? Math.max(...sortableItems.map((item) => item.order)) + 1 : 0
+          }
+        />
+      )}
     </div>
   )
 }

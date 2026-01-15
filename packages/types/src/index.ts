@@ -23,7 +23,9 @@ import type {
   CustomFieldType as ApiCustomFieldType,
   CustomFieldDto,
   CustomFieldOptionDto,
+  ExpandedCustomFieldDto,
   JobPostingSummaryDto,
+  QuestionGroupReferenceDto,
 } from "@crocova/api/types"
 
 // =============================================
@@ -196,6 +198,22 @@ export type {
   UpdateDepartmentDto,
 } from "@crocova/api/types"
 
+// Job Question Group DTOs
+export type {
+  JobQuestionGroupDto,
+  JobQuestionGroupWithCreatorDto,
+  CreateJobQuestionGroupDto,
+  UpdateJobQuestionGroupDto,
+  JobQuestionGroupQueryDto,
+  QuestionItemDto,
+  QuestionItemInputDto,
+  QuestionOptionDto,
+  AffectedJobDto,
+  AffectedJobsResponseDto,
+  QuestionOptionInputDto,
+  QuestionItemType,
+} from "@crocova/api/types"
+
 export type { JobPostingSummaryDto }
 
 export type {
@@ -358,6 +376,12 @@ export interface JourneysListResponseDto {
   meta: PaginationMeta
 }
 
+/** Response DTO for paginated job question groups list */
+export interface JobQuestionGroupsListResponseDto {
+  data: import("@crocova/api/types").JobQuestionGroupWithCreatorDto[]
+  meta: PaginationMeta
+}
+
 export interface ApiError {
   statusCode: number
   message: string
@@ -372,7 +396,12 @@ export interface OAuthProfile {
   picture?: string
 }
 
-export type { CustomFieldDto, CustomFieldOptionDto }
+export type {
+  CustomFieldDto,
+  CustomFieldOptionDto,
+  ExpandedCustomFieldDto,
+  QuestionGroupReferenceDto,
+}
 export type CustomFieldType = ApiCustomFieldType
 
 // Fixed field configuration for application forms

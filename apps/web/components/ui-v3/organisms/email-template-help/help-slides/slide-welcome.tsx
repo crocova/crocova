@@ -103,14 +103,14 @@ export function SlideWelcome() {
       if (part === "{{organizationName}}") {
         return (
           <span
-            key={index}
+            key={`part-${index}`}
             className="inline-flex items-center rounded bg-purple-100 px-1.5 py-0.5 text-purple-700"
           >
             {part}
           </span>
         )
       }
-      return <span key={index}>{part}</span>
+      return <span key={`part-${index}`}>{part}</span>
     })
   }
 

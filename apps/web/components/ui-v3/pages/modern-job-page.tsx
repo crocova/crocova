@@ -7,7 +7,14 @@ import type { E164Number } from "libphonenumber-js"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { CustomFieldFormState, FixedFieldKey, JobPageProps } from "@/types/job-posting"
+import type {
+  CustomFieldFormState,
+  FixedFieldKey,
+  JobPageProps,
+  QuestionGroupReferenceFormState,
+  SortableFormItem,
+} from "@/types/job-posting"
+import { isCustomFieldItem, isQuestionGroupRefItem } from "@/types/job-posting"
 
 import { Button } from "../atoms/button"
 import { PhoneInput } from "../atoms/external/phone-input"
@@ -34,10 +41,13 @@ export function ModernJobPage({
   fixedFields,
   fixedFieldsOrder,
   customFields,
+  questionGroupReferences = [],
+  sortableItems,
   fastTrack,
   mode,
   onSubmit,
   onFileSelect,
+  careersUrl,
 }: JobPageProps) {
   const t = useTranslations()
   const [activeTab, setActiveTab] = useState<"overview" | "application">("overview")
@@ -76,7 +86,7 @@ export function ModernJobPage({
     <div className="font-secondary flex min-h-full flex-col bg-white">
       <div className="flex-1">
         {/* Company Logo - Centered */}
-        <div className="flex justify-center pt-6 pb-4">
+        <div className="flex justify-center pt-6 pb-2">
           {organizationLogo ? (
             <div className="relative h-20 w-20">
               <Image
@@ -96,9 +106,34 @@ export function ModernJobPage({
           )}
         </div>
 
-        {/* Job Title - Centered */}
-        <div className="px-6 pb-6 text-center">
-          <Heading level={1} size="2xl" className="text-gray-900">
+        {/* Header Section - Title with arrow overlay */}
+        <div className="relative mx-auto max-w-4xl px-4 pb-6 md:px-6">
+          {/* Back to Careers - absolute at far left, same row as title */}
+          {careersUrl && (
+            <a
+              href={careersUrl}
+              className="absolute top-2 -left-4 inline-flex items-center text-gray-900 transition-colors hover:text-gray-600"
+              aria-label={t("jobPostings.backToCareers")}
+            >
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                />
+              </svg>
+            </a>
+          )}
+
+          {/* Job Title - Centered */}
+          <Heading level={1} size="2xl" className="text-center text-gray-900">
             {title || <span className="text-gray-300">{t("jobPostings.preview.jobTitle")}</span>}
           </Heading>
         </div>
@@ -229,6 +264,8 @@ export function ModernJobPage({
                     fixedFields={fixedFields}
                     fixedFieldsOrder={fixedFieldsOrder}
                     customFields={customFields}
+                    questionGroupReferences={questionGroupReferences}
+                    sortableItems={sortableItems}
                     isPreview={isPreview}
                     onSubmit={handleSubmit}
                     onFileSelect={onFileSelect}
@@ -301,7 +338,7 @@ function FastTrackBadge() {
   const t = useTranslations()
 
   return (
-    <div className="flex items-start gap-3 rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-4">
+    <div className="flex items-start gap-3 rounded-sm border-2 border-dashed border-gray-300 bg-gray-50 p-4">
       <svg
         className="mt-0.5 h-5 w-5 flex-shrink-0 text-gray-700"
         fill="none"
@@ -362,7 +399,7 @@ function OverviewTab({ description, fastTrack, onApplyClick }: OverviewTabProps)
         <Button
           type="button"
           onClick={onApplyClick}
-          className="w-full rounded-lg bg-gray-900 py-3 text-white hover:bg-gray-800"
+          className="w-full rounded-sm bg-gray-900 py-3 text-white hover:bg-gray-800"
         >
           {t("jobPostings.preview.applyForJob")}
         </Button>
@@ -379,6 +416,8 @@ interface ApplicationTabProps {
   readonly fixedFields: JobPageProps["fixedFields"]
   readonly fixedFieldsOrder: FixedFieldKey[]
   readonly customFields: CustomFieldFormState[]
+  readonly questionGroupReferences?: QuestionGroupReferenceFormState[]
+  readonly sortableItems?: SortableFormItem[]
   readonly isPreview: boolean
   readonly onSubmit: (e: React.FormEvent<HTMLFormElement>) => void
   readonly onFileSelect?: (file: File | null) => void
@@ -388,6 +427,8 @@ function ApplicationTab({
   fixedFields,
   fixedFieldsOrder,
   customFields,
+  questionGroupReferences = [],
+  sortableItems,
   isPreview,
   onSubmit,
   onFileSelect,
@@ -409,6 +450,16 @@ function ApplicationTab({
       label: fieldLabels[key],
       required: fixedFields[key].required,
     }))
+
+  const renderSortableItem = (item: SortableFormItem) => {
+    if (isCustomFieldItem(item)) {
+      return <CustomFormField key={item.id} field={item.data} disabled={isPreview} />
+    }
+    if (isQuestionGroupRefItem(item)) {
+      return <QuestionGroupPreviewCard key={item.id} reference={item.data} />
+    }
+    return null
+  }
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
@@ -449,10 +500,22 @@ function ApplicationTab({
         )
       )}
 
-      {/* Custom Fields */}
-      {customFields.map((field) => (
-        <CustomFormField key={field.id} field={field} disabled={isPreview} />
-      ))}
+      {/* Custom Fields & Question Group References */}
+      {/* When sortableItems is provided (preview mode), render in unified order */}
+      {/* Otherwise (live mode), render separate arrays */}
+      {sortableItems && sortableItems.length > 0 ? (
+        sortableItems.map(renderSortableItem)
+      ) : (
+        <>
+          {customFields.map((field) => (
+            <CustomFormField key={field.id} field={field} disabled={isPreview} />
+          ))}
+          {isPreview &&
+            questionGroupReferences.map((ref) => (
+              <QuestionGroupPreviewCard key={ref.id} reference={ref} />
+            ))}
+        </>
+      )}
 
       {/* Submit Button */}
       <div className="pt-4">
@@ -460,7 +523,7 @@ function ApplicationTab({
           type="submit"
           disabled={isPreview}
           className={cn(
-            "w-full rounded-lg bg-gray-900 py-3 text-white hover:bg-gray-800",
+            "w-full rounded-sm bg-gray-900 py-3 text-white hover:bg-gray-800",
             isPreview && "cursor-not-allowed"
           )}
         >
@@ -501,7 +564,7 @@ function FormField({
   type = "text",
   disabled,
 }: FormFieldProps) {
-  const baseClasses = "w-full text-sm border border-gray-300 rounded-lg bg-white"
+  const baseClasses = "w-full text-sm border border-gray-300 rounded-sm bg-white"
   const disabledClasses = disabled ? "text-gray-400" : "text-gray-900"
 
   // Helper to render the appropriate input element
@@ -609,7 +672,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
                 <label
                   key={option.id}
                   className={cn(
-                    "rounded-lg border px-5 py-2.5 text-sm transition-colors",
+                    "rounded-sm border px-5 py-2.5 text-sm transition-colors",
                     getRadioOptionClassName(idx === 0)
                   )}
                 >
@@ -642,7 +705,7 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
             {field.required && <span className="ml-0.5 text-red-500">*</span>}
           </Label>
           {disabled ? (
-            <div className="flex h-12 w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-400">
+            <div className="flex h-12 w-full items-center justify-between rounded-sm border border-gray-300 bg-white px-4 py-3 text-sm text-gray-400">
               <span>{field.options[0]?.label || t("jobPostings.preview.selectOption")}</span>
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -654,19 +717,34 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
               </svg>
             </div>
           ) : (
-            <select
-              id={field.id}
-              name={field.id}
-              required={field.required}
-              className="h-12 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm"
-            >
-              <option value="">{t("jobPostings.preview.selectOption")}</option>
-              {field.options.map((option) => (
-                <option key={option.id} value={option.value || option.label}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id={field.id}
+                name={field.id}
+                required={field.required}
+                className="h-12 w-full appearance-none rounded-sm border border-gray-300 bg-white px-4 py-3 pr-10 text-sm"
+              >
+                <option value="">{t("jobPostings.preview.selectOption")}</option>
+                {field.options.map((option) => (
+                  <option key={option.id} value={option.value || option.label}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <svg
+                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-gray-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </div>
           )}
         </div>
       )
@@ -674,4 +752,78 @@ function CustomFormField({ field, disabled }: CustomFormFieldProps) {
     default:
       return null
   }
+}
+
+// =============================================================================
+// Question Group Preview Card
+// =============================================================================
+
+interface QuestionGroupPreviewCardProps {
+  readonly reference: QuestionGroupReferenceFormState
+}
+
+function QuestionGroupPreviewCard({ reference }: QuestionGroupPreviewCardProps) {
+  const t = useTranslations()
+  const questions = reference.questions || []
+
+  return (
+    <div className="rounded-sm border-2 border-dashed border-purple-200 bg-purple-50/50 p-4">
+      {/* Header */}
+      <div className="mb-4 flex items-start gap-3">
+        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-sm bg-purple-100">
+          <svg
+            className="h-4 w-4 text-purple-600"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+            />
+          </svg>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-purple-900">{reference.questionGroupName}</span>
+            <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs text-purple-700">
+              {t("jobQuestions.questionsCount", { count: reference.questionCount })}
+            </span>
+          </div>
+          {reference.questionGroupDescription && (
+            <p className="mt-0.5 truncate text-sm text-purple-600">
+              {reference.questionGroupDescription}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Questions */}
+      {questions.length > 0 && (
+        <div className="space-y-4 border-t border-purple-200 pt-4">
+          {questions.map((question, index) => (
+            <CustomFormField
+              key={question.id}
+              field={{
+                id: question.id,
+                type: question.type as CustomFieldFormState["type"],
+                label: question.label,
+                placeholder: question.placeholder || "",
+                required: question.required,
+                order: index,
+                options: (question.options || []).map((opt) => ({
+                  id: opt.id,
+                  label: opt.label,
+                  value: opt.value,
+                })),
+              }}
+              disabled={true}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }

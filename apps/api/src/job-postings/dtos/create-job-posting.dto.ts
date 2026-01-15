@@ -100,6 +100,16 @@ export class CustomFieldInputDto {
   options?: CustomFieldOptionInputDto[]
 }
 
+export class QuestionGroupReferenceInputDto {
+  @ApiProperty({ description: "Question group ID to reference" })
+  @IsString()
+  questionGroupId: string
+
+  @ApiProperty({ description: "Order position relative to other fields/references" })
+  @IsInt()
+  order: number
+}
+
 export class CreateJobPostingDto {
   @ApiProperty({ example: "Senior Software Engineer", description: "Job title" })
   @IsString({ message: "Title must be a string" })
@@ -143,12 +153,25 @@ export class CreateJobPostingDto {
   @IsString({ each: true })
   fixedFieldsOrder?: string[]
 
-  @ApiPropertyOptional({ description: "Custom fields", type: [CustomFieldInputDto] })
+  @ApiPropertyOptional({
+    description: "Custom fields (inline one-off questions)",
+    type: [CustomFieldInputDto],
+  })
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CustomFieldInputDto)
   customFields?: CustomFieldInputDto[]
+
+  @ApiPropertyOptional({
+    description: "Question group references (live references to reusable question groups)",
+    type: [QuestionGroupReferenceInputDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => QuestionGroupReferenceInputDto)
+  questionGroupReferences?: QuestionGroupReferenceInputDto[]
 
   @ApiPropertyOptional({ enum: PreviewLayout, description: "Preview layout", default: "CLASSIC" })
   @IsOptional()

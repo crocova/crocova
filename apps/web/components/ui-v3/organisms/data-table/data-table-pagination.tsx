@@ -91,7 +91,7 @@ export function DataTablePagination({
           {pageNumbers.map((page, index) =>
             page === "ellipsis" ? (
               <span
-                key={`ellipsis-${index}`}
+                key={`ellipsis-before-${pageNumbers[index + 1]}`}
                 className="flex h-8 w-8 items-center justify-center text-sm text-gray-400"
               >
                 ...
@@ -184,7 +184,7 @@ export function DataTablePagination({
           {pageNumbers.map((page, index) =>
             page === "ellipsis" ? (
               <span
-                key={`ellipsis-${index}`}
+                key={`ellipsis-before-${pageNumbers[index + 1]}`}
                 className="flex h-8 w-8 items-center justify-center text-sm text-gray-400"
               >
                 ...

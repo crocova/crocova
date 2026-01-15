@@ -132,6 +132,8 @@ model User {
   interviewParticipations InterviewParticipant[]    @relation("interview_participants")
   // Career page version history
   careerPageVersions      CareerPageVersion[]
+  // Questions (reusable custom fields)
+  createdJobQuestionGroups JobQuestionGroup[]       @relation("job_question_groups_created_by")
 
   @@index([deletedAt])
   @@map("users")
@@ -289,6 +291,8 @@ model Organization {
   careerPageVersions  CareerPageVersion[]
   // Journey relations
   journeys            Journey[]
+  // Questions (reusable custom fields)
+  jobQuestionGroups   JobQuestionGroup[]
   journeyEvents       JourneyEvent[]
   journeyExecutions   JourneyExecution[]
   approvalDecisions   JourneyApprovalDecision[]
@@ -537,6 +541,57 @@ model Department {
 }
 
 // ============================================================================
+// JOB QUESTION GROUP MODEL (Reusable groups of custom field questions)
+// ============================================================================
+
+model JobQuestionGroup {
+  id             String    @id @default(uuid(7))
+  organizationId String    @map("organization_id")
+  name           String    // Group name (e.g., "Technical Screening Questions")
+  description    String?   @db.Text // Optional description of what this group is for
+  questions      Json      @default("[]") // Array of QuestionItem objects: [{id, type, label, placeholder, required, options, order}]
+  createdById    String    @map("created_by_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  organization         Organization                        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy            User                                @relation("job_question_groups_created_by", fields: [createdById], references: [id])
+  jobPostingReferences JobPostingQuestionGroupReference[]
+
+  // Uniqueness for active records is enforced by a partial unique index:
+  // job_question_groups_organization_id_name_active_key WHERE deleted_at IS NULL
+  @@index([organizationId])
+  @@index([deletedAt])
+  @@map("job_question_groups")
+}
+
+// ============================================================================
+// JOB POSTING QUESTION GROUP REFERENCE (Junction table for references)
+// ============================================================================
+// Links job postings to question groups as live references (not copies).
+// When a question group is updated, all job postings referencing it
+// automatically show the updated questions.
+
+model JobPostingQuestionGroupReference {
+  id              String   @id @default(uuid(7))
+  jobPostingId    String   @map("job_posting_id")
+  questionGroupId String   @map("question_group_id")
+  order           Int       // Position relative to other items (inline fields + group refs)
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  jobPosting    JobPosting       @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  questionGroup JobQuestionGroup @relation(fields: [questionGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([jobPostingId, questionGroupId])
+  @@index([jobPostingId])
+  @@index([questionGroupId])
+  @@map("job_posting_question_group_references")
+}
+
+// ============================================================================
 // JOB POSTING MODEL
 // ============================================================================
 
@@ -559,15 +614,17 @@ model JobPosting {
   updatedAt        DateTime         @updatedAt @map("updated_at")
   deletedAt        DateTime?        @map("deleted_at")
 
-  organization       Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  department         Department?          @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  createdBy          User                 @relation("job_postings_created_by", fields: [createdById], references: [id])
-  updatedBy          User?                @relation("job_postings_updated_by", fields: [updatedById], references: [id])
-  locations          JobPostingLocation[]
-  events             JobPostingEvent[]
-  applications       Application[]
+  organization                Organization                        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department                  Department?                         @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdBy                   User                                @relation("job_postings_created_by", fields: [createdById], references: [id])
+  updatedBy                   User?                               @relation("job_postings_updated_by", fields: [updatedById], references: [id])
+  locations                   JobPostingLocation[]
+  events                      JobPostingEvent[]
+  applications                Application[]
   // Journey relations
-  journeyJobPostings JourneyJobPosting[]
+  journeyJobPostings          JourneyJobPosting[]
+  // Question group references (live references, not copies)
+  questionGroupReferences     JobPostingQuestionGroupReference[]
 
   @@index([organizationId])
   @@index([departmentId])
@@ -663,28 +720,31 @@ model Applicant {
 // ============================================================================
 
 model Application {
-  id             String            @id @default(uuid(7))
-  applicantId    String            @map("applicant_id")
-  jobPostingId   String            @map("job_posting_id")
-  organizationId String            @map("organization_id")
-  status         ApplicationStatus @default(PENDING)
-  formResponses  Json              @default("{}") @map("form_responses")
-  resumeUrl      String?           @map("resume_url")
-  resumeFileName String?           @map("resume_file_name")
-  coverLetter    String?           @map("cover_letter") @db.Text
-  documents      Json              @default("[]")
-  internalNotes  String?           @map("internal_notes") @db.Text
-  evaluationData Json              @default("{}") @map("evaluation_data")
-  submittedAt    DateTime          @default(now()) @map("submitted_at")
-  reviewedAt     DateTime?         @map("reviewed_at")
-  interviewedAt  DateTime?         @map("interviewed_at")
-  offeredAt      DateTime?         @map("offered_at")
-  decidedAt      DateTime?         @map("decided_at")
-  referredBy     String?           @map("referred_by")
-  referralSource String?           @map("referral_source")
-  createdAt      DateTime          @default(now()) @map("created_at")
-  updatedAt      DateTime          @updatedAt @map("updated_at")
-  deletedAt      DateTime?         @map("deleted_at")
+  id                  String            @id @default(uuid(7))
+  applicantId         String            @map("applicant_id")
+  jobPostingId        String            @map("job_posting_id")
+  organizationId      String            @map("organization_id")
+  status              ApplicationStatus @default(PENDING)
+  formResponses       Json              @default("{}") @map("form_responses")
+  // Snapshot of form fields at submission time for historical accuracy
+  // When question groups are updated, this preserves what the applicant actually answered
+  formFieldsSnapshot  Json              @default("[]") @map("form_fields_snapshot")
+  resumeUrl           String?           @map("resume_url")
+  resumeFileName      String?           @map("resume_file_name")
+  coverLetter         String?           @map("cover_letter") @db.Text
+  documents           Json              @default("[]")
+  internalNotes       String?           @map("internal_notes") @db.Text
+  evaluationData      Json              @default("{}") @map("evaluation_data")
+  submittedAt         DateTime          @default(now()) @map("submitted_at")
+  reviewedAt          DateTime?         @map("reviewed_at")
+  interviewedAt       DateTime?         @map("interviewed_at")
+  offeredAt           DateTime?         @map("offered_at")
+  decidedAt           DateTime?         @map("decided_at")
+  referredBy          String?           @map("referred_by")
+  referralSource      String?           @map("referral_source")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  deletedAt           DateTime?         @map("deleted_at")
 
   applicant           Applicant            @relation(fields: [applicantId], references: [id])
   jobPosting          JobPosting           @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)

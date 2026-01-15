@@ -11,8 +11,8 @@ import { JobPostingEditSkeletonTemplate } from "@/components/ui-v3/templates/job
 import { JobPostingFormTemplate } from "@/components/ui-v3/templates/job-posting-form-template"
 import { useOrganization } from "@/contexts/organization"
 import { useAutoCollapseSidebar } from "@/hooks/use-auto-collapse-sidebar"
-import { useCustomFieldsBuilder } from "@/hooks/use-custom-fields-builder"
 import { useNotification } from "@/hooks/use-notification"
+import { useSortableFormItems } from "@/hooks/use-sortable-form-items"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -24,10 +24,14 @@ import {
   initialJobPostingFormState,
   toCustomFieldDto,
   toCustomFieldFormState,
+  toQuestionGroupReferenceFormState,
+  toQuestionGroupReferenceInputDto,
+  toSortableItems,
   type FixedFieldKey,
   type JobPostingFormErrors,
   type JobPostingFormState,
   type PreviewLayout,
+  type QuestionGroupReferenceFormState,
 } from "@/types/job-posting"
 
 export function EditJobPostingClient() {
@@ -56,19 +60,22 @@ export function EditJobPostingClient() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isChangingStatus, setIsChangingStatus] = useState(false)
 
-  // Custom fields builder
+  // Unified sortable form items (custom fields + question group references)
   const {
-    fields: customFields,
-    addField,
-    updateField,
-    deleteField,
-    reorderFields,
+    items: sortableItems,
+    customFields,
+    questionGroupReferences,
+    addCustomField,
+    updateCustomField,
+    addQuestionGroupRefs,
+    deleteItem,
+    reorderItems,
+    setItems,
     addOption,
     updateOption,
     deleteOption,
     reorderOptions,
-    setFields,
-  } = useCustomFieldsBuilder()
+  } = useSortableFormItems()
 
   // Trigger entry animation after mount
   useEffect(() => {
@@ -124,15 +131,19 @@ export function EditJobPostingClient() {
             "cv",
             "phone",
           ]) as FixedFieldKey[],
-          customFields: [], // Managed separately
+          customFields: [], // Managed by sortable items
+          questionGroupReferences: [], // Managed by sortable items
           previewLayout: jobPosting.previewLayout === "MODERN" ? "modern" : "classic",
           fastTrack: jobPosting.fastTrack || false,
         })
 
-        // Set custom fields
-        if (jobPosting.customFields) {
-          setFields(jobPosting.customFields.map(toCustomFieldFormState))
-        }
+        // Convert API data to sortable items and set them
+        const loadedCustomFields = (jobPosting.customFields || []).map(toCustomFieldFormState)
+        const loadedReferences = (jobPosting.questionGroupReferences || []).map(
+          toQuestionGroupReferenceFormState
+        )
+        const items = toSortableItems(loadedCustomFields, loadedReferences)
+        setItems(items)
 
         setIsLoadingJobPosting(false)
       } catch {
@@ -142,7 +153,7 @@ export function EditJobPostingClient() {
     }
 
     fetchJobPosting()
-  }, [jobPostingId, currentOrganization, setFields])
+  }, [jobPostingId, currentOrganization, setItems])
 
   // Handle entry animation completion (event-driven sequencing)
   const handleTransitionEnd = useCallback(
@@ -210,6 +221,14 @@ export function EditJobPostingClient() {
     setFormState((prev) => ({ ...prev, locations }))
   }, [])
 
+  // Handler for importing question group references
+  const handleImportReferences = useCallback(
+    (newReferences: QuestionGroupReferenceFormState[]) => {
+      addQuestionGroupRefs(newReferences)
+    },
+    [addQuestionGroupRefs]
+  )
+
   // Validation
   const validateForm = (): boolean => {
     const result = validateJobPostingForm(formState, customFields, t)
@@ -232,6 +251,7 @@ export function EditJobPostingClient() {
         fixedFields: formState.fixedFields,
         fixedFieldsOrder: formState.fixedFieldsOrder,
         customFields: customFields.map((field, index) => toCustomFieldDto(field, index)),
+        questionGroupReferences: questionGroupReferences.map(toQuestionGroupReferenceInputDto),
         previewLayout: formState.previewLayout === "classic" ? "CLASSIC" : "MODERN",
         fastTrack: formState.fastTrack,
       })
@@ -328,7 +348,7 @@ export function EditJobPostingClient() {
           mode="edit"
           jobPostingId={jobPostingId}
           formState={formState}
-          customFields={customFields}
+          sortableItems={sortableItems}
           errors={errors}
           isSubmitting={isSubmitting}
           onTitleChange={(value) => updateFormField("title", value)}
@@ -341,14 +361,15 @@ export function EditJobPostingClient() {
           onInternalNotesChange={(value) => updateFormField("internalNotes", value)}
           onFixedFieldChange={handleFixedFieldChange}
           onReorderFixedFields={handleReorderFixedFields}
-          onAddField={addField}
-          onUpdateField={updateField}
-          onDeleteField={deleteField}
-          onReorderFields={reorderFields}
+          onAddField={addCustomField}
+          onUpdateField={updateCustomField}
+          onDeleteItem={deleteItem}
+          onReorderItems={reorderItems}
           onAddOption={addOption}
           onUpdateOption={updateOption}
           onDeleteOption={deleteOption}
           onReorderOptions={reorderOptions}
+          onImportReferences={handleImportReferences}
           onPreviewLayoutChange={(value: PreviewLayout) => updateFormField("previewLayout", value)}
           onFastTrackChange={handleFastTrackChange}
           onSubmit={handleSubmit}
