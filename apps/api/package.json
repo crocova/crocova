@@ -53,6 +53,7 @@
     "@aws-sdk/client-s3": "3.943.0",
     "@aws-sdk/s3-request-presigner": "3.946.0",
     "@crocova/logger": "workspace:*",
+    "@keyv/redis": "5.1.5",
     "@nestjs/bull": "11.0.4",
     "@nestjs/cache-manager": "3.1.0",
     "@nestjs/common": "^11.0.0",
