@@ -23,6 +23,11 @@ interface MemberInfo {
   maxInterviewsPerWeek: number
 }
 
+interface InterviewCounts {
+  dailyCounts: Map<string, Map<string, number>>
+  weeklyCounts: Map<string, Map<string, number>>
+}
+
 @Injectable()
 export class SlotGenerationService {
   constructor(
@@ -367,6 +372,132 @@ export class SlotGenerationService {
     return allSlots
   }
 
+  /**
+   * Build member availabilities map from batch query result
+   */
+  private buildMemberAvailabilitiesMap(
+    membersWithAvailabilities: Awaited<
+      ReturnType<typeof this.availabilityRepository.findMembersWithAvailabilitiesByUserIds>
+    >,
+    participantUserIds: string[],
+    timezone: string
+  ): Map<string, { info: MemberInfo; windows: InterviewerAvailabilityDto[] }> {
+    const memberAvailabilities = new Map<
+      string,
+      { info: MemberInfo; windows: InterviewerAvailabilityDto[] }
+    >()
+    const userIdsWithMembership = new Set<string>()
+
+    for (const member of membersWithAvailabilities) {
+      userIdsWithMembership.add(member.userId)
+      const memberInfo: MemberInfo = {
+        memberId: member.id,
+        userId: member.userId,
+        userName: member.user.name,
+        userEmail: member.user.email,
+        maxInterviewsPerDay: member.maxInterviewsPerDay,
+        maxInterviewsPerWeek: member.maxInterviewsPerWeek,
+      }
+
+      const windows: InterviewerAvailabilityDto[] =
+        member.availabilities.length > 0
+          ? member.availabilities.map((a) => ({
+              id: a.id,
+              memberId: a.memberId,
+              dayOfWeek: a.dayOfWeek,
+              startTime: a.startTime,
+              endTime: a.endTime,
+              timezone: a.timezone,
+              isRecurring: a.isRecurring,
+              effectiveFrom: a.effectiveFrom,
+              effectiveTo: a.effectiveTo,
+              createdAt: a.createdAt,
+              updatedAt: a.updatedAt,
+            }))
+          : this.getDefaultAvailabilityWindows(member.id, member.user.timezone?.code || timezone)
+
+      memberAvailabilities.set(member.id, { info: memberInfo, windows })
+    }
+
+    // Add synthetic entries for users without pool membership
+    for (const userId of participantUserIds) {
+      if (!userIdsWithMembership.has(userId)) {
+        const syntheticMemberId = `user-${userId}`
+        memberAvailabilities.set(syntheticMemberId, {
+          info: {
+            memberId: syntheticMemberId,
+            userId,
+            userName: null,
+            userEmail: "",
+            maxInterviewsPerDay: 4,
+            maxInterviewsPerWeek: 15,
+          },
+          windows: this.getDefaultAvailabilityWindows(syntheticMemberId, timezone),
+        })
+      }
+    }
+
+    return memberAvailabilities
+  }
+
+  /**
+   * Build lookup maps for blocked times and scheduled interviews
+   */
+  private buildScheduleLookupMaps(
+    blockedTimes: { memberId: string; startTime: Date; endTime: Date }[],
+    scheduledInterviews: { startTime: Date; endTime: Date; participantUserIds: string[] }[]
+  ): {
+    memberBlockedTimes: Map<string, TimeSlot[]>
+    scheduledByUser: Map<string, { startTime: Date; endTime: Date }[]>
+  } {
+    const memberBlockedTimes = new Map<string, TimeSlot[]>()
+    for (const bt of blockedTimes) {
+      const existing = memberBlockedTimes.get(bt.memberId) || []
+      existing.push({ startTime: bt.startTime, endTime: bt.endTime })
+      memberBlockedTimes.set(bt.memberId, existing)
+    }
+
+    const scheduledByUser = new Map<string, { startTime: Date; endTime: Date }[]>()
+    for (const interview of scheduledInterviews) {
+      for (const participantUserId of interview.participantUserIds) {
+        if (!scheduledByUser.has(participantUserId)) {
+          scheduledByUser.set(participantUserId, [])
+        }
+        scheduledByUser.get(participantUserId)!.push({
+          startTime: interview.startTime,
+          endTime: interview.endTime,
+        })
+      }
+    }
+
+    return { memberBlockedTimes, scheduledByUser }
+  }
+
+  /**
+   * Filter slots to find common availability for multi-participant interviews
+   */
+  private filterCommonSlots(
+    allSlots: AvailableSlotDto[],
+    participantCount: number
+  ): AvailableSlotDto[] {
+    const slotsByTime = new Map<string, AvailableSlotDto[]>()
+    for (const slot of allSlots) {
+      const key = slot.startTime.toISOString()
+      const existing = slotsByTime.get(key) || []
+      existing.push(slot)
+      slotsByTime.set(key, existing)
+    }
+
+    const commonSlots: AvailableSlotDto[] = []
+    for (const [, slots] of slotsByTime) {
+      if (slots.length >= participantCount) {
+        commonSlots.push(slots[0])
+      }
+    }
+
+    return commonSlots.sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
+  }
+
   private async generateSlotsForParticipants(params: {
     participantUserIds: string[]
     organizationId: string
@@ -376,106 +507,118 @@ export class SlotGenerationService {
     timezone: string
   }): Promise<AvailableSlotDto[]> {
     const { participantUserIds, startDate, endDate, durationMinutes, timezone } = params
+    const timings: Record<string, number> = {}
+    const totalStart = performance.now()
 
-    this.logger.log("Generating booking slots for participants", {
+    this.logger.log("Generating booking slots for participants (optimized)", {
       participantCount: participantUserIds.length,
       startDate,
       endDate,
     })
 
-    // Look up pool memberships for all participants
-    const memberAvailabilities = new Map<
-      string,
-      {
-        info: MemberInfo
-        windows: InterviewerAvailabilityDto[]
-      }
-    >()
+    // FULLY PARALLEL: Run ALL database queries at once using userIds directly
+    // This eliminates the sequential pattern where we waited for members before querying schedules
+    let stepStart = performance.now()
+    const [membersWithAvailabilities, blockedTimes, scheduledInterviewsRaw, interviewCounts] =
+      await Promise.all([
+        this.availabilityRepository.findMembersWithAvailabilitiesByUserIds(participantUserIds),
+        this.availabilityRepository.findBlockedTimesForUserIds(
+          participantUserIds,
+          startDate,
+          endDate
+        ),
+        this.availabilityRepository.getScheduledInterviewsForUserIds(
+          participantUserIds,
+          startDate,
+          endDate
+        ),
+        this.availabilityRepository.getInterviewCountsByDateRange(
+          participantUserIds,
+          startDate,
+          endDate
+        ),
+      ])
+    timings["1_parallelDbFetch"] = performance.now() - stepStart
 
-    for (const userId of participantUserIds) {
-      const availabilityInfo = await this.getParticipantAvailabilityInfo(userId, timezone)
-      if (availabilityInfo) {
-        memberAvailabilities.set(availabilityInfo.memberId, {
-          info: availabilityInfo.info,
-          windows: availabilityInfo.windows,
-        })
-      }
-    }
+    // Convert scheduled interviews to time slot format
+    const scheduledInterviews = this.convertInterviewsToTimeSlots(scheduledInterviewsRaw)
 
-    // If no members available, return empty
+    // Build member availabilities map
+    stepStart = performance.now()
+    const memberAvailabilities = this.buildMemberAvailabilitiesMap(
+      membersWithAvailabilities,
+      participantUserIds,
+      timezone
+    )
+    timings["2_buildMemberMap"] = performance.now() - stepStart
+
     if (memberAvailabilities.size === 0) {
       this.logger.warn("No available participants found")
       return []
     }
 
-    // Get all member IDs for blocked time and interview queries
-    const memberIds = Array.from(memberAvailabilities.keys())
-
-    // Get blocked times and scheduled interviews for all members in range
-    const [blockedTimes, scheduledInterviews] = await Promise.all([
-      this.availabilityRepository.findBlockedTimesInRange(memberIds, startDate, endDate),
-      this.getScheduledInterviewsInRange(memberIds, startDate, endDate),
-    ])
-
-    // Group blocked times by member
-    const memberBlockedTimes = new Map<string, TimeSlot[]>()
-    for (const bt of blockedTimes) {
-      const existing = memberBlockedTimes.get(bt.memberId) || []
-      existing.push({ startTime: bt.startTime, endTime: bt.endTime })
-      memberBlockedTimes.set(bt.memberId, existing)
-    }
-
-    // Generate slots for each member
-    const allSlots: AvailableSlotDto[] = []
-
-    for (const [memberId, { info, windows }] of memberAvailabilities) {
-      const memberBlocked = memberBlockedTimes.get(memberId) || []
-      const memberScheduled = scheduledInterviews.filter((i) =>
-        i.participantUserIds.includes(info.userId)
+    // PARALLEL: Fetch all Google Calendar busy times at once
+    stepStart = performance.now()
+    const calendarBusyTimesResults = await Promise.all(
+      Array.from(memberAvailabilities.values()).map((m) =>
+        this.getGoogleCalendarBusyTimes(m.info.userId, startDate, endDate, timezone)
       )
+    )
+    timings["3_googleCalendar"] = performance.now() - stepStart
 
-      const slots = await this.generateMemberSlots({
+    const calendarBusyTimesMap = new Map<string, TimeSlot[]>(
+      Array.from(memberAvailabilities.keys()).map((memberId, index) => [
+        memberId,
+        calendarBusyTimesResults[index],
+      ])
+    )
+
+    // Build lookup maps
+    stepStart = performance.now()
+    const { memberBlockedTimes, scheduledByUser } = this.buildScheduleLookupMaps(
+      blockedTimes,
+      scheduledInterviews
+    )
+    timings["4_buildLookupMaps"] = performance.now() - stepStart
+
+    // Generate slots for each member (no more queries inside!)
+    stepStart = performance.now()
+    const allSlots: AvailableSlotDto[] = []
+    for (const [memberId, { info, windows }] of memberAvailabilities) {
+      const slots = this.generateMemberSlotsOptimized({
         memberId,
         memberInfo: info,
         availabilityWindows: windows,
-        blockedTimes: memberBlocked,
-        scheduledInterviews: memberScheduled,
+        blockedTimes: memberBlockedTimes.get(memberId) || [],
+        scheduledInterviews: scheduledByUser.get(info.userId) || [],
+        calendarBusyTimes: calendarBusyTimesMap.get(memberId) || [],
+        interviewCounts,
         startDate,
         endDate,
         durationMinutes,
-        timezone,
       })
-
       allSlots.push(...slots)
     }
+    timings["5_generateSlots"] = performance.now() - stepStart
 
-    // For multi-participant interviews, find slots where ALL participants are available
+    // For multi-participant interviews, find common slots
     if (participantUserIds.length > 1) {
-      // Group slots by time
-      const slotsByTime = new Map<string, AvailableSlotDto[]>()
-      for (const slot of allSlots) {
-        const key = slot.startTime.toISOString()
-        const existing = slotsByTime.get(key) || []
-        existing.push(slot)
-        slotsByTime.set(key, existing)
-      }
+      stepStart = performance.now()
+      const result = this.filterCommonSlots(allSlots, participantUserIds.length)
+      timings["6_filterCommon"] = performance.now() - stepStart
+      timings["TOTAL"] = performance.now() - totalStart
 
-      // Only return slots where all participants have availability
-      const commonSlots: AvailableSlotDto[] = []
-      for (const [, slots] of slotsByTime) {
-        if (slots.length >= participantUserIds.length) {
-          // All participants available at this time - use the first slot
-          commonSlots.push(slots[0])
-        }
-      }
-
-      commonSlots.sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
-      return commonSlots
+      this.logger.log("Slot generation timing breakdown (ms)", timings)
+      return result
     }
 
-    // Single participant - return all their slots
-    allSlots.sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
-    return allSlots
+    stepStart = performance.now()
+    const result = allSlots.sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
+    timings["6_sortSlots"] = performance.now() - stepStart
+    timings["TOTAL"] = performance.now() - totalStart
+
+    this.logger.log("Slot generation timing breakdown (ms)", timings)
+    return result
   }
 
   private async generateMemberSlots(params: {
@@ -570,6 +713,97 @@ export class SlotGenerationService {
   }
 
   /**
+   * OPTIMIZED: Generate slots using pre-fetched data (no database queries inside)
+   * Uses interview counts from batch query instead of individual queries per day
+   */
+  private generateMemberSlotsOptimized(params: {
+    memberId: string
+    memberInfo: MemberInfo
+    availabilityWindows: InterviewerAvailabilityDto[]
+    blockedTimes: TimeSlot[]
+    scheduledInterviews: { startTime: Date; endTime: Date }[]
+    calendarBusyTimes: TimeSlot[]
+    interviewCounts: InterviewCounts
+    startDate: Date
+    endDate: Date
+    durationMinutes: number
+  }): AvailableSlotDto[] {
+    const {
+      memberId,
+      memberInfo,
+      availabilityWindows,
+      blockedTimes,
+      scheduledInterviews,
+      calendarBusyTimes,
+      interviewCounts,
+      startDate,
+      endDate,
+      durationMinutes,
+    } = params
+
+    // Combine manual blocked times with calendar busy times
+    const allBlockedTimes = [...blockedTimes, ...calendarBusyTimes]
+
+    const slots: AvailableSlotDto[] = []
+    const slotInterval = 30 // Generate slots at 30-minute intervals
+
+    // Iterate through each day in the range
+    const currentDay = new Date(startDate)
+    currentDay.setHours(0, 0, 0, 0)
+
+    while (currentDay < endDate) {
+      const dayOfWeek = currentDay.getDay()
+      const dateKey = currentDay.toISOString().split("T")[0]
+
+      // Get week key (start of week as YYYY-MM-DD)
+      const weekStart = new Date(currentDay)
+      weekStart.setDate(weekStart.getDate() - weekStart.getDay())
+      const weekKey = weekStart.toISOString().split("T")[0]
+
+      // Check capacity limits using pre-fetched counts
+      const userDailyCounts = interviewCounts.dailyCounts.get(memberInfo.userId)
+      const dayCount = userDailyCounts?.get(dateKey) || 0
+      if (dayCount >= memberInfo.maxInterviewsPerDay) {
+        currentDay.setDate(currentDay.getDate() + 1)
+        continue
+      }
+
+      // Check weekly limits using pre-fetched counts
+      const userWeeklyCounts = interviewCounts.weeklyCounts.get(memberInfo.userId)
+      const weekCount = userWeeklyCounts?.get(weekKey) || 0
+      if (weekCount >= memberInfo.maxInterviewsPerWeek) {
+        // Skip to next week
+        const daysUntilNextWeek = 7 - currentDay.getDay()
+        currentDay.setDate(currentDay.getDate() + daysUntilNextWeek)
+        continue
+      }
+
+      // Find availability windows for this day and generate slots
+      const dayWindows = availabilityWindows.filter((w) => w.dayOfWeek === dayOfWeek)
+
+      for (const window of dayWindows) {
+        const windowSlots = this.generateSlotsForWindow({
+          window,
+          currentDay: new Date(currentDay),
+          startDate,
+          endDate,
+          durationMinutes,
+          slotInterval,
+          memberId,
+          memberInfo,
+          allBlockedTimes,
+          scheduledInterviews,
+        })
+        slots.push(...windowSlots)
+      }
+
+      currentDay.setDate(currentDay.getDate() + 1)
+    }
+
+    return slots
+  }
+
+  /**
    * Fetch busy times from Google Calendar for a user
    * Returns empty array if user has no calendar connected or if fetch fails (graceful degradation)
    */
@@ -617,6 +851,15 @@ export class SlotGenerationService {
       endDate
     )
 
+    return this.convertInterviewsToTimeSlots(interviews)
+  }
+
+  /**
+   * Convert raw interview data to time slot format needed for conflict detection
+   */
+  private convertInterviewsToTimeSlots(
+    interviews: { scheduledAt: Date; duration: number; participantIds: string[] }[]
+  ): { startTime: Date; endTime: Date; participantUserIds: string[] }[] {
     return interviews.map((i) => ({
       startTime: i.scheduledAt,
       endTime: new Date(i.scheduledAt.getTime() + i.duration * 60 * 1000),

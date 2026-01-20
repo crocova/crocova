@@ -279,36 +279,31 @@ export class NotificationDispatchListener {
   }
 
   /**
-   * Handle step ready for review events - dispatch ON_SUCCESS notifications
-   * This event fires when a step completes but requires human review before proceeding.
-   * We dispatch ON_SUCCESS notifications (e.g., to notify applicant their CV was analyzed)
-   * but the journey doesn't progress until a reviewer approves/rejects.
+   * Handle step ready for review events - DO NOT dispatch notifications yet
+   *
+   * This event fires when a step completes execution but requires human review
+   * before proceeding (e.g., CV analysis needs recruiter approval/rejection).
+   *
+   * We intentionally do NOT dispatch notifications here because:
+   * 1. The step has not "succeeded" or "failed" - it's pending human decision
+   * 2. ON_SUCCESS notifications should only be sent after the reviewer APPROVES
+   * 3. ON_FAILURE notifications should only be sent after the reviewer REJECTS
+   *
+   * The correct notification flow is:
+   * - User clicks "Approve" → STEP_COMPLETED event → handleStepCompleted() → ON_SUCCESS
+   * - User clicks "Reject" → STEP_FAILED event → handleStepFailed() → ON_FAILURE
    */
   @OnEvent(JourneyExecutionEventNames.STEP_READY_FOR_REVIEW)
   async handleStepReadyForReview(event: JourneyStepReadyForReviewEvent): Promise<void> {
-    this.logger.log("STEP_READY_FOR_REVIEW event received - dispatching notifications", {
+    this.logger.log("STEP_READY_FOR_REVIEW event received - step awaiting human decision", {
       stepId: event.stepId,
       stepExecutionId: event.stepExecutionId,
       executionId: event.executionId,
       journeyId: event.journeyId,
     })
 
-    try {
-      // Dispatch ON_SUCCESS notifications for this step
-      // The step technically succeeded (analysis complete), it just needs human review
-      await this.dispatchNotifications(
-        event.stepId,
-        event.executionId,
-        NotificationTriggerCondition.ON_SUCCESS
-      )
-    } catch (error) {
-      // Log but don't fail - notifications are side effects
-      this.logger.error("Failed to dispatch notifications for review step", {
-        error: error instanceof Error ? error.message : String(error),
-        stepId: event.stepId,
-        executionId: event.executionId,
-      })
-    }
+    // No notifications dispatched - waiting for human approval/rejection
+    // Notifications will be sent via STEP_COMPLETED or STEP_FAILED events
   }
 
   /**
@@ -728,6 +723,14 @@ export class NotificationDispatchListener {
     const interview = this.findInterviewData(context)
     if (!interview) return variables
 
+    // DEBUG: Log interview data to understand what we're working with
+    this.logger.debug("buildInterviewVariables - found interview data", {
+      interviewKeys: Object.keys(interview),
+      hasInterviewers: "interviewers" in interview,
+      interviewersValue: interview.interviewers,
+      hasParticipants: "participants" in interview,
+    })
+
     // Base URL for booking links (use environment variable or fallback)
     const baseUrl = process.env.APP_URL || "https://app.crocova.com"
 
@@ -791,6 +794,28 @@ export class NotificationDispatchListener {
     if (!variables.interviewerNames && interviewerName) {
       variables.interviewerNames = interviewerName
     }
+
+    // Check for interviewers array (from ScheduleInterviewExecutor step output)
+    // The executor outputs: interviewers: string[] (array of interviewer names)
+    const interviewers = interview.interviewers as string[] | undefined
+    this.logger.debug("buildInterviewVariables - checking interviewers array", {
+      interviewers,
+      isArray: Array.isArray(interviewers),
+      alreadyHasInterviewerNames: !!variables.interviewerNames,
+    })
+    if (!variables.interviewerNames && interviewers && Array.isArray(interviewers)) {
+      const validNames = interviewers.filter(
+        (name): name is string => typeof name === "string" && name.length > 0
+      )
+      if (validNames.length > 0) {
+        variables.interviewerNames = validNames.join(", ")
+      }
+    }
+
+    this.logger.debug("buildInterviewVariables - final result", {
+      variables,
+      hasInterviewerNames: !!variables.interviewerNames,
+    })
 
     return variables
   }

@@ -246,16 +246,18 @@ export class StepExecutionsRepository {
 
   /**
    * Mark step as waiting (WAITING) - for async steps
+   * Stores the full step output (including callbackId) for use by notification templates
    */
   async markWaiting(
     stepExecutionId: string,
-    callbackId?: string
+    callbackId?: string,
+    output?: Record<string, unknown>
   ): Promise<StepExecutionDto | null> {
     const stepExecution = await this.prisma.journeyStepExecution.update({
       where: { id: stepExecutionId },
       data: {
         status: JourneyStepExecutionStatus.WAITING,
-        output: callbackId ? { callbackId } : null,
+        output: output ? { ...output, callbackId } : callbackId ? { callbackId } : null,
       },
     })
 

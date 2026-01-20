@@ -15,6 +15,15 @@ import {
 import { BaseStepExecutor } from "./base-step-executor"
 
 /**
+ * Interviewer slot assignment (from frontend)
+ */
+interface InterviewerSlotAssignment {
+  type: "POOL" | "SPECIFIC"
+  poolId?: string
+  interviewerId?: string
+}
+
+/**
  * Configuration for SCHEDULE_INTERVIEW step
  */
 export interface ScheduleInterviewStepConfig {
@@ -26,9 +35,11 @@ export interface ScheduleInterviewStepConfig {
   duration?: number
   /** Interview format (default: VIDEO_CALL) */
   format?: InterviewFormat
-  /** Pool ID to select interviewer from */
+  /** Per-slot interviewer assignments (frontend format) */
+  interviewerSlots?: InterviewerSlotAssignment[]
+  /** Pool ID to select interviewer from (legacy/direct format) */
   poolId?: string
-  /** Specific interviewer user IDs (if not using pool) */
+  /** Specific interviewer user IDs (legacy/direct format) */
   interviewerIds?: string[]
   /** Maximum allowed reschedules (default: 2) */
   maxReschedules?: number
@@ -131,7 +142,37 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
         )
       }
 
+      // Extract poolId and interviewerIds from interviewerSlots (frontend format)
+      // or fall back to legacy direct config format
+      let poolId = config.poolId
+      let interviewerIds = config.interviewerIds || []
+
+      if (config.interviewerSlots && config.interviewerSlots.length > 0) {
+        // Extract from interviewerSlots
+        const poolSlot = config.interviewerSlots.find((s) => s.type === "POOL" && s.poolId)
+        if (poolSlot?.poolId) {
+          poolId = poolSlot.poolId
+        }
+
+        const specificIds = config.interviewerSlots
+          .filter((s) => s.type === "SPECIFIC" && s.interviewerId)
+          .map((s) => s.interviewerId!)
+
+        if (specificIds.length > 0) {
+          interviewerIds = specificIds
+        }
+      }
+
       // Create the interview
+      this.logger.debug("Creating interview with config", {
+        executionId: context.executionId,
+        poolId,
+        interviewerIds,
+        hasPoolId: !!poolId,
+        hasInterviewerIds: interviewerIds.length > 0,
+        rawInterviewerSlots: config.interviewerSlots,
+      })
+
       const interview = await this.schedulingService.create(execution.organizationId, {
         title,
         description: config.description,
@@ -140,12 +181,22 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
         candidateEmail: applicantInfo.email,
         candidateName: `${applicantInfo.firstName} ${applicantInfo.lastName}`,
         journeyExecutionId: context.executionId,
-        poolId: config.poolId,
-        participants: config.interviewerIds?.map((userId) => ({
-          userId,
-          isRequired: true,
-        })),
+        poolId,
+        participants:
+          interviewerIds.length > 0
+            ? interviewerIds.map((userId) => ({
+                userId,
+                isRequired: true,
+              }))
+            : undefined,
         maxReschedules: config.maxReschedules ?? 2,
+      })
+
+      this.logger.debug("Interview created with participants", {
+        executionId: context.executionId,
+        interviewId: interview.id,
+        participantCount: interview.participants.length,
+        participantNames: interview.participants.map((p) => p.user.name || p.user.email),
       })
 
       // Get booking URL

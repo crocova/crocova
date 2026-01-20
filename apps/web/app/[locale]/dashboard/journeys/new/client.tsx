@@ -84,9 +84,7 @@ function transformToCreateDto(formState: JourneyFormState): CreateJourneyDto {
     triggerType: formState.triggerType as JourneyTriggerType,
     triggerConfig: formState.triggerConfig as Record<string, unknown>,
     jobPostingIds,
-    steps: formState.steps
-      .filter((s) => s.type !== "END") // Don't send END steps to backend
-      .map(transformStep),
+    steps: formState.steps.map(transformStep), // END step is required for activation
     triggerNotifications: formState.triggerNotifications.map(transformNotification),
   }
 }

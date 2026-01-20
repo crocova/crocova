@@ -1,11 +1,12 @@
 import { randomBytes } from "crypto"
 
-import { Injectable } from "@nestjs/common"
+import { ConflictException, Injectable } from "@nestjs/common"
 import {
   InterviewFormat,
   InterviewParticipant,
   InterviewStatus,
   ParticipantStatus,
+  Prisma,
   ScheduledInterview,
 } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
@@ -62,6 +63,7 @@ export interface ParticipantWithInterview {
 }
 
 type InterviewWithRelations = ScheduledInterview & {
+  organization?: { name: string; logo: string | null }
   participants?: (InterviewParticipant & {
     user: { id: string; name: string | null; email: string; image: string | null }
   })[]
@@ -82,6 +84,8 @@ export class SchedulingRepository {
       ScheduledInterviewWithParticipantsDto,
       {
         ...interview,
+        organizationName: interview.organization?.name || null,
+        organizationLogo: interview.organization?.logo || null,
         participants: (interview.participants || []).map((p) =>
           plainToInstance(
             InterviewParticipantWithUserDto,
@@ -117,6 +121,9 @@ export class SchedulingRepository {
     const interview = await this.prisma.scheduledInterview.findUnique({
       where: { bookingToken: token, deletedAt: null },
       include: {
+        organization: {
+          select: { name: true, logo: true },
+        },
         participants: {
           where: { deletedAt: null },
           include: {
@@ -259,18 +266,121 @@ export class SchedulingRepository {
       meetingLink?: string
     }
   ): Promise<ScheduledInterviewDto> {
-    const interview = await this.prisma.scheduledInterview.update({
-      where: { id: interviewId },
-      data: {
-        scheduledAt: data.scheduledAt,
-        timezone: data.timezone,
-        meetingLink: data.meetingLink,
-        status: InterviewStatus.SCHEDULED,
-        confirmedAt: new Date(),
+    // Use serializable transaction to prevent race conditions
+    const interview = await this.prisma.$transaction(
+      async (tx) => {
+        // 1. Fetch interview with participants
+        const existingInterview = await tx.scheduledInterview.findUnique({
+          where: { id: interviewId, deletedAt: null },
+          include: {
+            participants: {
+              where: { deletedAt: null },
+              select: { userId: true },
+            },
+          },
+        })
+
+        if (!existingInterview) {
+          throw new ConflictException("Interview not found or was deleted")
+        }
+
+        // 2. Validate status - can only schedule PENDING_SCHEDULING or RESCHEDULED
+        if (
+          existingInterview.status !== InterviewStatus.PENDING_SCHEDULING &&
+          existingInterview.status !== InterviewStatus.RESCHEDULED
+        ) {
+          throw new ConflictException(
+            `Cannot schedule interview with status ${existingInterview.status}`
+          )
+        }
+
+        // 3. Check for conflicts with all participants
+        const endTime = new Date(
+          data.scheduledAt.getTime() + existingInterview.duration * 60 * 1000
+        )
+
+        for (const participant of existingInterview.participants) {
+          const hasConflict = await this.checkParticipantConflict(
+            tx,
+            participant.userId,
+            data.scheduledAt,
+            endTime,
+            interviewId
+          )
+
+          if (hasConflict) {
+            throw new ConflictException(
+              "This time slot is no longer available. Please select another time."
+            )
+          }
+        }
+
+        // 4. Proceed with scheduling
+        return tx.scheduledInterview.update({
+          where: { id: interviewId },
+          data: {
+            scheduledAt: data.scheduledAt,
+            timezone: data.timezone,
+            meetingLink: data.meetingLink,
+            status: InterviewStatus.SCHEDULED,
+            confirmedAt: new Date(),
+          },
+        })
+      },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        timeout: 10000, // 10 second timeout
+      }
+    )
+
+    return this.toDto(interview)
+  }
+
+  /**
+   * Check if a participant has a conflicting interview at the given time.
+   * Returns true if there's a conflict, false if the slot is available.
+   */
+  private async checkParticipantConflict(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    startTime: Date,
+    endTime: Date,
+    excludeInterviewId: string
+  ): Promise<boolean> {
+    // Find any scheduled interviews for this user that might overlap
+    const potentialConflicts = await tx.scheduledInterview.findMany({
+      where: {
+        id: { not: excludeInterviewId },
+        deletedAt: null,
+        status: { in: [InterviewStatus.SCHEDULED, InterviewStatus.RESCHEDULED] },
+        scheduledAt: { not: null },
+        participants: {
+          some: {
+            userId,
+            deletedAt: null,
+          },
+        },
+      },
+      select: {
+        scheduledAt: true,
+        duration: true,
       },
     })
 
-    return this.toDto(interview)
+    // Check each potential conflict for actual time overlap
+    for (const conflict of potentialConflicts) {
+      if (!conflict.scheduledAt) continue
+
+      const conflictStart = conflict.scheduledAt
+      const conflictEnd = new Date(conflictStart.getTime() + conflict.duration * 60 * 1000)
+
+      // Check for overlap: startTime < conflictEnd AND endTime > conflictStart
+      if (startTime < conflictEnd && endTime > conflictStart) {
+        return true
+      }
+    }
+
+    return false
   }
 
   async reschedule(

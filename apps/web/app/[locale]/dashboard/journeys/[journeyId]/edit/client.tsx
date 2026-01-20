@@ -171,21 +171,23 @@ function transformToFormState(journey: JourneyWithDetailsDto): JourneyFormState 
     triggerConfig.allJobPostings = false
   }
 
-  // Transform steps from API and add END step at the end
-  // The END step is filtered out when creating/saving journeys but must be present
-  // in the UI for proper drag-drop protection and visual rendering
+  // Transform steps from API - END step should now be included from backend
+  // Only add a default END step if not already present (for backwards compatibility)
   const transformedSteps: JourneyStepFormState[] = journey.steps?.map(transformStep) || []
-  transformedSteps.push({
-    id: "step-end-default",
-    name: STEP_TYPE_META.END.label,
-    type: "END",
-    order: transformedSteps.length,
-    config: {},
-    isEnabled: true,
-    isExpanded: false,
-    requiresApproval: false,
-    notifications: [],
-  })
+  const hasEndStep = transformedSteps.some((s) => s.type === "END")
+  if (!hasEndStep) {
+    transformedSteps.push({
+      id: "step-end-default",
+      name: STEP_TYPE_META.END.label,
+      type: "END",
+      order: transformedSteps.length,
+      config: {},
+      isEnabled: true,
+      isExpanded: false,
+      requiresApproval: false,
+      notifications: [],
+    })
+  }
 
   return {
     id: journey.id,
@@ -344,8 +346,8 @@ export function EditJourneyClient() {
         triggerType: formState.triggerType as JourneyTriggerType,
         triggerConfig: formState.triggerConfig as Record<string, unknown>,
         jobPostingIds,
-        // Include steps (filter out END step - it's UI only)
-        steps: formState.steps.filter((s) => s.type !== "END").map(transformStepForUpdate),
+        // Include steps (END step is required for activation)
+        steps: formState.steps.map(transformStepForUpdate),
         // Include trigger notifications
         triggerNotifications: formState.triggerNotifications.map(transformNotificationForUpdate),
       }
@@ -397,8 +399,8 @@ export function EditJourneyClient() {
         triggerType: formState.triggerType as JourneyTriggerType,
         triggerConfig: formState.triggerConfig as Record<string, unknown>,
         jobPostingIds,
-        // Include steps (filter out END step - it's UI only)
-        steps: formState.steps.filter((s) => s.type !== "END").map(transformStepForUpdate),
+        // Include steps (END step is required for activation)
+        steps: formState.steps.map(transformStepForUpdate),
         // Include trigger notifications
         triggerNotifications: formState.triggerNotifications.map(transformNotificationForUpdate),
       }

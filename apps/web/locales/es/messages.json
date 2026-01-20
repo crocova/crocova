@@ -1812,6 +1812,20 @@
       "joinMeeting": "Unirse a la Reunión",
       "required": "Requerido",
       "rescheduled": "Reprogramada {count} vez/veces"
+    },
+    "notScheduled": "Aún no programada",
+    "rescheduleSuccess": "Entrevista reprogramada exitosamente",
+    "rescheduleError": "Error al reprogramar la entrevista",
+    "reschedule": {
+      "title": "Reprogramar Entrevista",
+      "currentTime": "Hora Actual",
+      "newTime": "Nueva Fecha y Hora",
+      "date": "Fecha",
+      "time": "Hora",
+      "preview": "Nueva Programación",
+      "countWarning": "Esta entrevista ha sido reprogramada {count} vez/veces. Máximo permitido: {max}",
+      "confirm": "Confirmar Reprogramación",
+      "submitting": "Reprogramando..."
     }
   },
   "calendar": {
@@ -1884,6 +1898,7 @@
       "error": "Error al cargar los datos de programación",
       "expired": "Este enlace de programación ha expirado",
       "invalidLink": "Enlace de programación inválido",
+      "slotTaken": "Este horario acaba de ser reservado por otra persona. Por favor selecciona otro horario.",
       "bookingFor": "Reserva para {name}",
       "formatVideo": "Videollamada",
       "formatPhone": "Llamada Telefónica",
@@ -1896,6 +1911,35 @@
         "Europe_London": "Londres (GMT/BST)",
         "Europe_Paris": "Hora de Europa Central (CET)",
         "Asia_Tokyo": "Japón (JST)"
+      }
+    },
+    "booking": {
+      "selectDateTime": "Selecciona Fecha y Hora",
+      "selectDateFirst": "Selecciona una fecha del calendario",
+      "noSlotsForDate": "No hay horarios disponibles para esta fecha",
+      "selectAnotherDate": "Por favor selecciona otra fecha",
+      "refreshSlots": "Actualizar horarios disponibles",
+      "justNow": "Ahora mismo",
+      "oneMinuteAgo": "Hace 1 min",
+      "minutesAgo": "Hace {count} mins",
+      "oneHourAgo": "Hace 1 hora",
+      "hoursAgo": "Hace {count} horas",
+      "congratsMessage": "Esperamos hablar contigo pronto. Por favor elige un horario que se ajuste a tu disponibilidad.",
+      "videoConferenceDetails": "Los detalles de la videoconferencia se proporcionarán tras la confirmación.",
+      "phoneDetails": "Los detalles de la llamada se proporcionarán tras la confirmación.",
+      "inPersonDetails": "Los detalles de ubicación se proporcionarán tras la confirmación.",
+      "yourInterviewer": "Tu Entrevistador",
+      "duration": "Duración",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "timezones": {
+        "eastern": "Hora del Este (ET)",
+        "central": "Hora Central (CT)",
+        "mountain": "Hora de Montaña (MT)",
+        "pacific": "Hora del Pacífico (PT)",
+        "london": "Londres (GMT/BST)",
+        "paris": "París (CET/CEST)",
+        "tokyo": "Tokio (JST)"
       }
     },
     "confirmation": {
@@ -2571,7 +2615,8 @@
         "duration": "Duración",
         "format": "Formato",
         "formats": {
-          "videoCall": "Google Meet",
+          "videoCall": "Videollamada",
+          "phone": "Llamada Telefónica",
           "inPerson": "Presencial"
         },
         "durations": {
@@ -2615,6 +2660,10 @@
         "emailTemplate": "Plantilla de Email",
         "bookingTemplatesOnly": "Solo se muestran plantillas con variable de enlace de reserva",
         "selectTemplate": "Seleccionar plantilla de email...",
+        "senderAccount": "Enviar desde",
+        "senderAccountHint": "Cuenta Gmail para enviar email de reserva",
+        "selectSender": "Seleccionar remitente...",
+        "noConnectedAccounts": "Sin cuentas Gmail conectadas. Conecta una cuenta en Configuración.",
         "emailPreview": "Vista previa",
         "autoAddedLabel": "Agregado automáticamente a la invitación:",
         "rescheduleLink": "Para cancelar o reprogramar, usa este enlace: {reschedule_link}"

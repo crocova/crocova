@@ -256,7 +256,7 @@ function AboutSection({ data }: { readonly data: CareerPageData }) {
         )}
         {data.aboutContent && (
           <div
-            className="prose prose-sm prose-p:my-2 prose-p:leading-relaxed prose-p:min-h-[1.5em] max-w-none text-gray-600 [&_p_br:only-child]:block [&_p:empty]:block [&_p:has(br:only-child)]:min-h-[1em]"
+            className="max-w-none text-gray-600 [&_p]:my-2 [&_p]:min-h-[1.5em] [&_p]:leading-relaxed [&_p_br:only-child]:block [&_p:empty]:block [&_p:has(br:only-child)]:min-h-[1em]"
             dangerouslySetInnerHTML={{ __html: sanitizedContent }}
           />
         )}

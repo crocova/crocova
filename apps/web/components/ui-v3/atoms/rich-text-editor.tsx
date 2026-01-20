@@ -498,7 +498,7 @@ function EditorToolbar({ editor }: EditorToolbarProps) {
 
       <ToolbarDivider />
 
-      {/* Heading Dropdown */}
+      {/* Heading/Text Style Dropdown */}
       <ToolbarDropdown
         options={headingOptions}
         value={getHeadingValue()}
@@ -938,20 +938,23 @@ const RichTextEditor = React.forwardRef<RichTextEditorRef, RichTextEditorProps>(
         },
         attributes: {
           class: cn(
-            "prose prose-sm max-w-none focus:outline-none min-h-[inherit]",
-            "prose-headings:font-primary prose-headings:font-semibold prose-headings:text-gray-900",
-            "prose-h1:text-2xl prose-h1:mt-6 prose-h1:mb-4",
-            "prose-h2:text-xl prose-h2:mt-5 prose-h2:mb-3",
-            "prose-h3:text-lg prose-h3:mt-4 prose-h3:mb-2",
-            "prose-h4:text-base prose-h4:mt-3 prose-h4:mb-2",
-            "prose-p:my-2 prose-p:leading-relaxed",
-            "prose-ul:list-disc prose-ul:pl-6 prose-ul:my-2",
-            "prose-ol:list-decimal prose-ol:pl-6 prose-ol:my-2",
-            "prose-li:my-1 prose-li:pl-1",
+            "max-w-none focus:outline-none min-h-[inherit]",
+            // Heading styles
+            "[&_h1]:font-primary [&_h2]:font-primary [&_h3]:font-primary [&_h4]:font-primary",
+            "[&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_h4]:font-semibold",
+            "[&_h1]:text-gray-900 [&_h2]:text-gray-900 [&_h3]:text-gray-900 [&_h4]:text-gray-900",
+            "[&_h1]:text-2xl [&_h1]:mt-6 [&_h1]:mb-4",
+            "[&_h2]:text-xl [&_h2]:mt-5 [&_h2]:mb-3",
+            "[&_h3]:text-lg [&_h3]:mt-4 [&_h3]:mb-2",
+            "[&_h4]:text-base [&_h4]:mt-3 [&_h4]:mb-2",
+            // Paragraph styles
+            "[&_p]:my-2 [&_p]:leading-relaxed",
+            // List styles
             "[&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-2",
             "[&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-2",
-            "[&_li]:my-1",
-            "prose-a:text-purple-600 prose-a:underline hover:prose-a:text-purple-800"
+            "[&_li]:my-1 [&_li]:pl-1",
+            // Link styles
+            "[&_a]:text-purple-600 [&_a]:underline hover:[&_a]:text-purple-800"
           ),
         },
       },

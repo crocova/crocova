@@ -276,6 +276,13 @@ export class JourneyExecutionService {
         stepId: step.id,
         callbackId: result.callbackId,
       })
+
+      // Merge async step output into execution context so notifications can access it
+      // (e.g., SCHEDULE_INTERVIEW outputs bookingUrl and interviewers for email template)
+      if (result.output) {
+        const updatedContext = this.mergeStepOutput(context, step.id, step.name, result.output)
+        await this.journeyExecutionsRepository.updateContext(executionId, updatedContext)
+      }
       return
     }
 

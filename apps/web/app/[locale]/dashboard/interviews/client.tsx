@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react"
 
 import { InterviewDetailModal } from "@/components/ui-v3/organisms/interview-detail-modal"
+import { RescheduleInterviewModal } from "@/components/ui-v3/organisms/reschedule-interview-modal"
 import {
   InterviewsListTemplate,
   type SortColumn,
@@ -43,6 +44,8 @@ function InterviewsPageContent() {
   const [selectedInterview, setSelectedInterview] =
     useState<ScheduledInterviewWithParticipantsDto | null>(null)
   const [interviewToCancel, setInterviewToCancel] =
+    useState<ScheduledInterviewWithParticipantsDto | null>(null)
+  const [interviewToReschedule, setInterviewToReschedule] =
     useState<ScheduledInterviewWithParticipantsDto | null>(null)
   const [isCancelling, setIsCancelling] = useState(false)
 
@@ -122,8 +125,15 @@ function InterviewsPageContent() {
   }
 
   const handleReschedule = (interview: ScheduledInterviewWithParticipantsDto) => {
-    // TODO: Open reschedule modal
-    console.log("Reschedule:", interview.id)
+    setInterviewToReschedule(interview)
+  }
+
+  const handleCloseReschedule = () => {
+    setInterviewToReschedule(null)
+  }
+
+  const handleRescheduleSuccess = () => {
+    fetchInterviews()
   }
 
   const handleCancel = (interview: ScheduledInterviewWithParticipantsDto) => {
@@ -232,6 +242,14 @@ function InterviewsPageContent() {
         onComplete={handleComplete}
         onMarkNoShow={handleMarkNoShow}
         canManage={canManageInterviews}
+      />
+
+      {/* Reschedule Interview Modal */}
+      <RescheduleInterviewModal
+        interview={interviewToReschedule}
+        isOpen={!!interviewToReschedule}
+        onClose={handleCloseReschedule}
+        onSuccess={handleRescheduleSuccess}
       />
     </>
   )

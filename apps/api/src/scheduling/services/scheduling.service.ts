@@ -140,18 +140,17 @@ export class SchedulingService {
   }
 
   async schedule(interviewId: string, data: ScheduleInterviewDto): Promise<ScheduledInterviewDto> {
+    // First fetch interview for event data (needed for notifications/calendar)
+    // The actual status validation and conflict check happens in the repository transaction
     const interview = await this.schedulingRepository.findById(interviewId)
     if (!interview) {
       throw new NotFoundException("Interview not found")
     }
 
-    if (
-      interview.status !== InterviewStatus.PENDING_SCHEDULING &&
-      interview.status !== InterviewStatus.RESCHEDULED
-    ) {
-      throw new BadRequestException(`Cannot schedule interview with status ${interview.status}`)
-    }
-
+    // Schedule with conflict detection (uses serializable transaction)
+    // This will throw ConflictException if:
+    // - Interview status is not PENDING_SCHEDULING or RESCHEDULED
+    // - Any participant has a conflicting interview at the requested time
     const scheduled = await this.schedulingRepository.schedule(interviewId, {
       scheduledAt: new Date(data.scheduledAt),
       timezone: data.timezone,

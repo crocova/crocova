@@ -132,6 +132,14 @@ export class ScheduledInterviewDto {
 }
 
 export class ScheduledInterviewWithParticipantsDto extends ScheduledInterviewDto {
+  @ApiPropertyOptional({ description: "Organization name" })
+  @Expose()
+  organizationName: string | null
+
+  @ApiPropertyOptional({ description: "Organization logo URL" })
+  @Expose()
+  organizationLogo: string | null
+
   @ApiProperty({ type: [InterviewParticipantWithUserDto], description: "Interview participants" })
   @Expose()
   @Type(() => InterviewParticipantWithUserDto)

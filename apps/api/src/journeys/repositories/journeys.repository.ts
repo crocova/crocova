@@ -78,6 +78,24 @@ export interface JourneyListResult {
   unfilteredTotal: number
 }
 
+export interface CreateJourneyStepNotificationData {
+  channel: JourneyNotificationChannel
+  triggerOn?: NotificationTriggerCondition
+  isEnabled?: boolean
+  config: Record<string, unknown>
+}
+
+export interface CreateJourneyStepData {
+  name: string
+  type: JourneyStepType
+  isEnabled?: boolean
+  config?: Record<string, unknown>
+  timeoutSeconds?: number
+  maxRetries?: number
+  retryDelayMs?: number
+  notifications?: CreateJourneyStepNotificationData[]
+}
+
 export interface CreateJourneyData {
   organizationId: string
   name: string
@@ -85,27 +103,8 @@ export interface CreateJourneyData {
   triggerType: JourneyTriggerType
   triggerConfig?: Record<string, unknown>
   createdById: string
-  steps?: Array<{
-    name: string
-    type: JourneyStepType
-    isEnabled?: boolean
-    config?: Record<string, unknown>
-    timeoutSeconds?: number
-    maxRetries?: number
-    retryDelayMs?: number
-    notifications?: Array<{
-      channel: JourneyNotificationChannel
-      triggerOn?: NotificationTriggerCondition
-      isEnabled?: boolean
-      config: Record<string, unknown>
-    }>
-  }>
-  triggerNotifications?: Array<{
-    channel: JourneyNotificationChannel
-    triggerOn?: NotificationTriggerCondition
-    isEnabled?: boolean
-    config: Record<string, unknown>
-  }>
+  steps?: CreateJourneyStepData[]
+  triggerNotifications?: CreateJourneyStepNotificationData[]
   jobPostingIds?: string[]
 }
 
@@ -255,6 +254,60 @@ export class JourneysRepository {
     )
   }
 
+  // Helper methods for create transaction
+  private async createStepNotifications(
+    tx: Prisma.TransactionClient,
+    stepId: string,
+    notifications: CreateJourneyStepNotificationData[]
+  ): Promise<void> {
+    if (notifications.length === 0) return
+    await tx.journeyStepNotification.createMany({
+      data: notifications.map((n) => ({
+        stepId,
+        channel: n.channel,
+        triggerOn: n.triggerOn ?? NotificationTriggerCondition.ALWAYS,
+        isEnabled: n.isEnabled ?? true,
+        config: n.config as Prisma.InputJsonValue,
+      })),
+    })
+  }
+
+  private async createScheduleInterviewNotification(
+    tx: Prisma.TransactionClient,
+    stepId: string,
+    stepData: CreateJourneyStepData
+  ): Promise<void> {
+    if (stepData.type !== JourneyStepType.SCHEDULE_INTERVIEW) return
+
+    const config = stepData.config as Record<string, unknown> | undefined
+    const emailTemplateId = config?.emailTemplateId as string | undefined
+    const emailSenderAccountId = config?.emailSenderAccountId as string | undefined
+
+    if (!emailTemplateId || !emailSenderAccountId) return
+
+    const hasOnWaitingNotification = stepData.notifications?.some(
+      (n) =>
+        n.channel === JourneyNotificationChannel.EMAIL &&
+        n.triggerOn === NotificationTriggerCondition.ON_WAITING
+    )
+
+    if (hasOnWaitingNotification) return
+
+    await tx.journeyStepNotification.create({
+      data: {
+        stepId,
+        channel: JourneyNotificationChannel.EMAIL,
+        triggerOn: NotificationTriggerCondition.ON_WAITING,
+        isEnabled: true,
+        config: {
+          templateId: emailTemplateId,
+          senderAccountId: emailSenderAccountId,
+          recipient: "APPLICANT",
+        } as Prisma.InputJsonValue,
+      },
+    })
+  }
+
   // Query methods
   async findById(journeyId: string): Promise<JourneyWithDetailsDto | null> {
     const journey = await this.prisma.journey.findUnique({
@@ -401,16 +454,8 @@ export class JourneysRepository {
       })
 
       // Create trigger notifications as step notifications on trigger step
-      if (data.triggerNotifications && data.triggerNotifications.length > 0) {
-        await tx.journeyStepNotification.createMany({
-          data: data.triggerNotifications.map((n) => ({
-            stepId: triggerStep.id,
-            channel: n.channel,
-            triggerOn: n.triggerOn ?? NotificationTriggerCondition.ALWAYS,
-            isEnabled: n.isEnabled ?? true,
-            config: n.config as Prisma.InputJsonValue,
-          })),
-        })
+      if (data.triggerNotifications) {
+        await this.createStepNotifications(tx, triggerStep.id, data.triggerNotifications)
       }
 
       // Create regular steps with fractional indices (after "0")
@@ -435,17 +480,12 @@ export class JourneysRepository {
           })
 
           // Create step notifications
-          if (stepData.notifications && stepData.notifications.length > 0) {
-            await tx.journeyStepNotification.createMany({
-              data: stepData.notifications.map((n) => ({
-                stepId: step.id,
-                channel: n.channel,
-                triggerOn: n.triggerOn ?? NotificationTriggerCondition.ALWAYS,
-                isEnabled: n.isEnabled ?? true,
-                config: n.config as Prisma.InputJsonValue,
-              })),
-            })
+          if (stepData.notifications) {
+            await this.createStepNotifications(tx, step.id, stepData.notifications)
           }
+
+          // Auto-create ON_WAITING notification for SCHEDULE_INTERVIEW steps
+          await this.createScheduleInterviewNotification(tx, step.id, stepData)
         }
       }
 
@@ -673,6 +713,11 @@ export class JourneysRepository {
           if (stepData.notifications !== undefined) {
             await this.syncStepNotifications(tx, stepData.id, stepData.notifications)
           }
+
+          // Auto-create ON_WAITING notification for SCHEDULE_INTERVIEW steps (on update)
+          if (stepData.type === JourneyStepType.SCHEDULE_INTERVIEW) {
+            await this.ensureScheduleInterviewNotification(tx, stepData.id, stepData.config)
+          }
         } else {
           // Create new step (must have required fields)
           if (!stepData.name || !stepData.type) {
@@ -703,6 +748,11 @@ export class JourneysRepository {
                 config: (n.config ?? {}) as Prisma.InputJsonValue,
               })),
             })
+          }
+
+          // Auto-create ON_WAITING notification for SCHEDULE_INTERVIEW steps (on create)
+          if (stepData.type === JourneyStepType.SCHEDULE_INTERVIEW) {
+            await this.ensureScheduleInterviewNotification(tx, newStep.id, stepData.config)
           }
         }
       }
@@ -789,6 +839,62 @@ export class JourneysRepository {
       await tx.journeyStepNotification.updateMany({
         where: { id: { in: toDelete } },
         data: { deletedAt: new Date() },
+      })
+    }
+  }
+
+  /**
+   * Ensure ON_WAITING notification exists for SCHEDULE_INTERVIEW steps
+   * This auto-creates the notification from step config if not already present
+   */
+  private async ensureScheduleInterviewNotification(
+    tx: Prisma.TransactionClient,
+    stepId: string,
+    config: Record<string, unknown> | undefined
+  ): Promise<void> {
+    const emailTemplateId = config?.emailTemplateId as string | undefined
+    const emailSenderAccountId = config?.emailSenderAccountId as string | undefined
+
+    if (!emailTemplateId || !emailSenderAccountId) {
+      return // Not fully configured, skip
+    }
+
+    // Check if ON_WAITING EMAIL notification already exists
+    const existingNotification = await tx.journeyStepNotification.findFirst({
+      where: {
+        stepId,
+        channel: JourneyNotificationChannel.EMAIL,
+        triggerOn: NotificationTriggerCondition.ON_WAITING,
+        deletedAt: null,
+      },
+    })
+
+    if (existingNotification) {
+      // Update existing notification config if it exists
+      await tx.journeyStepNotification.update({
+        where: { id: existingNotification.id },
+        data: {
+          config: {
+            templateId: emailTemplateId,
+            senderAccountId: emailSenderAccountId,
+            recipient: "APPLICANT",
+          } as Prisma.InputJsonValue,
+        },
+      })
+    } else {
+      // Create new notification
+      await tx.journeyStepNotification.create({
+        data: {
+          stepId,
+          channel: JourneyNotificationChannel.EMAIL,
+          triggerOn: NotificationTriggerCondition.ON_WAITING,
+          isEnabled: true,
+          config: {
+            templateId: emailTemplateId,
+            senderAccountId: emailSenderAccountId,
+            recipient: "APPLICANT",
+          } as Prisma.InputJsonValue,
+        },
       })
     }
   }

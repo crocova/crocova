@@ -1319,7 +1319,6 @@ class ApiClient {
     )
   }
 
-  // eslint-disable-next-line crocova/no-unused-api-client-methods -- Will be used for reschedule modal
   async rescheduleInterview(
     organizationId: string,
     interviewId: string,

@@ -1812,6 +1812,20 @@
       "joinMeeting": "Join Meeting",
       "required": "Required",
       "rescheduled": "Rescheduled {count} time(s)"
+    },
+    "notScheduled": "Not scheduled yet",
+    "rescheduleSuccess": "Interview rescheduled successfully",
+    "rescheduleError": "Failed to reschedule interview",
+    "reschedule": {
+      "title": "Reschedule Interview",
+      "currentTime": "Current Time",
+      "newTime": "New Date & Time",
+      "date": "Date",
+      "time": "Time",
+      "preview": "New Schedule",
+      "countWarning": "This interview has been rescheduled {count} time(s). Maximum allowed: {max}",
+      "confirm": "Confirm Reschedule",
+      "submitting": "Rescheduling..."
     }
   },
   "calendar": {
@@ -1884,6 +1898,7 @@
       "error": "Failed to load scheduling data",
       "expired": "This scheduling link has expired",
       "invalidLink": "Invalid scheduling link",
+      "slotTaken": "This time slot was just booked by someone else. Please select another time.",
       "bookingFor": "Booking for {name}",
       "formatVideo": "Video Call",
       "formatPhone": "Phone Call",
@@ -1896,6 +1911,35 @@
         "Europe_London": "London (GMT/BST)",
         "Europe_Paris": "Central European (CET)",
         "Asia_Tokyo": "Japan (JST)"
+      }
+    },
+    "booking": {
+      "selectDateTime": "Select a Date & Time",
+      "selectDateFirst": "Select a date from the calendar",
+      "noSlotsForDate": "No available times for this date",
+      "selectAnotherDate": "Please select another date",
+      "refreshSlots": "Refresh available times",
+      "justNow": "Just now",
+      "oneMinuteAgo": "1 min ago",
+      "minutesAgo": "{count} mins ago",
+      "oneHourAgo": "1 hour ago",
+      "hoursAgo": "{count} hours ago",
+      "congratsMessage": "We look forward to speaking with you soon. Please choose a time that works best for your schedule.",
+      "videoConferenceDetails": "Web conferencing details provided upon confirmation.",
+      "phoneDetails": "Phone call details provided upon confirmation.",
+      "inPersonDetails": "Location details provided upon confirmation.",
+      "yourInterviewer": "Your Interviewer",
+      "duration": "Duration",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "timezones": {
+        "eastern": "Eastern Time (ET)",
+        "central": "Central Time (CT)",
+        "mountain": "Mountain Time (MT)",
+        "pacific": "Pacific Time (PT)",
+        "london": "London (GMT/BST)",
+        "paris": "Paris (CET/CEST)",
+        "tokyo": "Tokyo (JST)"
       }
     },
     "confirmation": {
@@ -2571,7 +2615,8 @@
         "duration": "Duration",
         "format": "Format",
         "formats": {
-          "videoCall": "Google Meet",
+          "videoCall": "Video Call",
+          "phone": "Phone Call",
           "inPerson": "In Person"
         },
         "durations": {
@@ -2615,6 +2660,10 @@
         "emailTemplate": "Email Template",
         "bookingTemplatesOnly": "Only templates with a booking link variable are shown",
         "selectTemplate": "Select email template...",
+        "senderAccount": "Send From",
+        "senderAccountHint": "Gmail account to send booking email",
+        "selectSender": "Select sender...",
+        "noConnectedAccounts": "No connected Gmail accounts. Connect an account in Settings.",
         "emailPreview": "Preview",
         "autoAddedLabel": "Auto-added to calendar invite:",
         "rescheduleLink": "To cancel or reschedule, use this link: {reschedule_link}"

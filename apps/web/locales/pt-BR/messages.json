@@ -1812,6 +1812,20 @@
       "joinMeeting": "Entrar na Reunião",
       "required": "Obrigatório",
       "rescheduled": "Reagendada {count} vez(es)"
+    },
+    "notScheduled": "Ainda não agendada",
+    "rescheduleSuccess": "Entrevista reagendada com sucesso",
+    "rescheduleError": "Erro ao reagendar a entrevista",
+    "reschedule": {
+      "title": "Reagendar Entrevista",
+      "currentTime": "Horário Atual",
+      "newTime": "Nova Data e Hora",
+      "date": "Data",
+      "time": "Hora",
+      "preview": "Novo Agendamento",
+      "countWarning": "Esta entrevista foi reagendada {count} vez(es). Máximo permitido: {max}",
+      "confirm": "Confirmar Reagendamento",
+      "submitting": "Reagendando..."
     }
   },
   "calendar": {
@@ -1884,6 +1898,7 @@
       "error": "Falha ao carregar dados de agendamento",
       "expired": "Este link de agendamento expirou",
       "invalidLink": "Link de agendamento inválido",
+      "slotTaken": "Este horário acabou de ser reservado por outra pessoa. Por favor selecione outro horário.",
       "bookingFor": "Agendamento para {name}",
       "formatVideo": "Videochamada",
       "formatPhone": "Ligação Telefônica",
@@ -1896,6 +1911,35 @@
         "Europe_London": "Londres (GMT/BST)",
         "Europe_Paris": "Hora da Europa Central (CET)",
         "Asia_Tokyo": "Japão (JST)"
+      }
+    },
+    "booking": {
+      "selectDateTime": "Selecione Data e Hora",
+      "selectDateFirst": "Selecione uma data no calendário",
+      "noSlotsForDate": "Nenhum horário disponível para esta data",
+      "selectAnotherDate": "Por favor selecione outra data",
+      "refreshSlots": "Atualizar horários disponíveis",
+      "justNow": "Agora mesmo",
+      "oneMinuteAgo": "Há 1 min",
+      "minutesAgo": "Há {count} mins",
+      "oneHourAgo": "Há 1 hora",
+      "hoursAgo": "Há {count} horas",
+      "congratsMessage": "Estamos ansiosos para falar com você em breve. Por favor escolha um horário que seja conveniente para você.",
+      "videoConferenceDetails": "Os detalhes da videoconferência serão fornecidos após a confirmação.",
+      "phoneDetails": "Os detalhes da chamada serão fornecidos após a confirmação.",
+      "inPersonDetails": "Os detalhes de localização serão fornecidos após a confirmação.",
+      "yourInterviewer": "Seu Entrevistador",
+      "duration": "Duração",
+      "previousMonth": "Mês anterior",
+      "nextMonth": "Próximo mês",
+      "timezones": {
+        "eastern": "Hora do Leste (ET)",
+        "central": "Hora Central (CT)",
+        "mountain": "Hora das Montanhas (MT)",
+        "pacific": "Hora do Pacífico (PT)",
+        "london": "Londres (GMT/BST)",
+        "paris": "Paris (CET/CEST)",
+        "tokyo": "Tóquio (JST)"
       }
     },
     "confirmation": {
@@ -2571,7 +2615,8 @@
         "duration": "Duração",
         "format": "Formato",
         "formats": {
-          "videoCall": "Google Meet",
+          "videoCall": "Videochamada",
+          "phone": "Ligação Telefônica",
           "inPerson": "Presencial"
         },
         "durations": {
@@ -2615,6 +2660,10 @@
         "emailTemplate": "Modelo de Email",
         "bookingTemplatesOnly": "Apenas modelos com variável de link de agendamento são exibidos",
         "selectTemplate": "Selecionar modelo de email...",
+        "senderAccount": "Enviar de",
+        "senderAccountHint": "Conta Gmail para enviar email de agendamento",
+        "selectSender": "Selecionar remetente...",
+        "noConnectedAccounts": "Nenhuma conta Gmail conectada. Conecte uma conta em Configurações.",
         "emailPreview": "Prévia",
         "autoAddedLabel": "Adicionado automaticamente ao convite:",
         "rescheduleLink": "Para cancelar ou reagendar, use este link: {reschedule_link}"
