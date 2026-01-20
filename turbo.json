@@ -64,6 +64,11 @@
       "dependsOn": ["^build"],
       "cache": true,
       "outputs": ["coverage/**"]
+    },
+    "start": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true
     }
   }
 }

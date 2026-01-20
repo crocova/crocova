@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 
+import createDOMPurify from "isomorphic-dompurify"
 import type { E164Number } from "libphonenumber-js"
 
 import { useTranslations } from "@/lib/i18n"
@@ -292,11 +293,14 @@ interface JobDescriptionProps {
 }
 
 function JobDescription({ description }: JobDescriptionProps) {
+  const DOMPurify = createDOMPurify()
+  const sanitizedDescription = DOMPurify.sanitize(description)
+
   return (
     <div className="px-4 pb-4 md:px-6 md:pb-6">
       <div
-        className="prose prose-sm prose-headings:text-gray-900 prose-headings:font-semibold prose-h2:text-base prose-h2:mt-4 prose-h2:mb-2 prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1.5 prose-p:my-2 prose-p:leading-relaxed prose-p:min-h-[1.5em] prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5 prose-a:text-purple-600 prose-a:no-underline hover:prose-a:underline max-w-none text-gray-600 [&_p_br:only-child]:block [&_p:empty]:block [&_p:empty]:min-h-[1em] [&_p:has(br:only-child)]:min-h-[1em]"
-        dangerouslySetInnerHTML={{ __html: description }}
+        className="max-w-none text-gray-600 [&_a]:text-purple-600 [&_a]:no-underline hover:[&_a]:underline [&_h1]:mt-6 [&_h1]:mb-4 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:text-gray-900 [&_h2]:mt-5 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-gray-900 [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-gray-900 [&_h4]:mt-3 [&_h4]:mb-2 [&_h4]:text-base [&_h4]:font-semibold [&_h4]:text-gray-900 [&_li]:my-0.5 [&_ol]:my-2 [&_p]:my-2 [&_p]:min-h-[1.5em] [&_p]:leading-relaxed [&_p_br:only-child]:block [&_p:empty]:block [&_p:empty]:min-h-[1em] [&_p:has(br:only-child)]:min-h-[1em] [&_ul]:my-2"
+        dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
       />
     </div>
   )

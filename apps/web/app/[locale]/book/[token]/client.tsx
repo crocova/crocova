@@ -1,27 +1,26 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
-import { SlotPicker } from "@/components/ui-v3/organisms/schedule-interview-modal/slot-picker"
+import {
+  BookingCalendar,
+  BookingCalendarSkeleton,
+  BookingInfoPanel,
+  BookingInfoPanelSkeleton,
+  BookingLayout,
+  BookingTimeSlots,
+  BookingTimeSlotsSkeleton,
+} from "@/components/ui-v3/organisms/booking"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
 import type {
   AvailableSlotDto,
   ScheduledInterviewWithParticipantsDto,
 } from "@/types/interview-template"
 
-// Common timezone values for selection (labels are translated via t())
-const TIMEZONE_VALUES = [
-  "America/New_York",
-  "America/Chicago",
-  "America/Denver",
-  "America/Los_Angeles",
-  "Europe/London",
-  "Europe/Paris",
-  "Asia/Tokyo",
-] as const
+// Auto-refresh interval: 2 minutes
+const REFRESH_INTERVAL_MS = 2 * 60 * 1000
 
 interface BookingClientProps {
   readonly token: string
@@ -36,6 +35,7 @@ export function BookingClient({ token }: BookingClientProps) {
   const [interview, setInterview] = useState<ScheduledInterviewWithParticipantsDto | null>(null)
   const [slots, setSlots] = useState<AvailableSlotDto[]>([])
   const [selectedSlot, setSelectedSlot] = useState<AvailableSlotDto | null>(null)
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [timezone, setTimezone] = useState(() => {
     if (typeof Intl !== "undefined") {
       return Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -45,6 +45,34 @@ export function BookingClient({ token }: BookingClientProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [isConfirming, setIsConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Slot freshness tracking
+  const [lastFetchedAt, setLastFetchedAt] = useState<Date | null>(null)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  // Helper to get date in timezone as YYYY-MM-DD
+  const getDateInTimezone = useCallback(
+    (isoString: string) => {
+      const date = new Date(isoString)
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(date)
+    },
+    [timezone]
+  )
+
+  // Compute available dates from slots
+  const availableDates = useMemo(() => {
+    const dates = new Set<string>()
+    slots.forEach((slot) => {
+      dates.add(getDateInTimezone(slot.startTime))
+    })
+    return dates
+  }, [slots, getDateInTimezone])
 
   // Load interview details
   const loadInterview = useCallback(async () => {
@@ -57,25 +85,57 @@ export function BookingClient({ token }: BookingClientProps) {
   }, [token, t])
 
   // Load available slots
-  const loadSlots = useCallback(async () => {
-    setIsLoading(true)
-    setError(null)
-    try {
-      const startDate = new Date().toISOString().split("T")[0]
-      const endDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]
+  const loadSlots = useCallback(
+    async (options?: { silent?: boolean }) => {
+      // Silent refresh doesn't show loading state
+      if (!options?.silent) {
+        setIsLoading(true)
+      }
+      setError(null)
+      try {
+        const startDate = new Date().toISOString().split("T")[0]
+        const endDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]
 
-      const availableSlots = await apiClient.getBookingSlots(token, {
-        startDate,
-        endDate,
-        timezone,
-      })
-      setSlots(availableSlots)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("scheduling.portal.error"))
-    } finally {
-      setIsLoading(false)
-    }
-  }, [token, timezone, t])
+        const availableSlots = await apiClient.getBookingSlots(token, {
+          startDate,
+          endDate,
+          timezone,
+        })
+        setSlots(availableSlots)
+        setLastFetchedAt(new Date())
+
+        // Auto-select first available date if we have slots and no date selected
+        if (availableSlots.length > 0 && !selectedDate) {
+          const firstDate = getDateInTimezone(availableSlots[0].startTime)
+          setSelectedDate(firstDate)
+        }
+
+        // If current selected slot is no longer available, clear it
+        if (selectedSlot) {
+          const stillAvailable = availableSlots.some(
+            (s) =>
+              s.startTime === selectedSlot.startTime &&
+              s.interviewerId === selectedSlot.interviewerId
+          )
+          if (!stillAvailable) {
+            setSelectedSlot(null)
+          }
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : t("scheduling.portal.error"))
+      } finally {
+        setIsLoading(false)
+        setIsRefreshing(false)
+      }
+    },
+    [token, timezone, t, selectedDate, selectedSlot, getDateInTimezone]
+  )
+
+  // Manual refresh handler
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true)
+    await loadSlots({ silent: true })
+  }, [loadSlots])
 
   // Load interview details on mount
   useEffect(() => {
@@ -85,7 +145,64 @@ export function BookingClient({ token }: BookingClientProps) {
   // Load slots on mount and when timezone changes
   useEffect(() => {
     loadSlots()
-  }, [loadSlots])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timezone])
+
+  // Auto-refresh slots periodically and on tab visibility change
+  useEffect(() => {
+    // Start periodic refresh
+    const startRefreshInterval = () => {
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current)
+      }
+      refreshIntervalRef.current = setInterval(() => {
+        // Only refresh if page is visible
+        if (document.visibilityState === "visible") {
+          setIsRefreshing(true)
+          loadSlots({ silent: true })
+        }
+      }, REFRESH_INTERVAL_MS)
+    }
+
+    // Handle visibility change - refresh if returning to page after interval
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible" && lastFetchedAt) {
+        const timeSinceLastFetch = Date.now() - lastFetchedAt.getTime()
+        if (timeSinceLastFetch > REFRESH_INTERVAL_MS) {
+          setIsRefreshing(true)
+          loadSlots({ silent: true })
+        }
+      }
+    }
+
+    startRefreshInterval()
+    document.addEventListener("visibilitychange", handleVisibilityChange)
+
+    return () => {
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current)
+      }
+      document.removeEventListener("visibilitychange", handleVisibilityChange)
+    }
+  }, [loadSlots, lastFetchedAt])
+
+  // Handle timezone change
+  const handleTimezoneChange = useCallback((newTimezone: string) => {
+    setTimezone(newTimezone)
+    setSelectedSlot(null)
+    setSelectedDate(null)
+  }, [])
+
+  // Handle date selection
+  const handleDateSelect = useCallback((date: string) => {
+    setSelectedDate(date)
+    setSelectedSlot(null)
+  }, [])
+
+  // Handle slot selection
+  const handleSlotSelect = useCallback((slot: AvailableSlotDto) => {
+    setSelectedSlot(slot)
+  }, [])
 
   // Handle slot confirmation
   const handleConfirm = async () => {
@@ -107,191 +224,119 @@ export function BookingClient({ token }: BookingClientProps) {
       // Redirect to confirmation page
       router.push(`/${locale}/book/${token}/confirm`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("scheduling.portal.error"))
+      const errorMessage = err instanceof Error ? err.message : ""
+
+      // Check if this is a slot conflict error
+      const isSlotConflict =
+        errorMessage.toLowerCase().includes("no longer available") ||
+        errorMessage.toLowerCase().includes("conflict") ||
+        errorMessage.toLowerCase().includes("slot")
+
+      if (isSlotConflict) {
+        // Slot was taken by someone else - show specific error and refresh
+        setError(t("scheduling.portal.slotTaken"))
+        setSelectedSlot(null)
+        // Refresh slots to show updated availability
+        setIsRefreshing(true)
+        await loadSlots({ silent: true })
+      } else {
+        setError(errorMessage || t("scheduling.portal.error"))
+      }
       setIsConfirming(false)
     }
   }
 
-  // Format duration for display
-  const formatDuration = (minutes: number) => {
-    if (minutes < 60) return `${minutes} min`
-    const hours = Math.floor(minutes / 60)
-    const mins = minutes % 60
-    if (mins === 0) return `${hours} hr`
-    return `${hours} hr ${mins} min`
+  // Get interviewer from participants
+  const interviewer = useMemo(() => {
+    if (!interview?.participants?.[0]?.user) return null
+    const user = interview.participants[0].user
+    return {
+      name: user.name || user.email,
+      email: user.email,
+      image: user.image || null,
+    }
+  }, [interview])
+
+  // Error state
+  if (error && !interview && !isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="mx-auto max-w-md px-6 text-center">
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+            <svg
+              className="h-8 w-8 text-red-600"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </div>
+          <h1 className="mb-2 text-2xl font-bold text-gray-900">{t("scheduling.portal.error")}</h1>
+          <p className="text-gray-600">{error}</p>
+        </div>
+      </div>
+    )
   }
 
-  // Get interview format label
-  const getFormatLabel = (format: string) => {
-    switch (format) {
-      case "VIDEO_CALL":
-        return t("scheduling.portal.formatVideo")
-      case "PHONE":
-        return t("scheduling.portal.formatPhone")
-      case "IN_PERSON":
-        return t("scheduling.portal.formatInPerson")
-      default:
-        return format
-    }
+  // Initial loading state - show skeleton layout for instant visual feedback
+  if (!interview && isLoading) {
+    return (
+      <BookingLayout
+        infoPanel={<BookingInfoPanelSkeleton />}
+        calendar={<BookingCalendarSkeleton />}
+        timeSlots={<BookingTimeSlotsSkeleton />}
+      />
+    )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-2xl px-4 py-8">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <h1 className="mb-2 text-2xl font-bold text-gray-900">
-            {interview?.title || t("scheduling.portal.title")}
-          </h1>
-          {interview && (
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-sm text-gray-600">
-              <span className="flex items-center gap-1.5">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                {formatDuration(interview.duration)}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
-                  />
-                </svg>
-                {getFormatLabel(interview.format)}
-              </span>
-            </div>
-          )}
-          {interview?.description && (
-            <p className="mt-3 text-sm text-gray-500">{interview.description}</p>
-          )}
-        </div>
-
-        {/* Main card */}
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          {/* Candidate info (show who's booking) */}
-          {interview && (
-            <div className="mb-6 rounded-lg bg-gray-50 p-4">
-              <p className="text-sm text-gray-600">
-                {t("scheduling.portal.bookingFor", { name: interview.candidateName })}
-              </p>
-            </div>
-          )}
-
-          {/* Timezone selector */}
-          <div className="mb-6">
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              {t("scheduling.portal.timezone")}
-            </label>
-            <div className="flex items-center gap-2">
-              <select
-                value={timezone}
-                onChange={(e) => {
-                  setTimezone(e.target.value)
-                  setSelectedSlot(null)
-                }}
-                className="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-purple-500 focus:ring-1 focus:ring-purple-500 focus:outline-none"
-              >
-                {TIMEZONE_VALUES.map((tz) => (
-                  <option key={tz} value={tz}>
-                    {t(`scheduling.portal.timezones.${tz.replace("/", "_")}`)}
-                  </option>
-                ))}
-                {!TIMEZONE_VALUES.includes(timezone as (typeof TIMEZONE_VALUES)[number]) && (
-                  <option value={timezone}>{timezone}</option>
-                )}
-              </select>
-              <button
-                type="button"
-                onClick={() => {
-                  if (typeof Intl !== "undefined") {
-                    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone
-                    setTimezone(detected)
-                    setSelectedSlot(null)
-                  }
-                }}
-                className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-600 hover:bg-gray-50"
-              >
-                {t("scheduling.portal.changeTimezone")}
-              </button>
-            </div>
-          </div>
-
-          {/* Error message */}
-          {error && (
-            <div className="mb-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">{error}</div>
-          )}
-
-          {/* Slot picker */}
-          <div className="mb-6">
-            <h2 className="mb-4 text-lg font-medium text-gray-900">
-              {t("scheduling.portal.selectDate")}
-            </h2>
-            <SlotPicker
-              slots={slots}
-              selectedSlot={selectedSlot}
-              onSelectSlot={setSelectedSlot}
-              timezone={timezone}
-              isLoading={isLoading}
-            />
-          </div>
-
-          {/* Confirm button */}
-          <div className="border-t border-gray-200 pt-6">
-            <button
-              type="button"
-              onClick={handleConfirm}
-              disabled={!selectedSlot || isConfirming}
-              className={cn(
-                "w-full rounded-lg px-4 py-3 text-sm font-medium transition-colors",
-                selectedSlot && !isConfirming
-                  ? "bg-purple-600 text-white hover:bg-purple-700"
-                  : "cursor-not-allowed bg-gray-100 text-gray-400"
-              )}
-            >
-              {isConfirming ? (
-                <span className="flex items-center justify-center gap-2">
-                  <svg
-                    className="h-4 w-4 animate-spin"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    />
-                  </svg>
-                  {t("scheduling.portal.confirming")}
-                </span>
-              ) : (
-                t("scheduling.portal.confirm")
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <p className="mt-6 text-center text-xs text-gray-500">
-          {t("scheduling.portal.timezone")}: {timezone}
-        </p>
-      </div>
-    </div>
+    <BookingLayout
+      infoPanel={
+        <BookingInfoPanel
+          title={interview?.title || t("scheduling.portal.title")}
+          duration={interview?.duration || 30}
+          format={interview?.format || "VIDEO_CALL"}
+          description={interview?.description}
+          candidateName={interview?.candidateName || ""}
+          interviewer={interviewer}
+          organizationName={interview?.organizationName}
+          organizationLogo={interview?.organizationLogo}
+        />
+      }
+      calendar={
+        <BookingCalendar
+          availableDates={availableDates}
+          selectedDate={selectedDate}
+          onSelectDate={handleDateSelect}
+          timezone={timezone}
+          onTimezoneChange={handleTimezoneChange}
+          slots={slots}
+        />
+      }
+      timeSlots={
+        <BookingTimeSlots
+          slots={slots}
+          selectedSlot={selectedSlot}
+          onSelectSlot={handleSlotSelect}
+          selectedDate={selectedDate}
+          timezone={timezone}
+          duration={interview?.duration || 30}
+          isLoading={isLoading}
+          onConfirm={handleConfirm}
+          isConfirming={isConfirming}
+          error={error}
+          lastFetchedAt={lastFetchedAt}
+          isRefreshing={isRefreshing}
+          onRefresh={handleRefresh}
+        />
+      }
+    />
   )
 }

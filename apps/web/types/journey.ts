@@ -231,6 +231,7 @@ export interface ScheduleInterviewConfig {
   // Calendar & Notification
   meetingDescription?: string // Description for Google Calendar invite
   emailTemplateId?: string // Selected email template for scheduling notification
+  emailSenderAccountId?: string // Gmail account to send booking email from
 }
 
 // No configuration needed - marks the end of the journey
@@ -733,7 +734,7 @@ export function isNotificationConfigured(notification: JourneyNotificationFormSt
 
 /**
  * Check if a Schedule Interview step is fully configured.
- * Requires: all interviewer slots have a selection + email template selected.
+ * Requires: all interviewer slots have a selection + email template + sender account.
  */
 export function isScheduleInterviewConfigured(config: ScheduleInterviewConfig): boolean {
   // Check all interviewer slots have a selection
@@ -741,10 +742,10 @@ export function isScheduleInterviewConfigured(config: ScheduleInterviewConfig): 
     slot.type === "POOL" ? !!slot.poolId : !!slot.interviewerId
   )
 
-  // Check email template is selected
-  const hasEmailTemplate = !!config.emailTemplateId
+  // Check email template and sender account are selected
+  const hasEmailConfig = !!config.emailTemplateId && !!config.emailSenderAccountId
 
-  return slotsConfigured && hasEmailTemplate
+  return slotsConfigured && hasEmailConfig
 }
 
 /**

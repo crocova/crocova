@@ -12,6 +12,7 @@ export { TemplatePickerTemplate } from "./template-picker-template"
 export { EmailTemplatePickerTemplate } from "./email-template-picker-template"
 
 // Public pages
+export { BookingConfirmationTemplate } from "./booking-confirmation-template"
 export { DemoRequestPage } from "./demo-request-page"
 export { DemoSuccessPage } from "./demo-success-page"
 export { ErrorPage } from "./error-page"

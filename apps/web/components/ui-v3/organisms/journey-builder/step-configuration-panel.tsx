@@ -766,6 +766,9 @@ function ScheduleInterviewStepConfig({
   const [pools, setPools] = React.useState<InterviewerPoolWithDetailsDto[]>([])
   const [members, setMembers] = React.useState<OrganizationMemberWithUserDto[]>([])
   const [emailTemplates, setEmailTemplates] = React.useState<EmailTemplateWithDetailsDto[]>([])
+  const [connectedAccounts, setConnectedAccounts] = React.useState<
+    Array<{ id: string; email: string; userName?: string | null; image?: string | null }>
+  >([])
   const [isLoadingData, setIsLoadingData] = React.useState(true)
 
   // Fetch data on mount (departments are fetched by DepartmentSelector)
@@ -775,14 +778,16 @@ function ScheduleInterviewStepConfig({
     const fetchData = async () => {
       setIsLoadingData(true)
       try {
-        const [poolsRes, membersRes, templatesRes] = await Promise.all([
+        const [poolsRes, membersRes, templatesRes, accountsRes] = await Promise.all([
           apiClient.getInterviewerPools(currentOrganization.id),
           apiClient.getOrganizationMembers(currentOrganization.id),
           apiClient.getEmailTemplates(currentOrganization.id),
+          apiClient.getConnectedEmailAccounts(currentOrganization.id),
         ])
         setPools(poolsRes)
         setMembers(membersRes)
         setEmailTemplates(templatesRes.data || [])
+        setConnectedAccounts(accountsRes.filter((a) => a.hasValidTokens))
       } catch (error) {
         console.error("Failed to load interview step data:", error)
       } finally {
@@ -875,6 +880,10 @@ function ScheduleInterviewStepConfig({
       label: t("journeys.stepTypes.scheduleInterview.formats.videoCall"),
     },
     {
+      value: "PHONE",
+      label: t("journeys.stepTypes.scheduleInterview.formats.phone"),
+    },
+    {
       value: "IN_PERSON",
       label: t("journeys.stepTypes.scheduleInterview.formats.inPerson"),
     },
@@ -891,6 +900,15 @@ function ScheduleInterviewStepConfig({
       value: tpl.id,
       label: tpl.name,
       icon: <MailIcon size="xs" />,
+    })),
+  ]
+
+  // Build sender account options
+  const senderAccountOptions = [
+    { value: "", label: t("journeys.stepTypes.scheduleInterview.selectSender") },
+    ...connectedAccounts.map((account) => ({
+      value: account.id,
+      label: account.userName ? `${account.userName} <${account.email}>` : account.email,
     })),
   ]
 
@@ -1139,23 +1157,49 @@ function ScheduleInterviewStepConfig({
             </div>
           </FormField>
 
-          {/* Email Template */}
-          <FormField label={t("journeys.stepTypes.scheduleInterview.emailTemplate")}>
-            <p className="-mt-1 text-xs text-gray-500">
-              {t("journeys.stepTypes.scheduleInterview.bookingTemplatesOnly")}
-            </p>
-            {isLoadingData ? (
-              <div className="h-10 animate-pulse rounded-md bg-gray-200" />
-            ) : (
-              <Dropdown
-                options={emailTemplateOptions}
-                value={config.emailTemplateId || ""}
-                onChange={(value) => onUpdate({ ...config, emailTemplateId: value || undefined })}
-                size="md"
-                fullWidth
-              />
-            )}
-          </FormField>
+          {/* Email Template & Sender */}
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label={t("journeys.stepTypes.scheduleInterview.emailTemplate")}>
+              <p className="-mt-1 text-xs text-gray-500">
+                {t("journeys.stepTypes.scheduleInterview.bookingTemplatesOnly")}
+              </p>
+              {isLoadingData ? (
+                <div className="h-10 animate-pulse rounded-md bg-gray-200" />
+              ) : (
+                <Dropdown
+                  options={emailTemplateOptions}
+                  value={config.emailTemplateId || ""}
+                  onChange={(value) => onUpdate({ ...config, emailTemplateId: value || undefined })}
+                  size="md"
+                  fullWidth
+                />
+              )}
+            </FormField>
+
+            <FormField label={t("journeys.stepTypes.scheduleInterview.senderAccount")}>
+              <p className="-mt-1 text-xs text-gray-500">
+                {t("journeys.stepTypes.scheduleInterview.senderAccountHint")}
+              </p>
+              {isLoadingData ? (
+                <div className="h-10 animate-pulse rounded-md bg-gray-200" />
+              ) : (
+                <Dropdown
+                  options={senderAccountOptions}
+                  value={config.emailSenderAccountId || ""}
+                  onChange={(value) =>
+                    onUpdate({ ...config, emailSenderAccountId: value || undefined })
+                  }
+                  size="md"
+                  fullWidth
+                />
+              )}
+              {connectedAccounts.length === 0 && !isLoadingData && (
+                <p className="mt-2 text-xs text-amber-600">
+                  {t("journeys.stepTypes.scheduleInterview.noConnectedAccounts")}
+                </p>
+              )}
+            </FormField>
+          </div>
 
           {/* Template Preview (when selected) */}
           {config.emailTemplateId && selectedTemplate && (

@@ -636,6 +636,9 @@ interface InterviewerPoolDetailTemplateProps {
   readonly onAddBlockedTime?: (startTime: string, endTime: string, reason?: string) => Promise<void>
   readonly onRemoveBlockedTime?: (id: string) => Promise<void>
 
+  // Interview actions
+  readonly onRescheduleInterview?: (interview: CalendarInterview) => void
+
   /** User's timezone from their profile - passed to AvailabilityEditor for defaults */
   readonly userTimezone?: TimezoneDto | null
 }
@@ -681,6 +684,8 @@ export function InterviewerPoolDetailTemplate({
   onSaveAvailability,
   onAddBlockedTime,
   onRemoveBlockedTime,
+  // Interview actions
+  onRescheduleInterview,
   userTimezone,
 }: InterviewerPoolDetailTemplateProps) {
   const t = useTranslations()
@@ -925,9 +930,7 @@ export function InterviewerPoolDetailTemplate({
                 className="h-full"
                 onEditInterview={(interview) => console.log("Edit interview:", interview.id)}
                 onDeleteInterview={(interview) => console.log("Delete interview:", interview.id)}
-                onRescheduleInterview={(interview) =>
-                  console.log("Reschedule interview:", interview.id)
-                }
+                onRescheduleInterview={onRescheduleInterview}
               />
             </div>
           </div>

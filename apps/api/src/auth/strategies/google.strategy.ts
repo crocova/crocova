@@ -15,7 +15,8 @@ export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
         "email",
         "profile",
         "https://www.googleapis.com/auth/gmail.send",
-        "https://www.googleapis.com/auth/calendar.events", // Includes read/write calendar events
+        "https://www.googleapis.com/auth/calendar.events", // Read/write calendar events
+        "https://www.googleapis.com/auth/calendar.freebusy", // Read free/busy information
       ],
     })
   }

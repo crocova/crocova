@@ -152,7 +152,12 @@ export class StepExecutionService {
 
     // Handle async steps differently
     if (result.isAsync && result.callbackId) {
-      await this.stepExecutionsRepository.markWaiting(stepExecutionId, result.callbackId)
+      // Store full output (including callbackId) so notification templates have access to it
+      await this.stepExecutionsRepository.markWaiting(
+        stepExecutionId,
+        result.callbackId,
+        result.output
+      )
 
       // Emit event to trigger ON_WAITING notifications (e.g., booking link email)
       this.logger.log("Async step entered waiting state - emitting STEP_ENTERED_WAITING", {

@@ -3,6 +3,7 @@
 import { useState } from "react"
 
 import { AnimatePresence, motion } from "framer-motion"
+import createDOMPurify from "isomorphic-dompurify"
 import type { E164Number } from "libphonenumber-js"
 
 import { useTranslations } from "@/lib/i18n"
@@ -374,6 +375,8 @@ interface OverviewTabProps {
 
 function OverviewTab({ description, fastTrack, onApplyClick }: OverviewTabProps) {
   const t = useTranslations()
+  const DOMPurify = createDOMPurify()
+  const sanitizedDescription = description ? DOMPurify.sanitize(description) : ""
 
   return (
     <div>
@@ -387,8 +390,8 @@ function OverviewTab({ description, fastTrack, onApplyClick }: OverviewTabProps)
       {/* Description content */}
       {description && description !== "<p></p>" ? (
         <div
-          className="prose prose-sm prose-headings:text-gray-900 prose-headings:font-semibold prose-h2:text-base prose-h2:mt-4 prose-h2:mb-2 prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1.5 prose-p:my-2 prose-p:leading-relaxed prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5 prose-a:text-purple-600 prose-a:no-underline hover:prose-a:underline max-w-none text-gray-600"
-          dangerouslySetInnerHTML={{ __html: description }}
+          className="max-w-none text-gray-600 [&_a]:text-purple-600 [&_a]:no-underline hover:[&_a]:underline [&_h1]:mt-6 [&_h1]:mb-4 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:text-gray-900 [&_h2]:mt-5 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-gray-900 [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-gray-900 [&_h4]:mt-3 [&_h4]:mb-2 [&_h4]:text-base [&_h4]:font-semibold [&_h4]:text-gray-900 [&_li]:my-0.5 [&_ol]:my-2 [&_p]:my-2 [&_p]:leading-relaxed [&_ul]:my-2"
+          dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
         />
       ) : (
         <p className="text-sm text-gray-400 italic">{t("jobPostings.preview.emptyDescription")}</p>

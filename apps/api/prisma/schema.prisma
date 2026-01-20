@@ -1618,6 +1618,7 @@ model ScheduledInterview {
   @@index([status])
   @@index([scheduledAt])
   @@index([deletedAt])
+  @@index([status, scheduledAt, deletedAt]) // Composite index for slot generation queries
   @@map("scheduled_interviews")
 }
 

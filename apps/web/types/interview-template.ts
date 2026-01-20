@@ -101,6 +101,8 @@ export interface ScheduledInterviewDto {
 
 // Scheduled interview with participants
 export interface ScheduledInterviewWithParticipantsDto extends ScheduledInterviewDto {
+  organizationName?: string | null
+  organizationLogo?: string | null
   participants: InterviewParticipantWithUserDto[]
 }
 

@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
+import { RescheduleInterviewModal } from "@/components/ui-v3/organisms/reschedule-interview-modal"
 import { InterviewerPoolDetailTemplate } from "@/components/ui-v3/templates/interviewer-pool-detail-template"
 import { useAuth } from "@/contexts/auth"
 import { useOrganization } from "@/contexts/organization"
@@ -68,6 +69,9 @@ function InterviewerPoolDetailContent() {
 
   // Pool interviews state
   const [poolInterviews, setPoolInterviews] = useState<CalendarInterview[]>([])
+  const [rawInterviews, setRawInterviews] = useState<ScheduledInterviewWithParticipantsDto[]>([])
+  const [interviewToReschedule, setInterviewToReschedule] =
+    useState<ScheduledInterviewWithParticipantsDto | null>(null)
 
   // Available members for add modal
   const [availableMembers, setAvailableMembers] = useState<UserSummaryDto[]>([])
@@ -174,6 +178,7 @@ function InterviewerPoolDetailContent() {
         startOfWeek,
         endOfWeek
       )
+      setRawInterviews(interviews)
       const calendarInterviews = transformToCalendarInterviews(interviews, pool.members)
       setPoolInterviews(calendarInterviews)
     } catch (error) {
@@ -527,6 +532,24 @@ function InterviewerPoolDetailContent() {
     }
   }
 
+  // Reschedule interview handlers
+  const handleRescheduleInterview = (calendarInterview: CalendarInterview) => {
+    // Find the raw interview by ID
+    const rawInterview = rawInterviews.find((i) => i.id === calendarInterview.id)
+    if (rawInterview) {
+      setInterviewToReschedule(rawInterview)
+    }
+  }
+
+  const handleCloseReschedule = () => {
+    setInterviewToReschedule(null)
+  }
+
+  const handleRescheduleSuccess = () => {
+    // Refresh the interviews list
+    fetchPoolInterviews()
+  }
+
   // No organization state
   if (!currentOrganization) {
     return (
@@ -542,49 +565,61 @@ function InterviewerPoolDetailContent() {
   }
 
   return (
-    <InterviewerPoolDetailTemplate
-      pool={pool}
-      formState={formState}
-      interviews={poolInterviews}
-      isLoading={isLoading}
-      isSaving={isSaving}
-      isDirty={isDirty}
-      isEditMode={isEditMode}
-      showAddMembersModal={showAddMembersModal}
-      memberToEdit={memberToEdit}
-      memberToRemove={memberToRemove}
-      memberSettings={memberSettings}
-      // Availability props
-      showAvailabilityModal={showAvailabilityModal}
-      memberAvailability={memberAvailability}
-      isLoadingAvailability={isLoadingAvailability}
-      isSavingAvailability={isSavingAvailability}
-      onFieldChange={handleFieldChange}
-      onSave={handleSave}
-      onCancel={handleCancel}
-      onEnterEditMode={handleEnterEditMode}
-      onExitEditMode={handleExitEditMode}
-      availableMembers={availableMembers}
-      isAddingMembers={isAddingMembers}
-      onOpenAddMembers={() => setShowAddMembersModal(true)}
-      onCloseAddMembers={() => setShowAddMembersModal(false)}
-      onAddMembers={handleAddMembers}
-      onToggleMemberAvailability={handleToggleMemberAvailability}
-      onOpenMemberSettings={handleOpenMemberSettings}
-      onCloseMemberSettings={handleCloseMemberSettings}
-      onMemberSettingChange={handleMemberSettingChange}
-      onSaveMemberSettings={handleSaveMemberSettings}
-      onRemoveMember={handleRemoveMember}
-      onConfirmRemoveMember={handleConfirmRemoveMember}
-      onCancelRemoveMember={handleCancelRemoveMember}
-      // Availability handlers
-      onOpenAvailability={handleOpenAvailability}
-      onCloseAvailability={handleCloseAvailability}
-      onSaveAvailability={handleSaveAvailability}
-      onAddBlockedTime={handleAddBlockedTime}
-      onRemoveBlockedTime={handleRemoveBlockedTime}
-      userTimezone={user?.timezone}
-    />
+    <>
+      <InterviewerPoolDetailTemplate
+        pool={pool}
+        formState={formState}
+        interviews={poolInterviews}
+        isLoading={isLoading}
+        isSaving={isSaving}
+        isDirty={isDirty}
+        isEditMode={isEditMode}
+        showAddMembersModal={showAddMembersModal}
+        memberToEdit={memberToEdit}
+        memberToRemove={memberToRemove}
+        memberSettings={memberSettings}
+        // Availability props
+        showAvailabilityModal={showAvailabilityModal}
+        memberAvailability={memberAvailability}
+        isLoadingAvailability={isLoadingAvailability}
+        isSavingAvailability={isSavingAvailability}
+        onFieldChange={handleFieldChange}
+        onSave={handleSave}
+        onCancel={handleCancel}
+        onEnterEditMode={handleEnterEditMode}
+        onExitEditMode={handleExitEditMode}
+        availableMembers={availableMembers}
+        isAddingMembers={isAddingMembers}
+        onOpenAddMembers={() => setShowAddMembersModal(true)}
+        onCloseAddMembers={() => setShowAddMembersModal(false)}
+        onAddMembers={handleAddMembers}
+        onToggleMemberAvailability={handleToggleMemberAvailability}
+        onOpenMemberSettings={handleOpenMemberSettings}
+        onCloseMemberSettings={handleCloseMemberSettings}
+        onMemberSettingChange={handleMemberSettingChange}
+        onSaveMemberSettings={handleSaveMemberSettings}
+        onRemoveMember={handleRemoveMember}
+        onConfirmRemoveMember={handleConfirmRemoveMember}
+        onCancelRemoveMember={handleCancelRemoveMember}
+        // Availability handlers
+        onOpenAvailability={handleOpenAvailability}
+        onCloseAvailability={handleCloseAvailability}
+        onSaveAvailability={handleSaveAvailability}
+        onAddBlockedTime={handleAddBlockedTime}
+        onRemoveBlockedTime={handleRemoveBlockedTime}
+        // Interview actions
+        onRescheduleInterview={handleRescheduleInterview}
+        userTimezone={user?.timezone}
+      />
+
+      {/* Reschedule Interview Modal */}
+      <RescheduleInterviewModal
+        interview={interviewToReschedule}
+        isOpen={!!interviewToReschedule}
+        onClose={handleCloseReschedule}
+        onSuccess={handleRescheduleSuccess}
+      />
+    </>
   )
 }
 

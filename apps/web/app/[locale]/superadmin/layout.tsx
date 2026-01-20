@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 
 import { TOP_NAV_HEIGHT, TopNavigation } from "@/components/ui-v3/organisms/top-navigation"
 import { useAuth } from "@/contexts/auth"
+import { NavigationGuardProvider } from "@/contexts/navigation-guard"
 
 export default function SuperadminLayout({ children }: { readonly children: React.ReactNode }) {
   const router = useRouter()
@@ -36,9 +37,11 @@ export default function SuperadminLayout({ children }: { readonly children: Reac
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <TopNavigation />
-      <main style={{ paddingTop: TOP_NAV_HEIGHT }}>{children}</main>
-    </div>
+    <NavigationGuardProvider>
+      <div className="min-h-screen bg-gray-50">
+        <TopNavigation />
+        <main style={{ paddingTop: TOP_NAV_HEIGHT }}>{children}</main>
+      </div>
+    </NavigationGuardProvider>
   )
 }

@@ -172,6 +172,34 @@ export class AvailabilityRepository {
     return blockedTimes.map((bt) => this.toBlockedTimeDto(bt))
   }
 
+  /**
+   * OPTIMIZED: Find blocked times for users by userIds directly.
+   * Joins through InterviewerPoolMember to find blocked times.
+   * Used for parallel fetching where we don't have memberIds yet.
+   */
+  async findBlockedTimesForUserIds(
+    userIds: string[],
+    startDate: Date,
+    endDate: Date
+  ): Promise<InterviewerBlockedTimeDto[]> {
+    if (userIds.length === 0) return []
+
+    const blockedTimes = await this.prisma.interviewerBlockedTime.findMany({
+      where: {
+        member: {
+          userId: { in: userIds },
+          deletedAt: null,
+        },
+        deletedAt: null,
+        startTime: { lt: endDate },
+        endTime: { gt: startDate },
+      },
+      orderBy: { startTime: "asc" },
+    })
+
+    return blockedTimes.map((bt) => this.toBlockedTimeDto(bt))
+  }
+
   async createBlockedTime(data: {
     memberId: string
     startTime: Date
@@ -225,6 +253,28 @@ export class AvailabilityRepository {
     })
     const userIds = members.map((m) => m.userId)
 
+    if (userIds.length === 0) return []
+
+    return this.getScheduledInterviewsForUserIds(userIds, startDate, endDate)
+  }
+
+  /**
+   * OPTIMIZED: Get scheduled interviews for users by userIds directly.
+   * Eliminates the N+1 pattern of first querying memberIds -> userIds.
+   * Used for parallel fetching where we already have userIds.
+   */
+  async getScheduledInterviewsForUserIds(
+    userIds: string[],
+    startDate: Date,
+    endDate: Date
+  ): Promise<
+    {
+      id: string
+      scheduledAt: Date
+      duration: number
+      participantIds: string[]
+    }[]
+  > {
     if (userIds.length === 0) return []
 
     const interviews = await this.prisma.scheduledInterview.findMany({
@@ -378,6 +428,163 @@ export class AvailabilityRepository {
         maxInterviewsPerDay: true,
         maxInterviewsPerWeek: true,
         isAvailable: true,
+      },
+    })
+  }
+
+  /**
+   * BATCH: Get all interview counts for multiple users across a date range.
+   * Returns a Map<userId, Map<dateString, { daily: number, weekKey: string }>>
+   * This replaces N×M individual queries with a single aggregated query.
+   * Uses UTC methods consistently to avoid timezone-related boundary issues.
+   */
+  async getInterviewCountsByDateRange(
+    userIds: string[],
+    startDate: Date,
+    endDate: Date
+  ): Promise<{
+    dailyCounts: Map<string, Map<string, number>>
+    weeklyCounts: Map<string, Map<string, number>>
+  }> {
+    if (userIds.length === 0) {
+      return { dailyCounts: new Map(), weeklyCounts: new Map() }
+    }
+
+    // Extend range to include full weeks for weekly counts
+    // Use UTC methods consistently to match toISOString() key extraction
+    const rangeStart = new Date(startDate)
+    rangeStart.setUTCDate(rangeStart.getUTCDate() - rangeStart.getUTCDay()) // Start of week (UTC)
+    rangeStart.setUTCHours(0, 0, 0, 0)
+
+    const rangeEnd = new Date(endDate)
+    rangeEnd.setUTCDate(rangeEnd.getUTCDate() + (6 - rangeEnd.getUTCDay())) // End of week (UTC)
+    rangeEnd.setUTCHours(23, 59, 59, 999)
+
+    const interviews = await this.prisma.scheduledInterview.findMany({
+      where: {
+        status: { in: ["SCHEDULED", "RESCHEDULED"] },
+        scheduledAt: { gte: rangeStart, lte: rangeEnd },
+        deletedAt: null,
+        participants: {
+          some: { userId: { in: userIds }, deletedAt: null },
+        },
+      },
+      select: {
+        scheduledAt: true,
+        participants: {
+          where: { userId: { in: userIds }, deletedAt: null },
+          select: { userId: true },
+        },
+      },
+    })
+
+    // Build daily counts: Map<userId, Map<YYYY-MM-DD, count>>
+    const dailyCounts = new Map<string, Map<string, number>>()
+    // Build weekly counts: Map<userId, Map<weekKey, count>> where weekKey is YYYY-WW
+    const weeklyCounts = new Map<string, Map<string, number>>()
+
+    for (const interview of interviews) {
+      if (!interview.scheduledAt) continue
+
+      const dateKey = interview.scheduledAt.toISOString().split("T")[0]
+      // Week key: start of week (Sunday) as YYYY-MM-DD using UTC methods
+      const weekStart = new Date(interview.scheduledAt)
+      weekStart.setUTCDate(weekStart.getUTCDate() - weekStart.getUTCDay())
+      const weekKey = weekStart.toISOString().split("T")[0]
+
+      for (const p of interview.participants) {
+        // Daily counts
+        if (!dailyCounts.has(p.userId)) {
+          dailyCounts.set(p.userId, new Map())
+        }
+        const userDailyMap = dailyCounts.get(p.userId)!
+        userDailyMap.set(dateKey, (userDailyMap.get(dateKey) || 0) + 1)
+
+        // Weekly counts
+        if (!weeklyCounts.has(p.userId)) {
+          weeklyCounts.set(p.userId, new Map())
+        }
+        const userWeeklyMap = weeklyCounts.get(p.userId)!
+        userWeeklyMap.set(weekKey, (userWeeklyMap.get(weekKey) || 0) + 1)
+      }
+    }
+
+    return { dailyCounts, weeklyCounts }
+  }
+
+  /**
+   * BATCH: Get all pool memberships with availabilities for multiple users.
+   * Returns all data needed for slot generation in a single query.
+   */
+  async findMembersWithAvailabilitiesByUserIds(userIds: string[]): Promise<
+    {
+      id: string
+      userId: string
+      maxInterviewsPerDay: number
+      maxInterviewsPerWeek: number
+      isAvailable: boolean
+      user: {
+        id: string
+        name: string | null
+        email: string
+        timezone: { code: string } | null
+      }
+      availabilities: {
+        id: string
+        memberId: string
+        dayOfWeek: number
+        startTime: string
+        endTime: string
+        timezone: string
+        isRecurring: boolean
+        effectiveFrom: Date | null
+        effectiveTo: Date | null
+        createdAt: Date
+        updatedAt: Date
+      }[]
+    }[]
+  > {
+    if (userIds.length === 0) return []
+
+    return this.prisma.interviewerPoolMember.findMany({
+      where: {
+        userId: { in: userIds },
+        isAvailable: true,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        userId: true,
+        maxInterviewsPerDay: true,
+        maxInterviewsPerWeek: true,
+        isAvailable: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            timezone: {
+              select: { code: true },
+            },
+          },
+        },
+        availabilities: {
+          where: { deletedAt: null },
+          select: {
+            id: true,
+            memberId: true,
+            dayOfWeek: true,
+            startTime: true,
+            endTime: true,
+            timezone: true,
+            isRecurring: true,
+            effectiveFrom: true,
+            effectiveTo: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+          orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+        },
       },
     })
   }
