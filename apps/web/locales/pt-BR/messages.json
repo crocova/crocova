@@ -1825,7 +1825,8 @@
       "preview": "Novo Agendamento",
       "countWarning": "Esta entrevista foi reagendada {count} vez(es). Máximo permitido: {max}",
       "confirm": "Confirmar Reagendamento",
-      "submitting": "Reagendando..."
+      "submitting": "Reagendando...",
+      "pastTimeError": "Não é possível reagendar para um horário no passado"
     }
   },
   "calendar": {

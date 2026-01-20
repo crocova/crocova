@@ -279,8 +279,14 @@ export class JourneyExecutionService {
 
       // Merge async step output into execution context so notifications can access it
       // (e.g., SCHEDULE_INTERVIEW outputs bookingUrl and interviewers for email template)
+      // Use checkpointBeforeExecution instead of stale context to preserve checkpoint status
       if (result.output) {
-        const updatedContext = this.mergeStepOutput(context, step.id, step.name, result.output)
+        const updatedContext = this.mergeStepOutput(
+          checkpointBeforeExecution,
+          step.id,
+          step.name,
+          result.output
+        )
         await this.journeyExecutionsRepository.updateContext(executionId, updatedContext)
       }
       return

@@ -1825,7 +1825,8 @@
       "preview": "Nueva Programación",
       "countWarning": "Esta entrevista ha sido reprogramada {count} vez/veces. Máximo permitido: {max}",
       "confirm": "Confirmar Reprogramación",
-      "submitting": "Reprogramando..."
+      "submitting": "Reprogramando...",
+      "pastTimeError": "No se puede reprogramar a una hora pasada"
     }
   },
   "calendar": {
@@ -1921,7 +1922,7 @@
       "refreshSlots": "Actualizar horarios disponibles",
       "justNow": "Ahora mismo",
       "oneMinuteAgo": "Hace 1 min",
-      "minutesAgo": "Hace {count} mins",
+      "minutesAgo": "Hace {count} min",
       "oneHourAgo": "Hace 1 hora",
       "hoursAgo": "Hace {count} horas",
       "congratsMessage": "Esperamos hablar contigo pronto. Por favor elige un horario que se ajuste a tu disponibilidad.",

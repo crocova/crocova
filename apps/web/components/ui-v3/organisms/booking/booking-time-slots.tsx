@@ -170,10 +170,16 @@ export function BookingTimeSlots({
     )
   }
 
-  // No slots available for date
+  // No slots available for date - show error if present before empty state
   if (slotsForDate.length === 0) {
     return (
       <div className={cn("flex flex-col items-center justify-center py-8", className)}>
+        {error && (
+          <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3">
+            <WarningIcon size="xs" className="mt-0.5 flex-shrink-0 text-red-600" />
+            <p className="text-sm text-red-700">{error}</p>
+          </div>
+        )}
         <ClockIcon size="md" className="text-gray-300" />
         <p className="mt-2 text-center text-sm text-gray-500">
           {t("scheduling.booking.noSlotsForDate")}

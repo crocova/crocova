@@ -1825,7 +1825,8 @@
       "preview": "New Schedule",
       "countWarning": "This interview has been rescheduled {count} time(s). Maximum allowed: {max}",
       "confirm": "Confirm Reschedule",
-      "submitting": "Rescheduling..."
+      "submitting": "Rescheduling...",
+      "pastTimeError": "Cannot reschedule to a time in the past"
     }
   },
   "calendar": {

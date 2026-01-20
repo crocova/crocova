@@ -139,6 +139,7 @@ export function BookingConfirmation({
       "VERSION:2.0",
       "PRODID:-//Crocova//Interview Scheduling//EN",
       "BEGIN:VEVENT",
+      `DTSTAMP:${formatIcsDate(new Date())}`,
       `DTSTART:${formatIcsDate(startDate)}`,
       `DTEND:${formatIcsDate(endDate)}`,
       `SUMMARY:${interview.title}`,

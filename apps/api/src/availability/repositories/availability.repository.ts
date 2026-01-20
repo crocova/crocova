@@ -436,6 +436,7 @@ export class AvailabilityRepository {
    * BATCH: Get all interview counts for multiple users across a date range.
    * Returns a Map<userId, Map<dateString, { daily: number, weekKey: string }>>
    * This replaces N×M individual queries with a single aggregated query.
+   * Uses UTC methods consistently to avoid timezone-related boundary issues.
    */
   async getInterviewCountsByDateRange(
     userIds: string[],
@@ -450,13 +451,14 @@ export class AvailabilityRepository {
     }
 
     // Extend range to include full weeks for weekly counts
+    // Use UTC methods consistently to match toISOString() key extraction
     const rangeStart = new Date(startDate)
-    rangeStart.setDate(rangeStart.getDate() - rangeStart.getDay()) // Start of week
-    rangeStart.setHours(0, 0, 0, 0)
+    rangeStart.setUTCDate(rangeStart.getUTCDate() - rangeStart.getUTCDay()) // Start of week (UTC)
+    rangeStart.setUTCHours(0, 0, 0, 0)
 
     const rangeEnd = new Date(endDate)
-    rangeEnd.setDate(rangeEnd.getDate() + (6 - rangeEnd.getDay())) // End of week
-    rangeEnd.setHours(23, 59, 59, 999)
+    rangeEnd.setUTCDate(rangeEnd.getUTCDate() + (6 - rangeEnd.getUTCDay())) // End of week (UTC)
+    rangeEnd.setUTCHours(23, 59, 59, 999)
 
     const interviews = await this.prisma.scheduledInterview.findMany({
       where: {
@@ -485,9 +487,9 @@ export class AvailabilityRepository {
       if (!interview.scheduledAt) continue
 
       const dateKey = interview.scheduledAt.toISOString().split("T")[0]
-      // Week key: start of week (Sunday) as YYYY-MM-DD
+      // Week key: start of week (Sunday) as YYYY-MM-DD using UTC methods
       const weekStart = new Date(interview.scheduledAt)
-      weekStart.setDate(weekStart.getDate() - weekStart.getDay())
+      weekStart.setUTCDate(weekStart.getUTCDate() - weekStart.getUTCDay())
       const weekKey = weekStart.toISOString().split("T")[0]
 
       for (const p of interview.participants) {

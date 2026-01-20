@@ -474,7 +474,9 @@ export class SlotGenerationService {
   }
 
   /**
-   * Filter slots to find common availability for multi-participant interviews
+   * Filter slots to find common availability for multi-participant interviews.
+   * Uses Set to count unique interviewers instead of array length to avoid
+   * counting duplicate slots from overlapping availability windows.
    */
   private filterCommonSlots(
     allSlots: AvailableSlotDto[],
@@ -490,7 +492,10 @@ export class SlotGenerationService {
 
     const commonSlots: AvailableSlotDto[] = []
     for (const [, slots] of slotsByTime) {
-      if (slots.length >= participantCount) {
+      // Use Set to count unique interviewers to avoid counting duplicates
+      // from overlapping availability windows for the same interviewer
+      const uniqueInterviewerIds = new Set(slots.map((s) => s.interviewerId))
+      if (uniqueInterviewerIds.size >= participantCount) {
         commonSlots.push(slots[0])
       }
     }

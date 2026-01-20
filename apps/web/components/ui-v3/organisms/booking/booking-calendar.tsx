@@ -66,11 +66,17 @@ export function BookingCalendar({
     return new Date(now.getFullYear(), now.getMonth(), 1)
   })
 
-  // Get today's date in YYYY-MM-DD format
+  // Get today's date in YYYY-MM-DD format for the selected timezone
   const today = useMemo(() => {
     const now = new Date()
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`
-  }, [])
+    // Use Intl.DateTimeFormat with the selected timezone to get the correct "today"
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(now)
+  }, [timezone])
 
   // Helper to get date in timezone as YYYY-MM-DD
   const getDateInTimezone = useCallback(

@@ -64,11 +64,15 @@ export function BookingInfoPanel({
 
   // Get interviewer initials for avatar fallback
   const getInterviewerInitials = (name: string) => {
-    const parts = name.split(" ")
-    if (parts.length >= 2) {
+    // Defensive check for empty or whitespace-only names
+    if (!name || name.trim().length === 0) {
+      return "??"
+    }
+    const parts = name.trim().split(" ")
+    if (parts.length >= 2 && parts[0].length > 0 && parts[1].length > 0) {
       return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
     }
-    return name.slice(0, 2).toUpperCase()
+    return name.trim().slice(0, 2).toUpperCase() || "??"
   }
 
   return (

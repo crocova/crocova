@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 import { addMinutes, format, parseISO } from "date-fns"
 
@@ -47,7 +47,7 @@ export function RescheduleInterviewModal({
   const [selectedTime, setSelectedTime] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Initialize form when interview changes
+  // Initialize form when interview changes - moved to useEffect to avoid React anti-pattern
   const initializeForm = useCallback(() => {
     if (interview?.scheduledAt) {
       const date = parseISO(interview.scheduledAt)
@@ -62,17 +62,12 @@ export function RescheduleInterviewModal({
     }
   }, [interview])
 
-  // Reset form when modal opens
-  const handleModalOpen = useCallback(() => {
+  // Initialize form when modal opens - use useEffect instead of conditional render-time state update
+  useEffect(() => {
     if (isOpen && interview) {
       initializeForm()
     }
   }, [isOpen, interview, initializeForm])
-
-  // Call initialization when modal opens
-  if (isOpen && interview && !selectedDate) {
-    handleModalOpen()
-  }
 
   const handleClose = () => {
     setSelectedDate("")
@@ -83,10 +78,17 @@ export function RescheduleInterviewModal({
   const handleSubmit = async () => {
     if (!interview || !currentOrganization || !selectedDate || !selectedTime) return
 
+    // Validate that the selected datetime is in the future
+    const selectedDateTime = new Date(`${selectedDate}T${selectedTime}:00`)
+    if (selectedDateTime <= new Date()) {
+      notify.error(t("interviews.reschedule.pastTimeError"))
+      return
+    }
+
     setIsSubmitting(true)
     try {
       // Combine date and time into ISO string
-      const scheduledAt = new Date(`${selectedDate}T${selectedTime}:00`).toISOString()
+      const scheduledAt = selectedDateTime.toISOString()
 
       await apiClient.rescheduleInterview(currentOrganization.id, interview.id, {
         scheduledAt,

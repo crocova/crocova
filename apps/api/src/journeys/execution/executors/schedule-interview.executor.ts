@@ -148,6 +148,10 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
       let interviewerIds = config.interviewerIds || []
 
       if (config.interviewerSlots && config.interviewerSlots.length > 0) {
+        // When interviewerSlots is present, reset legacy values to prevent mixing
+        poolId = undefined
+        interviewerIds = []
+
         // Extract from interviewerSlots
         const poolSlot = config.interviewerSlots.find((s) => s.type === "POOL" && s.poolId)
         if (poolSlot?.poolId) {
@@ -196,7 +200,6 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
         executionId: context.executionId,
         interviewId: interview.id,
         participantCount: interview.participants.length,
-        participantNames: interview.participants.map((p) => p.user.name || p.user.email),
       })
 
       // Get booking URL
