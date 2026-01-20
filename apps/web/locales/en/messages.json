@@ -1941,6 +1941,15 @@
         "london": "London (GMT/BST)",
         "paris": "Paris (CET/CEST)",
         "tokyo": "Tokyo (JST)"
+      },
+      "days": {
+        "mon": "M",
+        "tue": "T",
+        "wed": "W",
+        "thu": "T",
+        "fri": "F",
+        "sat": "S",
+        "sun": "S"
       }
     },
     "confirmation": {

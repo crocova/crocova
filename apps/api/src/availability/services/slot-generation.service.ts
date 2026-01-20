@@ -389,7 +389,12 @@ export class SlotGenerationService {
     const userIdsWithMembership = new Set<string>()
 
     for (const member of membersWithAvailabilities) {
+      // Skip duplicate memberships for users who belong to multiple pools
+      if (userIdsWithMembership.has(member.userId)) {
+        continue
+      }
       userIdsWithMembership.add(member.userId)
+
       const memberInfo: MemberInfo = {
         memberId: member.id,
         userId: member.userId,
@@ -754,22 +759,22 @@ export class SlotGenerationService {
 
     // Iterate through each day in the range
     const currentDay = new Date(startDate)
-    currentDay.setHours(0, 0, 0, 0)
+    currentDay.setUTCHours(0, 0, 0, 0)
 
     while (currentDay < endDate) {
-      const dayOfWeek = currentDay.getDay()
+      const dayOfWeek = currentDay.getUTCDay()
       const dateKey = currentDay.toISOString().split("T")[0]
 
       // Get week key (start of week as YYYY-MM-DD)
       const weekStart = new Date(currentDay)
-      weekStart.setDate(weekStart.getDate() - weekStart.getDay())
+      weekStart.setUTCDate(weekStart.getUTCDate() - weekStart.getUTCDay())
       const weekKey = weekStart.toISOString().split("T")[0]
 
       // Check capacity limits using pre-fetched counts
       const userDailyCounts = interviewCounts.dailyCounts.get(memberInfo.userId)
       const dayCount = userDailyCounts?.get(dateKey) || 0
       if (dayCount >= memberInfo.maxInterviewsPerDay) {
-        currentDay.setDate(currentDay.getDate() + 1)
+        currentDay.setUTCDate(currentDay.getUTCDate() + 1)
         continue
       }
 
@@ -778,8 +783,8 @@ export class SlotGenerationService {
       const weekCount = userWeeklyCounts?.get(weekKey) || 0
       if (weekCount >= memberInfo.maxInterviewsPerWeek) {
         // Skip to next week
-        const daysUntilNextWeek = 7 - currentDay.getDay()
-        currentDay.setDate(currentDay.getDate() + daysUntilNextWeek)
+        const daysUntilNextWeek = 7 - currentDay.getUTCDay()
+        currentDay.setUTCDate(currentDay.getUTCDate() + daysUntilNextWeek)
         continue
       }
 
@@ -802,7 +807,7 @@ export class SlotGenerationService {
         slots.push(...windowSlots)
       }
 
-      currentDay.setDate(currentDay.getDate() + 1)
+      currentDay.setUTCDate(currentDay.getUTCDate() + 1)
     }
 
     return slots

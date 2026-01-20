@@ -51,7 +51,7 @@ export function BookingTimeSlots({
   onSelectSlot,
   selectedDate,
   timezone,
-  duration,
+  duration: _duration,
   isLoading,
   onConfirm,
   isConfirming,
@@ -102,9 +102,9 @@ export function BookingTimeSlots({
 
   // Format time range (e.g., "9:00 - 9:30 AM")
   const formatTimeRange = React.useCallback(
-    (startTime: string) => {
+    (startTime: string, endTime: string) => {
       const start = new Date(startTime)
-      const end = new Date(start.getTime() + duration * 60000)
+      const end = new Date(endTime)
 
       const startStr = start.toLocaleTimeString("en-US", {
         hour: "numeric",
@@ -128,7 +128,7 @@ export function BookingTimeSlots({
       }
       return `${startStr} - ${endStr}`
     },
-    [timezone, duration]
+    [timezone]
   )
 
   // Format selected date for header
@@ -244,7 +244,7 @@ export function BookingTimeSlots({
               )}
               aria-selected={isSelected}
             >
-              {formatTimeRange(slot.startTime)}
+              {formatTimeRange(slot.startTime, slot.endTime)}
               {hasMultipleInterviewers && slot.interviewerName && (
                 <span
                   className={cn("ml-2 text-xs", isSelected ? "text-purple-100" : "text-gray-500")}

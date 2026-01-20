@@ -28,8 +28,8 @@ interface BookingCalendarProps {
   readonly className?: string
 }
 
-// Day of week labels (Monday first) - single letters for compact design
-const WEEKDAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"]
+// Weekday translation keys (Monday first)
+const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const
 
 /**
  * BookingCalendar displays a full month calendar with available dates highlighted.
@@ -264,9 +264,9 @@ export function BookingCalendar({
 
       {/* Weekday Headers */}
       <div className="mb-3 grid grid-cols-7 gap-1">
-        {WEEKDAY_LABELS.map((day, index) => (
-          <div key={index} className="py-2 text-center text-sm font-medium text-gray-400">
-            {day}
+        {WEEKDAY_KEYS.map((key) => (
+          <div key={key} className="py-2 text-center text-sm font-medium text-gray-400">
+            {t(`scheduling.booking.days.${key}`)}
           </div>
         ))}
       </div>
