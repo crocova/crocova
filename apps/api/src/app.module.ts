@@ -22,6 +22,7 @@ import { DocumentsModule } from "./documents/documents.module"
 import { EmailTemplatesModule } from "./email-templates/email-templates.module"
 import { EmailModule } from "./email/email.module"
 import { HealthModule } from "./health/health.module"
+import { InterviewTemplatesModule } from "./interview-templates/interview-templates.module"
 import { InterviewerPoolsModule } from "./interviewer-pools/interviewer-pools.module"
 import { InvitationsModule } from "./invitations/invitations.module"
 import { JobPostingsModule } from "./job-postings/job-postings.module"
@@ -90,6 +91,7 @@ import { UsersModule } from "./users/users.module"
     TeamMembersModule,
     // Interviewer pools and scheduling
     InterviewerPoolsModule,
+    InterviewTemplatesModule,
     SchedulingModule,
     AvailabilityModule,
     RemindersModule,

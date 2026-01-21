@@ -83,6 +83,40 @@ export class CreateInterviewDto {
   @Min(0)
   @Max(5)
   maxReschedules?: number
+
+  @ApiPropertyOptional({ description: "Interview template ID to apply configuration from" })
+  @IsOptional()
+  @IsString()
+  templateId?: string
+
+  @ApiPropertyOptional({ description: "Buffer minutes between interviews" })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(120)
+  bufferMinutes?: number
+
+  @ApiPropertyOptional({ description: "Scheduling window in days" })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(90)
+  schedulingWindowDays?: number
+
+  @ApiPropertyOptional({ description: "Reschedule deadline in hours before interview" })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(168)
+  rescheduleDeadlineHours?: number
+
+  @ApiPropertyOptional({
+    description: "Custom reminders configuration (overrides template)",
+    type: "array",
+  })
+  @IsOptional()
+  @IsArray()
+  reminders?: { hoursBefore: number }[]
 }
 
 export class ScheduleInterviewDto {

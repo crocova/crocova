@@ -33,8 +33,10 @@ import {
   OrganizationWithUserRoleDto,
 } from "../dtos/organization.dto"
 import { UpdateOrganizationDto } from "../dtos/update-organization.dto"
+import { UpdateReminderSettingsDto } from "../dtos/update-reminder-settings.dto"
 import { UploadLogoResponseDto } from "../dtos/upload-logo.dto"
 import { OrganizationsService } from "../services/organizations.service"
+import { ReminderSettingsDto } from "../types/organization-settings.types"
 
 @ApiTags("organizations")
 @ApiBearerAuth()
@@ -194,5 +196,43 @@ export class OrganizationsController {
     @Request() req: { user: UserDto }
   ): Promise<SuccessResponseDto> {
     return this.organizationsService.deleteLogo(id, req.user.id)
+  }
+
+  @Get(":id/settings/reminders")
+  @ApiOperation({ summary: "Get organization reminder settings" })
+  @ApiParam({ name: "id", description: "Organization ID" })
+  @ApiResponse({
+    status: 200,
+    description: "Reminder settings retrieved successfully",
+  })
+  @ApiResponse({ status: 403, description: "Not a member of this organization" })
+  @ApiResponse({ status: 404, description: "Organization not found" })
+  async getReminderSettings(
+    @Param("id") id: string,
+    @Request() req: { user: UserDto }
+  ): Promise<ReminderSettingsDto> {
+    // Check if user is a member
+    const isMember = await this.organizationsService.isMember(id, req.user.id)
+    if (!isMember && req.user.role !== "ADMIN") {
+      throw new ForbiddenException("Not a member of this organization")
+    }
+    return this.organizationsService.getReminderSettings(id)
+  }
+
+  @Patch(":id/settings/reminders")
+  @ApiOperation({ summary: "Update organization reminder settings" })
+  @ApiParam({ name: "id", description: "Organization ID" })
+  @ApiResponse({
+    status: 200,
+    description: "Reminder settings updated successfully",
+  })
+  @ApiResponse({ status: 403, description: "Insufficient permissions" })
+  @ApiResponse({ status: 404, description: "Organization not found" })
+  async updateReminderSettings(
+    @Param("id") id: string,
+    @Request() req: { user: UserDto },
+    @Body() dto: UpdateReminderSettingsDto
+  ): Promise<ReminderSettingsDto> {
+    return this.organizationsService.updateReminderSettings(id, req.user.id, dto)
   }
 }

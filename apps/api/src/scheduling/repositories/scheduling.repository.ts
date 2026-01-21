@@ -211,6 +211,10 @@ export class SchedulingRepository {
     candidateName: string
     journeyExecutionId?: string
     maxReschedules?: number
+    templateId?: string
+    bufferMinutes?: number
+    schedulingWindowDays?: number
+    rescheduleDeadlineHours?: number
   }): Promise<ScheduledInterviewDto> {
     const interview = await this.prisma.scheduledInterview.create({
       data: {
@@ -223,6 +227,10 @@ export class SchedulingRepository {
         candidateName: data.candidateName,
         journeyExecutionId: data.journeyExecutionId,
         maxReschedules: data.maxReschedules ?? 2,
+        templateId: data.templateId,
+        bufferMinutes: data.bufferMinutes,
+        schedulingWindowDays: data.schedulingWindowDays,
+        rescheduleDeadlineHours: data.rescheduleDeadlineHours,
         status: InterviewStatus.PENDING_SCHEDULING,
       },
     })

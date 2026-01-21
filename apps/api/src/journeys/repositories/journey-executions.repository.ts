@@ -930,4 +930,50 @@ export class JourneyExecutionsRepository {
       resumeFileName: execution.application.resumeFileName,
     }
   }
+
+  /**
+   * Get the email sender account ID from the SCHEDULE_INTERVIEW step configuration
+   * that created the specified interview. Handles multiple SCHEDULE_INTERVIEW steps
+   * in a journey by matching the interviewId in the step execution output.
+   */
+  async getScheduleInterviewStepConfig(
+    executionId: string,
+    interviewId?: string
+  ): Promise<{ emailSenderAccountId?: string } | null> {
+    // Find step executions for this journey execution that are SCHEDULE_INTERVIEW type
+    const stepExecutions = await this.prisma.journeyStepExecution.findMany({
+      where: {
+        executionId,
+        step: { type: "SCHEDULE_INTERVIEW" },
+      },
+      include: {
+        step: {
+          select: { config: true },
+        },
+      },
+    })
+
+    if (stepExecutions.length === 0) {
+      return null
+    }
+
+    // If we have an interviewId, find the step execution that created this interview
+    if (interviewId) {
+      for (const stepExec of stepExecutions) {
+        const output = stepExec.output as Record<string, unknown> | null
+        if (output?.interviewId === interviewId) {
+          const stepConfig = stepExec.step.config as Record<string, unknown> | null
+          return {
+            emailSenderAccountId: stepConfig?.emailSenderAccountId as string | undefined,
+          }
+        }
+      }
+    }
+
+    // Fallback: return config from the first step execution (for backward compatibility)
+    const stepConfig = stepExecutions[0].step.config as Record<string, unknown> | null
+    return {
+      emailSenderAccountId: stepConfig?.emailSenderAccountId as string | undefined,
+    }
+  }
 }

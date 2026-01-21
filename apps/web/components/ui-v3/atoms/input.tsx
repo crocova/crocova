@@ -18,7 +18,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           "disabled:cursor-not-allowed disabled:opacity-50",
           error
             ? "border-red-600 text-red-900 focus-visible:ring-red-600"
-            : "border-gray-300 focus-visible:border-purple-600 focus-visible:ring-purple-600",
+            : "border-gray-300 focus-visible:border-[#a800b7] focus-visible:ring-[#a800b7]",
           className
         )}
         ref={ref}

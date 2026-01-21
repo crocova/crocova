@@ -24,6 +24,8 @@ export class InterviewScheduledListener {
     this.logger.log("Handling interview scheduled event for reminders", {
       interviewId: event.interviewId,
       scheduledAt: event.scheduledAt,
+      organizationId: event.organizationId,
+      hasCustomReminders: !!event.customReminders,
     })
 
     try {
@@ -32,6 +34,8 @@ export class InterviewScheduledListener {
         scheduledAt: event.scheduledAt,
         candidateEmail: event.candidateEmail,
         participantEmails: event.participantEmails,
+        customReminders: event.customReminders,
+        organizationId: event.organizationId,
       })
     } catch (error) {
       this.logger.error("Failed to schedule reminders", {

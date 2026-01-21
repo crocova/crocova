@@ -11,6 +11,7 @@ COPY package.json pnpm-workspace.yaml turbo.json bun.lock ./
 COPY apps/api/package.json ./apps/api/
 COPY packages/types/package.json ./packages/types/
 COPY packages/logger/package.json ./packages/logger/
+COPY packages/eslint-plugin-crocova/package.json ./packages/eslint-plugin-crocova/
 
 # Install dependencies
 RUN bun install --frozen-lockfile

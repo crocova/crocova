@@ -14,7 +14,8 @@ export class InterviewScheduledForRemindersEvent {
     public readonly candidateEmail: string,
     public readonly candidateName: string,
     public readonly participantEmails: string[],
-    public readonly organizationId: string
+    public readonly organizationId: string,
+    public readonly customReminders?: { hoursBefore: number }[]
   ) {}
 }
 

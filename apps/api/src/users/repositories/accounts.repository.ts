@@ -84,6 +84,35 @@ export class AccountsRepository {
     return this.toDto(account)
   }
 
+  /**
+   * Find a Google account by organization that has a refresh token.
+   * Used as fallback for sending emails when no specific sender is configured.
+   */
+  async findGoogleAccountByOrganization(
+    organizationId: string
+  ): Promise<(AccountDto & { userEmail: string }) | null> {
+    const account = await this.prisma.account.findFirst({
+      where: {
+        user: {
+          organizationMembers: {
+            some: { organizationId },
+          },
+        },
+        provider: "google",
+        refreshToken: { not: null },
+      },
+      include: { user: { select: { email: true } } },
+      orderBy: { createdAt: "asc" },
+    })
+
+    if (!account) return null
+
+    return {
+      ...this.toDto(account),
+      userEmail: account.user.email,
+    }
+  }
+
   async upsertByProviderAndId(data: {
     provider: string
     providerAccountId: string

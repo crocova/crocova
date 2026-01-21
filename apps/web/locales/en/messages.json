@@ -60,6 +60,7 @@
     "help": "Help",
     "error": "Error",
     "back": "Back",
+    "youHaveUnsavedChanges": "You have unsaved changes",
     "notFound": "Not Found",
     "unavailable": "Unavailable",
     "available": "Available",
@@ -568,6 +569,9 @@
     "emailTemplates": "Email Templates",
     "interviewers": "Interviewers",
     "interviews": "Interviews",
+    "interviewerPool": "Interview Pool",
+    "interviewTemplates": "Templates",
+    "reminders": "Reminders",
     "analytics": "Analytics",
     "people": "People",
     "teams": "Teams",
@@ -1615,6 +1619,67 @@
       }
     }
   },
+  "reminders": {
+    "title": "Interview Reminders",
+    "subtitle": "Configure when and how reminders are sent for scheduled interviews",
+    "enableReminders": "Enable Reminders",
+    "enableRemindersHint": "Send automatic reminders before interviews",
+    "whenToSend": "When to Send Reminders",
+    "whoReceives": "Who Receives Reminders",
+    "candidates": "Candidates",
+    "candidatesHint": "Send reminders to interview candidates",
+    "interviewers": "Interviewers",
+    "interviewersHint": "Send reminders to your team members",
+    "addCustom": "Add Custom Reminder",
+    "addReminder": "Add Reminder",
+    "customReminders": "Custom Reminders",
+    "hours": "hours",
+    "minutes": "minutes",
+    "days": "days",
+    "timeUnit": "Time unit",
+    "beforeInterview": "before the interview",
+    "sendReminderAt": "Send reminder at",
+    "advancedOptions": "Advanced Options",
+    "quietHours": "Quiet Hours",
+    "quietHoursHint": "Don't send reminders during certain hours",
+    "from": "from",
+    "to": "to",
+    "saveSuccess": "Reminder settings saved successfully",
+    "invalidTime": "Please enter a valid time",
+    "minTimeError": "Minimum reminder time is 5 minutes",
+    "maxTimeError": "Maximum reminder time is 7 days",
+    "duplicateError": "This reminder time already exists",
+    "removeReminder": "Remove reminder",
+    "presets": {
+      "24h": "24 hours before",
+      "2h": "2 hours before",
+      "1h": "1 hour before",
+      "15m": "15 minutes before"
+    },
+    "messageTemplates": "Message Templates",
+    "messageTemplatesHint": "Customize the reminder email content. Type {{ to insert variables.",
+    "candidateMessage": "Message to Candidates",
+    "interviewerMessage": "Message to Interviewers",
+    "messagePlaceholder": "Write your reminder message...",
+    "availableVariables": "Available variables (type {{ to insert)",
+    "help": {
+      "slide1Title": "Automatic Interview Reminders",
+      "slide1Description": "Reduce no-shows by automatically sending reminders to candidates and interviewers before each interview. Everyone stays prepared.",
+      "slide2Title": "Choose When to Send",
+      "slide2Description": "Select from preset times or add custom reminders. Send multiple reminders to ensure no one forgets.",
+      "slide3Title": "Tailored Messages",
+      "slide3Description": "Candidates receive preparation reminders. Interviewers get context about who they're meeting. Enable either or both.",
+      "slide4Title": "Dynamic Personalization",
+      "slide4Description": "Type {{ to insert variables that automatically fill in candidate names, dates, job titles, and more.",
+      "slide5Title": "Ready to Reduce No-Shows",
+      "slide5Description": "Enable reminders and your team will always be prepared. Candidates will thank you!",
+      "getStarted": "Get Started",
+      "skip": "Skip",
+      "next": "Next",
+      "previous": "Back",
+      "goToSlide": "Go to slide {number}"
+    }
+  },
   "interviewerPools": {
     "title": "Interviewer Pools",
     "subtitle": "Manage groups of interviewers for auto-assignment",
@@ -1684,6 +1749,8 @@
     "delete": "Delete Pool",
     "deleteConfirm": "Are you sure you want to delete this pool? This action cannot be undone.",
     "deleteWarning": "This will remove {count} members from the pool.",
+    "noResults": "No interviewer pools found matching your search.",
+    "clearFilters": "Clear filters",
     "saving": "Saving...",
     "creating": "Creating...",
     "searchMembers": "Search members...",
@@ -1744,6 +1811,248 @@
     "tabs": {
       "overview": "Overview",
       "schedule": "Schedule"
+    }
+  },
+  "interviewTemplates": {
+    "title": "Interview Templates",
+    "subtitle": "Create reusable interview configurations for your hiring workflows",
+    "loadingPlaceholder": "Technical Interview",
+    "create": "Create Template",
+    "createNew": "Create Interview Template",
+    "createSubtitle": "Define reusable interview settings for candidate scheduling",
+    "edit": "Edit Interview Template",
+    "editSubtitle": "Update this template's interview configuration",
+    "delete": "Delete Template",
+    "deleteConfirm": "Are you sure you want to delete this template?",
+    "deleteWarning": "This template is used in {count} journey(s). Deleting it may affect those workflows.",
+    "duplicate": "Duplicate Template",
+    "duplicateName": "{name} (Copy)",
+    "noTemplates": "No interview templates yet",
+    "noTemplatesDescription": "Create your first interview template to streamline your scheduling workflow.",
+    "noResults": "No templates match your search",
+    "clearFilters": "Clear filters",
+    "viewList": "List view",
+    "viewCards": "Cards view",
+    "name": "Template Name",
+    "namePlaceholder": "e.g., Technical Interview, Final Round",
+    "nameHint": "A descriptive name for this template",
+    "description": "Description",
+    "descriptionPlaceholder": "Describe when to use this template...",
+    "descriptionHint": "Optional notes about this template",
+    "sections": {
+      "basicInfo": "Basic Information",
+      "interviewDetails": "Interview Details",
+      "interviewers": "Interviewers",
+      "calendar": "Calendar & Notifications",
+      "reschedule": "Reschedule Policy",
+      "scheduling": "Scheduling",
+      "details": "Details"
+    },
+    "interviewType": "Interview Type",
+    "bufferTime": "Buffer Between Interviews",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "fromPool": "From Pool",
+    "specificPerson": "Specific Person",
+    "poolNotFound": "Pool not found",
+    "specificInterviewerAssigned": "Specific interviewer assigned",
+    "createdDate": "Created {date}",
+    "lastUpdatedDate": "Last updated {date}",
+    "usedTimes": "Used {count} times",
+    "usedOnce": "Used 1 time",
+    "duration": "Duration",
+    "durationHint": "Length of the interview",
+    "format": "Format",
+    "formatHint": "How the interview will be conducted",
+    "formats": {
+      "VIDEO_CALL": "Video Call",
+      "PHONE": "Phone",
+      "IN_PERSON": "In-Person"
+    },
+    "schedulingWindow": "Scheduling Window",
+    "schedulingWindowHint": "How far in advance candidates can schedule",
+    "schedulingWindowDays": "{days} days",
+    "department": "Department",
+    "days": "days",
+    "times": "time(s)",
+    "hoursBefore": "hours before",
+    "interviewerCount": "Number of Interviewers",
+    "interviewerCountHint": "1 = 1:1 interview, 2-5 = panel interview",
+    "interviewerSlot": "Interviewer {number}",
+    "assignmentType": "Assignment Type",
+    "assignFromPool": "From Pool",
+    "assignSpecific": "Specific Person",
+    "selectPool": "Select pool",
+    "selectInterviewer": "Select interviewer",
+    "meetingDescription": "Description",
+    "meetingDescriptionHint": "Description for the calendar invite",
+    "meetingDescriptionPlaceholder": "Add agenda items or instructions for the interview...",
+    "interviewers": "Interviewers",
+    "advancedSettings": "Advanced settings",
+    "emailTemplate": "Email Template",
+    "emailTemplateHint": "Template for the booking notification email",
+    "bookingEmailTemplate": "Booking Email Template",
+    "bookingEmailTemplateHint": "Only templates containing {{interviewBookingLink}} variable are shown",
+    "selectEmailTemplate": "Select email template",
+    "senderAccount": "Sender Account",
+    "senderAccountHint": "Gmail account to send from",
+    "allowReschedule": "Allow Rescheduling",
+    "allowRescheduleHint": "Allow candidates to reschedule the interview",
+    "maxReschedules": "Max Reschedules",
+    "maxReschedulesHint": "Maximum number of times a candidate can reschedule",
+    "rescheduleDeadline": "Reschedule Deadline",
+    "rescheduleDeadlineHint": "Hours before the interview when rescheduling is no longer allowed",
+    "variableHint": "Type {{ to insert variables",
+    "usageCount": "Used in {count} journey(s)",
+    "notUsed": "Not used",
+    "templateNotFound": "Template not found",
+    "templateNotFoundDescription": "This interview template does not exist.",
+    "createdBy": "Created by",
+    "lastUpdated": "Last Updated",
+    "table": {
+      "name": "Name",
+      "format": "Format",
+      "duration": "Duration",
+      "interviewers": "Interviewers",
+      "usage": "Usage",
+      "createdBy": "Created By",
+      "created": "Created"
+    },
+    "notifications": {
+      "created": "Interview template created successfully",
+      "createFailed": "Failed to create interview template",
+      "updated": "Interview template updated successfully",
+      "updateFailed": "Failed to update interview template",
+      "deleted": "Interview template deleted successfully",
+      "deleteFailed": "Failed to delete interview template",
+      "duplicated": "Interview template duplicated successfully",
+      "duplicateFailed": "Failed to duplicate interview template",
+      "fetchFailed": "Failed to load interview templates"
+    },
+    "validation": {
+      "nameRequired": "Template name is required",
+      "nameTooShort": "Name must be at least 2 characters",
+      "nameTooLong": "Name must be less than 100 characters",
+      "durationRange": "Duration must be between 15 and 120 minutes",
+      "slotsRequired": "Please configure all interviewer slots",
+      "interviewerSlotsRequired": "Please configure all interviewer slots",
+      "emailConfigRequired": "Please select an email template and sender account"
+    },
+    "selector": {
+      "label": "Interview Template",
+      "placeholder": "Select a template...",
+      "createNew": "Create New Template",
+      "noTemplates": "No templates available"
+    },
+    "form": {
+      "name": "Template Name",
+      "namePlaceholder": "e.g., Technical Interview",
+      "description": "Description",
+      "descriptionPlaceholder": "Describe when to use this template...",
+      "department": "Department",
+      "duration": "Duration",
+      "format": "Format",
+      "schedulingWindow": "Scheduling Window",
+      "interviewerCount": "Number of Interviewers",
+      "oneOnOne": "1:1 Interview",
+      "panel": "Panel ({count} interviewers)",
+      "assignInterviewers": "Assign Interviewers",
+      "fromPool": "From Pool",
+      "specificPerson": "Specific Person",
+      "selectInterviewer": "Select...",
+      "calendarSection": "Calendar & Notifications",
+      "meetingDescription": "Meeting Description",
+      "meetingDescriptionHint": "Appears in calendar invites",
+      "meetingDescriptionPlaceholder": "Add interview agenda or instructions...",
+      "emailTemplate": "Email Template",
+      "selectTemplate": "Select template...",
+      "senderAccount": "Sender Account",
+      "selectSender": "Select account...",
+      "allowReschedule": "Allow Rescheduling",
+      "allowRescheduleHint": "Candidates can reschedule their interview"
+    },
+    "creating": "Creating...",
+    "createError": "Failed to create template",
+    "formHeader": "Template Configuration",
+    "formHeaderHint": "Set up your interview template settings",
+    "help": {
+      "name": "A unique name to identify this interview template",
+      "department": "Optionally associate this template with a specific department",
+      "duration": "How long the interview will be scheduled for",
+      "format": "Video call creates a meeting link, phone requires manual coordination, in-person needs a location",
+      "meetingDescription": "This text appears in the calendar invite. Use variables like {{candidateName}} for personalization",
+      "interviewerCount": "Number of interviewers in the panel. Each slot can be assigned to a pool or specific person",
+      "bookingEmailTemplate": "Email sent to candidates with the booking link to schedule their interview",
+      "schedulingWindow": "Number of days from now that candidates can book an interview slot",
+      "allowReschedule": "Allow candidates to reschedule their interview if needed",
+      "maxReschedules": "Maximum number of times a candidate can reschedule their interview",
+      "rescheduleDeadline": "Candidates must reschedule at least this many hours before the interview",
+      "openGuide": "Click to open step-by-step guide",
+      "navigation": {
+        "skip": "Skip",
+        "back": "Back",
+        "next": "Next",
+        "getStarted": "Get Started"
+      },
+      "slides": {
+        "welcome": {
+          "title": "Create Interview Templates",
+          "description": "Design reusable interview configurations. Set duration, format, and interviewers once, then use across multiple job postings."
+        },
+        "format": {
+          "title": "Choose Your Interview Format",
+          "description": "Select video call (auto-generates meeting link), phone (for quick screens), or in-person (specify location). Set duration from 15 to 120 minutes."
+        },
+        "interviewers": {
+          "title": "Assign Your Interview Panel",
+          "description": "Set up 1-5 interviewers. Assign from a pool (auto-selects available members) or pick specific people for each slot."
+        },
+        "description": {
+          "title": "Personalize Calendar Invites",
+          "description": "Write meeting descriptions that appear in calendar invites. Use variables like {{candidateName}} for automatic personalization."
+        },
+        "ready": {
+          "title": "Ready for Candidates",
+          "description": "Your template is ready! Use it in hiring journeys to automatically send booking links to candidates.",
+          "published": "Ready!"
+        }
+      }
+    },
+    "picker": {
+      "chooseTemplate": "Choose a Template",
+      "subtitle": "Start with a pre-built template or create from scratch",
+      "startFromScratch": "Start from Scratch",
+      "blankCanvas": "Create your own custom interview template",
+      "dontShowAgain": "Don't show this again",
+      "categories": {
+        "all": {
+          "name": "All Templates"
+        },
+        "technical": {
+          "name": "Technical",
+          "description": "Coding and technical assessments"
+        },
+        "behavioral": {
+          "name": "Behavioral",
+          "description": "Culture fit and soft skills"
+        },
+        "screening": {
+          "name": "Screening",
+          "description": "Initial phone screens"
+        },
+        "panel": {
+          "name": "Panel",
+          "description": "Multi-interviewer sessions"
+        },
+        "final": {
+          "name": "Final Round",
+          "description": "Executive interviews"
+        },
+        "general": {
+          "name": "General",
+          "description": "Generic templates"
+        }
+      }
     }
   },
   "interviews": {
@@ -2324,7 +2633,8 @@
     "textColor": "Text Color",
     "highlight": "Highlight",
     "undo": "Undo",
-    "redo": "Redo"
+    "redo": "Redo",
+    "variableHint": "Type {{ for variables"
   },
   "journeys": {
     "title": "Journeys",
@@ -2622,6 +2932,15 @@
       "typeInPerson": "In-Person",
       "hiringManagerInfo": "The hiring manager will receive a notification to schedule a live interview with the candidate.",
       "scheduleInterview": {
+        "template": "Use Template",
+        "templatePlaceholder": "Select a template to pre-fill settings...",
+        "templateHint": "Template values have been applied. You can still modify any settings below.",
+        "changeTemplate": "Change",
+        "selectTemplatePrompt": "Select or create an interview template to configure this step",
+        "interviewTemplate": "Interview Template",
+        "bookingEmail": "Booking Email",
+        "interviewer": "interviewer",
+        "interviewers": "interviewers",
         "duration": "Duration",
         "format": "Format",
         "formats": {
@@ -2676,7 +2995,9 @@
         "noConnectedAccounts": "No connected Gmail accounts. Connect an account in Settings.",
         "emailPreview": "Preview",
         "autoAddedLabel": "Auto-added to calendar invite:",
-        "rescheduleLink": "To cancel or reschedule, use this link: {reschedule_link}"
+        "rescheduleLink": "To cancel or reschedule, use this link: {reschedule_link}",
+        "templateReferenceInfo": "This step references the template. Changes to the template will automatically apply to all journeys using it.",
+        "rescheduleAllowed": "Up to {count}x reschedule"
       },
       "panelInterview": {
         "template": "Interview Template",

@@ -24,6 +24,8 @@ import { Button } from "../atoms/button"
 import { Form } from "../atoms/form"
 import { Heading } from "../atoms/heading"
 import {
+  CalendarIcon,
+  CheckIcon,
   ClockIcon,
   EditIcon,
   InterviewersIcon,
@@ -343,6 +345,167 @@ function MiniModePreview({
       <p className={cn("mt-2 text-center text-gray-400", hintClass)}>
         {t("interviewerPools.selectionModes.RANDOM_HINT")}
       </p>
+    </div>
+  )
+}
+
+// Stats row with skeleton values - shows full structure, only values are skeletons
+interface PoolStatsRowWithSkeletonProps {
+  readonly isLoading: boolean
+  readonly pool: InterviewerPoolWithMembersDto | null
+}
+
+interface StatCardProps {
+  readonly icon: React.ReactNode
+  readonly value: number | undefined
+  readonly label: string
+  readonly color: "purple" | "green" | "blue"
+  readonly isLoading: boolean
+}
+
+const colorClasses = {
+  purple: "from-purple-50 to-purple-100/50 text-purple-600",
+  green: "from-green-50 to-green-100/50 text-green-600",
+  blue: "from-blue-50 to-blue-100/50 text-blue-600",
+}
+
+const iconColorClasses = {
+  purple: "text-purple-500",
+  green: "text-green-500",
+  blue: "text-blue-500",
+}
+
+function StatCard({ icon, value, label, color, isLoading }: StatCardProps) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col items-center justify-center rounded-sm bg-gradient-to-br p-3 transition-all duration-200 hover:scale-105",
+        colorClasses[color]
+      )}
+    >
+      <div className={cn("mb-0.5", iconColorClasses[color])}>{icon}</div>
+      {isLoading || value === undefined ? (
+        <SkeletonBox className="my-0.5 h-6 w-8 rounded" />
+      ) : (
+        <span className="text-xl font-bold">{value}</span>
+      )}
+      <span className="text-[10px] font-medium opacity-70">{label}</span>
+    </div>
+  )
+}
+
+function PoolStatsRowWithSkeleton({ isLoading, pool }: PoolStatsRowWithSkeletonProps) {
+  const t = useTranslations()
+
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      <StatCard
+        icon={<InterviewersIcon size="xs" />}
+        value={pool?.memberCount}
+        label={t("interviewerPools.stats.members")}
+        color="purple"
+        isLoading={isLoading}
+      />
+      <StatCard
+        icon={<CheckIcon size="xs" />}
+        value={pool?.availableMemberCount}
+        label={t("interviewerPools.stats.active")}
+        color="green"
+        isLoading={isLoading}
+      />
+      <StatCard
+        icon={<CalendarIcon size="xs" />}
+        value={pool?.scheduledThisWeek}
+        label={t("interviewerPools.stats.scheduled")}
+        color="blue"
+        isLoading={isLoading}
+      />
+    </div>
+  )
+}
+
+// Member row skeleton for loading state
+function MemberRowSkeleton() {
+  return (
+    <div className="flex items-center gap-3 border-b border-gray-100 py-3 last:border-0">
+      <SkeletonBox className="h-3 w-3 rounded-full" />
+      <SkeletonBox className="h-8 w-8 rounded-full" />
+      <div className="min-w-0 flex-1 space-y-1">
+        <SkeletonBox className="h-4 w-32" />
+        <SkeletonBox className="h-3 w-24" />
+      </div>
+      <SkeletonBox className="h-4 w-28" />
+      <SkeletonBox className="h-6 w-6 rounded" />
+    </div>
+  )
+}
+
+// Helper component for stats section (view mode) - always shows structure
+interface StatsSectionProps {
+  readonly isLoading: boolean
+  readonly pool: InterviewerPoolWithMembersDto | null
+}
+
+function StatsSection({ isLoading, pool }: StatsSectionProps) {
+  // When data is available, use the real PoolStatsRow
+  // When loading, show the skeleton version with structure visible
+  if (!isLoading && pool) {
+    return <PoolStatsRow pool={pool} />
+  }
+  return <PoolStatsRowWithSkeleton isLoading={isLoading} pool={pool} />
+}
+
+// Helper component for members list content (view mode)
+interface MembersListContentProps {
+  readonly isLoading: boolean
+  readonly pool: InterviewerPoolWithMembersDto | null
+  readonly selectedMemberIds: string[]
+  readonly onToggleMember: (userId: string) => void
+  readonly onOpenMemberSettings: (member: InterviewerPoolMemberWithUserDto) => void
+}
+
+function MembersListContent({
+  isLoading,
+  pool,
+  selectedMemberIds,
+  onToggleMember,
+  onOpenMemberSettings,
+}: MembersListContentProps) {
+  const t = useTranslations()
+
+  if (isLoading) {
+    return (
+      <div className="flex-1 overflow-y-auto">
+        <MemberRowSkeleton />
+        <MemberRowSkeleton />
+        <MemberRowSkeleton />
+        <MemberRowSkeleton />
+      </div>
+    )
+  }
+
+  if (!pool || pool.members.length === 0) {
+    return (
+      <EmptyState
+        icon={<InterviewersIcon size="lg" />}
+        title={t("interviewerPools.noMembers")}
+        description={t("interviewerPools.noMembersDescriptionView")}
+      />
+    )
+  }
+
+  return (
+    <div className="flex-1 overflow-y-auto">
+      {pool.members.map((member, index) => (
+        <CompactMemberRow
+          key={member.id}
+          member={member}
+          colorIndex={index}
+          isSelected={selectedMemberIds.includes(member.userId)}
+          onToggle={() => onToggleMember(member.userId)}
+          onOpenSettings={() => onOpenMemberSettings(member)}
+        />
+      ))}
     </div>
   )
 }
@@ -744,64 +907,8 @@ export function InterviewerPoolDetailTemplate({
     }
   }, [onAddMembers, addMemberIds])
 
-  // Loading skeleton - matches final two-column layout
-  if (isLoading) {
-    return (
-      <div className="p-8">
-        {/* Back button */}
-        <SkeletonBox className="mb-6 h-8 w-16" />
-
-        {/* Page header with action */}
-        <div className="mb-6 flex items-start justify-between">
-          <div>
-            <SkeletonBox className="h-8 w-48" />
-            <SkeletonBox className="mt-2 h-4 w-64" />
-          </div>
-          <SkeletonBox className="h-10 w-24 rounded" />
-        </div>
-
-        {/* Two-column layout */}
-        <div className="grid gap-8 lg:grid-cols-3" style={{ height: "calc(100vh - 220px)" }}>
-          {/* Left - Stats + Members */}
-          <div className="lg:col-span-1">
-            <div className="flex h-full flex-col rounded-sm border border-gray-200 bg-white shadow-sm">
-              {/* Stats row */}
-              <div className="shrink-0 p-4">
-                <div className="grid grid-cols-3 gap-3">
-                  <SkeletonBox className="h-14 rounded" />
-                  <SkeletonBox className="h-14 rounded" />
-                  <SkeletonBox className="h-14 rounded" />
-                </div>
-              </div>
-              {/* Divider */}
-              <div className="mx-4 border-t border-gray-200" />
-              {/* Members section */}
-              <div className="flex-1 p-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <SkeletonBox className="h-5 w-28" />
-                  <SkeletonBox className="h-5 w-8" />
-                </div>
-                <div className="space-y-2">
-                  <SkeletonBox className="h-12 rounded" />
-                  <SkeletonBox className="h-12 rounded" />
-                  <SkeletonBox className="h-12 rounded" />
-                  <SkeletonBox className="h-12 rounded" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right - Calendar */}
-          <div className="lg:col-span-2">
-            <SkeletonBox className="h-full rounded-sm" />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  // Not found state
-  if (!pool) {
+  // Not found state (only after loading completes)
+  if (!pool && !isLoading) {
     return (
       <div className="p-8">
         <EmptyState
@@ -816,9 +923,9 @@ export function InterviewerPoolDetailTemplate({
 
   return (
     <div className="p-8">
-      {/* Header */}
+      {/* Header - use generic title during loading, real name when loaded */}
       <PageHeader
-        title={pool.name}
+        title={pool?.name ?? t("interviewerPools.title")}
         subtitle={
           isEditMode ? t("interviewerPools.editSubtitle") : t("interviewerPools.viewSubtitle")
         }
@@ -833,7 +940,7 @@ export function InterviewerPoolDetailTemplate({
               </Button>
             </div>
           ) : (
-            <Button variant="outline" onClick={onEnterEditMode}>
+            <Button variant="outline" onClick={onEnterEditMode} disabled={isLoading}>
               <EditIcon size="sm" className="mr-2" />
               {t("common.edit")}
             </Button>
@@ -841,7 +948,7 @@ export function InterviewerPoolDetailTemplate({
         }
       />
 
-      {/* Main Content */}
+      {/* Main Content - always visible, structure shown immediately */}
       <div className="mt-6 space-y-6">
         {/* View Mode: Two-Column Layout */}
         {!isEditMode && (
@@ -851,7 +958,7 @@ export function InterviewerPoolDetailTemplate({
               <div className="flex h-full flex-col rounded-sm border border-gray-200 bg-white shadow-sm">
                 {/* Stats Section - fixed height */}
                 <div className="shrink-0 p-4">
-                  <PoolStatsRow pool={pool} />
+                  <StatsSection isLoading={isLoading} pool={pool} />
                 </div>
 
                 {/* Divider */}
@@ -861,62 +968,49 @@ export function InterviewerPoolDetailTemplate({
                 <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-4">
                   <div className="mb-3 flex shrink-0 items-center justify-between">
                     <Heading level={3} size="sm">
-                      {t("interviewerPools.members")} ({pool.members.length})
+                      {t("interviewerPools.members")}{" "}
                     </Heading>
 
-                    {/* Quick toggle buttons for calendar filtering */}
-                    {pool.members.length > 0 && (
-                      <div className="flex gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleSelectAll}
-                          className={cn(
-                            "rounded px-2 py-0.5 text-xs transition-colors",
-                            selectedMemberIds.length === pool.members.length
-                              ? "bg-primary/20 text-primary font-medium"
-                              : "text-gray-400 hover:text-gray-600"
-                          )}
-                        >
-                          {t("common.all")}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleDeselectAll}
-                          className={cn(
-                            "rounded px-2 py-0.5 text-xs transition-colors",
-                            selectedMemberIds.length === 0
-                              ? "bg-gray-200 font-medium text-gray-600"
-                              : "text-gray-400 hover:text-gray-600"
-                          )}
-                        >
-                          {t("common.none")}
-                        </Button>
-                      </div>
-                    )}
+                    {/* Quick toggle buttons - always visible, disabled during loading */}
+                    <div className="flex gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleSelectAll}
+                        disabled={isLoading}
+                        className={cn(
+                          "rounded px-2 py-0.5 text-xs transition-colors",
+                          !isLoading && pool && selectedMemberIds.length === pool.members.length
+                            ? "bg-primary/20 text-primary font-medium"
+                            : "text-gray-400 hover:text-gray-600"
+                        )}
+                      >
+                        {t("common.all")}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleDeselectAll}
+                        disabled={isLoading}
+                        className={cn(
+                          "rounded px-2 py-0.5 text-xs transition-colors",
+                          !isLoading && selectedMemberIds.length === 0
+                            ? "bg-gray-200 font-medium text-gray-600"
+                            : "text-gray-400 hover:text-gray-600"
+                        )}
+                      >
+                        {t("common.none")}
+                      </Button>
+                    </div>
                   </div>
 
-                  {pool.members.length === 0 ? (
-                    <EmptyState
-                      icon={<InterviewersIcon size="lg" />}
-                      title={t("interviewerPools.noMembers")}
-                      description={t("interviewerPools.noMembersDescriptionView")}
-                    />
-                  ) : (
-                    <div className="flex-1 overflow-y-auto">
-                      {pool.members.map((member, index) => (
-                        <CompactMemberRow
-                          key={member.id}
-                          member={member}
-                          colorIndex={index}
-                          isSelected={selectedMemberIds.includes(member.userId)}
-                          onToggle={() => handleToggleMember(member.userId)}
-                          onOpenSettings={() => onOpenMemberSettings(member)}
-                        />
-                      ))}
-                    </div>
-                  )}
+                  <MembersListContent
+                    isLoading={isLoading}
+                    pool={pool}
+                    selectedMemberIds={selectedMemberIds}
+                    onToggleMember={handleToggleMember}
+                    onOpenMemberSettings={onOpenMemberSettings}
+                  />
                 </div>
               </div>
             </div>
@@ -937,8 +1031,8 @@ export function InterviewerPoolDetailTemplate({
         )}
 
         {/* Edit Mode: Edit Card + Members (with actions) - NO Calendar */}
-        {isEditMode && (
-          <>
+        {isEditMode && pool && (
+          <div className="space-y-6">
             {/* Edit Card */}
             <PoolEditCard formState={formState} onFieldChange={onFieldChange} isSaving={isSaving} />
 
@@ -976,7 +1070,7 @@ export function InterviewerPoolDetailTemplate({
                 </div>
               )}
             </CardContainer>
-          </>
+          </div>
         )}
       </div>
 

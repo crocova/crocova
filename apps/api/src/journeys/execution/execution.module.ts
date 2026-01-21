@@ -8,6 +8,7 @@ import { ApplicationsModule } from "../../applications/applications.module"
 import { DocumentsModule } from "../../documents/documents.module"
 import { EmailTemplatesModule } from "../../email-templates/email-templates.module"
 import { EmailModule } from "../../email/email.module"
+import { InterviewTemplatesModule } from "../../interview-templates/interview-templates.module"
 import { OrganizationsModule } from "../../organizations/organizations.module"
 import { PrismaModule } from "../../prisma/prisma.module"
 import { SchedulingModule } from "../../scheduling/scheduling.module"
@@ -65,6 +66,7 @@ import { StepProgressionService } from "./services/step-progression.service"
     DocumentsModule,
     EmailModule,
     EmailTemplatesModule,
+    InterviewTemplatesModule,
     forwardRef(() => SchedulingModule),
     EventEmitterModule.forRoot({
       // Use wildcards for flexibility

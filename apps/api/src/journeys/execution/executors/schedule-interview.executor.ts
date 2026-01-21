@@ -4,6 +4,7 @@ import { InterviewFormat } from "@prisma/client"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
+import { InterviewTemplatesService } from "../../../interview-templates/services/interview-templates.service"
 import { SchedulingService } from "../../../scheduling/services/scheduling.service"
 import { JourneyExecutionsRepository } from "../../repositories/journey-executions.repository"
 import {
@@ -27,6 +28,8 @@ interface InterviewerSlotAssignment {
  * Configuration for SCHEDULE_INTERVIEW step
  */
 export interface ScheduleInterviewStepConfig {
+  /** Interview template ID to use (loads config from template) */
+  templateId?: string
   /** Interview title (default: "Interview for {jobTitle}") */
   title?: string
   /** Interview description */
@@ -45,6 +48,12 @@ export interface ScheduleInterviewStepConfig {
   maxReschedules?: number
   /** Send booking link to candidate automatically (default: true) */
   sendBookingLink?: boolean
+  /** Buffer minutes between interviews (from template) */
+  bufferMinutes?: number
+  /** Scheduling window in days (from template) */
+  schedulingWindowDays?: number
+  /** Reschedule deadline in hours (from template) */
+  rescheduleDeadlineHours?: number
 }
 
 /**
@@ -92,7 +101,8 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
     protected readonly logger: CrocovaLogger,
     private readonly configService: ConfigService,
     private readonly schedulingService: SchedulingService,
-    private readonly journeyExecutionsRepository: JourneyExecutionsRepository
+    private readonly journeyExecutionsRepository: JourneyExecutionsRepository,
+    private readonly interviewTemplatesService: InterviewTemplatesService
   ) {
     super()
   }
@@ -101,12 +111,13 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
    * Execute interview scheduling
    */
   protected async executeInternal(context: StepExecutionContext): Promise<StepExecutionResult> {
-    const config = context.step.config as ScheduleInterviewStepConfig
+    const stepConfig = context.step.config as ScheduleInterviewStepConfig
 
     this.logger.log("Scheduling interview for candidate", {
       executionId: context.executionId,
       applicationId: context.application.id,
-      poolId: config.poolId,
+      templateId: stepConfig.templateId,
+      poolId: stepConfig.poolId,
     })
 
     try {
@@ -129,9 +140,6 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
         context.application.id
       )
 
-      // Build interview title
-      const title = config.title || `Interview for ${jobPosting?.title || "Open Position"}`
-
       // Get organization ID from execution
       const execution = await this.journeyExecutionsRepository.findById(context.executionId)
       if (!execution) {
@@ -141,6 +149,16 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
           false
         )
       }
+
+      // Load and merge template config if specified
+      const config = await this.loadAndMergeTemplateConfig(
+        stepConfig,
+        execution.organizationId,
+        context.executionId
+      )
+
+      // Build interview title
+      const title = config.title || `Interview for ${jobPosting?.title || "Open Position"}`
 
       // Extract poolId and interviewerIds from interviewerSlots (frontend format)
       // or fall back to legacy direct config format
@@ -170,6 +188,7 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
       // Create the interview
       this.logger.debug("Creating interview with config", {
         executionId: context.executionId,
+        templateId: stepConfig.templateId,
         poolId,
         interviewerIds,
         hasPoolId: !!poolId,
@@ -194,6 +213,10 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
               }))
             : undefined,
         maxReschedules: config.maxReschedules ?? 2,
+        templateId: stepConfig.templateId,
+        bufferMinutes: config.bufferMinutes,
+        schedulingWindowDays: config.schedulingWindowDays,
+        rescheduleDeadlineHours: config.rescheduleDeadlineHours,
       })
 
       this.logger.debug("Interview created with participants", {
@@ -248,6 +271,57 @@ export class ScheduleInterviewExecutor extends BaseStepExecutor {
         `Failed to schedule interview: ${error instanceof Error ? error.message : String(error)}`,
         true // Retryable
       )
+    }
+  }
+
+  /**
+   * Load template config and merge with step config (step config overrides template)
+   */
+  private async loadAndMergeTemplateConfig(
+    stepConfig: ScheduleInterviewStepConfig,
+    organizationId: string,
+    executionId: string
+  ): Promise<ScheduleInterviewStepConfig> {
+    if (!stepConfig.templateId) {
+      return stepConfig
+    }
+
+    try {
+      const template = await this.interviewTemplatesService.findById(
+        stepConfig.templateId,
+        organizationId
+      )
+      if (!template) {
+        return stepConfig
+      }
+
+      const templateConfig: Partial<ScheduleInterviewStepConfig> = {
+        title: template.name,
+        description: template.description || undefined,
+        duration: template.duration,
+        format: template.format,
+        interviewerSlots: template.interviewerSlots,
+        maxReschedules: template.maxReschedules,
+        bufferMinutes: template.bufferMinutes,
+        schedulingWindowDays: template.schedulingWindowDays,
+        rescheduleDeadlineHours: template.rescheduleDeadlineHours,
+      }
+
+      this.logger.log("Loaded template config for interview", {
+        executionId,
+        templateId: stepConfig.templateId,
+        templateName: template.name,
+      })
+
+      // Merge: step config overrides template config
+      return { ...templateConfig, ...stepConfig }
+    } catch (error) {
+      this.logger.warn("Failed to load interview template, using step config only", {
+        executionId,
+        templateId: stepConfig.templateId,
+        error: error instanceof Error ? error.message : String(error),
+      })
+      return stepConfig
     }
   }
 

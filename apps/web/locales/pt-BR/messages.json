@@ -60,6 +60,7 @@
     "help": "Ajuda",
     "error": "Erro",
     "back": "Voltar",
+    "youHaveUnsavedChanges": "Você tem alterações não salvas",
     "notFound": "Não Encontrado",
     "unavailable": "Indisponível",
     "available": "Disponível",
@@ -568,6 +569,9 @@
     "emailTemplates": "Modelos de Email",
     "interviewers": "Entrevistadores",
     "interviews": "Entrevistas",
+    "interviewerPool": "Grupo de Entrevistadores",
+    "interviewTemplates": "Modelos",
+    "reminders": "Lembretes",
     "analytics": "Análises",
     "people": "Pessoas",
     "teams": "Equipes",
@@ -1615,6 +1619,67 @@
       }
     }
   },
+  "reminders": {
+    "title": "Lembretes de Entrevistas",
+    "subtitle": "Configure quando e como os lembretes são enviados para entrevistas agendadas",
+    "enableReminders": "Ativar Lembretes",
+    "enableRemindersHint": "Enviar lembretes automáticos antes das entrevistas",
+    "whenToSend": "Quando Enviar Lembretes",
+    "whoReceives": "Quem Recebe Lembretes",
+    "candidates": "Candidatos",
+    "candidatesHint": "Enviar lembretes aos candidatos",
+    "interviewers": "Entrevistadores",
+    "interviewersHint": "Enviar lembretes aos membros da equipe",
+    "addCustom": "Adicionar Lembrete Personalizado",
+    "addReminder": "Adicionar Lembrete",
+    "customReminders": "Lembretes Personalizados",
+    "hours": "horas",
+    "minutes": "minutos",
+    "days": "dias",
+    "timeUnit": "Unidade de tempo",
+    "beforeInterview": "antes da entrevista",
+    "sendReminderAt": "Enviar lembrete às",
+    "advancedOptions": "Opções Avançadas",
+    "quietHours": "Horário de Silêncio",
+    "quietHoursHint": "Não enviar lembretes durante certas horas",
+    "from": "de",
+    "to": "até",
+    "saveSuccess": "Configurações de lembretes salvas com sucesso",
+    "invalidTime": "Por favor insira um horário válido",
+    "minTimeError": "O tempo mínimo de lembrete é 5 minutos",
+    "maxTimeError": "O tempo máximo de lembrete é 7 dias",
+    "duplicateError": "Este horário de lembrete já existe",
+    "removeReminder": "Remover lembrete",
+    "presets": {
+      "24h": "24 horas antes",
+      "2h": "2 horas antes",
+      "1h": "1 hora antes",
+      "15m": "15 minutos antes"
+    },
+    "messageTemplates": "Modelos de Mensagens",
+    "messageTemplatesHint": "Personalize o conteúdo do e-mail de lembrete. Digite {{ para inserir variáveis.",
+    "candidateMessage": "Mensagem para Candidatos",
+    "interviewerMessage": "Mensagem para Entrevistadores",
+    "messagePlaceholder": "Escreva sua mensagem de lembrete...",
+    "availableVariables": "Variáveis disponíveis (digite {{ para inserir)",
+    "help": {
+      "slide1Title": "Lembretes Automáticos de Entrevistas",
+      "slide1Description": "Reduza faltas enviando lembretes automáticos para candidatos e entrevistadores antes de cada entrevista. Todos estarão preparados.",
+      "slide2Title": "Escolha Quando Enviar",
+      "slide2Description": "Selecione entre horários predefinidos ou adicione lembretes personalizados. Envie múltiplos lembretes para garantir que ninguém esqueça.",
+      "slide3Title": "Mensagens Personalizadas",
+      "slide3Description": "Candidatos recebem lembretes de preparação. Entrevistadores recebem contexto sobre quem vão conhecer. Ative um ou ambos.",
+      "slide4Title": "Personalização Dinâmica",
+      "slide4Description": "Digite {{ para inserir variáveis que preenchem automaticamente nomes de candidatos, datas, títulos de vagas e mais.",
+      "slide5Title": "Pronto para Reduzir Faltas",
+      "slide5Description": "Ative os lembretes e sua equipe sempre estará preparada. Os candidatos vão agradecer!",
+      "getStarted": "Começar",
+      "skip": "Pular",
+      "next": "Próximo",
+      "previous": "Voltar",
+      "goToSlide": "Ir para slide {number}"
+    }
+  },
   "interviewerPools": {
     "title": "Grupos de Entrevistadores",
     "subtitle": "Gerencie grupos de entrevistadores para atribuição automática",
@@ -1626,6 +1691,8 @@
     "viewSubtitle": "Ver status do grupo e agenda",
     "noPools": "Nenhum grupo de entrevistadores",
     "noPoolsDescription": "Crie seu primeiro grupo para habilitar a atribuição automática de entrevistadores",
+    "noResults": "Nenhum grupo de entrevistadores encontrado para sua busca.",
+    "clearFilters": "Limpar filtros",
     "viewList": "Visualização em lista",
     "viewCards": "Visualização em cards",
     "name": "Nome do Grupo",
@@ -1744,6 +1811,248 @@
     "tabs": {
       "overview": "Visão Geral",
       "schedule": "Agenda"
+    }
+  },
+  "interviewTemplates": {
+    "title": "Modelos de Entrevista",
+    "subtitle": "Crie configurações de entrevista reutilizáveis para seus fluxos de contratação",
+    "loadingPlaceholder": "Entrevista Técnica",
+    "create": "Criar Modelo",
+    "createNew": "Criar Novo Modelo",
+    "createSubtitle": "Defina configurações de entrevista reutilizáveis para agendamento de candidatos",
+    "edit": "Editar Modelo",
+    "editSubtitle": "Atualizar este modelo de entrevista",
+    "delete": "Excluir Modelo",
+    "deleteConfirm": "Tem certeza de que deseja excluir este modelo?",
+    "deleteWarning": "Este modelo é usado em {count} jornada(s). Excluí-lo pode afetar esses fluxos.",
+    "duplicate": "Duplicar Modelo",
+    "duplicateName": "{name} (Cópia)",
+    "noTemplates": "Nenhum modelo de entrevista ainda",
+    "noTemplatesDescription": "Crie seu primeiro modelo de entrevista para agilizar seu fluxo de agendamento.",
+    "noResults": "Nenhum modelo corresponde à sua busca",
+    "clearFilters": "Limpar filtros",
+    "viewList": "Visualização em lista",
+    "viewCards": "Visualização em cartões",
+    "name": "Nome do Modelo",
+    "namePlaceholder": "ex., Entrevista Técnica, Rodada Final",
+    "nameHint": "Um nome descritivo para este modelo",
+    "description": "Descrição",
+    "descriptionPlaceholder": "Descreva quando usar este modelo...",
+    "descriptionHint": "Notas opcionais sobre este modelo",
+    "sections": {
+      "basicInfo": "Informações Básicas",
+      "interviewDetails": "Detalhes da Entrevista",
+      "interviewers": "Entrevistadores",
+      "calendar": "Calendário e Notificações",
+      "reschedule": "Política de Reagendamento",
+      "scheduling": "Agendamento",
+      "details": "Detalhes"
+    },
+    "interviewType": "Tipo de Entrevista",
+    "bufferTime": "Intervalo Entre Entrevistas",
+    "enabled": "Habilitado",
+    "disabled": "Desabilitado",
+    "fromPool": "Do Grupo",
+    "specificPerson": "Pessoa Específica",
+    "poolNotFound": "Grupo não encontrado",
+    "specificInterviewerAssigned": "Entrevistador específico atribuído",
+    "createdDate": "Criado em {date}",
+    "lastUpdatedDate": "Última atualização em {date}",
+    "usedTimes": "Usado {count} vezes",
+    "usedOnce": "Usado 1 vez",
+    "duration": "Duração",
+    "durationHint": "Duração da entrevista",
+    "format": "Formato",
+    "formatHint": "Como a entrevista será conduzida",
+    "formats": {
+      "VIDEO_CALL": "Videochamada",
+      "PHONE": "Telefone",
+      "IN_PERSON": "Presencial"
+    },
+    "schedulingWindow": "Janela de Agendamento",
+    "schedulingWindowHint": "Com quanta antecedência os candidatos podem agendar",
+    "schedulingWindowDays": "{days} dias",
+    "department": "Departamento",
+    "days": "dias",
+    "times": "vez(es)",
+    "hoursBefore": "horas antes",
+    "interviewerCount": "Número de Entrevistadores",
+    "interviewerCountHint": "1 = entrevista 1:1, 2-5 = painel",
+    "interviewerSlot": "Entrevistador {number}",
+    "assignmentType": "Tipo de Atribuição",
+    "assignFromPool": "Do Grupo",
+    "assignSpecific": "Pessoa Específica",
+    "selectPool": "Selecionar grupo",
+    "selectInterviewer": "Selecionar entrevistador",
+    "meetingDescription": "Descrição da Reunião",
+    "meetingDescriptionHint": "Descrição para o convite do calendário",
+    "meetingDescriptionPlaceholder": "Adicione itens de agenda ou instruções para a entrevista...",
+    "interviewers": "Entrevistadores",
+    "advancedSettings": "Configurações avançadas",
+    "emailTemplate": "Modelo de Email",
+    "emailTemplateHint": "Modelo para o email de notificação de reserva",
+    "senderAccount": "Conta de Envio",
+    "senderAccountHint": "Conta do Gmail para enviar",
+    "allowReschedule": "Permitir Reagendamento",
+    "allowRescheduleHint": "Permitir que candidatos reagendem a entrevista",
+    "maxReschedules": "Máx. Reagendamentos",
+    "maxReschedulesHint": "Número máximo de vezes que um candidato pode reagendar",
+    "rescheduleDeadline": "Prazo de Reagendamento",
+    "rescheduleDeadlineHint": "Horas antes da entrevista quando o reagendamento não é mais permitido",
+    "variableHint": "Digite {{ para inserir variáveis",
+    "bookingEmailTemplate": "Modelo de Email de Reserva",
+    "bookingEmailTemplateHint": "Somente modelos contendo a variável {{interviewBookingLink}} são exibidos",
+    "selectEmailTemplate": "Selecionar modelo de email",
+    "usageCount": "Usado em {count} jornada(s)",
+    "notUsed": "Não usado",
+    "templateNotFound": "Modelo não encontrado",
+    "templateNotFoundDescription": "Este modelo de entrevista não existe.",
+    "createdBy": "Criado por",
+    "lastUpdated": "Última atualização",
+    "table": {
+      "name": "Nome",
+      "format": "Formato",
+      "duration": "Duração",
+      "interviewers": "Entrevistadores",
+      "usage": "Uso",
+      "createdBy": "Criado Por",
+      "created": "Criado"
+    },
+    "notifications": {
+      "created": "Modelo de entrevista criado com sucesso",
+      "createFailed": "Falha ao criar modelo de entrevista",
+      "updated": "Modelo de entrevista atualizado com sucesso",
+      "updateFailed": "Falha ao atualizar modelo de entrevista",
+      "deleted": "Modelo de entrevista excluído com sucesso",
+      "deleteFailed": "Falha ao excluir modelo de entrevista",
+      "duplicated": "Modelo de entrevista duplicado com sucesso",
+      "duplicateFailed": "Falha ao duplicar modelo de entrevista",
+      "fetchFailed": "Falha ao carregar modelos de entrevista"
+    },
+    "validation": {
+      "nameRequired": "O nome do modelo é obrigatório",
+      "nameTooShort": "O nome deve ter pelo menos 2 caracteres",
+      "nameTooLong": "O nome deve ter menos de 100 caracteres",
+      "durationRange": "A duração deve estar entre 15 e 120 minutos",
+      "slotsRequired": "Por favor, configure todos os slots de entrevistadores",
+      "interviewerSlotsRequired": "Por favor, configure todos os slots de entrevistadores",
+      "emailConfigRequired": "Por favor, selecione um modelo de email e conta de envio"
+    },
+    "selector": {
+      "label": "Modelo de Entrevista",
+      "placeholder": "Selecione um modelo...",
+      "createNew": "Criar Novo Modelo",
+      "noTemplates": "Nenhum modelo disponível"
+    },
+    "form": {
+      "name": "Nome do Modelo",
+      "namePlaceholder": "ex., Entrevista Técnica",
+      "description": "Descrição",
+      "descriptionPlaceholder": "Descreva quando usar este modelo...",
+      "department": "Departamento",
+      "duration": "Duração",
+      "format": "Formato",
+      "schedulingWindow": "Janela de Agendamento",
+      "interviewerCount": "Número de Entrevistadores",
+      "oneOnOne": "Entrevista 1:1",
+      "panel": "Painel ({count} entrevistadores)",
+      "assignInterviewers": "Atribuir Entrevistadores",
+      "fromPool": "Do Pool",
+      "specificPerson": "Pessoa Específica",
+      "selectInterviewer": "Selecionar...",
+      "calendarSection": "Calendário e Notificações",
+      "meetingDescription": "Descrição da Reunião",
+      "meetingDescriptionHint": "Aparece nos convites de calendário",
+      "meetingDescriptionPlaceholder": "Adicione agenda ou instruções...",
+      "emailTemplate": "Modelo de Email",
+      "selectTemplate": "Selecionar modelo...",
+      "senderAccount": "Conta de Envio",
+      "selectSender": "Selecionar conta...",
+      "allowReschedule": "Permitir Reagendamento",
+      "allowRescheduleHint": "Os candidatos podem reagendar sua entrevista"
+    },
+    "creating": "Criando...",
+    "createError": "Falha ao criar o modelo",
+    "formHeader": "Configuração do Modelo",
+    "formHeaderHint": "Configure as definições do seu modelo de entrevista",
+    "help": {
+      "name": "Um nome único para identificar este modelo de entrevista",
+      "department": "Opcionalmente associe este modelo a um departamento específico",
+      "duration": "Quanto tempo a entrevista será agendada",
+      "format": "Videochamada cria um link de reunião, telefone requer coordenação manual, presencial precisa de um local",
+      "meetingDescription": "Este texto aparece no convite do calendário. Use variáveis como {{candidateName}} para personalização",
+      "interviewerCount": "Número de entrevistadores no painel. Cada slot pode ser atribuído a um grupo ou pessoa específica",
+      "bookingEmailTemplate": "Email enviado aos candidatos com o link para agendar sua entrevista",
+      "schedulingWindow": "Número de dias a partir de hoje que os candidatos podem reservar um horário",
+      "allowReschedule": "Permite que candidatos reagendem sua entrevista se necessário",
+      "maxReschedules": "Número máximo de vezes que um candidato pode reagendar sua entrevista",
+      "rescheduleDeadline": "Candidatos devem reagendar pelo menos estas horas antes da entrevista",
+      "openGuide": "Clique para abrir o guia passo a passo",
+      "navigation": {
+        "skip": "Pular",
+        "back": "Voltar",
+        "next": "Próximo",
+        "getStarted": "Começar"
+      },
+      "slides": {
+        "welcome": {
+          "title": "Criar Modelos de Entrevista",
+          "description": "Projete configurações de entrevista reutilizáveis. Defina duração, formato e entrevistadores uma vez, depois use em múltiplas vagas."
+        },
+        "format": {
+          "title": "Escolha o Formato da Entrevista",
+          "description": "Selecione videochamada (gera link automaticamente), telefone (para triagens rápidas) ou presencial (especifique local). Duração de 15 a 120 minutos."
+        },
+        "interviewers": {
+          "title": "Atribua Seu Painel de Entrevistadores",
+          "description": "Configure de 1 a 5 entrevistadores. Atribua de um grupo (seleciona membros disponíveis) ou escolha pessoas específicas."
+        },
+        "description": {
+          "title": "Personalize os Convites do Calendário",
+          "description": "Escreva descrições que aparecerão nos convites do calendário. Use variáveis como {{candidateName}} para personalização automática."
+        },
+        "ready": {
+          "title": "Pronto para Candidatos",
+          "description": "Seu modelo está pronto! Use-o em jornadas de contratação para enviar automaticamente links de agendamento aos candidatos.",
+          "published": "Pronto!"
+        }
+      }
+    },
+    "picker": {
+      "chooseTemplate": "Escolha um Modelo",
+      "subtitle": "Comece com um modelo pré-construído ou crie do zero",
+      "startFromScratch": "Começar do Zero",
+      "blankCanvas": "Crie seu próprio modelo de entrevista personalizado",
+      "dontShowAgain": "Não mostrar novamente",
+      "categories": {
+        "all": {
+          "name": "Todos os Modelos"
+        },
+        "technical": {
+          "name": "Técnica",
+          "description": "Programação e avaliações técnicas"
+        },
+        "behavioral": {
+          "name": "Comportamental",
+          "description": "Fit cultural e soft skills"
+        },
+        "screening": {
+          "name": "Triagem",
+          "description": "Ligações telefônicas iniciais"
+        },
+        "panel": {
+          "name": "Painel",
+          "description": "Sessões com múltiplos entrevistadores"
+        },
+        "final": {
+          "name": "Rodada Final",
+          "description": "Entrevistas executivas"
+        },
+        "general": {
+          "name": "Geral",
+          "description": "Modelos genéricos"
+        }
+      }
     }
   },
   "interviews": {
@@ -2324,7 +2633,8 @@
     "textColor": "Cor do Texto",
     "highlight": "Destacar",
     "undo": "Desfazer",
-    "redo": "Refazer"
+    "redo": "Refazer",
+    "variableHint": "Digite {{ para variáveis"
   },
   "journeys": {
     "title": "Jornadas",
@@ -2622,6 +2932,15 @@
       "typeInPerson": "Presencial",
       "hiringManagerInfo": "O gestor de contratação receberá uma notificação para agendar uma entrevista ao vivo com o candidato.",
       "scheduleInterview": {
+        "template": "Usar Modelo",
+        "templatePlaceholder": "Selecione um modelo para pré-preencher...",
+        "templateHint": "Os valores do modelo foram aplicados. Você ainda pode modificar qualquer configuração abaixo.",
+        "changeTemplate": "Alterar",
+        "selectTemplatePrompt": "Selecione ou crie um modelo de entrevista para configurar esta etapa",
+        "interviewTemplate": "Modelo de Entrevista",
+        "bookingEmail": "Email de Agendamento",
+        "interviewer": "entrevistador",
+        "interviewers": "entrevistadores",
         "duration": "Duração",
         "format": "Formato",
         "formats": {
@@ -2676,7 +2995,9 @@
         "noConnectedAccounts": "Nenhuma conta Gmail conectada. Conecte uma conta em Configurações.",
         "emailPreview": "Prévia",
         "autoAddedLabel": "Adicionado automaticamente ao convite:",
-        "rescheduleLink": "Para cancelar ou reagendar, use este link: {reschedule_link}"
+        "rescheduleLink": "Para cancelar ou reagendar, use este link: {reschedule_link}",
+        "templateReferenceInfo": "Este passo referencia o modelo. Alterações no modelo serão aplicadas automaticamente a todas as jornadas que o utilizam.",
+        "rescheduleAllowed": "Até {count}x reagendamento"
       },
       "panelInterview": {
         "template": "Modelo de Entrevista",

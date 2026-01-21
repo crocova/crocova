@@ -8,6 +8,7 @@ import { OrganizationsModule } from "../organizations/organizations.module"
 import { SchedulingRepository } from "../scheduling/repositories/scheduling.repository"
 import { AvailabilityController } from "./controllers/availability.controller"
 import { AvailabilityRepository } from "./repositories/availability.repository"
+import { AvailabilityValidationService } from "./services/availability-validation.service"
 import { AvailabilityService } from "./services/availability.service"
 import { ConflictDetectionService } from "./services/conflict-detection.service"
 import { SlotGenerationService } from "./services/slot-generation.service"
@@ -16,6 +17,7 @@ import { SlotGenerationService } from "./services/slot-generation.service"
   imports: [
     CrocovaLoggerModule.forFeature([
       "AvailabilityService",
+      "AvailabilityValidationService",
       "SlotGenerationService",
       "ConflictDetectionService",
     ]),
@@ -26,11 +28,17 @@ import { SlotGenerationService } from "./services/slot-generation.service"
   controllers: [AvailabilityController],
   providers: [
     AvailabilityService,
+    AvailabilityValidationService,
     SlotGenerationService,
     ConflictDetectionService,
     AvailabilityRepository,
     SchedulingRepository,
   ],
-  exports: [AvailabilityService, SlotGenerationService, ConflictDetectionService],
+  exports: [
+    AvailabilityService,
+    AvailabilityValidationService,
+    SlotGenerationService,
+    ConflictDetectionService,
+  ],
 })
 export class AvailabilityModule {}

@@ -39,7 +39,8 @@ export class InterviewScheduledForCalendarEvent {
     public readonly candidateEmail: string,
     public readonly candidateName: string,
     public readonly participants: CalendarParticipant[],
-    public readonly organizationId: string
+    public readonly organizationId: string,
+    public readonly bookingToken: string
   ) {}
 }
 
@@ -60,7 +61,8 @@ export class InterviewRescheduledForCalendarEvent {
     public readonly candidateEmail: string,
     public readonly candidateName: string,
     public readonly participants: CalendarParticipant[],
-    public readonly organizationId: string
+    public readonly organizationId: string,
+    public readonly bookingToken: string
   ) {}
 }
 

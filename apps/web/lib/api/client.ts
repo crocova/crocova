@@ -64,6 +64,7 @@ import type {
   CreateAvailabilityDto,
   CreateBlockedTimeDto,
   CreateInterviewerPoolDto,
+  CreateInterviewTemplateDto,
   GetAvailableSlotsQuery,
   GetBookingSlotsQuery,
   InterviewerAvailabilityDto,
@@ -73,12 +74,16 @@ import type {
   InterviewerPoolWithMembersDto,
   InterviewForResponseDto,
   InterviewStatus,
+  InterviewTemplateQueryDto,
+  InterviewTemplatesListResponseDto,
+  InterviewTemplateWithDetailsDto,
   MemberAvailabilityDto,
   ParticipantResponseResultDto,
   RespondToInterviewDto,
   ScheduledInterviewDto,
   ScheduledInterviewWithParticipantsDto,
   UpdateInterviewerPoolDto,
+  UpdateInterviewTemplateDto,
   UpdatePoolMemberDto,
 } from "../../types/interview-template"
 import type { JobPostingVersionListItem } from "../../types/job-posting-version"
@@ -88,6 +93,17 @@ import type {
   RejectExecutionRequest,
 } from "../../types/journey"
 import type { TimezoneGroupDto } from "../../types/timezone"
+
+/**
+ * Reminder settings response type for organization settings API
+ * This matches the backend ReminderSettingsDto
+ */
+interface ReminderSettingsResponse {
+  enabled: boolean
+  reminders: { hoursBefore: number }[]
+  recipients: { candidates: boolean; interviewers: boolean }
+  quietHours?: { enabled: boolean; startHour: number; endHour: number }
+}
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
 
@@ -344,6 +360,29 @@ class ApiClient {
     return this.request<SuccessResponseDto>(`/organizations/${organizationId}/logo`, {
       method: "DELETE",
     })
+  }
+
+  // ========================================
+  // Organization Reminder Settings endpoints
+  // ========================================
+
+  async getReminderSettings(organizationId: string): Promise<ReminderSettingsResponse> {
+    return this.request<ReminderSettingsResponse>(
+      `/organizations/${organizationId}/settings/reminders`
+    )
+  }
+
+  async updateReminderSettings(
+    organizationId: string,
+    settings: ReminderSettingsResponse
+  ): Promise<ReminderSettingsResponse> {
+    return this.request<ReminderSettingsResponse>(
+      `/organizations/${organizationId}/settings/reminders`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(settings),
+      }
+    )
   }
 
   // ========================================
@@ -1163,6 +1202,90 @@ class ApiClient {
       `/organizations/${organizationId}/interviewer-pools/${poolId}/select`,
       {
         method: "POST",
+      }
+    )
+  }
+
+  // ========================================
+  // Interview Template endpoints
+  // ========================================
+
+  async getInterviewTemplates(
+    organizationId: string,
+    options?: InterviewTemplateQueryDto
+  ): Promise<InterviewTemplateWithDetailsDto[] | InterviewTemplatesListResponseDto> {
+    const params = new URLSearchParams()
+    if (options?.page) params.append("page", options.page.toString())
+    if (options?.limit) params.append("limit", options.limit.toString())
+    if (options?.search) params.append("search", options.search)
+    if (options?.sortBy) params.append("sortBy", options.sortBy)
+    if (options?.sortOrder) params.append("sortOrder", options.sortOrder)
+
+    const queryString = params.toString()
+    // Backend may return array (old) or { data, meta } (new format)
+    return this.request<InterviewTemplateWithDetailsDto[] | InterviewTemplatesListResponseDto>(
+      `/organizations/${organizationId}/interview-templates${queryString ? `?${queryString}` : ""}`
+    )
+  }
+
+  async getInterviewTemplate(
+    organizationId: string,
+    templateId: string
+  ): Promise<InterviewTemplateWithDetailsDto> {
+    return this.request<InterviewTemplateWithDetailsDto>(
+      `/organizations/${organizationId}/interview-templates/${templateId}`
+    )
+  }
+
+  async createInterviewTemplate(
+    organizationId: string,
+    data: CreateInterviewTemplateDto
+  ): Promise<InterviewTemplateWithDetailsDto> {
+    return this.request<InterviewTemplateWithDetailsDto>(
+      `/organizations/${organizationId}/interview-templates`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async updateInterviewTemplate(
+    organizationId: string,
+    templateId: string,
+    data: UpdateInterviewTemplateDto
+  ): Promise<InterviewTemplateWithDetailsDto> {
+    return this.request<InterviewTemplateWithDetailsDto>(
+      `/organizations/${organizationId}/interview-templates/${templateId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async deleteInterviewTemplate(
+    organizationId: string,
+    templateId: string
+  ): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/interview-templates/${templateId}`,
+      {
+        method: "DELETE",
+      }
+    )
+  }
+
+  async duplicateInterviewTemplate(
+    organizationId: string,
+    templateId: string,
+    name?: string
+  ): Promise<InterviewTemplateWithDetailsDto> {
+    return this.request<InterviewTemplateWithDetailsDto>(
+      `/organizations/${organizationId}/interview-templates/${templateId}/duplicate`,
+      {
+        method: "POST",
+        body: JSON.stringify({ name }),
       }
     )
   }

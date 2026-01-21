@@ -2,24 +2,20 @@
 
 import * as React from "react"
 
-import type {
-  EmailTemplateWithDetailsDto,
-  JobPostingSummaryDto,
-  OrganizationMemberWithUserDto,
-} from "@crocova/types"
+import type { EmailTemplateWithDetailsDto, JobPostingSummaryDto } from "@crocova/types"
 
 import { useOrganization } from "@/contexts/organization"
 import type { JourneyBuilderReturn } from "@/hooks/use-journey-builder"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { InterviewerPoolWithDetailsDto } from "@/types/interview-template"
+import type { InterviewTemplateWithDetailsDto } from "@/types/interview-template"
 import type {
   AIScreenCallConfig,
   AIScreenVideoConfig,
   AnalyzeCVConfig,
   HiringManagerScreenConfig,
-  InterviewerSlotAssignment,
   JourneyFormErrors,
   JourneyStepFormState,
   ScheduleInterviewConfig,
@@ -41,7 +37,6 @@ import {
   MailIcon,
   PhoneIcon,
   TriggerIcon,
-  UserIcon,
   UsersIcon,
   VideoIcon,
   WarningIcon,
@@ -50,15 +45,12 @@ import { Image } from "../../atoms/image"
 import { Input } from "../../atoms/input"
 import { Label } from "../../atoms/label"
 import { Select } from "../../atoms/select"
-import { Slider } from "../../atoms/slider"
 import { Switch } from "../../atoms/switch"
-import { Textarea } from "../../atoms/textarea"
 import { ActionsPanel } from "../../molecules/actions-panel"
-import { DepartmentSelector } from "../../molecules/department-selector"
 import { FormField } from "../../molecules/form-field"
+import { InterviewTemplateSelector } from "../../molecules/interview-template-selector"
 import { JobPostingRadioList } from "../../molecules/job-posting-radio-list"
 import { CVAnalysisConfig } from "../cv-analysis-config"
-import { getInterviewerColor } from "../interview-calendar/constants"
 import { TRIGGER_ID } from "./horizontal-pipeline-bar"
 import { StepOptionHelpModal } from "./step-option-help-modal"
 
@@ -746,6 +738,29 @@ function HiringManagerScreenStepConfig({ config, onUpdate }: HiringManagerScreen
 // Schedule Interview Step Config
 // ============================================================================
 
+/**
+ * IMPORTANT: Interview Template Reference Architecture
+ *
+ * The journey step stores ONLY a reference to the interview template (templateId).
+ * All interview configuration (duration, format, interviewers, email template, etc.)
+ * comes from the template itself.
+ *
+ * This means:
+ * - When the template is updated, ALL journeys using it will automatically reflect the changes
+ * - The journey step only stores: templateId + emailSenderAccountId (override for sender)
+ * - The UI shows template details as READ-ONLY (non-editable)
+ *
+ * TODO Backend: Ensure the journey step only persists templateId and emailSenderAccountId.
+ * When executing the step, fetch the latest template data to get current configuration.
+ */
+
+// Format style configuration for badges
+const FORMAT_STYLES = {
+  VIDEO_CALL: { bg: "bg-blue-100", text: "text-blue-700" },
+  PHONE: { bg: "bg-green-100", text: "text-green-700" },
+  IN_PERSON: { bg: "bg-amber-100", text: "text-amber-700" },
+} as const
+
 interface ScheduleInterviewStepConfigProps {
   readonly config: ScheduleInterviewConfig
   readonly onUpdate: (config: ScheduleInterviewConfig) => void
@@ -761,35 +776,110 @@ function ScheduleInterviewStepConfig({
 }: ScheduleInterviewStepConfigProps) {
   const t = useTranslations()
   const { currentOrganization } = useOrganization()
+  const notify = useNotification()
 
-  // State for API data
-  const [pools, setPools] = React.useState<InterviewerPoolWithDetailsDto[]>([])
-  const [members, setMembers] = React.useState<OrganizationMemberWithUserDto[]>([])
-  const [emailTemplates, setEmailTemplates] = React.useState<EmailTemplateWithDetailsDto[]>([])
+  // Track selected template (full object for display)
+  const [selectedTemplate, setSelectedTemplate] =
+    React.useState<InterviewTemplateWithDetailsDto | null>(null)
+
+  // Track whether we're in "change template" mode
+  const [isChangingTemplate, setIsChangingTemplate] = React.useState(false)
+
+  // State for connected email accounts (only thing we need to fetch for the journey step)
   const [connectedAccounts, setConnectedAccounts] = React.useState<
     Array<{ id: string; email: string; userName?: string | null; image?: string | null }>
   >([])
+  const [emailTemplates, setEmailTemplates] = React.useState<EmailTemplateWithDetailsDto[]>([])
   const [isLoadingData, setIsLoadingData] = React.useState(true)
 
-  // Fetch data on mount (departments are fetched by DepartmentSelector)
+  /**
+   * Handle template selection
+   *
+   * We store the full config from the template for type compatibility,
+   * but the SOURCE OF TRUTH is always the templateId reference.
+   *
+   * TODO Backend: Only persist templateId and emailSenderAccountId.
+   * When executing this step, fetch the template by ID to get the CURRENT config.
+   * This ensures that template updates automatically apply to all journeys using it.
+   */
+  const handleTemplateSelected = React.useCallback(
+    (_templateId: string | null, template?: InterviewTemplateWithDetailsDto) => {
+      if (template) {
+        setSelectedTemplate(template)
+        setIsChangingTemplate(false)
+
+        // Store full config from template for type compatibility
+        // Backend should ONLY persist templateId + emailSenderAccountId (override)
+        onUpdate({
+          templateId: template.id,
+          interviewName: template.name,
+          departmentId: template.departmentId || undefined,
+          duration: template.duration,
+          format: template.format,
+          interviewerCount: template.interviewerCount,
+          interviewerSlots: template.interviewerSlots,
+          enableSelfScheduling: template.enableSelfScheduling,
+          schedulingWindowDays: template.schedulingWindowDays,
+          bufferMinutes: template.bufferMinutes,
+          allowReschedule: template.allowReschedule,
+          maxReschedules: template.maxReschedules,
+          rescheduleDeadlineHours: template.rescheduleDeadlineHours,
+          reminders: template.reminders,
+          meetingDescription: template.meetingDescription || undefined,
+          emailTemplateId: template.emailTemplateId || undefined,
+          // emailSenderAccountId can be overridden per journey step
+          emailSenderAccountId: template.emailSenderAccountId || config.emailSenderAccountId,
+        })
+        // Update the step's override name for display in flow nodes
+        onUpdateOverrideName(`${template.name} Interview`)
+      } else {
+        setSelectedTemplate(null)
+        // Reset all fields when clearing template
+        onUpdate({
+          templateId: undefined,
+          interviewName: undefined,
+          departmentId: undefined,
+          duration: 45,
+          format: "VIDEO_CALL",
+          interviewerCount: 1,
+          interviewerSlots: [{ type: "POOL" }],
+          enableSelfScheduling: true,
+          schedulingWindowDays: 14,
+          bufferMinutes: 15,
+          allowReschedule: true,
+          maxReschedules: 2,
+          rescheduleDeadlineHours: 24,
+          reminders: [{ hoursBefore: 24 }],
+          meetingDescription: undefined,
+          emailTemplateId: undefined,
+          emailSenderAccountId: undefined,
+        })
+        onUpdateOverrideName(undefined)
+      }
+    },
+    [config.emailSenderAccountId, onUpdate, onUpdateOverrideName]
+  )
+
+  // Handle "Change" button click
+  const handleChangeTemplate = React.useCallback(() => {
+    setIsChangingTemplate(true)
+  }, [])
+
+  // Fetch connected accounts and email templates
   React.useEffect(() => {
     if (!currentOrganization) return
 
     const fetchData = async () => {
       setIsLoadingData(true)
       try {
-        const [poolsRes, membersRes, templatesRes, accountsRes] = await Promise.all([
-          apiClient.getInterviewerPools(currentOrganization.id),
-          apiClient.getOrganizationMembers(currentOrganization.id),
-          apiClient.getEmailTemplates(currentOrganization.id),
+        const [accountsRes, templatesRes] = await Promise.all([
           apiClient.getConnectedEmailAccounts(currentOrganization.id),
+          apiClient.getEmailTemplates(currentOrganization.id),
         ])
-        setPools(poolsRes)
-        setMembers(membersRes)
-        setEmailTemplates(templatesRes.data || [])
         setConnectedAccounts(accountsRes.filter((a) => a.hasValidTokens))
+        setEmailTemplates(templatesRes.data || [])
       } catch (error) {
-        console.error("Failed to load interview step data:", error)
+        console.error("Failed to load data:", error)
       } finally {
         setIsLoadingData(false)
       }
@@ -798,397 +888,208 @@ function ScheduleInterviewStepConfig({
     fetchData()
   }, [currentOrganization])
 
-  // Sync slots when interviewerCount changes
+  // Fetch template data when we have a templateId but no selectedTemplate (edit mode)
   React.useEffect(() => {
-    const expectedCount = config.interviewerCount || 1
-    const currentSlots = config.interviewerSlots || []
-    const currentCount = currentSlots.length
+    if (!currentOrganization || !config.templateId || selectedTemplate) return
 
-    if (expectedCount !== currentCount) {
-      let newSlots: InterviewerSlotAssignment[]
-
-      if (expectedCount > currentCount) {
-        // Add slots - new slots are empty (no selection)
-        newSlots = [...currentSlots]
-        for (let i = currentCount; i < expectedCount; i++) {
-          newSlots.push({ type: "POOL" })
+    const fetchTemplate = async () => {
+      try {
+        const response = await apiClient.getInterviewTemplates(currentOrganization.id)
+        // Handle both old format (array) and new format ({ data, meta })
+        const templates = Array.isArray(response) ? response : response.data
+        const template = templates.find((t) => t.id === config.templateId)
+        if (template) {
+          setSelectedTemplate(template)
         }
-      } else {
-        // Remove slots from end
-        newSlots = currentSlots.slice(0, expectedCount)
+      } catch (error) {
+        console.error("Failed to load template:", error)
+        notify.error(t("notifications.fetchFailed"))
       }
-
-      onUpdate({ ...config, interviewerSlots: newSlots })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- Intentionally omitting config/onUpdate to prevent infinite loops
-  }, [config.interviewerCount])
 
-  // Handle slot update
-  const handleSlotUpdate = (index: number, slot: InterviewerSlotAssignment) => {
-    const newSlots = [...(config.interviewerSlots || [])]
-    newSlots[index] = slot
-    onUpdate({ ...config, interviewerSlots: newSlots })
-  }
+    fetchTemplate()
+  }, [currentOrganization, config.templateId, selectedTemplate, notify, t])
 
-  // Separate options for pools and people
-  const poolOptions = pools.map((pool) => ({
-    value: pool.id,
-    label: `${pool.name} (${pool.availableMemberCount})`,
-  }))
-
-  const userOptions = members.map((member) => {
-    const name = member.user.name || member.user.email
-    const initials = name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2)
-    return {
-      value: member.user.id,
-      label: name,
-      icon: member.user.image ? (
-        <Image
-          src={member.user.image}
-          alt={name}
-          width={20}
-          height={20}
-          className="h-5 w-5 rounded-full object-cover"
-        />
-      ) : (
-        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 text-[10px] font-medium text-gray-600">
-          {initials}
-        </div>
-      ),
-    }
-  })
-
-  const durationOptions = [
-    { value: "15", label: t("journeys.stepTypes.scheduleInterview.durations.15min") },
-    { value: "30", label: t("journeys.stepTypes.scheduleInterview.durations.30min") },
-    { value: "45", label: t("journeys.stepTypes.scheduleInterview.durations.45min") },
-    { value: "60", label: t("journeys.stepTypes.scheduleInterview.durations.60min") },
-    { value: "75", label: t("journeys.stepTypes.scheduleInterview.durations.75min") },
-    { value: "90", label: t("journeys.stepTypes.scheduleInterview.durations.90min") },
-    { value: "105", label: t("journeys.stepTypes.scheduleInterview.durations.105min") },
-    { value: "120", label: t("journeys.stepTypes.scheduleInterview.durations.120min") },
-  ]
-
-  const formatOptions = [
-    {
-      value: "VIDEO_CALL",
-      label: t("journeys.stepTypes.scheduleInterview.formats.videoCall"),
-    },
-    {
-      value: "PHONE",
-      label: t("journeys.stepTypes.scheduleInterview.formats.phone"),
-    },
-    {
-      value: "IN_PERSON",
-      label: t("journeys.stepTypes.scheduleInterview.formats.inPerson"),
-    },
-  ]
-
-  // Only show templates that contain the booking link variable
-  const bookingTemplates = emailTemplates.filter((tpl) =>
-    tpl.body.includes("{{interviewBookingLink}}")
-  )
-
-  const emailTemplateOptions = [
-    { value: "", label: t("journeys.stepTypes.scheduleInterview.selectTemplate") },
-    ...bookingTemplates.map((tpl) => ({
-      value: tpl.id,
-      label: tpl.name,
-      icon: <MailIcon size="xs" />,
-    })),
-  ]
-
-  // Build sender account options
+  // Build sender account options with avatars
   const senderAccountOptions = [
     { value: "", label: t("journeys.stepTypes.scheduleInterview.selectSender") },
-    ...connectedAccounts.map((account) => ({
-      value: account.id,
-      label: account.userName ? `${account.userName} <${account.email}>` : account.email,
-    })),
+    ...connectedAccounts.map((account) => {
+      const name = account.userName || account.email.split("@")[0]
+      const initials = name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+
+      return {
+        value: account.id,
+        label: account.userName ? `${account.userName} <${account.email}>` : account.email,
+        icon: account.image ? (
+          <Image
+            src={account.image}
+            alt={name}
+            width={20}
+            height={20}
+            className="h-5 w-5 rounded-full object-cover"
+          />
+        ) : (
+          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-purple-100 text-[10px] font-medium text-purple-700">
+            {initials}
+          </div>
+        ),
+      }
+    }),
   ]
 
-  // Get selected template for preview
-  const selectedTemplate = bookingTemplates.find((tpl) => tpl.id === config.emailTemplateId)
+  // Get email template name for display
+  const emailTemplateName = selectedTemplate?.emailTemplateId
+    ? emailTemplates.find((tpl) => tpl.id === selectedTemplate.emailTemplateId)?.name
+    : undefined
+
+  // Determine what to show
+  const showTemplateSelector = !selectedTemplate || isChangingTemplate
+
+  // Format labels
+  const formatLabels = {
+    VIDEO_CALL: t("journeys.stepTypes.scheduleInterview.formats.videoCall"),
+    PHONE: t("journeys.stepTypes.scheduleInterview.formats.phone"),
+    IN_PERSON: t("journeys.stepTypes.scheduleInterview.formats.inPerson"),
+  }
+
+  // Format icons
+  const FormatIcons = {
+    VIDEO_CALL: VideoIcon,
+    PHONE: PhoneIcon,
+    IN_PERSON: UsersIcon,
+  }
 
   return (
     <div className="space-y-4">
-      {/* Interview Name & Department */}
-      <div className="grid grid-cols-2 gap-4">
-        <FormField label={t("journeys.stepTypes.scheduleInterview.interviewName")}>
-          <Input
-            value={config.interviewName || ""}
-            onChange={(e) => {
-              const name = e.target.value
-              onUpdate({ ...config, interviewName: name })
-              // Update the step's override name for display in flow nodes
-              onUpdateOverrideName(name ? `${name} Interview` : undefined)
-            }}
-            placeholder={t("journeys.stepTypes.scheduleInterview.interviewNamePlaceholder")}
-          />
-        </FormField>
-
-        <DepartmentSelector
-          value={config.departmentId}
-          onChange={(departmentId) =>
-            onUpdate({ ...config, departmentId: departmentId || undefined })
-          }
-          showLabel
-          label={t("journeys.stepTypes.scheduleInterview.department")}
-        />
-      </div>
-
-      {/* Interview Duration, Format & Scheduling Window */}
-      <div className="grid grid-cols-3 gap-4">
-        <FormField label={t("journeys.stepTypes.scheduleInterview.duration")}>
-          <Dropdown
-            options={durationOptions}
-            value={String(config.duration || 45)}
-            onChange={(value) =>
-              onUpdate({
-                ...config,
-                duration: parseInt(value) || 45,
-              })
-            }
-            size="md"
-            fullWidth
-          />
-        </FormField>
-
-        <FormField label={t("journeys.stepTypes.scheduleInterview.format")}>
-          <Dropdown
-            options={formatOptions}
-            value={config.format || "VIDEO_CALL"}
-            onChange={(value) =>
-              onUpdate({
-                ...config,
-                format: value as ScheduleInterviewConfig["format"],
-              })
-            }
-            size="md"
-            fullWidth
-          />
-        </FormField>
-
-        <FormField label={t("journeys.stepTypes.scheduleInterview.schedulingWindow")}>
-          <div className="flex items-center gap-2">
-            <Input
-              type="number"
-              min={1}
-              max={60}
-              value={config.schedulingWindowDays || 14}
-              onChange={(e) =>
-                onUpdate({ ...config, schedulingWindowDays: parseInt(e.target.value) || 14 })
-              }
-            />
-            <span className="text-sm text-gray-500">
-              {t("journeys.stepTypes.scheduleInterview.days")}
+      {/* Template Selector - shown when no template selected or changing */}
+      {showTemplateSelector && (
+        <div className="rounded-lg border border-purple-100 bg-purple-50/30 p-4">
+          <div className="mb-3 flex items-center gap-2">
+            <CalendarIcon size="sm" className="text-purple-500" />
+            <span className="text-sm font-medium text-gray-700">
+              {t("journeys.stepTypes.scheduleInterview.interviewTemplate")}
             </span>
           </div>
-        </FormField>
-      </div>
-
-      {/* Number of Interviewers Slider */}
-      <FormField
-        label={t("journeys.stepTypes.scheduleInterview.interviewerCount")}
-        hint={
-          (config.interviewerCount || 1) === 1
-            ? t("journeys.stepTypes.scheduleInterview.oneOnOne")
-            : t("journeys.stepTypes.scheduleInterview.panel", {
-                count: config.interviewerCount || 1,
-              })
-        }
-      >
-        <Slider
-          value={config.interviewerCount || 1}
-          onChange={(count) => onUpdate({ ...config, interviewerCount: count })}
-          min={1}
-          max={5}
-        />
-      </FormField>
-
-      {/* Assign Interviewers - Per-slot configuration */}
-      <FormField label={t("journeys.stepTypes.scheduleInterview.assignInterviewers")}>
-        <div className="space-y-2">
-          {(config.interviewerSlots || [{ type: "POOL" }]).map((slot, index) => {
-            const color = getInterviewerColor(index)
-            const hasSelection =
-              (slot.type === "POOL" && slot.poolId) ||
-              (slot.type === "SPECIFIC" && slot.interviewerId)
-
-            return (
-              <div
-                key={`slot-${index}`}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg border bg-white p-3 transition-all duration-150",
-                  hasSelection
-                    ? "border-purple-200 bg-purple-50/30 shadow-sm"
-                    : "border-dashed border-gray-300 hover:border-purple-300 hover:bg-purple-50/20"
-                )}
-              >
-                {/* Color badge with number */}
-                <div
-                  className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold shadow-sm",
-                    color.bg,
-                    color.text
-                  )}
-                >
-                  {index + 1}
-                </div>
-
-                {/* Type selector dropdown */}
-                <div className="w-32 shrink-0">
-                  <Dropdown
-                    options={[
-                      {
-                        value: "POOL",
-                        label: t("journeys.stepTypes.scheduleInterview.fromPool"),
-                        icon: <UsersIcon size="xs" />,
-                      },
-                      {
-                        value: "SPECIFIC",
-                        label: t("journeys.stepTypes.scheduleInterview.specificPerson"),
-                        icon: <UserIcon size="xs" />,
-                      },
-                    ]}
-                    value={slot.type}
-                    onChange={(type) =>
-                      handleSlotUpdate(index, {
-                        type: type as "POOL" | "SPECIFIC",
-                        poolId: undefined,
-                        interviewerId: undefined,
-                      })
-                    }
-                    size="sm"
-                    fullWidth
-                  />
-                </div>
-
-                {/* Main selection dropdown (pools or people based on type) */}
-                <div className="flex-1">
-                  {isLoadingData ? (
-                    <div className="h-9 animate-pulse rounded-md bg-gray-200" />
-                  ) : (
-                    <Dropdown
-                      options={slot.type === "POOL" ? poolOptions : userOptions}
-                      value={slot.type === "POOL" ? slot.poolId || "" : slot.interviewerId || ""}
-                      onChange={(id) =>
-                        handleSlotUpdate(
-                          index,
-                          slot.type === "POOL"
-                            ? { ...slot, poolId: id }
-                            : { ...slot, interviewerId: id }
-                        )
-                      }
-                      placeholder={t("journeys.stepTypes.scheduleInterview.selectInterviewer")}
-                      size="sm"
-                      fullWidth
-                    />
-                  )}
-                </div>
-              </div>
-            )
-          })}
+          <p className="mb-4 text-sm text-gray-500">
+            {t("journeys.stepTypes.scheduleInterview.selectTemplatePrompt")}
+          </p>
+          <InterviewTemplateSelector
+            value={selectedTemplate?.id || null}
+            onChange={handleTemplateSelected}
+            placeholder={t("journeys.stepTypes.scheduleInterview.templatePlaceholder")}
+          />
+          {isChangingTemplate && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-3"
+              onClick={() => setIsChangingTemplate(false)}
+            >
+              {t("common.cancel")}
+            </Button>
+          )}
         </div>
-      </FormField>
+      )}
 
-      {/* Calendar Invite & Notification Section */}
-      <div className="border-t border-gray-200 pt-4">
-        <div className="mb-4 flex items-center gap-2">
-          <CalendarIcon size="sm" className="text-purple-500" />
-          <span className="text-sm font-medium text-gray-700">
-            {t("journeys.stepTypes.scheduleInterview.calendarSection")}
-          </span>
-        </div>
-
-        <div className="space-y-4">
-          {/* Self-Scheduling Toggle */}
-          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-3 opacity-75">
-            <div>
-              <p className="text-sm font-medium text-gray-700">
-                {t("journeys.stepTypes.scheduleInterview.selfScheduling")}
-              </p>
-              <p className="text-xs text-gray-500">
-                {t("journeys.stepTypes.scheduleInterview.selfSchedulingHint")}
-              </p>
+      {/* Template Summary Card - shown when template is selected (READ-ONLY) */}
+      {selectedTemplate && !showTemplateSelector && (
+        <div className="rounded-lg border border-purple-200 bg-gradient-to-br from-purple-50/50 to-white p-4">
+          {/* Header: Icon + Name + Change button */}
+          <div className="flex items-start gap-3">
+            <div
+              className={cn(
+                "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg",
+                FORMAT_STYLES[selectedTemplate.format].bg
+              )}
+            >
+              {React.createElement(FormatIcons[selectedTemplate.format], {
+                size: "md",
+                className: FORMAT_STYLES[selectedTemplate.format].text,
+              })}
             </div>
-            <Switch checked={true} onChange={() => {}} size="md" disabled />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <Heading level={4} className="truncate font-medium text-gray-900">
+                  {selectedTemplate.name}
+                </Heading>
+                <Button variant="ghost" size="sm" onClick={handleChangeTemplate}>
+                  {t("journeys.stepTypes.scheduleInterview.changeTemplate")}
+                </Button>
+              </div>
+              {selectedTemplate.departmentName && (
+                <p className="text-sm text-gray-500">{selectedTemplate.departmentName}</p>
+              )}
+            </div>
           </div>
 
-          {/* Meeting Description */}
-          <FormField
-            label={t("journeys.stepTypes.scheduleInterview.meetingDescription")}
-            hint={t("journeys.stepTypes.scheduleInterview.meetingDescriptionHint")}
-          >
-            <div className="space-y-2">
-              <Textarea
-                value={config.meetingDescription || ""}
-                onChange={(e) => onUpdate({ ...config, meetingDescription: e.target.value })}
-                placeholder={t(
-                  "journeys.stepTypes.scheduleInterview.meetingDescriptionPlaceholder"
-                )}
-                rows={3}
-              />
-
-              {/* Auto-appended reschedule link (when reschedule is enabled) */}
-              {(config.allowReschedule ?? true) && (
-                <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 px-3 py-2">
-                  <div className="flex items-start gap-2">
-                    <div className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded bg-gray-200">
-                      {/* eslint-disable-next-line crocova/no-hardcoded-text -- Decorative emoji */}
-                      <span className="text-[10px] text-gray-500">🔗</span>
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-xs font-medium text-gray-500">
-                        {t("journeys.stepTypes.scheduleInterview.autoAddedLabel")}
-                      </p>
-                      <p className="mt-0.5 font-mono text-xs text-gray-600">
-                        {t("journeys.stepTypes.scheduleInterview.rescheduleLink")}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+          {/* Stats badges (READ-ONLY - from template) */}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {/* Duration badge */}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700">
+              <CalendarIcon size="xs" />
+              {selectedTemplate.duration} min
+            </span>
+            {/* Format badge */}
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+                FORMAT_STYLES[selectedTemplate.format].bg,
+                FORMAT_STYLES[selectedTemplate.format].text
               )}
+            >
+              {React.createElement(FormatIcons[selectedTemplate.format], { size: "xs" })}
+              {formatLabels[selectedTemplate.format]}
+            </span>
+            {/* Interviewers badge */}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-2.5 py-1 text-xs font-medium text-purple-700">
+              <UsersIcon size="xs" />
+              {selectedTemplate.interviewerCount}{" "}
+              {selectedTemplate.interviewerCount === 1
+                ? t("journeys.stepTypes.scheduleInterview.interviewer")
+                : t("journeys.stepTypes.scheduleInterview.interviewers")}
+            </span>
+            {/* Reschedule badge */}
+            {selectedTemplate.allowReschedule && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-700">
+                {t("journeys.stepTypes.scheduleInterview.rescheduleAllowed", {
+                  count: selectedTemplate.maxReschedules,
+                })}
+              </span>
+            )}
+          </div>
+
+          {/* Email template info (READ-ONLY - from template) */}
+          {selectedTemplate.emailTemplateId && emailTemplateName && (
+            <div className="mt-4 flex items-center gap-2 border-t border-purple-100 pt-4 text-sm text-gray-600">
+              <MailIcon size="xs" className="text-purple-500" />
+              <span>{emailTemplateName}</span>
             </div>
-          </FormField>
+          )}
 
-          {/* Email Template & Sender */}
-          <div className="grid grid-cols-2 gap-4">
-            <FormField label={t("journeys.stepTypes.scheduleInterview.emailTemplate")}>
-              <p className="-mt-1 text-xs text-gray-500">
-                {t("journeys.stepTypes.scheduleInterview.bookingTemplatesOnly")}
-              </p>
-              {isLoadingData ? (
-                <div className="h-10 animate-pulse rounded-md bg-gray-200" />
-              ) : (
-                <Dropdown
-                  options={emailTemplateOptions}
-                  value={config.emailTemplateId || ""}
-                  onChange={(value) => onUpdate({ ...config, emailTemplateId: value || undefined })}
-                  size="md"
-                  fullWidth
-                />
-              )}
-            </FormField>
+          {/* Info banner about template reference */}
+          <div className="mt-4 rounded-md border border-purple-100 bg-purple-50/50 px-3 py-2">
+            <p className="flex items-center gap-2 text-xs text-purple-700">
+              <InfoIcon size="xs" className="shrink-0" />
+              {t("journeys.stepTypes.scheduleInterview.templateReferenceInfo")}
+            </p>
+          </div>
 
+          {/* Sender dropdown - only editable field */}
+          <div className="mt-4 border-t border-purple-100 pt-4">
             <FormField label={t("journeys.stepTypes.scheduleInterview.senderAccount")}>
-              <p className="-mt-1 text-xs text-gray-500">
-                {t("journeys.stepTypes.scheduleInterview.senderAccountHint")}
-              </p>
               {isLoadingData ? (
                 <div className="h-10 animate-pulse rounded-md bg-gray-200" />
               ) : (
                 <Dropdown
                   options={senderAccountOptions}
                   value={config.emailSenderAccountId || ""}
-                  onChange={(value) =>
-                    onUpdate({ ...config, emailSenderAccountId: value || undefined })
-                  }
+                  onChange={(v) => onUpdate({ ...config, emailSenderAccountId: v || undefined })}
+                  placeholder={t("journeys.stepTypes.scheduleInterview.selectSender")}
                   size="md"
                   fullWidth
                 />
@@ -1200,67 +1101,15 @@ function ScheduleInterviewStepConfig({
               )}
             </FormField>
           </div>
-
-          {/* Template Preview (when selected) */}
-          {config.emailTemplateId && selectedTemplate && (
-            <div className="rounded-lg border border-purple-100 bg-purple-50/50 p-3">
-              <p className="mb-1.5 text-xs font-medium text-purple-600">
-                {t("journeys.stepTypes.scheduleInterview.emailPreview")}
-              </p>
-              <p className="text-sm font-medium text-gray-800">{selectedTemplate.subject}</p>
-              <p className="mt-1.5 line-clamp-2 text-xs text-gray-600">
-                {/* Strip HTML tags from body for preview */}
-                {selectedTemplate.body.replace(/<[^>]*>/g, "").slice(0, 150)}
-                {selectedTemplate.body.length > 150 ? "..." : ""}
-              </p>
-            </div>
-          )}
         </div>
-      </div>
+      )}
 
-      {/* Reschedule Settings */}
-      <div className="flex items-center gap-4 rounded-lg border border-gray-200 p-3">
-        {/* Left: Label & hint */}
-        <div className="flex-1">
-          <p className="text-sm font-medium text-gray-700">
-            {t("journeys.stepTypes.scheduleInterview.allowReschedule")}
-          </p>
-          <p className="text-xs text-gray-500">
-            {t("journeys.stepTypes.scheduleInterview.allowRescheduleHint")}
-          </p>
+      {/* Info about how interviews work */}
+      {selectedTemplate && !showTemplateSelector && (
+        <div className="rounded-lg bg-sky-50 p-4">
+          <p className="text-sm text-sky-700">{t("journeys.stepTypes.scheduleInterview.info")}</p>
         </div>
-
-        {/* Middle: Slider (only when enabled) */}
-        {config.allowReschedule && (
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500">Max</span>
-            <div className="w-20">
-              <Slider
-                value={config.maxReschedules || 2}
-                onChange={(val) => onUpdate({ ...config, maxReschedules: val })}
-                min={1}
-                max={5}
-                showLabels={false}
-                showValue={false}
-              />
-            </div>
-            <span className="min-w-[4.5rem] text-sm text-gray-700">
-              {t("common.countTimes", { count: config.maxReschedules || 2 })}
-            </span>
-          </div>
-        )}
-
-        {/* Right: Switch */}
-        <Switch
-          checked={config.allowReschedule ?? true}
-          onChange={(checked) => onUpdate({ ...config, allowReschedule: checked })}
-          size="md"
-        />
-      </div>
-
-      <div className="rounded-lg bg-sky-50 p-4">
-        <p className="text-sm text-sky-700">{t("journeys.stepTypes.scheduleInterview.info")}</p>
-      </div>
+      )}
     </div>
   )
 }

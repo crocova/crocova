@@ -205,6 +205,9 @@ export interface InterviewerSlotAssignment {
 }
 
 export interface ScheduleInterviewConfig {
+  // Template reference (when using a saved template)
+  templateId?: string // Reference to saved interview template
+
   // Interview identification
   interviewName?: string // Name of the interview (e.g., "Technical Screen Round 1")
   departmentId?: string // Optional department for the interview

@@ -15,6 +15,7 @@ import { Button } from "../atoms/button"
 import { GuardedLink } from "../atoms/guarded-link"
 import {
   BarChartIcon,
+  BellIcon,
   BriefcaseIcon,
   ChevronIcon,
   GlobeIcon,
@@ -109,6 +110,25 @@ export function TopNavigation() {
     },
   ]
 
+  // Interviews dropdown items
+  const interviewsItems = [
+    {
+      href: `/${locale}/dashboard/interviewers`,
+      icon: <InterviewersIcon size="sm" />,
+      label: t("navigation.interviewerPool"),
+    },
+    {
+      href: `/${locale}/dashboard/interviews/templates`,
+      icon: <LayersIcon size="sm" />,
+      label: t("navigation.interviewTemplates"),
+    },
+    {
+      href: `/${locale}/dashboard/interviews/reminders`,
+      icon: <BellIcon size="sm" />,
+      label: t("navigation.reminders"),
+    },
+  ]
+
   // Admin dropdown items
   const adminItems = [
     {
@@ -188,10 +208,10 @@ export function TopNavigation() {
               icon={<MailIcon size="xs" filled />}
               label={t("navigation.emailTemplates")}
             />
-            <TopNavItem
-              href={`/${locale}/dashboard/interviewers`}
+            <TopNavDropdown
+              label={t("navigation.interviews")}
               icon={<InterviewersIcon size="xs" filled />}
-              label={t("navigation.interviewers")}
+              items={interviewsItems}
             />
             <TopNavItem
               href={`/${locale}/dashboard/analytics`}

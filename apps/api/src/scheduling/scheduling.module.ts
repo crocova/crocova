@@ -3,6 +3,8 @@ import { forwardRef, Module } from "@nestjs/common"
 import { CrocovaLoggerModule } from "@crocova/logger"
 
 import { AvailabilityModule } from "../availability/availability.module"
+import { EmailModule } from "../email/email.module"
+import { InterviewTemplatesModule } from "../interview-templates/interview-templates.module"
 import { InterviewerPoolsModule } from "../interviewer-pools/interviewer-pools.module"
 import { OrganizationsModule } from "../organizations/organizations.module"
 import { BookingController } from "./controllers/booking.controller"
@@ -17,6 +19,8 @@ import { SchedulingService } from "./services/scheduling.service"
     CrocovaLoggerModule.forFeature(["SchedulingService", "ParticipantResponseListener"]),
     OrganizationsModule,
     InterviewerPoolsModule,
+    InterviewTemplatesModule,
+    EmailModule,
     forwardRef(() => AvailabilityModule),
   ],
   controllers: [SchedulingController, BookingController, ParticipantResponseController],

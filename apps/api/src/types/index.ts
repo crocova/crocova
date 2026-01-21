@@ -27,6 +27,8 @@ export {
   JourneyEventAction,
   // Interviewer pool enums
   PoolSelectionMode,
+  // Interview template enums
+  InterviewFormat,
 } from "@prisma/client"
 
 // Common DTOs
@@ -228,3 +230,18 @@ export type { CreateInterviewerPoolDto } from "../interviewer-pools/dto/create-p
 export type { UpdateInterviewerPoolDto } from "../interviewer-pools/dto/update-pool.dto"
 export type { AddPoolMemberDto, AddPoolMembersDto } from "../interviewer-pools/dto/add-members.dto"
 export type { UpdatePoolMemberDto } from "../interviewer-pools/dto/update-member.dto"
+
+// Interview Template DTOs
+export type {
+  InterviewTemplateDto,
+  InterviewTemplateWithDetailsDto,
+  InterviewerSlotAssignmentDto,
+  ReminderConfigDto,
+} from "../interview-templates/dtos"
+export type {
+  CreateInterviewTemplateDto,
+  InterviewerSlotAssignmentInput,
+  ReminderConfigInput,
+} from "../interview-templates/dtos"
+export type { UpdateInterviewTemplateDto } from "../interview-templates/dtos"
+export type { InterviewTemplateQueryDto } from "../interview-templates/dtos"

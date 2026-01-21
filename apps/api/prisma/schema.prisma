@@ -136,6 +136,8 @@ model User {
   jobPostingVersions      JobPostingVersion[]
   // Questions (reusable custom fields)
   createdJobQuestionGroups JobQuestionGroup[]       @relation("job_question_groups_created_by")
+  // Interview templates
+  createdInterviewTemplates InterviewTemplate[]     @relation("interview_templates_created_by")
 
   @@index([deletedAt])
   @@map("users")
@@ -303,6 +305,8 @@ model Organization {
   scheduledInterviews ScheduledInterview[]
   // Job posting version history
   jobPostingVersions  JobPostingVersion[]
+  // Interview templates
+  interviewTemplates  InterviewTemplate[]
 
   @@index([deletedAt])
   @@index([ownerId])
@@ -1465,6 +1469,46 @@ model JourneyEvent {
 }
 
 // ============================================================================
+// INTERVIEW TEMPLATE MODEL (Reusable interview configurations)
+// ============================================================================
+
+model InterviewTemplate {
+  id                      String          @id @default(uuid(7))
+  organizationId          String          @map("organization_id")
+  name                    String
+  description             String?         @db.Text
+  departmentId            String?         @map("department_id")
+  duration                Int             // 15-120 minutes
+  format                  InterviewFormat
+  interviewerCount        Int             @default(1) @map("interviewer_count")
+  interviewerSlots        Json            @default("[]") @map("interviewer_slots")
+  enableSelfScheduling    Boolean         @default(true) @map("enable_self_scheduling")
+  schedulingWindowDays    Int             @default(14) @map("scheduling_window_days")
+  bufferMinutes           Int             @default(15) @map("buffer_minutes")
+  allowReschedule         Boolean         @default(true) @map("allow_reschedule")
+  maxReschedules          Int             @default(2) @map("max_reschedules")
+  rescheduleDeadlineHours Int             @default(24) @map("reschedule_deadline_hours")
+  reminders               Json            @default("[]")
+  meetingDescription      String?         @map("meeting_description") @db.Text
+  emailTemplateId         String?         @map("email_template_id")
+  emailSenderAccountId    String?         @map("email_sender_account_id")
+  createdById             String          @map("created_by_id")
+  createdAt               DateTime        @default(now()) @map("created_at")
+  updatedAt               DateTime        @updatedAt @map("updated_at")
+  deletedAt               DateTime?       @map("deleted_at")
+
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy           User                 @relation("interview_templates_created_by", fields: [createdById], references: [id])
+  scheduledInterviews ScheduledInterview[]
+
+  @@unique([organizationId, name, deletedAt])
+  @@index([organizationId])
+  @@index([departmentId])
+  @@index([deletedAt])
+  @@map("interview_templates")
+}
+
+// ============================================================================
 // INTERVIEWER POOL ENUMS
 // ============================================================================
 
@@ -1578,6 +1622,7 @@ model ScheduledInterview {
   id                 String  @id @default(uuid(7))
   organizationId     String  @map("organization_id")
   journeyExecutionId String? @map("journey_execution_id")
+  templateId         String? @map("template_id")
 
   // Interview details
   title       String
@@ -1585,6 +1630,11 @@ model ScheduledInterview {
   duration    Int // minutes
   format      InterviewFormat
   status      InterviewStatus @default(PENDING_SCHEDULING)
+
+  // Template-derived scheduling config
+  bufferMinutes           Int? @map("buffer_minutes")
+  schedulingWindowDays    Int? @map("scheduling_window_days")
+  rescheduleDeadlineHours Int? @map("reschedule_deadline_hours")
 
   // Scheduling
   scheduledAt  DateTime? @map("scheduled_at")
@@ -1610,11 +1660,13 @@ model ScheduledInterview {
 
   organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   journeyExecution JourneyExecution?      @relation(fields: [journeyExecutionId], references: [id], onDelete: SetNull)
+  template         InterviewTemplate?     @relation(fields: [templateId], references: [id], onDelete: SetNull)
   participants     InterviewParticipant[]
   reminders        InterviewReminder[]
 
   @@index([organizationId])
   @@index([journeyExecutionId])
+  @@index([templateId])
   @@index([status])
   @@index([scheduledAt])
   @@index([deletedAt])

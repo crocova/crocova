@@ -8,8 +8,14 @@ import {
   OrganizationWithUserRoleDto,
 } from "../dtos/organization.dto"
 import { UpdateOrganizationDto } from "../dtos/update-organization.dto"
+import { UpdateReminderSettingsDto } from "../dtos/update-reminder-settings.dto"
 import { UploadLogoResponseDto } from "../dtos/upload-logo.dto"
 import { OrganizationsRepository } from "../repositories/organizations.repository"
+import {
+  DEFAULT_REMINDER_SETTINGS,
+  OrganizationSettingsDto,
+  ReminderSettingsDto,
+} from "../types/organization-settings.types"
 import { OrganizationEventsService } from "./organization-events.service"
 
 @Injectable()
@@ -171,5 +177,64 @@ export class OrganizationsService {
     await this.organizationEventsService.logOrgUpdated(organizationId, userId, ["logo"])
 
     return { success: true }
+  }
+
+  /**
+   * Get reminder settings for an organization
+   * Returns default settings if none are configured
+   */
+  async getReminderSettings(organizationId: string): Promise<ReminderSettingsDto> {
+    const org = await this.organizationsRepository.findById(organizationId)
+
+    if (!org) {
+      throw new NotFoundException("Organization not found")
+    }
+
+    const settings = org.settings as OrganizationSettingsDto | null
+
+    // Return organization settings or defaults
+    if (settings?.reminders) {
+      return settings.reminders
+    }
+
+    return DEFAULT_REMINDER_SETTINGS
+  }
+
+  /**
+   * Update reminder settings for an organization
+   */
+  async updateReminderSettings(
+    organizationId: string,
+    userId: string,
+    dto: UpdateReminderSettingsDto
+  ): Promise<ReminderSettingsDto> {
+    // Only owner or admin can update reminder settings
+    await this.requireRole(organizationId, userId, [OrganizationRole.OWNER, OrganizationRole.ADMIN])
+
+    const org = await this.organizationsRepository.findById(organizationId)
+
+    if (!org) {
+      throw new NotFoundException("Organization not found")
+    }
+
+    // Merge new reminder settings with existing organization settings
+    const existingSettings = (org.settings as OrganizationSettingsDto) || {}
+    const newSettings: OrganizationSettingsDto = {
+      ...existingSettings,
+      reminders: {
+        enabled: dto.enabled,
+        reminders: dto.reminders,
+        recipients: dto.recipients,
+        quietHours: dto.quietHours,
+      },
+    }
+
+    await this.organizationsRepository.update(organizationId, {
+      settings: newSettings,
+    })
+
+    await this.organizationEventsService.logOrgUpdated(organizationId, userId, ["reminderSettings"])
+
+    return newSettings.reminders!
   }
 }
