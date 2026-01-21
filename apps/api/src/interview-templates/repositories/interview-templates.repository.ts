@@ -258,7 +258,20 @@ export class InterviewTemplatesRepository {
     return this.toDto(template)
   }
 
-  async update(id: string, data: UpdateInterviewTemplateData): Promise<InterviewTemplateDto> {
+  async update(
+    id: string,
+    organizationId: string,
+    data: UpdateInterviewTemplateData
+  ): Promise<InterviewTemplateDto> {
+    // Verify template exists and belongs to organization (defense-in-depth)
+    const existing = await this.prisma.interviewTemplate.findFirst({
+      where: { id, organizationId, deletedAt: null },
+    })
+
+    if (!existing) {
+      throw new Error("Template not found")
+    }
+
     const template = await this.prisma.interviewTemplate.update({
       where: { id },
       data: {
@@ -285,11 +298,16 @@ export class InterviewTemplatesRepository {
     return this.toDto(template)
   }
 
-  async softDelete(id: string): Promise<void> {
-    await this.prisma.interviewTemplate.update({
-      where: { id },
+  async softDelete(id: string, organizationId: string): Promise<void> {
+    // Use updateMany with compound WHERE for organization isolation (defense-in-depth)
+    const result = await this.prisma.interviewTemplate.updateMany({
+      where: { id, organizationId, deletedAt: null },
       data: { deletedAt: new Date() },
     })
+
+    if (result.count === 0) {
+      throw new Error("Template not found")
+    }
   }
 
   async duplicate(

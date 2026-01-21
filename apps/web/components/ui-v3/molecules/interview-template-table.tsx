@@ -179,7 +179,10 @@ export function InterviewTemplateTable({
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => onDuplicate(template)}
+        onClick={(e) => {
+          e.stopPropagation()
+          onDuplicate(template)
+        }}
         className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
         title={t("interviewTemplates.duplicate")}
       >
@@ -188,7 +191,10 @@ export function InterviewTemplateTable({
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => onEdit(template.id)}
+        onClick={(e) => {
+          e.stopPropagation()
+          onEdit(template.id)
+        }}
         className="rounded-sm p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
         title={t("common.edit")}
       >
@@ -197,7 +203,10 @@ export function InterviewTemplateTable({
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => onDelete(template)}
+        onClick={(e) => {
+          e.stopPropagation()
+          onDelete(template)
+        }}
         className="rounded-sm p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
         title={t("common.delete")}
       >

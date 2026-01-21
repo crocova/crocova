@@ -94,7 +94,7 @@ export class InterviewTemplatesService {
       )
     }
 
-    const template = await this.interviewTemplatesRepository.update(id, data)
+    const template = await this.interviewTemplatesRepository.update(id, organizationId, data)
 
     this.logger.log("Interview template updated", {
       organizationId,
@@ -111,7 +111,7 @@ export class InterviewTemplatesService {
       throw new NotFoundException("Interview template not found")
     }
 
-    await this.interviewTemplatesRepository.softDelete(id)
+    await this.interviewTemplatesRepository.softDelete(id, organizationId)
 
     this.logger.log("Interview template deleted", {
       organizationId,

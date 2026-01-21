@@ -125,7 +125,6 @@ export function SlideWelcome() {
                   className="absolute -bottom-2 -left-2 flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5"
                 >
                   <ClockIcon size="xs" className="text-amber-600" />
-                  {}
                   <span className="text-[9px] font-medium text-amber-700">24h</span>
                 </motion.div>
               )}

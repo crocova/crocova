@@ -8,6 +8,7 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
@@ -38,8 +39,8 @@ export class InterviewerSlotAssignmentInput {
 // Reminder configuration input
 export class ReminderConfigInput {
   @ApiProperty({ description: "Hours before interview to send reminder", example: 24 })
-  @IsInt({ message: "Hours before must be an integer" })
-  @Min(1, { message: "Hours before must be at least 1" })
+  @IsNumber({}, { message: "Hours before must be a number" })
+  @Min(0.25, { message: "Hours before must be at least 0.25 (15 minutes)" })
   @Max(168, { message: "Hours before must be at most 168 (7 days)" })
   hoursBefore: number
 }
