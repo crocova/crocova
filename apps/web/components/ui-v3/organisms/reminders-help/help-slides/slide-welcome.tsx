@@ -39,9 +39,13 @@ export function SlideWelcome() {
   const [showTimeBadge, setShowTimeBadge] = useState(false)
 
   useEffect(() => {
-    const timeoutIds: NodeJS.Timeout[] = []
+    let timeoutIds: NodeJS.Timeout[] = []
 
     const runAnimation = () => {
+      // Clear previous timeouts to prevent memory accumulation
+      timeoutIds.forEach(clearTimeout)
+      timeoutIds = []
+
       // Reset
       setShowArrow(false)
       setShowEmail(false)

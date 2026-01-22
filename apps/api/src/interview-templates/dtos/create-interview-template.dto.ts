@@ -8,6 +8,7 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
+  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
@@ -16,6 +17,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
   ValidateNested,
 } from "class-validator"
 
@@ -26,12 +28,14 @@ export class InterviewerSlotAssignmentInput {
   type: "POOL" | "SPECIFIC"
 
   @ApiPropertyOptional({ description: "Pool ID when type is POOL" })
-  @IsOptional()
+  @ValidateIf((o) => o.type === "POOL")
+  @IsNotEmpty({ message: "Pool ID is required when type is POOL" })
   @IsUUID("all", { message: "Pool ID must be a valid UUID" })
   poolId?: string
 
   @ApiPropertyOptional({ description: "User ID when type is SPECIFIC" })
-  @IsOptional()
+  @ValidateIf((o) => o.type === "SPECIFIC")
+  @IsNotEmpty({ message: "Interviewer ID is required when type is SPECIFIC" })
   @IsUUID("all", { message: "Interviewer ID must be a valid UUID" })
   interviewerId?: string
 }

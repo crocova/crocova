@@ -1,6 +1,6 @@
 "use client"
 
-import { useTranslations } from "@/lib/i18n"
+import { useLocale, useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { InterviewFormat, InterviewTemplateWithDetailsDto } from "@/types/interview-template"
 
@@ -66,10 +66,11 @@ export function InterviewTemplateTable({
   emptyState,
 }: InterviewTemplateTableProps) {
   const t = useTranslations()
+  const locale = useLocale()
 
   const formatDate = (date: Date | string) => {
     const d = date instanceof Date ? date : new Date(date)
-    return d.toLocaleDateString("en-US", {
+    return d.toLocaleDateString(locale, {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -127,8 +128,13 @@ export function InterviewTemplateTable({
       header: t("interviewTemplates.table.duration"),
       sortable: true,
       width: "120px",
-      render: (template) => <span className="text-sm text-gray-600">{template.duration} min</span>,
-      exportValue: (template) => `${template.duration} min`,
+      render: (template) => (
+        <span className="text-sm text-gray-600">
+          {t("interviewTemplates.table.durationMinutes", { count: template.duration })}
+        </span>
+      ),
+      exportValue: (template) =>
+        t("interviewTemplates.table.durationMinutes", { count: template.duration }),
     },
     {
       key: "interviewerCount",
@@ -137,7 +143,9 @@ export function InterviewTemplateTable({
       width: "140px",
       render: (template) => {
         const label =
-          template.interviewerCount === 1 ? "1:1" : `Panel (${template.interviewerCount})`
+          template.interviewerCount === 1
+            ? t("interviewTemplates.table.oneOnOne")
+            : t("interviewTemplates.table.panel", { count: template.interviewerCount })
         return (
           <span className="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-1 text-xs font-medium text-purple-700">
             {label}
@@ -145,7 +153,9 @@ export function InterviewTemplateTable({
         )
       },
       exportValue: (template) =>
-        template.interviewerCount === 1 ? "1:1" : `Panel (${template.interviewerCount})`,
+        template.interviewerCount === 1
+          ? t("interviewTemplates.table.oneOnOne")
+          : t("interviewTemplates.table.panel", { count: template.interviewerCount }),
     },
     {
       key: "usageCount",

@@ -1913,7 +1913,10 @@
       "name": "Name",
       "format": "Format",
       "duration": "Duration",
+      "durationMinutes": "{count} min",
       "interviewers": "Interviewers",
+      "oneOnOne": "1:1",
+      "panel": "Panel ({count})",
       "usage": "Usage",
       "createdBy": "Created By",
       "created": "Created"
