@@ -230,8 +230,26 @@ export class SlotGenerationService {
       throw new NotFoundException("Booking not found")
     }
 
+    // Calculate date range, respecting schedulingWindowDays if set
     const startDate = new Date(query.startDate)
-    const endDate = query.endDate ? new Date(query.endDate) : this.addDays(startDate, 14)
+    let endDate = query.endDate ? new Date(query.endDate) : this.addDays(startDate, 14)
+
+    // Enforce scheduling window if configured on the interview (from template)
+    const schedulingWindowDays = interview.schedulingWindowDays
+    if (schedulingWindowDays !== null && schedulingWindowDays !== undefined) {
+      const maxDate = this.addDays(new Date(), Math.max(0, schedulingWindowDays))
+      if (endDate > maxDate) {
+        this.logger.debug("Limiting end date to scheduling window", {
+          requestedEndDate: endDate,
+          maxDate,
+          schedulingWindowDays,
+        })
+        endDate = maxDate
+      }
+    }
+
+    // Get buffer minutes from interview (from template)
+    const bufferMinutes = interview.bufferMinutes || 0
 
     // Get participants' member IDs
     const participantUserIds = interview.participants.map((p) => p.userId)
@@ -244,6 +262,7 @@ export class SlotGenerationService {
       endDate,
       durationMinutes: interview.duration,
       timezone: query.timezone || interview.timezone || "UTC",
+      bufferMinutes,
     })
   }
 
@@ -515,8 +534,16 @@ export class SlotGenerationService {
     endDate: Date
     durationMinutes: number
     timezone: string
+    bufferMinutes?: number
   }): Promise<AvailableSlotDto[]> {
-    const { participantUserIds, startDate, endDate, durationMinutes, timezone } = params
+    const {
+      participantUserIds,
+      startDate,
+      endDate,
+      durationMinutes,
+      timezone,
+      bufferMinutes = 0,
+    } = params
     const timings: Record<string, number> = {}
     const totalStart = performance.now()
 
@@ -529,6 +556,8 @@ export class SlotGenerationService {
     // FULLY PARALLEL: Run ALL database queries at once using userIds directly
     // This eliminates the sequential pattern where we waited for members before querying schedules
     let stepStart = performance.now()
+    // Expand startDate backward by bufferMinutes to capture interviews that overlap due to buffer
+    const interviewQueryStartDate = new Date(startDate.getTime() - bufferMinutes * 60 * 1000)
     const [membersWithAvailabilities, blockedTimes, scheduledInterviewsRaw, interviewCounts] =
       await Promise.all([
         this.availabilityRepository.findMembersWithAvailabilitiesByUserIds(participantUserIds),
@@ -539,7 +568,7 @@ export class SlotGenerationService {
         ),
         this.availabilityRepository.getScheduledInterviewsForUserIds(
           participantUserIds,
-          startDate,
+          interviewQueryStartDate,
           endDate
         ),
         this.availabilityRepository.getInterviewCountsByDateRange(
@@ -550,8 +579,11 @@ export class SlotGenerationService {
       ])
     timings["1_parallelDbFetch"] = performance.now() - stepStart
 
-    // Convert scheduled interviews to time slot format
-    const scheduledInterviews = this.convertInterviewsToTimeSlots(scheduledInterviewsRaw)
+    // Convert scheduled interviews to time slot format (with buffer for conflict detection)
+    const scheduledInterviews = this.convertInterviewsToTimeSlots(
+      scheduledInterviewsRaw,
+      bufferMinutes
+    )
 
     // Build member availabilities map
     stepStart = performance.now()
@@ -623,7 +655,7 @@ export class SlotGenerationService {
     }
 
     stepStart = performance.now()
-    const result = allSlots.sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
+    const result = [...allSlots].sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
     timings["6_sortSlots"] = performance.now() - stepStart
     timings["TOTAL"] = performance.now() - totalStart
 
@@ -866,13 +898,16 @@ export class SlotGenerationService {
 
   /**
    * Convert raw interview data to time slot format needed for conflict detection
+   * @param bufferMinutes Optional buffer time to add after each interview
    */
   private convertInterviewsToTimeSlots(
-    interviews: { scheduledAt: Date; duration: number; participantIds: string[] }[]
+    interviews: { scheduledAt: Date; duration: number; participantIds: string[] }[],
+    bufferMinutes: number = 0
   ): { startTime: Date; endTime: Date; participantUserIds: string[] }[] {
     return interviews.map((i) => ({
       startTime: i.scheduledAt,
-      endTime: new Date(i.scheduledAt.getTime() + i.duration * 60 * 1000),
+      // Add buffer time to the end of the interview for conflict detection
+      endTime: new Date(i.scheduledAt.getTime() + (i.duration + bufferMinutes) * 60 * 1000),
       participantUserIds: i.participantIds,
     }))
   }

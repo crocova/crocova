@@ -1,15 +1,25 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common"
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common"
+import { ConfigService } from "@nestjs/config"
 import { EventEmitter2 } from "@nestjs/event-emitter"
 import { InterviewStatus, ParticipantStatus } from "@prisma/client"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
+import { AvailabilityValidationService } from "../../availability/services/availability-validation.service"
 import {
   CALENDAR_EVENTS,
   InterviewCancelledForCalendarEvent,
   InterviewRescheduledForCalendarEvent,
   InterviewScheduledForCalendarEvent,
 } from "../../calendar/events/calendar.events"
+import { EmailService } from "../../email/email.service"
+import { InterviewTemplatesService } from "../../interview-templates/services/interview-templates.service"
 import { InterviewerPoolsService } from "../../interviewer-pools/services/interviewer-pools.service"
 import { JourneyStepCallbackReceivedEvent } from "../../journeys/execution/events/journey-execution.events"
 import {
@@ -41,16 +51,20 @@ export class SchedulingService {
   constructor(
     @Inject(getLoggerToken(SchedulingService.name))
     private readonly logger: CrocovaLogger,
+    private readonly configService: ConfigService,
     private readonly eventEmitter: EventEmitter2,
     private readonly schedulingRepository: SchedulingRepository,
-    private readonly poolsService: InterviewerPoolsService
+    private readonly poolsService: InterviewerPoolsService,
+    private readonly interviewTemplatesService: InterviewTemplatesService,
+    private readonly availabilityValidationService: AvailabilityValidationService,
+    private readonly emailService: EmailService
   ) {}
 
   async create(
     organizationId: string,
     data: CreateInterviewDto
   ): Promise<ScheduledInterviewWithParticipantsDto> {
-    // Create the interview
+    // Create the interview with template config if provided
     const interview = await this.schedulingRepository.create({
       organizationId,
       title: data.title,
@@ -61,6 +75,10 @@ export class SchedulingService {
       candidateName: data.candidateName,
       journeyExecutionId: data.journeyExecutionId,
       maxReschedules: data.maxReschedules,
+      templateId: data.templateId,
+      bufferMinutes: data.bufferMinutes,
+      schedulingWindowDays: data.schedulingWindowDays,
+      rescheduleDeadlineHours: data.rescheduleDeadlineHours,
     })
 
     // Add participants
@@ -147,12 +165,55 @@ export class SchedulingService {
       throw new NotFoundException("Interview not found")
     }
 
+    // Validate all participants' availability before scheduling
+    const scheduledAt = new Date(data.scheduledAt)
+    const endTime = new Date(scheduledAt.getTime() + interview.duration * 60 * 1000)
+
+    // Get all participant user IDs
+    const participantUserIds = interview.participants.map((p) => p.userId)
+
+    if (participantUserIds.length > 0) {
+      this.logger.debug("Validating availability for participants", {
+        interviewId,
+        participantCount: participantUserIds.length,
+        scheduledAt: data.scheduledAt,
+        endTime,
+      })
+
+      const availabilityResult =
+        await this.availabilityValidationService.validateMultipleInterviewers(
+          participantUserIds,
+          scheduledAt,
+          endTime,
+          data.timezone || "UTC"
+        )
+
+      if (!availabilityResult.available) {
+        // Get the unavailable participant's name for a better error message
+        const unavailableParticipant = interview.participants.find(
+          (p) => p.userId === availabilityResult.unavailableUserId
+        )
+        const participantName = unavailableParticipant?.user?.name || "An interviewer"
+
+        this.logger.warn("Availability validation failed for participant", {
+          interviewId,
+          unavailableUserId: availabilityResult.unavailableUserId,
+          reason: availabilityResult.reason,
+          details: availabilityResult.details,
+        })
+
+        throw new ConflictException(
+          `${participantName} is not available at the requested time: ${availabilityResult.reason}`
+        )
+      }
+    }
+
     // Schedule with conflict detection (uses serializable transaction)
     // This will throw ConflictException if:
     // - Interview status is not PENDING_SCHEDULING or RESCHEDULED
     // - Any participant has a conflicting interview at the requested time
     const scheduled = await this.schedulingRepository.schedule(interviewId, {
-      scheduledAt: new Date(data.scheduledAt),
+      scheduledAt,
       timezone: data.timezone,
       meetingLink: data.meetingLink,
     })
@@ -161,6 +222,31 @@ export class SchedulingService {
       interviewId,
       scheduledAt: data.scheduledAt,
     })
+
+    // Load template reminders if interview has a template
+    let customReminders: { hoursBefore: number }[] | undefined
+    if (interview.templateId) {
+      try {
+        const template = await this.interviewTemplatesService.findById(
+          interview.templateId,
+          interview.organizationId
+        )
+        if (template?.reminders && template.reminders.length > 0) {
+          customReminders = template.reminders
+          this.logger.log("Using template reminders for interview", {
+            interviewId,
+            templateId: interview.templateId,
+            reminderCount: customReminders.length,
+          })
+        }
+      } catch (error) {
+        this.logger.warn("Failed to load template for reminders, using defaults", {
+          interviewId,
+          templateId: interview.templateId,
+          error: error instanceof Error ? error.message : String(error),
+        })
+      }
+    }
 
     // Emit event for reminder scheduling
     const participantEmails = interview.participants
@@ -174,7 +260,8 @@ export class SchedulingService {
         interview.candidateEmail,
         interview.candidateName,
         participantEmails,
-        interview.organizationId
+        interview.organizationId,
+        customReminders
       )
     )
 
@@ -233,16 +320,41 @@ export class SchedulingService {
         interview.candidateEmail,
         interview.candidateName,
         participantsWithEmail,
-        interview.organizationId
+        interview.organizationId,
+        interview.bookingToken
       )
     )
+
+    // Send confirmation email to candidate (fire and forget - don't block the response)
+    this.sendBookingConfirmationEmail(interviewId).catch((error) => {
+      this.logger.error("Failed to send booking confirmation email", {
+        interviewId,
+        error: error instanceof Error ? error.message : String(error),
+      })
+    })
 
     return scheduled
   }
 
   async scheduleByToken(token: string, data: ScheduleInterviewDto): Promise<ScheduledInterviewDto> {
     const interview = await this.findByBookingToken(token)
-    return this.schedule(interview.id, data)
+
+    // Route based on interview status
+    if (interview.status === InterviewStatus.PENDING_SCHEDULING) {
+      // Initial booking
+      return this.schedule(interview.id, data)
+    } else if (
+      interview.status === InterviewStatus.SCHEDULED ||
+      interview.status === InterviewStatus.RESCHEDULED
+    ) {
+      // Already scheduled - this is a reschedule via public booking page
+      return this.reschedule(interview.id, {
+        scheduledAt: data.scheduledAt,
+      })
+    } else {
+      // Invalid status for booking (CANCELLED, COMPLETED, NO_SHOW)
+      throw new BadRequestException(`Cannot modify interview with status ${interview.status}`)
+    }
   }
 
   async reschedule(
@@ -270,6 +382,18 @@ export class SchedulingService {
     // Validate scheduledAt exists before rescheduling
     if (!interview.scheduledAt) {
       throw new BadRequestException(`Interview ${interviewId} does not have a scheduled time`)
+    }
+
+    // Check reschedule deadline if configured (from template)
+    if (interview.rescheduleDeadlineHours) {
+      const deadline = new Date(
+        interview.scheduledAt.getTime() - interview.rescheduleDeadlineHours * 60 * 60 * 1000
+      )
+      if (new Date() > deadline) {
+        throw new BadRequestException(
+          `Reschedule deadline has passed (${interview.rescheduleDeadlineHours} hours before the interview)`
+        )
+      }
     }
 
     const oldScheduledAt = interview.scheduledAt
@@ -319,7 +443,8 @@ export class SchedulingService {
         interview.candidateEmail,
         interview.candidateName,
         rescheduledParticipantsWithEmail,
-        interview.organizationId
+        interview.organizationId,
+        interview.bookingToken
       )
     )
 
@@ -686,5 +811,80 @@ export class SchedulingService {
         isRequired: participant.isRequired,
       },
     }
+  }
+
+  /**
+   * Send booking link email to candidate
+   */
+  // eslint-disable-next-line crocova/no-unused-service-methods -- Public API for journey executors
+  async sendBookingLinkEmail(interviewId: string): Promise<{ success: boolean }> {
+    const interview = await this.schedulingRepository.findById(interviewId)
+    if (!interview) {
+      throw new NotFoundException("Interview not found")
+    }
+
+    if (interview.status !== InterviewStatus.PENDING_SCHEDULING) {
+      throw new BadRequestException(
+        `Cannot send booking link for interview with status ${interview.status}`
+      )
+    }
+
+    const frontendUrl = this.configService.get<string>("FRONTEND_URL") || "http://localhost:3003"
+    const bookingUrl = `${frontendUrl}/book/${interview.bookingToken}`
+
+    await this.emailService.sendBookingLink({
+      to: interview.candidateEmail,
+      candidateName: interview.candidateName,
+      interviewTitle: interview.title,
+      organizationName: interview.organizationName || "our team",
+      bookingUrl,
+      schedulingWindowDays: interview.schedulingWindowDays ?? undefined,
+    })
+
+    await this.schedulingRepository.markBookingLinkSent(interviewId)
+
+    this.logger.log("Booking link email sent", {
+      interviewId,
+      candidateEmail: interview.candidateEmail,
+      bookingUrl,
+    })
+
+    return { success: true }
+  }
+
+  /**
+   * Send booking confirmation email to candidate after scheduling
+   */
+  async sendBookingConfirmationEmail(interviewId: string): Promise<void> {
+    const interview = await this.schedulingRepository.findById(interviewId)
+    if (!interview) {
+      this.logger.warn("Interview not found for confirmation email", { interviewId })
+      return
+    }
+
+    if (!interview.scheduledAt) {
+      this.logger.warn("Interview not yet scheduled, skipping confirmation email", { interviewId })
+      return
+    }
+
+    const interviewerNames = interview.participants
+      .filter((p) => p.user)
+      .map((p) => p.user?.name || p.user?.email || "Interviewer")
+
+    await this.emailService.sendBookingConfirmation({
+      to: interview.candidateEmail,
+      candidateName: interview.candidateName,
+      interviewTitle: interview.title,
+      organizationName: interview.organizationName || "our team",
+      scheduledAt: interview.scheduledAt,
+      meetingLink: interview.meetingLink,
+      interviewers: interviewerNames,
+    })
+
+    this.logger.log("Booking confirmation email sent", {
+      interviewId,
+      candidateEmail: interview.candidateEmail,
+      scheduledAt: interview.scheduledAt,
+    })
   }
 }

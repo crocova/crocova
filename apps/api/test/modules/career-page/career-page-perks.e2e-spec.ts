@@ -485,7 +485,7 @@ describe("Career Page Perks (e2e)", () => {
 
       // Verify - first two should be swapped, third unchanged
       const updatedCareerPage = await getCareerPageFixture(org.id)
-      const orderedPerks = updatedCareerPage!.perks.sort((a, b) => a.order - b.order)
+      const orderedPerks = [...updatedCareerPage!.perks].sort((a, b) => a.order - b.order)
 
       expect(orderedPerks[0].id).toBe(perks[1].id)
       expect(orderedPerks[1].id).toBe(perks[0].id)

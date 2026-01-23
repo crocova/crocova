@@ -1,6 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import React, { useEffect, useState } from "react"
+
+import { motion, type Variants } from "framer-motion"
 
 import { useTranslations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -14,7 +16,7 @@ import type {
 import { Button } from "../atoms/button"
 import { Form } from "../atoms/form"
 import { Heading } from "../atoms/heading"
-import { CheckIcon, ChevronLeftIcon } from "../atoms/icons"
+import { CheckIcon } from "../atoms/icons"
 import { Image } from "../atoms/image"
 import { Input } from "../atoms/input"
 import { Label } from "../atoms/label"
@@ -22,8 +24,8 @@ import { Textarea } from "../atoms/textarea"
 import { CardContainer } from "../molecules/card-container"
 import { FormField } from "../molecules/form-field"
 import { SkeletonBox } from "../molecules/loading-skeleton"
-import { PageHeader } from "../molecules/page-header"
 import { PoolMemberSelector } from "../molecules/pool-member-selector"
+import { EditorHeader } from "../organisms/editor-header"
 
 // Selection mode options with descriptions
 const SELECTION_MODES: { value: PoolSelectionMode; labelKey: string; descKey: string }[] = [
@@ -54,6 +56,25 @@ const PREVIEW_INTERVIEWERS = [
     fallbackColor: "bg-emerald-500",
   },
 ]
+
+// Staggered container animation
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.05 },
+  },
+}
+
+// Individual section animation: fade + slide up
+const sectionVariants: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 300, damping: 30 },
+  },
+}
 
 // Avatar component with photo and fallback
 function PreviewAvatar({
@@ -413,187 +434,181 @@ export function InterviewerPoolFormTemplate({
     return t("common.save")
   }
 
-  // Loading skeleton - matches final form structure
-  if (isLoading) {
-    return (
-      <div className="p-8">
-        {/* Back button */}
-        <SkeletonBox className="mb-6 h-8 w-16" />
-
-        {/* Page header */}
-        <div className="mb-8">
-          <SkeletonBox className="h-8 w-48" />
-          <SkeletonBox className="mt-2 h-4 w-64" />
-        </div>
-
-        {/* Form card */}
-        <div className="max-w-2xl rounded-sm border border-gray-200 bg-white p-8 shadow-sm">
-          {/* Name field */}
-          <div className="mb-6">
-            <SkeletonBox className="mb-1 h-4 w-24" />
-            <SkeletonBox className="mb-2 h-3 w-48" />
-            <SkeletonBox className="h-10 w-full rounded" />
-          </div>
-
-          {/* Description field */}
-          <div className="mb-6">
-            <SkeletonBox className="mb-1 h-4 w-28" />
-            <SkeletonBox className="mb-2 h-3 w-52" />
-            <SkeletonBox className="h-24 w-full rounded" />
-          </div>
-
-          {/* Selection mode - 2x2 grid */}
-          <div className="mb-6">
-            <SkeletonBox className="mb-1 h-4 w-32" />
-            <SkeletonBox className="mb-3 h-3 w-56" />
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <SkeletonBox className="h-32 rounded-lg" />
-              <SkeletonBox className="h-32 rounded-lg" />
-              <SkeletonBox className="h-32 rounded-lg" />
-              <SkeletonBox className="h-32 rounded-lg" />
-            </div>
-          </div>
-
-          {/* Member selector */}
-          <div className="mb-6">
-            <SkeletonBox className="mb-1 h-4 w-20" />
-            <SkeletonBox className="mb-2 h-3 w-40" />
-            <SkeletonBox className="h-10 w-full rounded" />
-          </div>
-
-          {/* Actions */}
-          <div className="flex justify-end gap-3 border-t border-gray-100 pt-6">
-            <SkeletonBox className="h-10 w-20 rounded" />
-            <SkeletonBox className="h-10 w-24 rounded" />
-          </div>
-        </div>
-      </div>
-    )
-  }
+  // Form validation - check if required fields are filled
+  const isValid = formState.name.trim().length > 0
 
   return (
-    <div className="p-8">
-      {/* Back Button */}
-      <Button
-        variant="ghost"
-        onClick={onCancel}
-        className="mb-6 -ml-2 text-gray-600 hover:text-gray-900"
-      >
-        <ChevronLeftIcon size="sm" className="mr-1" />
-        {t("common.back")}
-      </Button>
+    <>
+      {/* EditorHeader - sticky at top */}
+      <EditorHeader
+        title={title}
+        subtitle={subtitle}
+        onBack={onCancel}
+        cancelAction={{
+          label: t("common.cancel"),
+          onClick: onCancel,
+          disabled: isLoading || isSaving,
+          variant: "ghost",
+          className: "text-gray-600 hover:text-gray-900",
+        }}
+        saveAction={{
+          label: isCreateMode ? t("interviewerPools.create") : t("common.save"),
+          loadingLabel: isCreateMode
+            ? t("interviewerPools.creating")
+            : t("interviewerPools.saving"),
+          onClick: () => onSubmit({ preventDefault: () => {} } as React.FormEvent),
+          disabled: isLoading || isSaving || !isValid,
+          isLoading: isSaving,
+          variant: "default",
+          className: "bg-[#a801b7] hover:bg-[#8a0196] text-white",
+        }}
+      />
 
-      {/* Header */}
-      <PageHeader title={title} subtitle={subtitle} />
-
-      {/* Form */}
-      <CardContainer padding="lg" shadow="sm" className="mt-6 max-w-2xl">
-        <Form onSubmit={onSubmit} spacing="lg">
-          {/* Pool Name */}
-          <FormField
-            label={t("interviewerPools.name")}
-            required
-            error={errors.name}
-            hint={t("interviewerPools.nameHint")}
-          >
-            <Input
-              type="text"
-              value={formState.name}
-              onChange={(e) => onFieldChange("name", e.target.value)}
-              placeholder={t("interviewerPools.namePlaceholder")}
-              error={!!errors.name}
-              disabled={isSaving}
-            />
-          </FormField>
-
-          {/* Description */}
-          <FormField
-            label={t("interviewerPools.description")}
-            hint={t("interviewerPools.descriptionHint")}
-          >
-            <Textarea
-              value={formState.description}
-              onChange={(e) => onFieldChange("description", e.target.value)}
-              placeholder={t("interviewerPools.descriptionPlaceholder")}
-              className="min-h-[100px]"
-              disabled={isSaving}
-            />
-          </FormField>
-
-          {/* Selection Mode Cards */}
-          <SelectionModeSelector
-            value={formState.selectionMode}
-            onChange={(mode) => onFieldChange("selectionMode", mode)}
-            disabled={isSaving}
-          />
-
-          {/* Member Selection */}
-          <PoolMemberSelector
-            members={availableMembers}
-            selectedIds={formState.memberIds}
-            onChange={onMemberIdsChange}
-            disabled={isSaving}
-            isLoading={isMembersLoading}
-          />
-
-          {/* Member Defaults - only show when members are selected */}
-          {formState.memberIds.length > 0 && (
-            <div className="space-y-4 border-t border-gray-100 pt-6">
-              <div>
-                <Label className="text-sm font-medium text-gray-700">
-                  {t("interviewerPools.memberDefaults")}
-                </Label>
-                <p className="font-secondary mt-0.5 text-xs text-gray-500">
-                  {t("interviewerPools.memberDefaultsHint")}
-                </p>
-                <p className="font-secondary mt-0.5 text-xs text-gray-400">
-                  {t("interviewerPools.memberDefaultsPoolNote")}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+      {/* Content */}
+      <div className="p-8">
+        {/* Form */}
+        <CardContainer padding="lg" shadow="sm" className="max-w-2xl">
+          <Form onSubmit={onSubmit}>
+            <motion.div
+              className="space-y-6"
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+            >
+              {/* Pool Name */}
+              <motion.div variants={sectionVariants}>
                 <FormField
-                  label={t("interviewerPools.maxPerDay")}
-                  hint={t("interviewerPools.maxPerDayHint")}
+                  label={t("interviewerPools.name")}
+                  required
+                  error={errors.name}
+                  hint={t("interviewerPools.nameHint")}
                 >
-                  <Input
-                    type="number"
-                    min={1}
-                    max={20}
-                    value={formState.defaultMaxPerDay}
-                    onChange={(e) => onFieldChange("defaultMaxPerDay", e.target.value)}
-                    disabled={isSaving}
-                  />
+                  {isLoading ? (
+                    <SkeletonBox className="h-10 w-full rounded-md" />
+                  ) : (
+                    <Input
+                      type="text"
+                      value={formState.name}
+                      onChange={(e) => onFieldChange("name", e.target.value)}
+                      placeholder={t("interviewerPools.namePlaceholder")}
+                      error={!!errors.name}
+                      disabled={isSaving}
+                    />
+                  )}
                 </FormField>
+              </motion.div>
 
+              {/* Description */}
+              <motion.div variants={sectionVariants}>
                 <FormField
-                  label={t("interviewerPools.maxPerWeek")}
-                  hint={t("interviewerPools.maxPerWeekHint")}
+                  label={t("interviewerPools.description")}
+                  hint={t("interviewerPools.descriptionHint")}
                 >
-                  <Input
-                    type="number"
-                    min={1}
-                    max={50}
-                    value={formState.defaultMaxPerWeek}
-                    onChange={(e) => onFieldChange("defaultMaxPerWeek", e.target.value)}
-                    disabled={isSaving}
-                  />
+                  {isLoading ? (
+                    <SkeletonBox className="h-24 w-full rounded-md" />
+                  ) : (
+                    <Textarea
+                      value={formState.description}
+                      onChange={(e) => onFieldChange("description", e.target.value)}
+                      placeholder={t("interviewerPools.descriptionPlaceholder")}
+                      className="min-h-[100px]"
+                      disabled={isSaving}
+                    />
+                  )}
                 </FormField>
-              </div>
-            </div>
-          )}
+              </motion.div>
 
-          {/* Actions */}
-          <div className="flex justify-end gap-3 border-t border-gray-100 pt-6">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" disabled={isSaving || !formState.name.trim()}>
-              {getSaveButtonLabel()}
-            </Button>
-          </div>
-        </Form>
-      </CardContainer>
-    </div>
+              {/* Selection Mode Cards */}
+              <motion.div variants={sectionVariants}>
+                <SelectionModeSelector
+                  value={formState.selectionMode}
+                  onChange={(mode) => onFieldChange("selectionMode", mode)}
+                  disabled={isLoading || isSaving}
+                />
+              </motion.div>
+
+              {/* Member Selection */}
+              <motion.div variants={sectionVariants}>
+                <PoolMemberSelector
+                  members={availableMembers}
+                  selectedIds={formState.memberIds}
+                  onChange={onMemberIdsChange}
+                  disabled={isLoading || isSaving}
+                  isLoading={isMembersLoading}
+                />
+              </motion.div>
+
+              {/* Member Defaults - only show when members are selected and not loading */}
+              {!isLoading && formState.memberIds.length > 0 && (
+                <motion.div
+                  variants={sectionVariants}
+                  className="space-y-4 border-t border-gray-100 pt-6"
+                >
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700">
+                      {t("interviewerPools.memberDefaults")}
+                    </Label>
+                    <p className="font-secondary mt-0.5 text-xs text-gray-500">
+                      {t("interviewerPools.memberDefaultsHint")}
+                    </p>
+                    <p className="font-secondary mt-0.5 text-xs text-gray-400">
+                      {t("interviewerPools.memberDefaultsPoolNote")}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      label={t("interviewerPools.maxPerDay")}
+                      hint={t("interviewerPools.maxPerDayHint")}
+                    >
+                      <Input
+                        type="number"
+                        min={1}
+                        max={20}
+                        value={formState.defaultMaxPerDay}
+                        onChange={(e) => onFieldChange("defaultMaxPerDay", e.target.value)}
+                        disabled={isSaving}
+                      />
+                    </FormField>
+
+                    <FormField
+                      label={t("interviewerPools.maxPerWeek")}
+                      hint={t("interviewerPools.maxPerWeekHint")}
+                    >
+                      <Input
+                        type="number"
+                        min={1}
+                        max={50}
+                        value={formState.defaultMaxPerWeek}
+                        onChange={(e) => onFieldChange("defaultMaxPerWeek", e.target.value)}
+                        disabled={isSaving}
+                      />
+                    </FormField>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Actions */}
+              <motion.div
+                variants={sectionVariants}
+                className="flex justify-end gap-3 border-t border-gray-100 pt-6"
+              >
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onCancel}
+                  disabled={isLoading || isSaving}
+                >
+                  {t("common.cancel")}
+                </Button>
+                <Button type="submit" disabled={isLoading || isSaving || !formState.name.trim()}>
+                  {getSaveButtonLabel()}
+                </Button>
+              </motion.div>
+            </motion.div>
+          </Form>
+        </CardContainer>
+      </div>
+    </>
   )
 }

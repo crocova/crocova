@@ -1,7 +1,9 @@
 "use client"
 
-import { Suspense, useCallback, useEffect, useState } from "react"
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
+
+import type { PaginationMeta } from "@crocova/types"
 
 import {
   InterviewerPoolsListTemplate,
@@ -40,6 +42,13 @@ function InterviewersPageContent() {
   const [sortColumn, setSortColumn] = useState<SortColumn | null>(null)
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
 
+  // Search state
+  const [searchInput, setSearchInput] = useState("")
+
+  // Pagination state (client-side)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [itemsPerPage, setItemsPerPage] = useState(20)
+
   // Fetch pools from API
   const fetchPools = useCallback(async () => {
     if (!currentOrganization) return
@@ -72,6 +81,56 @@ function InterviewersPageContent() {
       return () => clearTimeout(timer)
     }
   }, [highlightedPoolId, router])
+
+  // Client-side search filtering
+  const filteredPools = useMemo(() => {
+    if (!searchInput.trim()) return pools
+    const searchLower = searchInput.toLowerCase()
+    return pools.filter(
+      (pool) =>
+        pool.name.toLowerCase().includes(searchLower) ||
+        pool.description?.toLowerCase().includes(searchLower)
+    )
+  }, [pools, searchInput])
+
+  // Client-side pagination
+  const paginatedPools = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage
+    return filteredPools.slice(start, start + itemsPerPage)
+  }, [filteredPools, currentPage, itemsPerPage])
+
+  // Pagination meta
+  const meta: PaginationMeta = useMemo(
+    () => ({
+      page: currentPage,
+      limit: itemsPerPage,
+      total: filteredPools.length,
+      totalPages: Math.ceil(filteredPools.length / itemsPerPage),
+      hasNextPage: currentPage < Math.ceil(filteredPools.length / itemsPerPage),
+      hasPreviousPage: currentPage > 1,
+    }),
+    [filteredPools.length, currentPage, itemsPerPage]
+  )
+
+  // Search handlers
+  const handleSearch = useCallback(() => {
+    setCurrentPage(1)
+  }, [])
+
+  const handleClearFilters = useCallback(() => {
+    setSearchInput("")
+    setCurrentPage(1)
+  }, [])
+
+  // Pagination handlers
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page)
+  }, [])
+
+  const handleItemsPerPageChange = useCallback((limit: number) => {
+    setItemsPerPage(limit)
+    setCurrentPage(1)
+  }, [])
 
   // Handler functions
   const handleCreatePool = () => {
@@ -136,14 +195,23 @@ function InterviewersPageContent() {
 
   return (
     <InterviewerPoolsListTemplate
-      pools={pools}
+      pools={paginatedPools}
       isLoading={isLoading}
       canManagePools={canManagePools}
       viewMode={viewMode}
       onViewModeChange={setViewMode}
+      searchQuery={searchInput}
+      onSearchChange={setSearchInput}
+      onSearch={handleSearch}
+      onClearFilters={handleClearFilters}
       sortColumn={sortColumn}
       sortDirection={sortDirection}
       onSort={handleSort}
+      totalItems={meta.total}
+      currentPage={meta.page}
+      itemsPerPage={meta.limit}
+      onPageChange={handlePageChange}
+      onItemsPerPageChange={handleItemsPerPageChange}
       highlightedPoolId={highlightedPoolId}
       poolToDelete={poolToDelete}
       isDeleting={isDeleting}

@@ -261,10 +261,14 @@ export function EventPopover({
     }).format(date)
   const formattedTime = `${formatTimeOnly(startDate)} – ${formatTimeOnly(endDate)}`
   const durationMinutes = differenceInMinutes(endDate, startDate)
-  const durationDisplay =
-    durationMinutes >= 60
-      ? `${Math.floor(durationMinutes / 60)}h${durationMinutes % 60 > 0 ? ` ${durationMinutes % 60}m` : ""}`
-      : `${durationMinutes}m`
+  function formatDuration(minutes: number) {
+    if (minutes < 60) return `${minutes}m`
+    const hours = Math.floor(minutes / 60)
+    const remainingMinutes = minutes % 60
+    if (remainingMinutes > 0) return `${hours}h ${remainingMinutes}m`
+    return `${hours}h`
+  }
+  const durationDisplay = formatDuration(durationMinutes)
 
   // Colors
   const colorIndex = interview.interviewer?.colorIndex ?? 0

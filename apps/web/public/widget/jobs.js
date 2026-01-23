@@ -241,12 +241,16 @@
     }
 
     // Group jobs if needed
-    const grouped =
-      config.groupBy === "department"
-        ? groupByKey(jobs, "departmentName", "Other")
-        : config.groupBy === "location"
-          ? groupByLocation(jobs)
-          : null
+    function getGroupedJobs() {
+      if (config.groupBy === "department") {
+        return groupByKey(jobs, "departmentName", "Other")
+      }
+      if (config.groupBy === "location") {
+        return groupByLocation(jobs)
+      }
+      return null
+    }
+    const grouped = getGroupedJobs()
 
     let html = ""
 
@@ -304,7 +308,12 @@
   function groupByLocation(jobs) {
     return jobs.reduce((acc, job) => {
       const loc = job.locations && job.locations[0]
-      const groupKey = loc ? (loc.isRemote ? "Remote" : loc.countryName) : "Other"
+      function getLocationKey() {
+        if (!loc) return "Other"
+        if (loc.isRemote) return "Remote"
+        return loc.countryName
+      }
+      const groupKey = getLocationKey()
       if (!acc[groupKey]) acc[groupKey] = []
       acc[groupKey].push(job)
       return acc

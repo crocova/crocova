@@ -547,11 +547,14 @@ function JobCard({
 
   // Get first non-remote location for display
   const physicalLocation = job.locations.find((loc) => !loc.isRemote)
-  const locationText = physicalLocation
-    ? physicalLocation.cityName
-      ? `${physicalLocation.cityName}, ${physicalLocation.countryName}`
-      : physicalLocation.countryName
-    : null
+  function getLocationText() {
+    if (!physicalLocation) return null
+    if (physicalLocation.cityName) {
+      return `${physicalLocation.cityName}, ${physicalLocation.countryName}`
+    }
+    return physicalLocation.countryName
+  }
+  const locationText = getLocationText()
 
   const cardClasses = cn(
     // Base card styles

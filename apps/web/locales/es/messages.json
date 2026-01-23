@@ -60,6 +60,7 @@
     "help": "Ayuda",
     "error": "Error",
     "back": "Volver",
+    "youHaveUnsavedChanges": "Tienes cambios sin guardar",
     "notFound": "No Encontrado",
     "unavailable": "No Disponible",
     "available": "Disponible",
@@ -568,6 +569,9 @@
     "emailTemplates": "Plantillas de Email",
     "interviewers": "Entrevistadores",
     "interviews": "Entrevistas",
+    "interviewerPool": "Grupo de Entrevistadores",
+    "interviewTemplates": "Plantillas",
+    "reminders": "Recordatorios",
     "analytics": "Analíticas",
     "people": "Personas",
     "teams": "Equipos",
@@ -1603,7 +1607,7 @@
         },
         "publish": {
           "title": "Listo para Enviar",
-          "description": "Publica tu plantilla para usarla en journeys de contratación. Rastrea cuántos emails se han enviado y actualiza las plantillas en cualquier momento.",
+          "description": "Publica tu plantilla para usarla en procesos de contratación. Rastrea cuántos emails se han enviado y actualiza las plantillas en cualquier momento.",
           "published": "Publicado"
         }
       },
@@ -1613,6 +1617,67 @@
         "next": "Siguiente",
         "getStarted": "Comenzar"
       }
+    }
+  },
+  "reminders": {
+    "title": "Recordatorios de Entrevistas",
+    "subtitle": "Configura cuándo y cómo se envían los recordatorios para entrevistas programadas",
+    "enableReminders": "Habilitar Recordatorios",
+    "enableRemindersHint": "Enviar recordatorios automáticos antes de las entrevistas",
+    "whenToSend": "Cuándo Enviar Recordatorios",
+    "whoReceives": "Quién Recibe Recordatorios",
+    "candidates": "Candidatos",
+    "candidatesHint": "Enviar recordatorios a los candidatos",
+    "interviewers": "Entrevistadores",
+    "interviewersHint": "Enviar recordatorios a los miembros del equipo",
+    "addCustom": "Agregar Recordatorio Personalizado",
+    "addReminder": "Agregar Recordatorio",
+    "customReminders": "Recordatorios Personalizados",
+    "hours": "horas",
+    "minutes": "minutos",
+    "days": "días",
+    "timeUnit": "Unidad de tiempo",
+    "beforeInterview": "antes de la entrevista",
+    "sendReminderAt": "Enviar recordatorio a las",
+    "advancedOptions": "Opciones Avanzadas",
+    "quietHours": "Horas de Silencio",
+    "quietHoursHint": "No enviar recordatorios durante ciertas horas",
+    "from": "desde",
+    "to": "hasta",
+    "saveSuccess": "Configuración de recordatorios guardada exitosamente",
+    "invalidTime": "Por favor ingresa un tiempo válido",
+    "minTimeError": "El tiempo mínimo de recordatorio es 5 minutos",
+    "maxTimeError": "El tiempo máximo de recordatorio es 7 días",
+    "duplicateError": "Este tiempo de recordatorio ya existe",
+    "removeReminder": "Eliminar recordatorio",
+    "presets": {
+      "24h": "24 horas antes",
+      "2h": "2 horas antes",
+      "1h": "1 hora antes",
+      "15m": "15 minutos antes"
+    },
+    "messageTemplates": "Plantillas de Mensajes",
+    "messageTemplatesHint": "Personaliza el contenido del correo de recordatorio. Escribe {{ para insertar variables.",
+    "candidateMessage": "Mensaje para Candidatos",
+    "interviewerMessage": "Mensaje para Entrevistadores",
+    "messagePlaceholder": "Escribe tu mensaje de recordatorio...",
+    "availableVariables": "Variables disponibles (escribe {{ para insertar)",
+    "help": {
+      "slide1Title": "Recordatorios Automáticos de Entrevistas",
+      "slide1Description": "Reduce las ausencias enviando recordatorios automáticos a candidatos y entrevistadores antes de cada entrevista. Todos estarán preparados.",
+      "slide2Title": "Elige Cuándo Enviar",
+      "slide2Description": "Selecciona entre tiempos preestablecidos o añade recordatorios personalizados. Envía múltiples recordatorios para que nadie olvide.",
+      "slide3Title": "Mensajes Personalizados",
+      "slide3Description": "Los candidatos reciben recordatorios de preparación. Los entrevistadores obtienen contexto sobre a quién conocerán. Activa uno o ambos.",
+      "slide4Title": "Personalización Dinámica",
+      "slide4Description": "Escribe {{ para insertar variables que completan automáticamente nombres de candidatos, fechas, títulos de trabajo y más.",
+      "slide5Title": "Listo para Reducir Ausencias",
+      "slide5Description": "Activa los recordatorios y tu equipo siempre estará preparado. ¡Los candidatos te lo agradecerán!",
+      "getStarted": "Comenzar",
+      "skip": "Omitir",
+      "next": "Siguiente",
+      "previous": "Atrás",
+      "goToSlide": "Ir a la diapositiva {number}"
     }
   },
   "interviewerPools": {
@@ -1626,6 +1691,8 @@
     "viewSubtitle": "Ver estado del grupo y programación",
     "noPools": "No hay grupos de entrevistadores",
     "noPoolsDescription": "Crea tu primer grupo para habilitar la asignación automática de entrevistadores",
+    "noResults": "No se encontraron grupos de entrevistadores que coincidan con tu búsqueda.",
+    "clearFilters": "Limpiar filtros",
     "viewList": "Vista de lista",
     "viewCards": "Vista de tarjetas",
     "name": "Nombre del Grupo",
@@ -1744,6 +1811,251 @@
     "tabs": {
       "overview": "Resumen",
       "schedule": "Calendario"
+    }
+  },
+  "interviewTemplates": {
+    "title": "Plantillas de Entrevista",
+    "subtitle": "Crea configuraciones de entrevista reutilizables para tus flujos de contratación",
+    "loadingPlaceholder": "Entrevista Técnica",
+    "create": "Crear Plantilla",
+    "createNew": "Crear Nueva Plantilla",
+    "createSubtitle": "Define ajustes de entrevista reutilizables para programación de candidatos",
+    "edit": "Editar Plantilla",
+    "editSubtitle": "Actualizar esta plantilla de entrevista",
+    "delete": "Eliminar Plantilla",
+    "deleteConfirm": "¿Estás seguro de que quieres eliminar esta plantilla?",
+    "deleteWarning": "Esta plantilla se usa en {count} trayecto(s). Eliminarla puede afectar esos flujos.",
+    "duplicate": "Duplicar Plantilla",
+    "duplicateName": "{name} (Copia)",
+    "noTemplates": "No hay plantillas de entrevista todavía",
+    "noTemplatesDescription": "Crea tu primera plantilla de entrevista para agilizar tu flujo de programación.",
+    "noResults": "No hay plantillas que coincidan con tu búsqueda",
+    "clearFilters": "Limpiar filtros",
+    "viewList": "Vista de lista",
+    "viewCards": "Vista de tarjetas",
+    "name": "Nombre de la Plantilla",
+    "namePlaceholder": "ej., Entrevista Técnica, Ronda Final",
+    "nameHint": "Un nombre descriptivo para esta plantilla",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Describe cuándo usar esta plantilla...",
+    "descriptionHint": "Notas opcionales sobre esta plantilla",
+    "sections": {
+      "basicInfo": "Información Básica",
+      "interviewDetails": "Detalles de la Entrevista",
+      "interviewers": "Entrevistadores",
+      "calendar": "Calendario y Notificaciones",
+      "reschedule": "Política de Reprogramación",
+      "scheduling": "Programación",
+      "details": "Detalles"
+    },
+    "interviewType": "Tipo de Entrevista",
+    "bufferTime": "Tiempo Entre Entrevistas",
+    "enabled": "Habilitado",
+    "disabled": "Deshabilitado",
+    "fromPool": "Desde Grupo",
+    "specificPerson": "Persona Específica",
+    "poolNotFound": "Grupo no encontrado",
+    "specificInterviewerAssigned": "Entrevistador específico asignado",
+    "createdDate": "Creado el {date}",
+    "lastUpdatedDate": "Última actualización el {date}",
+    "usedTimes": "Usado {count} veces",
+    "usedOnce": "Usado 1 vez",
+    "duration": "Duración",
+    "durationHint": "Duración de la entrevista",
+    "format": "Formato",
+    "formatHint": "Cómo se realizará la entrevista",
+    "formats": {
+      "VIDEO_CALL": "Videollamada",
+      "PHONE": "Teléfono",
+      "IN_PERSON": "Presencial"
+    },
+    "schedulingWindow": "Ventana de Programación",
+    "schedulingWindowHint": "Con cuánta anticipación pueden programar los candidatos",
+    "schedulingWindowDays": "{days} días",
+    "department": "Departamento",
+    "days": "días",
+    "times": "vez/veces",
+    "hoursBefore": "horas antes",
+    "interviewerCount": "Número de Entrevistadores",
+    "interviewerCountHint": "1 = entrevista 1:1, 2-5 = panel",
+    "interviewerSlot": "Entrevistador {number}",
+    "assignmentType": "Tipo de Asignación",
+    "assignFromPool": "Del Grupo",
+    "assignSpecific": "Persona Específica",
+    "selectPool": "Seleccionar grupo",
+    "selectInterviewer": "Seleccionar entrevistador",
+    "meetingDescription": "Descripción de la Reunión",
+    "meetingDescriptionHint": "Descripción para la invitación del calendario",
+    "meetingDescriptionPlaceholder": "Agrega puntos de agenda o instrucciones para la entrevista...",
+    "interviewers": "Entrevistadores",
+    "advancedSettings": "Configuración avanzada",
+    "emailTemplate": "Plantilla de Email",
+    "emailTemplateHint": "Plantilla para el email de notificación de reserva",
+    "senderAccount": "Cuenta de Envío",
+    "senderAccountHint": "Cuenta de Gmail desde donde enviar",
+    "allowReschedule": "Permitir Reprogramación",
+    "allowRescheduleHint": "Permitir a los candidatos reprogramar la entrevista",
+    "maxReschedules": "Máx. Reprogramaciones",
+    "maxReschedulesHint": "Número máximo de veces que un candidato puede reprogramar",
+    "rescheduleDeadline": "Límite de Reprogramación",
+    "rescheduleDeadlineHint": "Horas antes de la entrevista cuando ya no se permite reprogramar",
+    "variableHint": "Escribe {{ para insertar variables",
+    "bookingEmailTemplate": "Plantilla de Email de Reserva",
+    "bookingEmailTemplateHint": "Solo se muestran plantillas que contienen la variable {{interviewBookingLink}}",
+    "selectEmailTemplate": "Seleccionar plantilla de correo",
+    "usageCount": "Usado en {count} trayecto(s)",
+    "notUsed": "No usado",
+    "templateNotFound": "Plantilla no encontrada",
+    "templateNotFoundDescription": "Esta plantilla de entrevista no existe.",
+    "createdBy": "Creado por",
+    "lastUpdated": "Última actualización",
+    "table": {
+      "name": "Nombre",
+      "format": "Formato",
+      "duration": "Duración",
+      "durationMinutes": "{count} min",
+      "interviewers": "Entrevistadores",
+      "oneOnOne": "1:1",
+      "panel": "Panel ({count})",
+      "usage": "Uso",
+      "createdBy": "Creado Por",
+      "created": "Creado"
+    },
+    "notifications": {
+      "created": "Plantilla de entrevista creada exitosamente",
+      "createFailed": "Error al crear la plantilla de entrevista",
+      "updated": "Plantilla de entrevista actualizada exitosamente",
+      "updateFailed": "Error al actualizar la plantilla de entrevista",
+      "deleted": "Plantilla de entrevista eliminada exitosamente",
+      "deleteFailed": "Error al eliminar la plantilla de entrevista",
+      "duplicated": "Plantilla de entrevista duplicada exitosamente",
+      "duplicateFailed": "Error al duplicar la plantilla de entrevista",
+      "fetchFailed": "Error al cargar las plantillas de entrevista"
+    },
+    "validation": {
+      "nameRequired": "El nombre de la plantilla es requerido",
+      "nameTooShort": "El nombre debe tener al menos 2 caracteres",
+      "nameTooLong": "El nombre debe tener menos de 100 caracteres",
+      "durationRange": "La duración debe estar entre 15 y 120 minutos",
+      "slotsRequired": "Por favor configura todos los slots de entrevistadores",
+      "interviewerSlotsRequired": "Por favor configura todos los slots de entrevistadores",
+      "emailConfigRequired": "Por favor selecciona una plantilla de email y cuenta de envío"
+    },
+    "selector": {
+      "label": "Plantilla de Entrevista",
+      "placeholder": "Selecciona una plantilla...",
+      "createNew": "Crear Nueva Plantilla",
+      "noTemplates": "No hay plantillas disponibles"
+    },
+    "form": {
+      "name": "Nombre de la Plantilla",
+      "namePlaceholder": "ej., Entrevista Técnica",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Describe cuándo usar esta plantilla...",
+      "department": "Departamento",
+      "duration": "Duración",
+      "format": "Formato",
+      "schedulingWindow": "Ventana de Programación",
+      "interviewerCount": "Número de Entrevistadores",
+      "oneOnOne": "Entrevista 1:1",
+      "panel": "Panel ({count} entrevistadores)",
+      "assignInterviewers": "Asignar Entrevistadores",
+      "fromPool": "Del Pool",
+      "specificPerson": "Persona Específica",
+      "selectInterviewer": "Seleccionar...",
+      "calendarSection": "Calendario y Notificaciones",
+      "meetingDescription": "Descripción de la Reunión",
+      "meetingDescriptionHint": "Aparece en las invitaciones de calendario",
+      "meetingDescriptionPlaceholder": "Agrega agenda o instrucciones...",
+      "emailTemplate": "Plantilla de Email",
+      "selectTemplate": "Seleccionar plantilla...",
+      "senderAccount": "Cuenta de Envío",
+      "selectSender": "Seleccionar cuenta...",
+      "allowReschedule": "Permitir Reprogramación",
+      "allowRescheduleHint": "Los candidatos pueden reprogramar su entrevista"
+    },
+    "creating": "Creando...",
+    "createError": "Error al crear la plantilla",
+    "formHeader": "Configuración de Plantilla",
+    "formHeaderHint": "Configura los ajustes de tu plantilla de entrevista",
+    "help": {
+      "name": "Un nombre único para identificar esta plantilla de entrevista",
+      "department": "Opcionalmente asocia esta plantilla con un departamento específico",
+      "duration": "Cuánto durará la entrevista programada",
+      "format": "Videollamada crea un enlace de reunión, teléfono requiere coordinación manual, presencial necesita una ubicación",
+      "meetingDescription": "Este texto aparece en la invitación del calendario. Usa variables como {{candidateName}} para personalizar",
+      "interviewerCount": "Número de entrevistadores en el panel. Cada slot puede asignarse a un grupo o persona específica",
+      "bookingEmailTemplate": "Email enviado a candidatos con el enlace para programar su entrevista",
+      "schedulingWindow": "Número de días desde hoy en que los candidatos pueden reservar un horario",
+      "allowReschedule": "Permite que los candidatos reprogramen su entrevista si es necesario",
+      "maxReschedules": "Número máximo de veces que un candidato puede reprogramar su entrevista",
+      "rescheduleDeadline": "Los candidatos deben reprogramar al menos estas horas antes de la entrevista",
+      "openGuide": "Haz clic para abrir la guía paso a paso",
+      "navigation": {
+        "skip": "Saltar",
+        "back": "Atrás",
+        "next": "Siguiente",
+        "getStarted": "Comenzar"
+      },
+      "slides": {
+        "welcome": {
+          "title": "Crear Plantillas de Entrevista",
+          "description": "Diseña configuraciones de entrevista reutilizables. Define duración, formato y entrevistadores una vez, luego úsalos en múltiples ofertas de trabajo."
+        },
+        "format": {
+          "title": "Elige el Formato de Entrevista",
+          "description": "Selecciona videollamada (genera enlace automáticamente), teléfono (para filtros rápidos) o presencial (especifica ubicación). Duración de 15 a 120 minutos."
+        },
+        "interviewers": {
+          "title": "Asigna tu Panel de Entrevistadores",
+          "description": "Configura de 1 a 5 entrevistadores. Asigna desde un grupo (selecciona miembros disponibles) o elige personas específicas."
+        },
+        "description": {
+          "title": "Personaliza las Invitaciones del Calendario",
+          "description": "Escribe descripciones que aparecerán en las invitaciones del calendario. Usa variables como {{candidateName}} para personalización automática."
+        },
+        "ready": {
+          "title": "Listo para Candidatos",
+          "description": "¡Tu plantilla está lista! Úsala en procesos de contratación para enviar automáticamente enlaces de reserva a candidatos.",
+          "published": "¡Listo!"
+        }
+      }
+    },
+    "picker": {
+      "chooseTemplate": "Elige una Plantilla",
+      "subtitle": "Comienza con una plantilla prediseñada o crea desde cero",
+      "startFromScratch": "Empezar desde Cero",
+      "blankCanvas": "Crea tu propia plantilla de entrevista personalizada",
+      "dontShowAgain": "No mostrar esto de nuevo",
+      "categories": {
+        "all": {
+          "name": "Todas las Plantillas"
+        },
+        "technical": {
+          "name": "Técnica",
+          "description": "Programación y evaluaciones técnicas"
+        },
+        "behavioral": {
+          "name": "Conductual",
+          "description": "Ajuste cultural y habilidades blandas"
+        },
+        "screening": {
+          "name": "Filtrado",
+          "description": "Llamadas telefónicas iniciales"
+        },
+        "panel": {
+          "name": "Panel",
+          "description": "Sesiones con múltiples entrevistadores"
+        },
+        "final": {
+          "name": "Ronda Final",
+          "description": "Entrevistas ejecutivas"
+        },
+        "general": {
+          "name": "General",
+          "description": "Plantillas genéricas"
+        }
+      }
     }
   },
   "interviews": {
@@ -2324,7 +2636,8 @@
     "textColor": "Color de Texto",
     "highlight": "Resaltar",
     "undo": "Deshacer",
-    "redo": "Rehacer"
+    "redo": "Rehacer",
+    "variableHint": "Escribe {{ para variables"
   },
   "journeys": {
     "title": "Procesos",
@@ -2622,6 +2935,15 @@
       "typeInPerson": "Presencial",
       "hiringManagerInfo": "El manager de contratación recibirá una notificación para programar una entrevista en vivo con el candidato.",
       "scheduleInterview": {
+        "template": "Usar Plantilla",
+        "templatePlaceholder": "Selecciona una plantilla para pre-llenar...",
+        "templateHint": "Los valores de la plantilla han sido aplicados. Puedes modificar cualquier configuración abajo.",
+        "changeTemplate": "Cambiar",
+        "selectTemplatePrompt": "Selecciona o crea una plantilla de entrevista para configurar este paso",
+        "interviewTemplate": "Plantilla de Entrevista",
+        "bookingEmail": "Email de Reserva",
+        "interviewer": "entrevistador",
+        "interviewers": "entrevistadores",
         "duration": "Duración",
         "format": "Formato",
         "formats": {
@@ -2676,7 +2998,9 @@
         "noConnectedAccounts": "Sin cuentas Gmail conectadas. Conecta una cuenta en Configuración.",
         "emailPreview": "Vista previa",
         "autoAddedLabel": "Agregado automáticamente a la invitación:",
-        "rescheduleLink": "Para cancelar o reprogramar, usa este enlace: {reschedule_link}"
+        "rescheduleLink": "Para cancelar o reprogramar, usa este enlace: {reschedule_link}",
+        "templateReferenceInfo": "Este paso referencia la plantilla. Los cambios en la plantilla se aplicarán automáticamente a todos los procesos que la usen.",
+        "rescheduleAllowed": "Hasta {count} reprogramaciones"
       },
       "panelInterview": {
         "template": "Plantilla de Entrevista",

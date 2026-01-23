@@ -206,12 +206,16 @@ function WidgetPreview({
     { title: t("careerPage.widget.mockJob3"), department: "Design", location: "London, UK" },
   ]
 
-  const grouped: Record<string, MockJob[]> | null =
-    groupBy === "department"
-      ? { Engineering: [mockJobs[0]], Product: [mockJobs[1]], Design: [mockJobs[2]] }
-      : groupBy === "location"
-        ? { Remote: [mockJobs[0]], "New York, US": [mockJobs[1]], "London, UK": [mockJobs[2]] }
-        : null
+  function getGroupedJobs(): Record<string, MockJob[]> | null {
+    if (groupBy === "department") {
+      return { Engineering: [mockJobs[0]], Product: [mockJobs[1]], Design: [mockJobs[2]] }
+    }
+    if (groupBy === "location") {
+      return { Remote: [mockJobs[0]], "New York, US": [mockJobs[1]], "London, UK": [mockJobs[2]] }
+    }
+    return null
+  }
+  const grouped = getGroupedJobs()
 
   return (
     <div className="space-y-4">

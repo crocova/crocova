@@ -7,6 +7,14 @@ import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 import { AuthEventDto } from "../dtos"
 import { AuthEventsRepository } from "../repositories/auth-events.repository"
 
+function getForwardedForIp(headers: Record<string, unknown>): string | undefined {
+  const xff = headers?.["x-forwarded-for"]
+  const first = Array.isArray(xff) ? xff[0] : xff
+  if (typeof first !== "string") return undefined
+  const ip = first.split(",")[0]?.trim()
+  return ip || undefined
+}
+
 @Injectable()
 export class AuthEventsService {
   constructor(
@@ -85,11 +93,7 @@ export class AuthEventsService {
     return {
       ipAddress:
         request.ip ||
-        (typeof request.headers?.["x-forwarded-for"] === "string"
-          ? request.headers["x-forwarded-for"].split(",")[0]
-          : Array.isArray(request.headers?.["x-forwarded-for"])
-            ? request.headers["x-forwarded-for"][0]
-            : undefined) ||
+        getForwardedForIp(request.headers as Record<string, unknown>) ||
         request.connection?.remoteAddress ||
         null,
       userAgent: request.headers?.["user-agent"] || null,

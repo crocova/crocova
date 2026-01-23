@@ -48,6 +48,19 @@ const pulseGlow: Variants = {
   },
 }
 
+// Status-based style mappings
+const ICON_COLOR_CLASSES = {
+  completed: "bg-green-100 text-green-600",
+  current: "bg-[#8a0194] text-white",
+  pending: "bg-gray-100 text-gray-400",
+} as const
+
+const LABEL_COLOR_CLASSES = {
+  completed: "text-green-700",
+  current: "text-[#8a0194] font-semibold",
+  pending: "text-gray-400",
+} as const
+
 // Timeline step component
 function TimelineStep({
   icon: Icon,
@@ -60,19 +73,8 @@ function TimelineStep({
   readonly status: "completed" | "current" | "pending"
   readonly isLast?: boolean
 }) {
-  const iconColorClass =
-    status === "completed"
-      ? "bg-green-100 text-green-600"
-      : status === "current"
-        ? "bg-[#8a0194] text-white"
-        : "bg-gray-100 text-gray-400"
-
-  const labelColorClass =
-    status === "completed"
-      ? "text-green-700"
-      : status === "current"
-        ? "text-[#8a0194] font-semibold"
-        : "text-gray-400"
+  const iconColorClass = ICON_COLOR_CLASSES[status]
+  const labelColorClass = LABEL_COLOR_CLASSES[status]
 
   return (
     <motion.div variants={stepItem} className="flex items-start gap-3">

@@ -23,6 +23,8 @@ interface DropdownProps {
   readonly isLoading?: boolean
   /** Number of skeleton items to show when loading (default: 3) */
   readonly loadingItemCount?: number
+  /** Position of dropdown menu relative to trigger (default: "bottom") */
+  readonly position?: "bottom" | "top"
 }
 
 const sizeClasses = {
@@ -42,6 +44,7 @@ export function Dropdown({
   fullWidth = false,
   isLoading = false,
   loadingItemCount = 3,
+  position = "bottom",
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -126,7 +129,13 @@ export function Dropdown({
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="animate-in fade-in slide-in-from-top-2 absolute right-0 z-50 mt-2 min-w-full origin-top-right duration-200">
+        <div
+          className={`animate-in fade-in absolute right-0 z-50 min-w-full duration-200 ${
+            position === "top"
+              ? "slide-in-from-bottom-2 bottom-full mb-2 origin-bottom-right"
+              : "slide-in-from-top-2 mt-2 origin-top-right"
+          }`}
+        >
           <div
             className="ring-opacity-5 rounded-sm border border-gray-200 bg-white shadow-lg ring-1 ring-black"
             role="listbox"

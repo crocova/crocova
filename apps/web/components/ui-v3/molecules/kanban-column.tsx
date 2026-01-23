@@ -158,6 +158,14 @@ function getColumnIcon(column: KanbanColumnData) {
   return STEP_ICONS.TRIGGER
 }
 
+// Map column type to empty state icon
+const EMPTY_STATE_ICONS = {
+  step: MailIcon,
+  completed: CheckCircleIcon,
+  uncompleted: WarningIcon,
+  unknown: WarningIcon,
+} as const
+
 export function KanbanColumn({
   column,
   isHighlighted = false,
@@ -171,8 +179,7 @@ export function KanbanColumn({
   const emptyStateConfig = EMPTY_STATE_CONFIG[column.type]
   const Icon = getColumnIcon(column)
   const applicationCount = column.applications.length
-  const EmptyStateIcon =
-    column.type === "step" ? MailIcon : column.type === "completed" ? CheckCircleIcon : WarningIcon
+  const EmptyStateIcon = EMPTY_STATE_ICONS[column.type]
 
   return (
     <div

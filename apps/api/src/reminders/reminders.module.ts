@@ -3,6 +3,7 @@ import { forwardRef, Module } from "@nestjs/common"
 import { CrocovaLoggerModule } from "@crocova/logger"
 
 import { EmailModule } from "../email/email.module"
+import { OrganizationsModule } from "../organizations/organizations.module"
 import { SchedulingModule } from "../scheduling/scheduling.module"
 import { InterviewScheduledListener } from "./listeners/interview-scheduled.listener"
 import { ReminderDueListener } from "./listeners/reminder-due.listener"
@@ -15,6 +16,8 @@ import { ReminderSchedulerService } from "./services/reminder-scheduler.service"
     EmailModule,
     // Use forwardRef to handle potential circular dependency with SchedulingModule
     forwardRef(() => SchedulingModule),
+    // Import OrganizationsModule to access org settings for reminders
+    OrganizationsModule,
     CrocovaLoggerModule.forFeature([
       "ReminderSchedulerService",
       "ReminderProcessorService",

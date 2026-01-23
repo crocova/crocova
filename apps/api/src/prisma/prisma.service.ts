@@ -156,6 +156,11 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     return this.prismaClient.interviewReminder
   }
 
+  // Interview template model
+  get interviewTemplate() {
+    return this.prismaClient.interviewTemplate
+  }
+
   // Timezone model
   get timezone() {
     return this.prismaClient.timezone

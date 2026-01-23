@@ -41,6 +41,12 @@ interface InterviewerPoolTableProps {
   readonly onSort: (column: SortColumn) => void
   readonly isRefreshing?: boolean
   readonly emptyState?: React.ReactNode
+  // Pagination props
+  readonly totalItems?: number
+  readonly currentPage?: number
+  readonly itemsPerPage?: number
+  readonly onPageChange?: (page: number) => void
+  readonly onItemsPerPageChange?: (itemsPerPage: number) => void
 }
 
 export function InterviewerPoolTable({
@@ -55,6 +61,11 @@ export function InterviewerPoolTable({
   onSort,
   isRefreshing,
   emptyState,
+  totalItems,
+  currentPage,
+  itemsPerPage,
+  onPageChange,
+  onItemsPerPageChange,
 }: InterviewerPoolTableProps) {
   const t = useTranslations()
 
@@ -194,6 +205,11 @@ export function InterviewerPoolTable({
       isRefreshing={isRefreshing}
       emptyState={emptyState}
       highlightedRowKey={highlightedPoolId ?? undefined}
+      totalItems={totalItems}
+      currentPage={currentPage}
+      itemsPerPage={itemsPerPage}
+      onPageChange={onPageChange}
+      onItemsPerPageChange={onItemsPerPageChange}
     />
   )
 }

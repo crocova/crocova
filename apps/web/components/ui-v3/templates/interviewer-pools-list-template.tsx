@@ -6,7 +6,8 @@ import type { InterviewerPoolWithDetailsDto, PoolSelectionMode } from "@/types/i
 import { Avatar } from "../atoms/avatar"
 import { Button } from "../atoms/button"
 import { Heading } from "../atoms/heading"
-import { EditIcon, InterviewersIcon, PlusIcon, TrashIcon } from "../atoms/icons"
+import { EditIcon, InterviewersIcon, PlusIcon, SearchIcon, TrashIcon } from "../atoms/icons"
+import { Input } from "../atoms/input"
 import { CardContainer } from "../molecules/card-container"
 import { EmptyState } from "../molecules/empty-state"
 import {
@@ -14,7 +15,6 @@ import {
   type SortColumn,
   type SortDirection,
 } from "../molecules/interviewer-pool-table"
-import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
 import { ViewToggle, type ViewMode } from "../molecules/view-toggle"
@@ -42,10 +42,23 @@ interface InterviewerPoolsListTemplateProps {
   readonly viewMode: ViewMode
   readonly onViewModeChange: (mode: ViewMode) => void
 
+  // Search
+  readonly searchQuery: string
+  readonly onSearchChange: (value: string) => void
+  readonly onSearch: () => void
+  readonly onClearFilters?: () => void
+
   // Sort (for list view)
   readonly sortColumn: SortColumn | null
   readonly sortDirection: SortDirection
   readonly onSort: (column: SortColumn) => void
+
+  // Pagination
+  readonly totalItems: number
+  readonly currentPage: number
+  readonly itemsPerPage: number
+  readonly onPageChange: (page: number) => void
+  readonly onItemsPerPageChange: (itemsPerPage: number) => void
 
   // Highlight newly created/edited pool
   readonly highlightedPoolId?: string | null
@@ -221,9 +234,18 @@ export function InterviewerPoolsListTemplate({
   canManagePools,
   viewMode,
   onViewModeChange,
+  searchQuery,
+  onSearchChange,
+  onSearch,
+  onClearFilters,
   sortColumn,
   sortDirection,
   onSort,
+  totalItems,
+  currentPage,
+  itemsPerPage,
+  onPageChange,
+  onItemsPerPageChange,
   highlightedPoolId,
   poolToDelete,
   isDeleting,
@@ -235,11 +257,16 @@ export function InterviewerPoolsListTemplate({
   onCancelDelete,
 }: InterviewerPoolsListTemplateProps) {
   const t = useTranslations()
+
+  // Helper variables for state checks
+  const hasAnyPools = totalItems > 0 || pools.length > 0
+  const hasActiveFilters = !!searchQuery
   const isRefreshing = isLoading
 
   // Helper to render content based on state
   function renderPoolsContent() {
-    if (pools.length === 0) {
+    // No pools and no active filters - show empty state (only when not loading)
+    if (!hasAnyPools && !hasActiveFilters && !isLoading) {
       return (
         <EmptyState
           icon={<InterviewersIcon size="lg" />}
@@ -251,6 +278,20 @@ export function InterviewerPoolsListTemplate({
               : undefined
           }
         />
+      )
+    }
+
+    // No results from search/filter
+    if (pools.length === 0 && hasActiveFilters) {
+      return (
+        <div className="py-12 text-center">
+          <p className="mb-4 text-gray-500">{t("interviewerPools.noResults")}</p>
+          {onClearFilters && (
+            <Button variant="outline" onClick={onClearFilters}>
+              {t("interviewerPools.clearFilters")}
+            </Button>
+          )}
+        </div>
       )
     }
 
@@ -267,46 +308,47 @@ export function InterviewerPoolsListTemplate({
           sortDirection={sortDirection}
           onSort={onSort}
           isRefreshing={isRefreshing}
+          totalItems={totalItems}
+          currentPage={currentPage}
+          itemsPerPage={itemsPerPage}
+          onPageChange={onPageChange}
+          onItemsPerPageChange={onItemsPerPageChange}
         />
       )
     }
 
     return (
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {/* Add Card */}
-        {canManagePools && (
-          <Button
-            variant="ghost"
-            onClick={onCreatePool}
-            className="flex h-auto min-h-[280px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-gray-500 transition-colors hover:border-[#a800b7] hover:bg-purple-50 hover:text-[#a800b7]"
-          >
-            <PlusIcon size="lg" className="mb-2" />
-            <span className="text-sm font-medium">{t("interviewerPools.createNew")}</span>
-          </Button>
-        )}
+      <div
+        className={
+          isRefreshing ? "pointer-events-none opacity-50 transition-opacity duration-200" : ""
+        }
+      >
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Add Card */}
+          {canManagePools && (
+            <Button
+              variant="ghost"
+              onClick={onCreatePool}
+              className="flex h-auto min-h-[280px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-gray-500 transition-colors hover:border-[#a800b7] hover:bg-purple-50 hover:text-[#a800b7]"
+            >
+              <PlusIcon size="lg" className="mb-2" />
+              <span className="text-sm font-medium">{t("interviewerPools.createNew")}</span>
+            </Button>
+          )}
 
-        {/* Pool Cards */}
-        {pools.map((pool) => (
-          <PoolCard
-            key={pool.id}
-            pool={pool}
-            canManage={canManagePools}
-            isHighlighted={pool.id === highlightedPoolId}
-            onView={() => onViewPool(pool.id)}
-            onEdit={() => onEditPool(pool.id)}
-            onDelete={() => onDeletePool(pool)}
-          />
-        ))}
-      </div>
-    )
-  }
-
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="p-8">
-        <PageHeaderSkeleton />
-        <LoadingSkeleton variant="card" count={3} />
+          {/* Pool Cards */}
+          {pools.map((pool) => (
+            <PoolCard
+              key={pool.id}
+              pool={pool}
+              canManage={canManagePools}
+              isHighlighted={pool.id === highlightedPoolId}
+              onView={() => onViewPool(pool.id)}
+              onEdit={() => onEditPool(pool.id)}
+              onDelete={() => onDeletePool(pool)}
+            />
+          ))}
+        </div>
       </div>
     )
   }
@@ -327,9 +369,23 @@ export function InterviewerPoolsListTemplate({
         }
       />
 
-      {/* View Toggle */}
-      {pools.length > 0 && (
-        <div className="mb-6 flex justify-end">
+      {/* Search Bar & View Toggle */}
+      {(isLoading || hasAnyPools || hasActiveFilters) && (
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex">
+            <Input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && onSearch()}
+              placeholder={t("common.search")}
+              className="rounded-r-none border-r-0 sm:w-72"
+            />
+            <Button variant="default" onClick={onSearch} className="h-12 rounded-l-none">
+              <SearchIcon size="sm" className="mr-2" />
+              {t("common.search")}
+            </Button>
+          </div>
           <ViewToggle value={viewMode} onChange={onViewModeChange} />
         </div>
       )}

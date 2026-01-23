@@ -1,0 +1,5 @@
+export { SlideWelcome } from "./slide-welcome"
+export { SlideTiming } from "./slide-timing"
+export { SlideRecipients } from "./slide-recipients"
+export { SlideTemplates } from "./slide-templates"
+export { SlideReady } from "./slide-ready"

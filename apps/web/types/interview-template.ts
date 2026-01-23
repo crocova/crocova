@@ -2,6 +2,10 @@
 // INTERVIEW SCHEDULING TYPES - Core types for scheduling functionality
 // =============================================================================
 
+import type { PaginationMeta } from "@crocova/types"
+
+import type { VariableDefinition } from "@/components/ui-v3/molecules/variable-textarea"
+
 // Interview format/type
 export type InterviewFormat = "VIDEO_CALL" | "PHONE" | "IN_PERSON"
 
@@ -372,4 +376,217 @@ export interface ParticipantResponseResultDto {
     status: ParticipantStatus
     isRequired: boolean
   }
+}
+
+// =============================================================================
+// INTERVIEW TEMPLATE TYPES
+// =============================================================================
+
+// Interviewer slot assignment for templates
+export interface InterviewerSlotAssignment {
+  type: "POOL" | "SPECIFIC"
+  poolId?: string
+  interviewerId?: string
+}
+
+// Reminder configuration
+export interface ReminderConfig {
+  hoursBefore: number
+}
+
+// Base interview template DTO from API
+export interface InterviewTemplateDto {
+  id: string
+  organizationId: string
+  name: string // Required - template name
+  description?: string | null
+  departmentId?: string | null
+  duration: number // 15-120 minutes
+  format: InterviewFormat
+  interviewerCount: number // 1-5
+  interviewerSlots: InterviewerSlotAssignment[]
+  enableSelfScheduling: boolean
+  schedulingWindowDays: number
+  bufferMinutes: number
+  allowReschedule: boolean
+  maxReschedules: number
+  rescheduleDeadlineHours: number
+  reminders: ReminderConfig[]
+  meetingDescription?: string | null
+  emailTemplateId?: string | null
+  emailSenderAccountId?: string | null
+  createdBy: string
+  createdAt: string
+  updatedAt: string
+}
+
+// Template with computed details (for list view)
+export interface InterviewTemplateWithDetailsDto extends InterviewTemplateDto {
+  creator?: UserSummaryDto
+  usageCount: number // How many journeys use this template
+  departmentName?: string | null
+}
+
+// Form state for create/edit
+export interface InterviewTemplateFormState {
+  name: string
+  description: string
+  departmentId?: string
+  duration: number
+  format: InterviewFormat
+  interviewerCount: number
+  interviewerSlots: InterviewerSlotAssignment[]
+  enableSelfScheduling: boolean
+  schedulingWindowDays: number
+  bufferMinutes: number
+  allowReschedule: boolean
+  maxReschedules: number
+  rescheduleDeadlineHours: number
+  reminders: ReminderConfig[]
+  meetingDescription: string
+  emailTemplateId?: string
+  emailSenderAccountId?: string
+}
+
+// Form validation errors
+export interface InterviewTemplateFormErrors {
+  name?: string
+  duration?: string
+  interviewerSlots?: string
+  emailTemplateId?: string
+  emailSenderAccountId?: string
+}
+
+// Create/Update DTOs for API
+export interface CreateInterviewTemplateDto {
+  name: string
+  description?: string
+  departmentId?: string
+  duration: number
+  format: InterviewFormat
+  interviewerCount: number
+  interviewerSlots: InterviewerSlotAssignment[]
+  enableSelfScheduling: boolean
+  schedulingWindowDays: number
+  bufferMinutes: number
+  allowReschedule: boolean
+  maxReschedules: number
+  rescheduleDeadlineHours: number
+  reminders: ReminderConfig[]
+  meetingDescription?: string
+  emailTemplateId?: string
+  emailSenderAccountId?: string
+}
+
+export type UpdateInterviewTemplateDto = Partial<CreateInterviewTemplateDto>
+
+// Initial form state with sensible defaults
+export const initialInterviewTemplateFormState: InterviewTemplateFormState = {
+  name: "",
+  description: "",
+  departmentId: undefined,
+  duration: 45,
+  format: "VIDEO_CALL",
+  interviewerCount: 1,
+  interviewerSlots: [{ type: "POOL" }],
+  enableSelfScheduling: true,
+  schedulingWindowDays: 14,
+  bufferMinutes: 15,
+  allowReschedule: true,
+  maxReschedules: 2,
+  rescheduleDeadlineHours: 24,
+  reminders: [{ hoursBefore: 24 }, { hoursBefore: 2 }],
+  meetingDescription: "",
+  emailTemplateId: undefined,
+  emailSenderAccountId: undefined,
+}
+
+// =============================================================================
+// INTERVIEW DESCRIPTION VARIABLES
+// =============================================================================
+
+export const INTERVIEW_DESCRIPTION_VARIABLES: VariableDefinition[] = [
+  // Candidate variables
+  {
+    key: "candidateName",
+    label: "Candidate Name",
+    category: "candidate",
+    example: "John Doe",
+  },
+  {
+    key: "candidateEmail",
+    label: "Candidate Email",
+    category: "candidate",
+    example: "john@example.com",
+  },
+  // Job variables
+  {
+    key: "jobTitle",
+    label: "Job Title",
+    category: "job",
+    example: "Senior Software Engineer",
+  },
+  {
+    key: "jobDepartment",
+    label: "Department",
+    category: "job",
+    example: "Engineering",
+  },
+  // Interview variables
+  {
+    key: "interviewerNames",
+    label: "Interviewer Names",
+    category: "interview",
+    example: "Sarah Johnson, Mike Chen",
+  },
+  {
+    key: "interviewDateTime",
+    label: "Date & Time",
+    category: "interview",
+    example: "Wednesday, Jan 15 at 2:00 PM EST",
+  },
+  {
+    key: "interviewMeetingLink",
+    label: "Meeting Link",
+    category: "interview",
+    example: "https://meet.google.com/abc-xyz",
+  },
+  {
+    key: "interviewDuration",
+    label: "Duration",
+    category: "interview",
+    example: "45 minutes",
+  },
+  {
+    key: "bookingLink",
+    label: "Booking/Reschedule Link",
+    category: "interview",
+    example: "https://app.crocova.com/book/abc123",
+  },
+  // Organization variables
+  {
+    key: "organizationName",
+    label: "Organization",
+    category: "organization",
+    example: "Acme Corp",
+  },
+]
+
+// =============================================================================
+// API QUERY & RESPONSE TYPES
+// =============================================================================
+
+/** Query parameters for interview templates list */
+export interface InterviewTemplateQueryDto {
+  page?: number
+  limit?: number
+  search?: string
+  sortBy?: string
+  sortOrder?: "asc" | "desc"
+}
+
+/** Response DTO for paginated interview templates list */
+export interface InterviewTemplatesListResponseDto {
+  data: InterviewTemplateWithDetailsDto[]
+  meta: PaginationMeta
 }

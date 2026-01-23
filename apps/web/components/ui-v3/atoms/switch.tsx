@@ -44,9 +44,9 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
         onClick={() => onChange(!checked)}
         className={cn(
           "relative inline-flex shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out",
-          "focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 focus-visible:outline-none",
+          "focus-visible:ring-2 focus-visible:ring-[#a800b7] focus-visible:ring-offset-2 focus-visible:outline-none",
           "disabled:cursor-not-allowed disabled:opacity-50",
-          checked ? "bg-purple-600" : "bg-gray-200",
+          checked ? "bg-[#a800b7]" : "bg-gray-200",
           sizes.track,
           className
         )}

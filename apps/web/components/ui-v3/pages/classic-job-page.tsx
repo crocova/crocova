@@ -367,6 +367,50 @@ function ApplicationForm({
     return null
   }
 
+  const renderFixedField = (field: { key: FixedFieldKey; label: string; required: boolean }) => {
+    if (field.key === "cv") {
+      return (
+        <CVUploadField
+          key={field.key}
+          label={field.label}
+          required={field.required}
+          disabled={isPreview}
+          onFileSelect={onFileSelect}
+        />
+      )
+    }
+    if (field.key === "phone") {
+      return (
+        <div key={field.key}>
+          <Label htmlFor={field.key} className="mb-1.5 block text-sm font-medium text-gray-700">
+            {field.label}
+            {field.required && <span className="ml-0.5 text-red-500">*</span>}
+          </Label>
+          <PhoneInput
+            name={field.key}
+            value={phoneValue}
+            onChange={setPhoneValue}
+            placeholder={getPlaceholder(field.key)}
+            required={field.required}
+            disabled={isPreview}
+            className="[&_.PhoneInput]:h-10 [&_.PhoneInput]:rounded-sm [&_.PhoneInput]:border-gray-200 [&_.PhoneInput]:bg-gray-50/50"
+          />
+        </div>
+      )
+    }
+    return (
+      <FormField
+        key={field.key}
+        name={field.key}
+        label={field.label}
+        required={field.required}
+        type="text"
+        placeholder={getPlaceholder(field.key)}
+        disabled={isPreview}
+      />
+    )
+  }
+
   return (
     <div className="px-4 pb-4 md:px-6 md:pb-6">
       {/* Section Header */}
@@ -379,43 +423,7 @@ function ApplicationForm({
 
       <form onSubmit={onSubmit} className="space-y-4">
         {/* Fixed Fields */}
-        {enabledFixedFields.map((field) =>
-          field.key === "cv" ? (
-            <CVUploadField
-              key={field.key}
-              label={field.label}
-              required={field.required}
-              disabled={isPreview}
-              onFileSelect={onFileSelect}
-            />
-          ) : field.key === "phone" ? (
-            <div key={field.key}>
-              <Label htmlFor={field.key} className="mb-1.5 block text-sm font-medium text-gray-700">
-                {field.label}
-                {field.required && <span className="ml-0.5 text-red-500">*</span>}
-              </Label>
-              <PhoneInput
-                name={field.key}
-                value={phoneValue}
-                onChange={setPhoneValue}
-                placeholder={getPlaceholder(field.key)}
-                required={field.required}
-                disabled={isPreview}
-                className="[&_.PhoneInput]:h-10 [&_.PhoneInput]:rounded-sm [&_.PhoneInput]:border-gray-200 [&_.PhoneInput]:bg-gray-50/50"
-              />
-            </div>
-          ) : (
-            <FormField
-              key={field.key}
-              name={field.key}
-              label={field.label}
-              required={field.required}
-              type="text"
-              placeholder={getPlaceholder(field.key)}
-              disabled={isPreview}
-            />
-          )
-        )}
+        {enabledFixedFields.map(renderFixedField)}
 
         {/* Custom Fields & Question Group References */}
         {/* When sortableItems is provided (preview mode), render in unified order */}

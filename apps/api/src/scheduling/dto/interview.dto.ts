@@ -58,6 +58,10 @@ export class ScheduledInterviewDto {
   @Expose()
   journeyExecutionId: string | null
 
+  @ApiPropertyOptional({ description: "Interview template ID" })
+  @Expose()
+  templateId: string | null
+
   @ApiProperty({ description: "Interview title" })
   @Expose()
   title: string
@@ -121,6 +125,18 @@ export class ScheduledInterviewDto {
   @ApiProperty({ description: "Maximum allowed reschedules" })
   @Expose()
   maxReschedules: number
+
+  @ApiPropertyOptional({ description: "Buffer minutes between interviews" })
+  @Expose()
+  bufferMinutes: number | null
+
+  @ApiPropertyOptional({ description: "Scheduling window in days" })
+  @Expose()
+  schedulingWindowDays: number | null
+
+  @ApiPropertyOptional({ description: "Reschedule deadline in hours before interview" })
+  @Expose()
+  rescheduleDeadlineHours: number | null
 
   @ApiProperty({ description: "Creation date" })
   @Expose()

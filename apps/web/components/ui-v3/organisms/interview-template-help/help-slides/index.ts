@@ -1,0 +1,5 @@
+export { SlideWelcome } from "./slide-welcome"
+export { SlideFormat } from "./slide-format"
+export { SlideInterviewers } from "./slide-interviewers"
+export { SlideDescription } from "./slide-description"
+export { SlideReady } from "./slide-ready"
