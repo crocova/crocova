@@ -558,19 +558,25 @@ export class AnalyzeCVExecutor extends BaseStepExecutor {
       .join(",\n")
 
     // Build job context section if available
-    const jobContext = jobPosting
-      ? `
+    let jobContext = ""
+    if (jobPosting) {
+      const jobContextLines: string[] = [`**Title:** ${jobPosting.title}`]
+      if (jobPosting.departmentName) {
+        jobContextLines.push(`**Department:** ${jobPosting.departmentName}`)
+      }
+      if (jobPosting.locations?.length) {
+        jobContextLines.push(`**Location(s):** ${jobPosting.locations.join(", ")}`)
+      }
+      jobContext = `
 ## JOB POSITION CONTEXT
-**Title:** ${jobPosting.title}
-${jobPosting.departmentName ? `**Department:** ${jobPosting.departmentName}` : ""}
-${jobPosting.locations?.length ? `**Location(s):** ${jobPosting.locations.join(", ")}` : ""}
+${jobContextLines.join("\n")}
 
 **Job Description:**
 ${jobPosting.description}
 
 ---
 `
-      : ""
+    }
 
     return `You are an expert talent acquisition specialist conducting a thorough candidate evaluation. Your task is to analyze how well this candidate's background matches the specific job requirements.
 

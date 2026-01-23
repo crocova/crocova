@@ -71,9 +71,10 @@ export class TemplateReferenceRegistry {
     }
 
     const canDelete = allReferences.length === 0
+    const locationWord = allReferences.length === 1 ? "location" : "locations"
     const summary = canDelete
       ? "Template not in use"
-      : `Referenced in ${allReferences.length} location${allReferences.length === 1 ? "" : "s"}`
+      : `Referenced in ${allReferences.length} ${locationWord}`
 
     if (!canDelete) {
       this.logger.log("Template cannot be deleted - in use", {

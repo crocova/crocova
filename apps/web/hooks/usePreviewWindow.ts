@@ -170,12 +170,12 @@ export function usePreviewWindow(): UsePreviewWindowReturn {
    */
   const handleWindowRestore = useCallback(async () => {
     // Determine animation function based on current state
-    const animationFn =
-      previewWindowState === "minimized"
-        ? motionAnimations.restoreWindow
-        : previewWindowState === "closed"
-          ? motionAnimations.openWindow
-          : null
+    function getAnimationFn() {
+      if (previewWindowState === "minimized") return motionAnimations.restoreWindow
+      if (previewWindowState === "closed") return motionAnimations.openWindow
+      return null
+    }
+    const animationFn = getAnimationFn()
 
     if (!animationFn) return
 

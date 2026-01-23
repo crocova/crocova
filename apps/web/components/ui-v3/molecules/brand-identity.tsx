@@ -11,6 +11,13 @@ interface BrandIdentityProps {
   readonly href?: string
 }
 
+const TEXT_SIZE_MAP = {
+  sm: "text-xl",
+  sidebar: "text-xl",
+  md: "text-2xl",
+  lg: "text-3xl",
+} as const
+
 export function BrandIdentity({
   size = "sm",
   theme = "light",
@@ -19,8 +26,7 @@ export function BrandIdentity({
 }: BrandIdentityProps) {
   const t = useTranslations()
 
-  const textSizeClass =
-    size === "sm" || size === "sidebar" ? "text-xl" : size === "md" ? "text-2xl" : "text-3xl"
+  const textSizeClass = TEXT_SIZE_MAP[size]
   const logoClassName = theme === "dark" ? "brightness-0 invert" : ""
 
   const content = (

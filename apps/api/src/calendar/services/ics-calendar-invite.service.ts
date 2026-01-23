@@ -32,6 +32,12 @@ export interface SendInterviewInvitesParams {
   bookingToken?: string
 }
 
+function getSubjectPrefix(method: string, sequence: number): string {
+  if (method === "CANCEL") return "Cancelled: "
+  if (sequence > 0) return "Updated: "
+  return "Interview Scheduled: "
+}
+
 /**
  * ICS Calendar Invite Service
  *
@@ -139,8 +145,7 @@ export class IcsCalendarInviteService {
 
     // Build email subject
     const dateFormatted = this.formatDateForSubject(scheduledAt, timezone)
-    const subjectPrefix =
-      method === "CANCEL" ? "Cancelled: " : sequence > 0 ? "Updated: " : "Interview Scheduled: "
+    const subjectPrefix = getSubjectPrefix(method, sequence)
     const emailSubject = `${subjectPrefix}${title} - ${dateFormatted}`
 
     // Send to candidate

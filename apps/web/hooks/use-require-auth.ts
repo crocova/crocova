@@ -62,9 +62,15 @@ export function useRequireAuth(options: UseRequireAuthOptions = {}) {
     }
   }, [user, isLoading, requiredRole, redirectTo, router, locale])
 
+  function getStatus() {
+    if (isLoading) return "loading"
+    if (user) return "authenticated"
+    return "unauthenticated"
+  }
+
   return {
     user,
-    status: isLoading ? "loading" : user ? "authenticated" : "unauthenticated",
+    status: getStatus(),
     isLoading,
     isAuthorized: !!user && user.status === "ACTIVE",
   }

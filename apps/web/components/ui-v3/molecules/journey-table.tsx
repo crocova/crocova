@@ -170,8 +170,11 @@ export function JourneyTable({
       header: t("journeys.columns.jobPostings"),
       width: "324px",
       className: "max-w-[324px]",
-      render: (journey) =>
-        journey.jobPostings.length > 0 ? (
+      render: (journey) => {
+        if (journey.jobPostings.length === 0) {
+          return <span className="text-sm text-gray-400">—</span>
+        }
+        return (
           <div className="flex items-center gap-1.5 text-sm text-gray-600">
             <BriefcaseIcon size="xs" className="shrink-0 text-green-500" />
             {journey.jobPostings.length === 1 ? (
@@ -190,9 +193,8 @@ export function JourneyTable({
               </span>
             )}
           </div>
-        ) : (
-          <span className="text-sm text-gray-400">—</span>
-        ),
+        )
+      },
     },
     {
       key: "createdAt",

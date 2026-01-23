@@ -94,6 +94,21 @@ const PREVIEW_INTERVIEWERS = [
   },
 ]
 
+// Size class mappings for PreviewAvatar
+const SIZE_CLASSES = {
+  lg: "h-12 w-12",
+  md: "h-10 w-10",
+  sm: "h-8 w-8",
+  xs: "h-6 w-6",
+} as const
+
+const TEXT_SIZE_CLASSES = {
+  lg: "text-sm",
+  md: "text-xs",
+  sm: "text-[10px]",
+  xs: "text-[8px]",
+} as const
+
 // Avatar component with photo and fallback for preview
 function PreviewAvatar({
   person,
@@ -107,22 +122,8 @@ function PreviewAvatar({
   readonly activeRingColor?: string
 }) {
   const [imgError, setImgError] = useState(false)
-  const sizeClasses =
-    size === "lg"
-      ? "h-12 w-12"
-      : size === "md"
-        ? "h-10 w-10"
-        : size === "sm"
-          ? "h-8 w-8"
-          : "h-6 w-6"
-  const textSize =
-    size === "lg"
-      ? "text-sm"
-      : size === "md"
-        ? "text-xs"
-        : size === "sm"
-          ? "text-[10px]"
-          : "text-[8px]"
+  const sizeClasses = SIZE_CLASSES[size]
+  const textSize = TEXT_SIZE_CLASSES[size]
   const ringSize = size === "lg" ? "ring-4" : "ring-2"
 
   return (

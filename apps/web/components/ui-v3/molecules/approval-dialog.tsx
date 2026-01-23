@@ -47,20 +47,28 @@ export function ApprovalDialog({
   }
 
   // Determine title based on action and mode
-  const title =
-    action === "approve"
-      ? isExecuteMode
-        ? t("journeys.applications.executeTitle")
-        : t("journeys.applications.approveTitle")
-      : t("journeys.applications.rejectTitle")
+  function getTitle() {
+    if (action === "reject") {
+      return t("journeys.applications.rejectTitle")
+    }
+    if (isExecuteMode) {
+      return t("journeys.applications.executeTitle")
+    }
+    return t("journeys.applications.approveTitle")
+  }
+  const title = getTitle()
 
   // Determine description based on action and mode
-  const description =
-    action === "approve"
-      ? isExecuteMode
-        ? t("journeys.applications.executeDescription", { name: applicantName })
-        : t("journeys.applications.approveDescription", { name: applicantName })
-      : t("journeys.applications.rejectDescription", { name: applicantName })
+  function getDescription() {
+    if (action === "reject") {
+      return t("journeys.applications.rejectDescription", { name: applicantName })
+    }
+    if (isExecuteMode) {
+      return t("journeys.applications.executeDescription", { name: applicantName })
+    }
+    return t("journeys.applications.approveDescription", { name: applicantName })
+  }
+  const description = getDescription()
 
   // Determine button text based on loading, action, and mode
   function getButtonText() {

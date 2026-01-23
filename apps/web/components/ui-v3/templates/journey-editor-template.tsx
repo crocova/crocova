@@ -130,13 +130,16 @@ export function JourneyEditorTemplate({
   const statusConfig =
     mode === "edit" ? getStatusConfig(status, JOURNEY_STATUS_CONFIG, statusMeta.label) : undefined
 
+  // Determine save action label
+  function getSaveLabel() {
+    if (isSubmitting) return t("common.saving")
+    if (mode === "create") return t("journeys.editor.saveAsDraft")
+    return t("journeys.editor.saveChanges")
+  }
+
   // Determine save action
   const getSaveAction = () => ({
-    label: isSubmitting
-      ? t("common.saving")
-      : mode === "create"
-        ? t("journeys.editor.saveAsDraft")
-        : t("journeys.editor.saveChanges"),
+    label: getSaveLabel(),
     loadingLabel: t("common.saving"),
     onClick: onSubmit,
     // Disable save for ACTIVE journeys with incomplete config

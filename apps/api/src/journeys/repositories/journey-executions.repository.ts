@@ -19,6 +19,23 @@ import {
 } from "../dtos/journey-execution.dto"
 import { JourneyEventsRepository } from "./journey-events.repository"
 
+function extractTypedField<T>(
+  obj: Record<string, unknown>,
+  key: string,
+  type: "string" | "number" | "boolean"
+): T | undefined {
+  const value = obj[key]
+  if (type === "string" && typeof value === "string") return value as T
+  if (type === "number" && typeof value === "number") return value as T
+  if (type === "boolean" && value === true) return true as T
+  return undefined
+}
+
+function extractArrayField<T>(obj: Record<string, unknown>, key: string): T[] | undefined {
+  const value = obj[key]
+  return Array.isArray(value) ? value : undefined
+}
+
 // Types for Prisma queries with relations
 type ExecutionWithRelations = JourneyExecution & {
   journey?: { id: string; name: string; status: string }
@@ -712,7 +729,6 @@ export class JourneyExecutionsRepository {
     })
 
     // Transform executions to kanban DTOs
-    // eslint-disable-next-line sonarjs/cognitive-complexity -- Complex DTO mapping with multiple conditional fields for kanban view
     const kanbanExecutions: JourneyExecutionForKanbanDto[] = executions.map((exec) => {
       // Type assertion for included relations
       const execWithRelations = exec as typeof exec & {
@@ -754,6 +770,19 @@ export class JourneyExecutionsRepository {
         status = JourneyStepExecutionStatus.PENDING
       }
 
+      // Build approval decision data if available
+      const approvalDecisionData = currentStepExec?.approvalDecisions?.[0]
+      const approvalDecision = approvalDecisionData
+        ? {
+            decision: approvalDecisionData.decision,
+            approvalType: approvalDecisionData.approvalType,
+            decidedAt: approvalDecisionData.decidedAt.toISOString(),
+            decidedByName: approvalDecisionData.decidedBy.name,
+            decidedByEmail: approvalDecisionData.decidedBy.email,
+            notes: approvalDecisionData.notes || undefined,
+          }
+        : undefined
+
       return {
         id: exec.id,
         applicationId: exec.applicationId,
@@ -769,37 +798,25 @@ export class JourneyExecutionsRepository {
           Object.keys(stepOutput).length > 0
             ? {
                 // Base fields
-                duration: typeof stepOutput.duration === "number" ? stepOutput.duration : undefined,
-                scheduledAt:
-                  typeof stepOutput.scheduledAt === "string" ? stepOutput.scheduledAt : undefined,
+                duration: extractTypedField<number>(stepOutput, "duration", "number"),
+                scheduledAt: extractTypedField<string>(stepOutput, "scheduledAt", "string"),
                 // CV Analysis specific fields
-                criteriaScores: Array.isArray(stepOutput.criteriaScores)
-                  ? stepOutput.criteriaScores
-                  : undefined,
-                summary: typeof stepOutput.summary === "string" ? stepOutput.summary : undefined,
-                strengths: Array.isArray(stepOutput.strengths) ? stepOutput.strengths : undefined,
-                concerns: Array.isArray(stepOutput.concerns) ? stepOutput.concerns : undefined,
-                promptUsed:
-                  typeof stepOutput.promptUsed === "string" ? stepOutput.promptUsed : undefined,
-                modelUsed:
-                  typeof stepOutput.modelUsed === "string" ? stepOutput.modelUsed : undefined,
-                analyzedAt:
-                  typeof stepOutput.analyzedAt === "string" ? stepOutput.analyzedAt : undefined,
-                durationMs:
-                  typeof stepOutput.durationMs === "number" ? stepOutput.durationMs : undefined,
+                criteriaScores: extractArrayField(stepOutput, "criteriaScores"),
+                summary: extractTypedField<string>(stepOutput, "summary", "string"),
+                strengths: extractArrayField(stepOutput, "strengths"),
+                concerns: extractArrayField(stepOutput, "concerns"),
+                promptUsed: extractTypedField<string>(stepOutput, "promptUsed", "string"),
+                modelUsed: extractTypedField<string>(stepOutput, "modelUsed", "string"),
+                analyzedAt: extractTypedField<string>(stepOutput, "analyzedAt", "string"),
+                durationMs: extractTypedField<number>(stepOutput, "durationMs", "number"),
                 // Human review field
-                requiresHumanReview: stepOutput.requiresHumanReview === true ? true : undefined,
+                requiresHumanReview: extractTypedField<boolean>(
+                  stepOutput,
+                  "requiresHumanReview",
+                  "boolean"
+                ),
                 // Approval decision data (from most recent approval decision)
-                approvalDecision: currentStepExec?.approvalDecisions?.[0]
-                  ? {
-                      decision: currentStepExec.approvalDecisions[0].decision,
-                      approvalType: currentStepExec.approvalDecisions[0].approvalType,
-                      decidedAt: currentStepExec.approvalDecisions[0].decidedAt.toISOString(),
-                      decidedByName: currentStepExec.approvalDecisions[0].decidedBy.name,
-                      decidedByEmail: currentStepExec.approvalDecisions[0].decidedBy.email,
-                      notes: currentStepExec.approvalDecisions[0].notes || undefined,
-                    }
-                  : undefined,
+                approvalDecision,
               }
             : undefined,
         startedAt: currentStepExec?.startedAt || undefined,

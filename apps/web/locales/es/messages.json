@@ -1607,7 +1607,7 @@
         },
         "publish": {
           "title": "Listo para Enviar",
-          "description": "Publica tu plantilla para usarla en journeys de contratación. Rastrea cuántos emails se han enviado y actualiza las plantillas en cualquier momento.",
+          "description": "Publica tu plantilla para usarla en procesos de contratación. Rastrea cuántos emails se han enviado y actualiza las plantillas en cualquier momento.",
           "published": "Publicado"
         }
       },
@@ -2999,8 +2999,8 @@
         "emailPreview": "Vista previa",
         "autoAddedLabel": "Agregado automáticamente a la invitación:",
         "rescheduleLink": "Para cancelar o reprogramar, usa este enlace: {reschedule_link}",
-        "templateReferenceInfo": "Este paso referencia la plantilla. Los cambios en la plantilla se aplicarán automáticamente a todos los journeys que la usen.",
-        "rescheduleAllowed": "Hasta {count}x reprogramación"
+        "templateReferenceInfo": "Este paso referencia la plantilla. Los cambios en la plantilla se aplicarán automáticamente a todos los procesos que la usen.",
+        "rescheduleAllowed": "Hasta {count} reprogramaciones"
       },
       "panelInterview": {
         "template": "Plantilla de Entrevista",

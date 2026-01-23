@@ -35,6 +35,15 @@ export interface CreateStepExecutionData {
   status?: JourneyStepExecutionStatus // Default: PENDING, can be WAITING for approval gates
 }
 
+function buildOutputData(
+  output: Record<string, unknown> | undefined,
+  callbackId: string | undefined
+): Record<string, unknown> | null {
+  if (output) return { ...output, callbackId }
+  if (callbackId) return { callbackId }
+  return null
+}
+
 @Injectable()
 export class StepExecutionsRepository {
   constructor(
@@ -257,7 +266,7 @@ export class StepExecutionsRepository {
       where: { id: stepExecutionId },
       data: {
         status: JourneyStepExecutionStatus.WAITING,
-        output: output ? { ...output, callbackId } : callbackId ? { callbackId } : null,
+        output: buildOutputData(output, callbackId) as Prisma.InputJsonValue,
       },
     })
 

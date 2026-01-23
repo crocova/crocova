@@ -70,6 +70,9 @@ export function DataTablePagination({
 
   const pageNumbers = getPageNumbers()
 
+  // Get button variant for page number
+  const getPageVariant = (page: number) => (page === currentPage ? "default" : "ghost")
+
   // Compact mode for toolbar integration - just navigation controls
   if (compact) {
     return (
@@ -99,7 +102,7 @@ export function DataTablePagination({
             ) : (
               <Button
                 key={page}
-                variant={page === currentPage ? "default" : "ghost"}
+                variant={getPageVariant(page)}
                 size="sm"
                 onClick={() => onPageChange(page)}
                 className={cn(
@@ -192,7 +195,7 @@ export function DataTablePagination({
             ) : (
               <Button
                 key={page}
-                variant={page === currentPage ? "default" : "ghost"}
+                variant={getPageVariant(page)}
                 size="sm"
                 onClick={() => onPageChange(page)}
                 className={cn(

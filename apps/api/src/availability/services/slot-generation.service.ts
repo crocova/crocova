@@ -653,7 +653,7 @@ export class SlotGenerationService {
     }
 
     stepStart = performance.now()
-    const result = allSlots.sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
+    const result = [...allSlots].sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
     timings["6_sortSlots"] = performance.now() - stepStart
     timings["TOTAL"] = performance.now() - totalStart
 

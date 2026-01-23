@@ -115,6 +115,8 @@ module.exports = [
       "crocova/require-locale-compare-in-sort": "warn",
       "sonarjs/cognitive-complexity": ["warn", 15],
       "crocova/no-nested-ternary-in-jsx": "warn",
+      "crocova/no-nested-ternary": "warn",
+      "crocova/no-misleading-array-mutation": "warn",
     },
   },
 
@@ -266,6 +268,8 @@ module.exports = [
         },
       ],
       "sonarjs/cognitive-complexity": ["warn", 15],
+      "crocova/no-nested-ternary": "warn",
+      "crocova/no-misleading-array-mutation": "warn",
     },
   },
 
