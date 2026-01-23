@@ -1677,7 +1677,8 @@
       "skip": "Skip",
       "next": "Next",
       "previous": "Back",
-      "goToSlide": "Go to slide {number}"
+      "goToSlide": "Go to slide {number}",
+      "learnMore": "Learn more about reminders"
     }
   },
   "interviewerPools": {
@@ -1936,9 +1937,11 @@
       "nameRequired": "Template name is required",
       "nameTooShort": "Name must be at least 2 characters",
       "nameTooLong": "Name must be less than 100 characters",
+      "departmentRequired": "Please select a department",
       "durationRange": "Duration must be between 15 and 120 minutes",
       "slotsRequired": "Please configure all interviewer slots",
       "interviewerSlotsRequired": "Please configure all interviewer slots",
+      "emailTemplateRequired": "Please select an email template",
       "emailConfigRequired": "Please select an email template and sender account"
     },
     "selector": {
@@ -2017,7 +2020,8 @@
         "ready": {
           "title": "Ready for Candidates",
           "description": "Your template is ready! Use it in hiring journeys to automatically send booking links to candidates.",
-          "published": "Ready!"
+          "published": "Ready!",
+          "learnMore": "Learn more about templates"
         }
       }
     },
@@ -3629,5 +3633,20 @@
         }
       }
     }
+  },
+  "unifiedSearch": {
+    "placeholder": "Search...",
+    "goTo": "Go to",
+    "helpArticles": "Help Articles",
+    "quickNavigation": "Quick Navigation",
+    "popularArticles": "Popular Articles",
+    "recentSearches": "Recent Searches",
+    "clear": "Clear",
+    "noResults": "No results for \"{query}\"",
+    "noResultsSuggestion": "Try different keywords",
+    "navigate": "navigate",
+    "select": "select",
+    "close": "close",
+    "section": "Section"
   }
 }

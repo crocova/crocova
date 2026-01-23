@@ -1,0 +1,134 @@
+{
+  "title": "Smart Scheduler",
+  "overview": {
+    "meta": {
+      "title": "Smart Scheduler Overview - Crocova Help",
+      "description": "Intelligent interview scheduling that eliminates coordination headaches"
+    },
+    "title": "Smart Scheduler",
+    "lead": "Crocova's Smart Scheduler transforms interview coordination from a time-consuming task into a seamless, automated process. Say goodbye to endless email chains and calendar conflicts.",
+    "readingTime": "7 min read",
+    "tip": {
+      "title": "Getting Started",
+      "content": "New to the scheduler? Start with the Quick Start Guide to set up your first interview template and send your first scheduling link."
+    },
+    "keyFeatures": {
+      "title": "Key Features",
+      "selfScheduling": {
+        "title": "Self-Scheduling",
+        "description": "Candidates pick their own interview time from your team's real-time availability."
+      },
+      "interviewerPools": {
+        "title": "Interviewer Pools",
+        "description": "Automatically assign interviewers based on availability and workload."
+      },
+      "calendarSync": {
+        "title": "Calendar Sync",
+        "description": "Two-way sync with Google Calendar keeps everyone's schedule current."
+      },
+      "smartReminders": {
+        "title": "Smart Reminders",
+        "description": "Automated notifications reduce no-shows and keep everyone prepared."
+      }
+    },
+    "howItWorks": {
+      "title": "How It Works",
+      "step1": {
+        "title": "Create Interview Templates",
+        "description": "Define the structure of your interviews: duration, format, interviewers, and scheduling rules."
+      },
+      "step2": {
+        "title": "Set Availability",
+        "description": "Team members configure when they're available to conduct interviews."
+      },
+      "step3": {
+        "title": "Send Scheduling Links",
+        "description": "Share self-scheduling links with candidates via email."
+      },
+      "step4": {
+        "title": "Candidates Book",
+        "description": "Candidates see available slots and pick a time that works for them."
+      },
+      "step5": {
+        "title": "Automatic Confirmation",
+        "description": "Calendar invites are sent to everyone, and reminders are scheduled."
+      }
+    },
+    "whoUsesWhat": {
+      "title": "Who Uses What?",
+      "headers": {
+        "role": "Role",
+        "primaryTasks": "Primary Tasks"
+      },
+      "recruiter": {
+        "role": "Recruiter",
+        "tasks": "Create templates, send scheduling links, manage the interview process"
+      },
+      "interviewer": {
+        "role": "Interviewer",
+        "tasks": "Set availability, conduct interviews, provide feedback"
+      },
+      "hiringManager": {
+        "role": "Hiring Manager",
+        "tasks": "Review schedules, participate in interviews, make decisions"
+      },
+      "admin": {
+        "role": "Admin",
+        "tasks": "Configure organization settings, manage pools, set up integrations"
+      },
+      "candidate": {
+        "role": "Candidate",
+        "tasks": "Self-schedule interviews, receive reminders, reschedule if needed"
+      }
+    },
+    "benefits": {
+      "title": "Benefits",
+      "saveTime": {
+        "title": "Save Time",
+        "description": "Eliminate the back-and-forth of finding a time that works for everyone. What used to take 5-10 emails now happens with a single link."
+      },
+      "reduceNoShows": {
+        "title": "Reduce No-Shows",
+        "description": "Automated reminders at 24 hours, 1 hour, and 15 minutes before interviews ensure candidates and interviewers are prepared."
+      },
+      "balanceWorkload": {
+        "title": "Balance Workload",
+        "description": "Load balancing ensures interviews are distributed fairly across your team, preventing interviewer burnout."
+      },
+      "improveCandidateExperience": {
+        "title": "Improve Candidate Experience",
+        "description": "Candidates appreciate the flexibility to choose times that fit their schedule, leading to higher show rates and better impressions."
+      }
+    },
+    "gettingStarted": {
+      "title": "Getting Started",
+      "yourFirstInterview": {
+        "title": "Your First Interview",
+        "description": "Schedule your first interview in 5 minutes."
+      },
+      "schedulingBasics": {
+        "title": "Scheduling Basics",
+        "description": "Understand the fundamentals of interview scheduling."
+      }
+    },
+    "featureDeepDives": {
+      "title": "Feature Deep Dives",
+      "interviewTemplates": {
+        "title": "Interview Templates",
+        "description": "Create reusable interview configurations."
+      },
+      "interviewerPools": {
+        "title": "Interviewer Pools",
+        "description": "Set up automatic interviewer assignment."
+      },
+      "availabilitySettings": {
+        "title": "Availability Settings",
+        "description": "Configure when your team can interview."
+      },
+      "candidateBooking": {
+        "title": "Candidate Booking",
+        "description": "Learn how self-scheduling works."
+      }
+    }
+  }
+}

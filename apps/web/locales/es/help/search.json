@@ -1,0 +1,46 @@
+{
+  "modal": {
+    "placeholder": "Buscar artículos de ayuda...",
+    "noResults": "No se encontraron artículos para \"{query}\"",
+    "noResultsSuggestion": "Prueba con otras palabras clave o explora las categorías",
+    "resultsCount": "{count, plural, =1 {1 resultado} other {# resultados}}",
+    "recentSearches": "Búsquedas Recientes",
+    "popularArticles": "Artículos Populares",
+    "tip": "Presiona {shortcut} en cualquier momento para buscar",
+    "clearRecent": "Limpiar",
+    "searchAll": "Buscar en todos los artículos",
+    "goTo": "Ir a",
+    "helpArticles": "Artículos de Ayuda",
+    "quickNavigation": "Navegación Rápida"
+  },
+  "widget": {
+    "title": "¿Necesitas ayuda?",
+    "relevantArticles": "Relevante para esta página",
+    "searchPlaceholder": "Buscar en la ayuda...",
+    "viewHelpCenter": "Ver Centro de Ayuda",
+    "contactSupport": "Contactar Soporte",
+    "noContextualHelp": "No hay ayuda específica para esta página",
+    "browseHelp": "Explorar Centro de Ayuda"
+  },
+  "keyboard": {
+    "navigate": "para navegar",
+    "select": "para seleccionar",
+    "close": "para cerrar",
+    "openNewTab": "para abrir en nueva pestaña"
+  },
+  "sections": {
+    "getStarted": "Comenzar",
+    "smartScheduler": "Programador Inteligente",
+    "gettingStarted": "Primeros Pasos",
+    "interviewTemplates": "Plantillas de Entrevista",
+    "interviewerPools": "Grupos de Entrevistadores",
+    "availability": "Disponibilidad",
+    "booking": "Reservas",
+    "reminders": "Recordatorios",
+    "troubleshooting": "Solución de Problemas",
+    "jobs": "Empleos y Página de Carreras",
+    "journeys": "Journeys",
+    "admin": "Administración y Configuración",
+    "analytics": "Analíticas"
+  }
+}

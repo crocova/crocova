@@ -1,0 +1,386 @@
+{
+  "overview": {
+    "meta": {
+      "title": "Journey Overview - Crocova Help",
+      "description": "Automate your hiring workflow with Journeys"
+    },
+    "title": "Journey Overview",
+    "lead": "Journeys are automated hiring workflows that guide candidates through your recruitment process. Define the steps, set up triggers, and let Crocova handle the execution.",
+    "readingTime": "5 min read",
+    "whatIsJourney": {
+      "title": "What Is a Journey?",
+      "description": "A Journey is an automated workflow that processes candidates through defined stages of your hiring process. Instead of manually moving candidates through each step, Journeys automatically handle screening, scheduling, notifications, and more.",
+      "benefits": {
+        "automation": "Automate repetitive tasks like scheduling and notifications",
+        "consistency": "Ensure every candidate gets the same experience",
+        "efficiency": "Process more candidates with less manual effort",
+        "tracking": "Monitor candidate progress in real-time"
+      }
+    },
+    "components": {
+      "title": "Journey Components",
+      "trigger": {
+        "title": "Trigger",
+        "description": "What starts the journey (e.g., new application, manual start)"
+      },
+      "steps": {
+        "title": "Steps",
+        "description": "The actions performed on candidates (screening, interviews, etc.)"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Alerts sent to candidates, recruiters, or team members"
+      },
+      "conditions": {
+        "title": "Conditions",
+        "description": "Rules that determine which path a candidate takes"
+      }
+    },
+    "useCases": {
+      "title": "Common Use Cases",
+      "cases": {
+        "screening": {
+          "title": "Automated Screening",
+          "description": "Use AI to analyze resumes and screen candidates before human review"
+        },
+        "scheduling": {
+          "title": "Interview Scheduling",
+          "description": "Automatically send scheduling links after candidates pass screening"
+        },
+        "followUp": {
+          "title": "Follow-up Sequences",
+          "description": "Send reminder emails and follow-ups at scheduled intervals"
+        },
+        "multiStage": {
+          "title": "Multi-Stage Interviews",
+          "description": "Guide candidates through multiple interview rounds automatically"
+        }
+      }
+    }
+  },
+  "creatingJourneys": {
+    "meta": {
+      "title": "Creating Journeys - Crocova Help",
+      "description": "Build automated hiring workflows step by step"
+    },
+    "title": "Creating Journeys",
+    "lead": "Learn how to create your first Journey and automate your hiring workflow from application to offer.",
+    "readingTime": "8 min read",
+    "beforeYouStart": {
+      "title": "Before You Start",
+      "items": {
+        "templates": "Have interview templates ready for scheduling steps",
+        "pools": "Set up interviewer pools if using automatic assignment",
+        "emails": "Prepare email templates for notifications"
+      }
+    },
+    "creatingFirstJourney": {
+      "title": "Creating Your First Journey",
+      "step1": {
+        "title": "Navigate to Journeys",
+        "description": "From the main dashboard, click on \"Journeys\" in the navigation to access the Journey Builder."
+      },
+      "step2": {
+        "title": "Click Create Journey",
+        "description": "Click the \"Create Journey\" button to open the journey configuration form."
+      },
+      "step3": {
+        "title": "Configure Basic Settings",
+        "description": "Set up the journey name and trigger.",
+        "fields": {
+          "name": {
+            "label": "Journey Name",
+            "description": "A descriptive name for the journey",
+            "example": "Engineering Hiring Pipeline"
+          },
+          "trigger": {
+            "label": "Trigger",
+            "description": "What starts the journey",
+            "options": {
+              "application": "New Application - Starts when a candidate applies",
+              "manual": "Manual - You manually add candidates"
+            }
+          }
+        }
+      },
+      "step4": {
+        "title": "Add Steps",
+        "description": "Build your workflow by adding steps to the journey.",
+        "tip": "Start simple with 2-3 steps. You can add more complexity later."
+      },
+      "step5": {
+        "title": "Configure Notifications",
+        "description": "Set up automated notifications for each step.",
+        "tip": "Add notifications for both success and failure scenarios."
+      },
+      "step6": {
+        "title": "Save and Activate",
+        "description": "Review your journey and activate it to start processing candidates."
+      }
+    },
+    "journeyStatuses": {
+      "title": "Journey Statuses",
+      "statuses": {
+        "draft": {
+          "name": "Draft",
+          "description": "Journey is being configured, not processing candidates"
+        },
+        "active": {
+          "name": "Active",
+          "description": "Journey is live and processing candidates"
+        },
+        "paused": {
+          "name": "Paused",
+          "description": "Temporarily stopped, existing executions continue"
+        },
+        "archived": {
+          "name": "Archived",
+          "description": "No longer in use, preserved for historical records"
+        }
+      }
+    }
+  },
+  "journeySteps": {
+    "meta": {
+      "title": "Journey Steps - Crocova Help",
+      "description": "Configure the actions in your hiring workflow"
+    },
+    "title": "Journey Steps",
+    "lead": "Steps are the building blocks of your Journey. Each step performs a specific action on candidates as they move through your hiring process.",
+    "readingTime": "7 min read",
+    "availableSteps": {
+      "title": "Available Step Types",
+      "cvAnalysis": {
+        "title": "CV Analysis",
+        "description": "AI-powered resume analysis that extracts skills, experience, and qualifications.",
+        "output": "Generates a structured analysis with match scores",
+        "bestFor": "Initial screening of high-volume applications"
+      },
+      "aiScreen": {
+        "title": "AI Screen",
+        "description": "Automated phone or video screening conducted by AI.",
+        "output": "Transcript and assessment of candidate responses",
+        "bestFor": "Preliminary screening before human interviews"
+      },
+      "hiringManagerScreen": {
+        "title": "Hiring Manager Screen",
+        "description": "Routes candidate for review by the hiring manager.",
+        "output": "Hiring manager decision (approve/reject)",
+        "bestFor": "Manager approval before scheduling interviews"
+      },
+      "scheduleInterview": {
+        "title": "Schedule Interview",
+        "description": "Sends scheduling link to candidate using an interview template.",
+        "output": "Scheduled interview with calendar invites",
+        "bestFor": "Automating interview scheduling"
+      },
+      "sendEmail": {
+        "title": "Send Email",
+        "description": "Sends an email to the candidate using a template.",
+        "output": "Email delivered to candidate",
+        "bestFor": "Status updates, follow-ups, and communications"
+      },
+      "wait": {
+        "title": "Wait",
+        "description": "Pauses the journey for a specified duration.",
+        "output": "Continues after wait period",
+        "bestFor": "Spacing out communications or giving time to respond"
+      },
+      "end": {
+        "title": "End",
+        "description": "Marks the end of the journey for the candidate.",
+        "output": "Candidate journey completed",
+        "bestFor": "Final step in successful or rejected paths"
+      }
+    },
+    "configuringSteps": {
+      "title": "Configuring Steps",
+      "description": "Each step has specific configuration options:",
+      "common": {
+        "name": "Step Name - A label for the step in the journey editor",
+        "timeout": "Timeout - How long to wait before timing out",
+        "onSuccess": "On Success - What happens when the step completes",
+        "onFailure": "On Failure - What happens when the step fails"
+      }
+    },
+    "connecting": {
+      "title": "Connecting Steps",
+      "description": "Steps are connected to form a workflow. Each step can have success and failure paths that lead to different next steps.",
+      "tip": "Use conditions to create branching paths based on step outcomes."
+    }
+  },
+  "notifications": {
+    "meta": {
+      "title": "Journey Notifications - Crocova Help",
+      "description": "Set up automated alerts and communications"
+    },
+    "title": "Journey Notifications",
+    "lead": "Keep candidates, recruiters, and hiring managers informed with automated notifications triggered by journey events.",
+    "readingTime": "5 min read",
+    "notificationTypes": {
+      "title": "Notification Types",
+      "email": {
+        "title": "Email Notifications",
+        "description": "Send emails to candidates or team members.",
+        "useCases": {
+          "candidate": "Application received, interview scheduled, status updates",
+          "recruiter": "New application alerts, interview confirmations",
+          "hiringManager": "Candidate ready for review, interview feedback due"
+        }
+      },
+      "slack": {
+        "title": "Slack Notifications",
+        "description": "Send messages to Slack channels or users.",
+        "useCases": {
+          "channel": "New applications, hiring updates",
+          "direct": "Action required alerts"
+        }
+      },
+      "linear": {
+        "title": "Linear Integration",
+        "description": "Create tasks in Linear for hiring-related actions.",
+        "useCases": {
+          "tasks": "Review candidate, schedule interview, make decision"
+        }
+      }
+    },
+    "triggers": {
+      "title": "Notification Triggers",
+      "description": "Notifications can be triggered by:",
+      "events": {
+        "stepComplete": "When a step completes successfully",
+        "stepFailed": "When a step fails or times out",
+        "candidateAction": "When a candidate takes an action (schedules, responds)",
+        "approval": "When approval is needed or given"
+      }
+    },
+    "configuringNotifications": {
+      "title": "Adding Notifications to Steps",
+      "step1": {
+        "title": "Select the Step",
+        "description": "Click on the step where you want to add a notification."
+      },
+      "step2": {
+        "title": "Open Notifications Panel",
+        "description": "Click the notifications icon or 'Add Notification' button."
+      },
+      "step3": {
+        "title": "Choose Notification Type",
+        "description": "Select email, Slack, or Linear notification."
+      },
+      "step4": {
+        "title": "Configure Settings",
+        "description": "Set recipients, message content, and trigger conditions."
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "practices": {
+        "timing": "Send notifications promptly - candidates appreciate quick responses",
+        "personalize": "Use variables to personalize messages with candidate names",
+        "balance": "Don't over-notify - too many messages can overwhelm recipients",
+        "test": "Test notifications before activating the journey"
+      }
+    }
+  },
+  "managingExecutions": {
+    "meta": {
+      "title": "Managing Executions - Crocova Help",
+      "description": "Monitor and manage candidates in your journeys"
+    },
+    "title": "Managing Executions",
+    "lead": "Once a journey is active, candidates flow through as executions. Learn how to monitor progress, intervene when needed, and handle exceptions.",
+    "readingTime": "6 min read",
+    "kanbanView": {
+      "title": "Kanban Board View",
+      "description": "The Kanban board provides a visual overview of all candidates in your journey, organized by their current step.",
+      "features": {
+        "columns": "Each column represents a step in the journey",
+        "cards": "Each card represents a candidate execution",
+        "dragDrop": "Drag cards to manually move candidates between steps",
+        "filters": "Filter by status, date, or candidate attributes"
+      }
+    },
+    "executionStatuses": {
+      "title": "Execution Statuses",
+      "statuses": {
+        "active": {
+          "name": "Active",
+          "description": "Currently processing through the journey"
+        },
+        "waiting": {
+          "name": "Waiting",
+          "description": "Paused at a step awaiting action or timeout"
+        },
+        "pendingApproval": {
+          "name": "Pending Approval",
+          "description": "Requires human review before proceeding"
+        },
+        "completed": {
+          "name": "Completed",
+          "description": "Successfully finished the journey"
+        },
+        "failed": {
+          "name": "Failed",
+          "description": "Encountered an error and stopped"
+        },
+        "cancelled": {
+          "name": "Cancelled",
+          "description": "Manually stopped by a user"
+        }
+      }
+    },
+    "reviewingCandidates": {
+      "title": "Reviewing Candidates",
+      "description": "Click on a candidate card to view their execution details:",
+      "sections": {
+        "timeline": "Timeline of all steps and their outcomes",
+        "cvAnalysis": "AI analysis results and match scores",
+        "responses": "Candidate responses from screening",
+        "notes": "Team notes and comments"
+      }
+    },
+    "takingAction": {
+      "title": "Taking Action",
+      "actions": {
+        "approve": {
+          "title": "Approve",
+          "description": "Move candidate to the next step in the success path"
+        },
+        "reject": {
+          "title": "Reject",
+          "description": "End the journey and mark candidate as rejected"
+        },
+        "pause": {
+          "title": "Pause",
+          "description": "Temporarily stop processing for this candidate"
+        },
+        "retry": {
+          "title": "Retry",
+          "description": "Re-run a failed step"
+        },
+        "skip": {
+          "title": "Skip",
+          "description": "Skip the current step and move to the next"
+        }
+      }
+    },
+    "troubleshooting": {
+      "title": "Troubleshooting",
+      "issues": {
+        "stuck": {
+          "problem": "Candidate stuck at a step",
+          "solution": "Check for missing requirements or manual approval needed"
+        },
+        "failed": {
+          "problem": "Step failed unexpectedly",
+          "solution": "Review error message and retry or skip the step"
+        },
+        "notStarting": {
+          "problem": "Journey not starting for new applications",
+          "solution": "Verify journey is active and trigger is configured correctly"
+        }
+      }
+    }
+  }
+}

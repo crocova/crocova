@@ -1,0 +1,700 @@
+{
+  "creatingTemplates": {
+    "meta": {
+      "title": "Creating Interview Templates - Crocova Help",
+      "description": "Set up reusable interview configurations for consistent scheduling"
+    },
+    "title": "Creating Interview Templates",
+    "lead": "Interview templates are the foundation of scheduling in Crocova. A well-configured template ensures consistent interview experiences and reduces setup time for each candidate.",
+    "readingTime": "8 min read",
+    "whatIsTemplate": {
+      "title": "What Is an Interview Template?",
+      "description": "An interview template is a reusable configuration that defines everything about an interview. Think of it as a blueprint that you create once and use every time you need to schedule that type of interview.",
+      "whyMatters": {
+        "title": "Why Templates Matter",
+        "consistency": "Consistency - Every candidate gets the same professional experience",
+        "efficiency": "Efficiency - Set up once, schedule instantly",
+        "scalability": "Scalability - Handle high-volume hiring without extra work",
+        "accuracy": "Accuracy - Reduce booking errors and double-bookings"
+      },
+      "includes": {
+        "title": "A Template Defines:",
+        "whoConducts": "Who conducts the interview (specific person or from a pool)",
+        "howLong": "How long it lasts (15 to 120 minutes)",
+        "whereTakesPlace": "Where it takes place (video call, phone, or in-person)",
+        "whenScheduled": "When it can be scheduled (scheduling window)",
+        "whatNotifications": "What reminders and notifications are sent"
+      },
+      "tip": "Create different templates for each stage of your hiring process: Phone Screen, Technical Interview, Hiring Manager Round, etc."
+    },
+    "creatingFirstTemplate": {
+      "title": "Step-by-Step: Creating Your First Template",
+      "step1": {
+        "title": "Navigate to Interview Templates",
+        "description": "From the main dashboard, click on \"Interviews\" in the top navigation, then select \"Interview Templates\".",
+        "tip": "You can also access templates from Scheduler → Interview Templates in some views."
+      },
+      "step2": {
+        "title": "Click Create Template",
+        "description": "Click the \"Create Template\" button in the top-right corner of the page. A form will open where you can configure all the template settings.",
+        "note": "If you're creating your first template, you might see a helpful wizard that guides you through the process."
+      },
+      "step3": {
+        "title": "Enter Basic Information",
+        "description": "Start by giving your template a clear, descriptive name and optional description.",
+        "headers": {
+          "field": "Field",
+          "description": "Description",
+          "example": "Example"
+        },
+        "name": {
+          "field": "Name",
+          "description": "A clear, descriptive name that your team will recognize",
+          "example": "Technical Phone Screen"
+        },
+        "templateDescription": {
+          "field": "Description",
+          "description": "Internal notes about when to use this template",
+          "example": "45-min technical screen for engineering roles - covers coding basics"
+        },
+        "department": {
+          "field": "Department",
+          "description": "Which department this template is for",
+          "example": "Engineering"
+        },
+        "tip": "Use consistent naming conventions like \"[Role] - [Stage] - [Duration]\" for easy identification. For example: \"Engineer - Technical - 60min\""
+      },
+      "step4": {
+        "title": "Set Duration",
+        "description": "Choose how long the interview should last. Pick a duration that gives interviewers enough time without being excessive.",
+        "durations": {
+          "15min": "15 minutes - Quick introductory calls, basic screening",
+          "30min": "30 minutes - Phone screens, recruiter conversations",
+          "45min": "45 minutes - Standard technical or behavioral interviews",
+          "60min": "60 minutes - In-depth technical interviews with coding",
+          "90min": "90 minutes - Comprehensive technical assessments",
+          "120min": "120 minutes - Full-day onsite sessions, executive interviews"
+        },
+        "tip": "When in doubt, add 15 minutes of buffer. It's better to finish early than run over."
+      },
+      "step5": {
+        "title": "Select Format",
+        "description": "Choose how the interview will be conducted.",
+        "headers": {
+          "format": "Format",
+          "useCase": "Best For",
+          "meetingLink": "Meeting Link"
+        },
+        "videoCall": {
+          "format": "Video Call",
+          "useCase": "Remote interviews, technical screens with screen sharing",
+          "meetingLink": "Auto-generated Google Meet/Zoom link"
+        },
+        "phoneCall": {
+          "format": "Phone Call",
+          "useCase": "Quick screens, initial recruiter conversations",
+          "meetingLink": "Interviewer provides phone number"
+        },
+        "inPerson": {
+          "format": "In-Person",
+          "useCase": "Final rounds, culture fit, onsite assessments",
+          "meetingLink": "Office address and instructions provided"
+        },
+        "note": "Video Call is the most common format for technical interviews as it supports screen sharing."
+      },
+      "step6": {
+        "title": "Assign Interviewers",
+        "description": "Decide who will conduct the interview. You have two options:",
+        "interviewerCount": {
+          "title": "Interview Type",
+          "oneOnOne": "1:1 Interview - One interviewer with the candidate",
+          "panel": "Panel Interview - Multiple interviewers (2-5) interview together"
+        },
+        "optionA": {
+          "title": "Option A: From a Pool",
+          "description": "Select an interviewer pool. Crocova automatically assigns an available interviewer based on the pool's selection mode (round-robin, random, etc.).",
+          "bestFor": "Best for: High-volume hiring, load balancing across team"
+        },
+        "optionB": {
+          "title": "Option B: Specific Person",
+          "description": "Select one or more specific team members. Candidates only see times when these exact people are available.",
+          "bestFor": "Best for: Hiring manager rounds, specialized expertise"
+        },
+        "warning": "If using specific interviewers, make sure they have their availability set up correctly."
+      },
+      "step7": {
+        "title": "Configure Advanced Settings",
+        "description": "Fine-tune the scheduling behavior (click \"Advanced Settings\" to expand).",
+        "settings": {
+          "schedulingWindow": {
+            "label": "Scheduling Window",
+            "description": "How far in advance candidates can book",
+            "recommended": "14 days",
+            "why": "Gives enough time to prepare while keeping urgency"
+          },
+          "bufferTime": {
+            "label": "Buffer Time",
+            "description": "Gap between interviews for notes and breaks",
+            "recommended": "15 minutes",
+            "why": "Prevents back-to-back meetings and burnout"
+          },
+          "allowReschedule": {
+            "label": "Allow Reschedule",
+            "description": "Whether candidates can reschedule their interview",
+            "recommended": "Yes, 1-2 times",
+            "why": "Shows flexibility while preventing endless rescheduling"
+          },
+          "rescheduleDeadline": {
+            "label": "Reschedule Deadline",
+            "description": "How close to the interview candidates can reschedule",
+            "recommended": "24 hours",
+            "why": "Gives interviewers time to adjust their schedule"
+          }
+        }
+      },
+      "step8": {
+        "title": "Save and Use",
+        "description": "Click \"Create Template\" to save. Your template is now ready to use when scheduling interviews!",
+        "nextSteps": {
+          "title": "Next Steps",
+          "useInJourney": "Add this template to a recruitment journey for automated scheduling",
+          "scheduleManually": "Use it to manually schedule interviews from a candidate's profile",
+          "createMore": "Create additional templates for other interview stages"
+        }
+      }
+    },
+    "commonExamples": {
+      "title": "Common Template Examples",
+      "description": "Here are some popular template configurations to get you started:",
+      "phoneScreen": {
+        "title": "Recruiter Phone Screen",
+        "duration": "30 minutes",
+        "format": "Phone Call",
+        "interviewers": "Recruiting Team Pool",
+        "buffer": "15 minutes after",
+        "scheduling": "14-day window",
+        "reschedule": "1 time, 24h deadline"
+      },
+      "technicalInterview": {
+        "title": "Technical Interview",
+        "duration": "60 minutes",
+        "format": "Video Call",
+        "interviewers": "Engineering Pool",
+        "buffer": "30 minutes after",
+        "scheduling": "14-day window",
+        "reschedule": "2 times, 48h deadline"
+      },
+      "hiringManager": {
+        "title": "Hiring Manager Round",
+        "duration": "45 minutes",
+        "format": "Video Call",
+        "interviewers": "Specific: Hiring Manager",
+        "buffer": "15 minutes after",
+        "scheduling": "21-day window",
+        "reschedule": "1 time, 24h deadline"
+      },
+      "labels": {
+        "duration": "Duration",
+        "format": "Format",
+        "interviewers": "Interviewers",
+        "buffer": "Buffer",
+        "scheduling": "Scheduling",
+        "reschedule": "Reschedule"
+      }
+    },
+    "troubleshooting": {
+      "title": "Common Issues",
+      "noAvailability": {
+        "problem": "No available time slots showing",
+        "solution": "Make sure interviewers in the pool have set their availability. Check Interviewer Pools → [Pool Name] → Members to verify."
+      },
+      "templateNotShowing": {
+        "problem": "Template not appearing in journey",
+        "solution": "Ensure the template is for the correct department and is active (not archived)."
+      }
+    },
+    "relatedGuides": {
+      "title": "Related Guides",
+      "templateSettings": {
+        "title": "Template Settings",
+        "description": "Deep dive into all configuration options"
+      },
+      "variablesGuide": {
+        "title": "Variables Guide",
+        "description": "Use dynamic content in meeting descriptions"
+      },
+      "bestPractices": {
+        "title": "Best Practices",
+        "description": "Tips for effective template design"
+      }
+    }
+  },
+  "templateSettings": {
+    "meta": {
+      "title": "Template Settings - Crocova Help",
+      "description": "Configure all interview template options in detail"
+    },
+    "title": "Template Settings",
+    "lead": "This guide covers all the settings available when configuring interview templates. Understanding each option helps you create templates that work perfectly for your hiring process.",
+    "readingTime": "6 min read",
+    "basicSettings": {
+      "title": "Basic Settings",
+      "name": {
+        "title": "Template Name",
+        "description": "A clear, descriptive name for your template. This is visible to your team but not to candidates.",
+        "requirements": "2-100 characters",
+        "tips": {
+          "title": "Naming Tips",
+          "tip1": "Include the interview stage: \"Phone Screen\", \"Technical\", \"Final\"",
+          "tip2": "Add duration for quick reference: \"Technical - 60min\"",
+          "tip3": "Use consistent naming across templates"
+        }
+      },
+      "description": {
+        "title": "Description",
+        "description": "Internal notes about this template. Include guidance for when to use it.",
+        "requirements": "Optional, up to 1000 characters",
+        "example": "Use for all engineering candidates after phone screen. Covers algorithms and system design."
+      },
+      "department": {
+        "title": "Department",
+        "description": "Associate the template with a specific department. This helps filter templates when scheduling.",
+        "requirements": "Optional"
+      }
+    },
+    "interviewConfiguration": {
+      "title": "Interview Configuration",
+      "duration": {
+        "title": "Duration",
+        "description": "How long the interview will last. This blocks the interviewer's calendar for this time.",
+        "options": {
+          "15": "15 minutes - Quick intro calls",
+          "30": "30 minutes - Phone screens",
+          "45": "45 minutes - Standard interviews",
+          "60": "60 minutes - Technical with coding",
+          "90": "90 minutes - Comprehensive assessment",
+          "120": "120 minutes - Extended sessions"
+        },
+        "tip": "Consider adding extra time for complex interviews. It's better to finish early."
+      },
+      "format": {
+        "title": "Format",
+        "description": "How the interview will be conducted.",
+        "videoCall": {
+          "title": "Video Call",
+          "description": "Remote interview with video. A meeting link is automatically generated and included in the invitation.",
+          "features": "Supports screen sharing, recording (with consent), and virtual backgrounds."
+        },
+        "phone": {
+          "title": "Phone Call",
+          "description": "Audio-only call. The interviewer's phone number or dial-in information is shared.",
+          "features": "Best for quick screens or when video isn't necessary."
+        },
+        "inPerson": {
+          "title": "In-Person",
+          "description": "Face-to-face meeting at a physical location. Address and arrival instructions are included.",
+          "features": "Include parking, check-in, and what to bring information."
+        }
+      },
+      "meetingDescription": {
+        "title": "Meeting Description",
+        "description": "Content included in the calendar invitation. Use variables to personalize.",
+        "requirements": "Up to 2000 characters, supports rich text",
+        "variables": "You can use variables like {{candidateName}}, {{jobTitle}}, etc."
+      }
+    },
+    "interviewerAssignment": {
+      "title": "Interviewer Assignment",
+      "interviewerCount": {
+        "title": "Number of Interviewers",
+        "description": "Choose between a 1:1 interview or a panel.",
+        "oneOnOne": "1:1 - Single interviewer, more personal, easier to schedule",
+        "panel": "Panel (2-5) - Multiple interviewers, diverse perspectives, harder to find common availability"
+      },
+      "assignmentType": {
+        "title": "Assignment Type",
+        "pool": {
+          "title": "From Pool",
+          "description": "Crocova picks an available interviewer from a designated pool.",
+          "howItWorks": "Based on the pool's selection mode (round-robin, random), an interviewer is automatically assigned when the interview is booked.",
+          "bestFor": "High-volume hiring, load balancing, ensuring coverage"
+        },
+        "specific": {
+          "title": "Specific Person",
+          "description": "Designate exact interviewers. Only their availability is shown.",
+          "howItWorks": "Candidates can only book when these specific people are free. All must be available for panel interviews.",
+          "bestFor": "Hiring manager rounds, specialized expertise, senior positions"
+        }
+      },
+      "mixedAssignment": {
+        "title": "Mixed Assignment",
+        "description": "For panel interviews, you can mix pool and specific assignments.",
+        "example": "Slot 1: Hiring Manager (specific), Slot 2: Engineering Pool"
+      }
+    },
+    "schedulingSettings": {
+      "title": "Scheduling Settings",
+      "schedulingWindow": {
+        "title": "Scheduling Window",
+        "description": "How far in advance candidates can book their interview.",
+        "range": "1-60 days",
+        "default": "14 days",
+        "guidance": {
+          "short": "7 days - Urgent hiring, fast process",
+          "medium": "14 days - Standard hiring",
+          "long": "30+ days - Executive roles, complex scheduling"
+        }
+      },
+      "bufferTime": {
+        "title": "Buffer Time",
+        "description": "Gap between this interview and other meetings on the interviewer's calendar.",
+        "range": "0-120 minutes",
+        "default": "15 minutes",
+        "why": "Gives interviewers time to write notes, prepare, and take breaks."
+      }
+    },
+    "rescheduleSettings": {
+      "title": "Reschedule Settings",
+      "allowReschedule": {
+        "title": "Allow Reschedule",
+        "description": "Whether candidates can reschedule after booking.",
+        "default": "Enabled",
+        "note": "Disabling this makes bookings final. Candidates would need to contact you to change."
+      },
+      "maxReschedules": {
+        "title": "Maximum Reschedules",
+        "description": "How many times a candidate can reschedule the same interview.",
+        "range": "1-10 times",
+        "default": "2 times",
+        "guidance": "1-2 is reasonable. More may indicate candidate isn't serious."
+      },
+      "rescheduleDeadline": {
+        "title": "Reschedule Deadline",
+        "description": "How close to the interview time candidates can still reschedule.",
+        "range": "1-168 hours",
+        "default": "24 hours",
+        "guidance": "24-48 hours gives interviewers adequate notice."
+      }
+    },
+    "emailSettings": {
+      "title": "Email & Notifications",
+      "bookingEmailTemplate": {
+        "title": "Booking Email Template",
+        "description": "The email template sent when a candidate books this interview.",
+        "requirements": "Must contain the {{bookingLink}} variable for self-scheduling",
+        "tip": "Create dedicated booking templates for different interview types."
+      },
+      "reminders": {
+        "title": "Reminders",
+        "description": "Automatic reminders sent before the interview.",
+        "default": "24 hours and 2 hours before",
+        "customization": "You can add up to 5 reminders at different intervals."
+      }
+    }
+  },
+  "variablesGuide": {
+    "meta": {
+      "title": "Variables Guide - Crocova Help",
+      "description": "Use dynamic content in interview templates and emails"
+    },
+    "title": "Variables Guide",
+    "lead": "Variables let you insert dynamic content that changes based on the interview context. Use them in meeting descriptions, email templates, and notifications to personalize communication automatically.",
+    "readingTime": "5 min read",
+    "whatAreVariables": {
+      "title": "What Are Variables?",
+      "description": "Variables are placeholders that get replaced with actual data when an interview is scheduled. For example, {{candidateName}} becomes \"Jane Smith\" when Jane books her interview.",
+      "syntax": "Variables use double curly braces: {{variableName}}",
+      "example": {
+        "before": "Hi {{candidateName}}, welcome to your interview!",
+        "after": "Hi Jane Smith, welcome to your interview!"
+      }
+    },
+    "availableVariables": {
+      "title": "Available Variables",
+      "candidate": {
+        "title": "Candidate Variables",
+        "candidateName": {
+          "variable": "{{candidateName}}",
+          "description": "Full name of the candidate",
+          "example": "Jane Smith"
+        },
+        "candidateEmail": {
+          "variable": "{{candidateEmail}}",
+          "description": "Candidate's email address",
+          "example": "jane.smith@email.com"
+        },
+        "candidateFirstName": {
+          "variable": "{{candidateFirstName}}",
+          "description": "Candidate's first name only",
+          "example": "Jane"
+        }
+      },
+      "job": {
+        "title": "Job Variables",
+        "jobTitle": {
+          "variable": "{{jobTitle}}",
+          "description": "Title of the position",
+          "example": "Senior Software Engineer"
+        },
+        "jobDepartment": {
+          "variable": "{{jobDepartment}}",
+          "description": "Department for the role",
+          "example": "Engineering"
+        }
+      },
+      "interview": {
+        "title": "Interview Variables",
+        "interviewDateTime": {
+          "variable": "{{interviewDateTime}}",
+          "description": "Scheduled date and time",
+          "example": "January 15, 2025 at 2:00 PM PST"
+        },
+        "interviewDuration": {
+          "variable": "{{interviewDuration}}",
+          "description": "Length of the interview",
+          "example": "60 minutes"
+        },
+        "interviewerNames": {
+          "variable": "{{interviewerNames}}",
+          "description": "Names of assigned interviewers",
+          "example": "John Doe, Sarah Wilson"
+        },
+        "interviewMeetingLink": {
+          "variable": "{{interviewMeetingLink}}",
+          "description": "Video/phone meeting link",
+          "example": "https://meet.google.com/abc-defg-hij"
+        }
+      },
+      "booking": {
+        "title": "Booking Variables",
+        "bookingLink": {
+          "variable": "{{bookingLink}}",
+          "description": "Self-scheduling booking link",
+          "example": "https://app.crocova.com/book/abc123"
+        },
+        "rescheduleLink": {
+          "variable": "{{rescheduleLink}}",
+          "description": "Link to reschedule the interview",
+          "example": "https://app.crocova.com/reschedule/abc123"
+        },
+        "cancelLink": {
+          "variable": "{{cancelLink}}",
+          "description": "Link to cancel the interview",
+          "example": "https://app.crocova.com/cancel/abc123"
+        }
+      },
+      "organization": {
+        "title": "Organization Variables",
+        "organizationName": {
+          "variable": "{{organizationName}}",
+          "description": "Your company name",
+          "example": "Acme Inc"
+        }
+      }
+    },
+    "whereToUse": {
+      "title": "Where to Use Variables",
+      "locations": {
+        "meetingDescription": "Meeting Description - Personalize the calendar event",
+        "emailTemplates": "Email Templates - Customize booking and reminder emails",
+        "notifications": "Notifications - Add context to reminders"
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "practices": {
+        "test": "Test your templates by scheduling a dummy interview to see how variables render",
+        "fallbacks": "Some variables may be empty if data isn't available - write copy that works either way",
+        "formatting": "Variable content inherits surrounding formatting (bold, italic, etc.)",
+        "links": "Always include {{bookingLink}} in scheduling invitation emails"
+      }
+    },
+    "troubleshooting": {
+      "title": "Troubleshooting",
+      "notReplacing": {
+        "problem": "Variable not being replaced",
+        "solutions": {
+          "1": "Check spelling: {{candidateName}} not {{candidate_name}}",
+          "2": "Verify the variable is available for that context",
+          "3": "Ensure curly braces are standard characters, not \"smart quotes\""
+        }
+      },
+      "showingEmpty": {
+        "problem": "Variable showing as empty",
+        "solutions": {
+          "1": "The data might not exist (e.g., no job assigned yet)",
+          "2": "Check if the candidate profile has the required information"
+        }
+      }
+    }
+  },
+  "bestPractices": {
+    "meta": {
+      "title": "Interview Template Best Practices - Crocova Help",
+      "description": "Tips for creating effective interview templates"
+    },
+    "title": "Interview Template Best Practices",
+    "lead": "Follow these guidelines to create templates that streamline your hiring process, provide great candidate experiences, and make your team more efficient.",
+    "readingTime": "5 min read",
+    "namingConventions": {
+      "title": "Naming Conventions",
+      "description": "Consistent naming makes templates easy to find and understand.",
+      "pattern": {
+        "title": "Recommended Pattern",
+        "format": "[Department] - [Stage] - [Duration]",
+        "examples": {
+          "1": "Engineering - Technical Screen - 60min",
+          "2": "Product - Hiring Manager - 45min",
+          "3": "Sales - Final Round - 90min"
+        }
+      },
+      "tips": {
+        "1": "Keep names under 50 characters",
+        "2": "Use consistent capitalization",
+        "3": "Avoid abbreviations that aren't universally known",
+        "4": "Include duration for quick reference"
+      }
+    },
+    "templateOrganization": {
+      "title": "Template Organization",
+      "description": "Organize templates to match your hiring process.",
+      "byDepartment": {
+        "title": "By Department",
+        "description": "Group templates by the department they're used for. This makes it easy for recruiters to find the right template.",
+        "example": "Engineering templates, Product templates, Sales templates"
+      },
+      "byStage": {
+        "title": "By Interview Stage",
+        "description": "Create templates that map to your interview pipeline stages.",
+        "stages": {
+          "1": "Phone Screen",
+          "2": "Technical Interview",
+          "3": "Hiring Manager Round",
+          "4": "Executive/Final Round"
+        }
+      },
+      "standardize": {
+        "title": "Standardize Across Teams",
+        "description": "Where possible, use the same template structure across departments. This creates a consistent candidate experience."
+      }
+    },
+    "durationGuidelines": {
+      "title": "Duration Guidelines",
+      "description": "Choose the right duration for each interview type.",
+      "recommendations": {
+        "phoneScreen": {
+          "type": "Phone Screen",
+          "duration": "15-30 minutes",
+          "why": "Quick enough to be efficient, long enough to assess basic fit"
+        },
+        "technical": {
+          "type": "Technical Interview",
+          "duration": "45-60 minutes",
+          "why": "Time for coding exercise plus Q&A"
+        },
+        "behavioral": {
+          "type": "Behavioral Interview",
+          "duration": "45 minutes",
+          "why": "Enough time for 4-5 behavioral questions with follow-ups"
+        },
+        "hiringManager": {
+          "type": "Hiring Manager Round",
+          "duration": "30-45 minutes",
+          "why": "Focused conversation about role and team fit"
+        },
+        "panel": {
+          "type": "Panel Interview",
+          "duration": "60-90 minutes",
+          "why": "Multiple interviewers need time to participate"
+        }
+      },
+      "tip": "When in doubt, add 15 minutes. Running over is worse than finishing early."
+    },
+    "interviewerAssignment": {
+      "title": "Interviewer Assignment Tips",
+      "pools": {
+        "title": "When to Use Pools",
+        "reasons": {
+          "1": "High-volume roles with many interviews per week",
+          "2": "When you want to balance load across the team",
+          "3": "When any qualified team member can conduct the interview",
+          "4": "To avoid bottlenecks from individual availability"
+        }
+      },
+      "specific": {
+        "title": "When to Use Specific Interviewers",
+        "reasons": {
+          "1": "Hiring manager rounds - they need to meet every candidate",
+          "2": "Specialized expertise required",
+          "3": "Senior/executive candidates",
+          "4": "Final decision-making rounds"
+        }
+      },
+      "mixed": {
+        "title": "Mixed Approach",
+        "description": "Combine both for panel interviews: one specific person (hiring manager) plus one from a pool (technical interviewer)."
+      }
+    },
+    "candidateExperience": {
+      "title": "Candidate Experience",
+      "description": "Templates affect how candidates perceive your company.",
+      "tips": {
+        "clearInstructions": {
+          "title": "Clear Instructions",
+          "description": "Include what to expect, how to prepare, and what to bring in the meeting description."
+        },
+        "appropriateDuration": {
+          "title": "Appropriate Duration",
+          "description": "Don't waste candidate time with unnecessarily long interviews."
+        },
+        "flexibleScheduling": {
+          "title": "Flexible Scheduling",
+          "description": "Wide scheduling windows (14+ days) accommodate busy candidates."
+        },
+        "allowReschedule": {
+          "title": "Allow Rescheduling",
+          "description": "Life happens. Letting candidates reschedule (once or twice) is professional courtesy."
+        }
+      }
+    },
+    "commonMistakes": {
+      "title": "Common Mistakes to Avoid",
+      "mistakes": {
+        "tooManyTemplates": {
+          "mistake": "Creating too many templates",
+          "solution": "Start with 3-5 core templates and add more only when truly needed"
+        },
+        "noBuffer": {
+          "mistake": "No buffer time between interviews",
+          "solution": "Always add 15-30 minutes buffer to prevent interviewer burnout"
+        },
+        "tooRestrictive": {
+          "mistake": "Too restrictive scheduling",
+          "solution": "Small windows (3-5 days) frustrate candidates. Use 14+ days"
+        },
+        "genericNames": {
+          "mistake": "Generic names like \"Interview 1\"",
+          "solution": "Use descriptive names that explain the interview's purpose"
+        },
+        "forgettingReminders": {
+          "mistake": "Not setting up reminders",
+          "solution": "Enable at least a 24-hour reminder to reduce no-shows"
+        }
+      }
+    },
+    "checklistNewTemplate": {
+      "title": "New Template Checklist",
+      "items": {
+        "1": "Clear, descriptive name",
+        "2": "Appropriate duration for the interview type",
+        "3": "Correct format (video/phone/in-person)",
+        "4": "Interviewer assignment configured",
+        "5": "Buffer time set (15+ minutes)",
+        "6": "Scheduling window is reasonable (14+ days)",
+        "7": "Rescheduling policy defined",
+        "8": "Meeting description includes preparation instructions",
+        "9": "Email template selected with booking link"
+      }
+    }
+  }
+}

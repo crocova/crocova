@@ -1,0 +1,34 @@
+{
+  "creatingPools": {
+    "meta": {
+      "title": "Criando Grupos de Entrevistadores - Ajuda do Crocova",
+      "description": "Configure grupos de entrevistadores para atribuição automática"
+    },
+    "title": "Criando Grupos de Entrevistadores",
+    "lead": "Os grupos de entrevistadores permitem que você agrupe membros qualificados da equipe, habilitando a atribuição automática de entrevistadores com base na disponibilidade e carga de trabalho."
+  },
+  "addingMembers": {
+    "meta": {
+      "title": "Adicionando Membros aos Grupos - Ajuda do Crocova",
+      "description": "Gerencie quem pertence aos seus grupos de entrevistadores"
+    },
+    "title": "Adicionando Membros aos Grupos",
+    "lead": "Aprenda como adicionar e gerenciar membros da equipe nos seus grupos de entrevistadores."
+  },
+  "selectionModes": {
+    "meta": {
+      "title": "Modos de Seleção - Ajuda do Crocova",
+      "description": "Entenda como o Crocova atribui entrevistadores dos grupos"
+    },
+    "title": "Modos de Seleção",
+    "lead": "Os modos de seleção determinam como o Crocova escolhe qual entrevistador atribuir ao agendar a partir de um grupo."
+  },
+  "workloadManagement": {
+    "meta": {
+      "title": "Gestão de Carga de Trabalho - Ajuda do Crocova",
+      "description": "Equilibre a carga de entrevistas na sua equipe"
+    },
+    "title": "Gestão de Carga de Trabalho",
+    "lead": "Evite que sua equipe fique sobrecarregada gerenciando a capacidade e distribuição de entrevistas."
+  }
+}

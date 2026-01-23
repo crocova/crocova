@@ -27,6 +27,8 @@ const requireLocaleCompareInSort = require("./rules/require-locale-compare-in-so
 const noNestedTernaryInJsx = require("./rules/no-nested-ternary-in-jsx")
 const noNestedTernary = require("./rules/no-nested-ternary")
 const noMisleadingArrayMutation = require("./rules/no-misleading-array-mutation")
+const requireFormValidationConsistency = require("./rules/require-form-validation-consistency")
+const requireCalloutTitleTranslation = require("./rules/require-callout-title-translation")
 
 // Prisma rules
 const prismaModelPascalCaseWithMap = require("./rules/prisma/model-pascal-case-with-map")
@@ -74,6 +76,8 @@ module.exports = {
     "no-nested-ternary-in-jsx": noNestedTernaryInJsx,
     "no-nested-ternary": noNestedTernary,
     "no-misleading-array-mutation": noMisleadingArrayMutation,
+    "require-form-validation-consistency": requireFormValidationConsistency,
+    "require-callout-title-translation": requireCalloutTitleTranslation,
     // Prisma rules
     "prisma/model-pascal-case-with-map": prismaModelPascalCaseWithMap,
     "prisma/field-camel-case-with-map": prismaFieldCamelCaseWithMap,

@@ -51,8 +51,10 @@ interface CreateInterviewTemplateModalProps {
 
 interface FormErrors {
   name?: string
+  departmentId?: string
   duration?: string
   interviewerSlots?: string
+  emailTemplateId?: string
   general?: string
 }
 
@@ -199,6 +201,10 @@ export function CreateInterviewTemplateModal({
       newErrors.name = t("interviewTemplates.validation.nameTooLong")
     }
 
+    if (!formState.departmentId) {
+      newErrors.departmentId = t("interviewTemplates.validation.departmentRequired")
+    }
+
     if (formState.duration < 15 || formState.duration > 120) {
       newErrors.duration = t("interviewTemplates.validation.durationRange")
     }
@@ -210,6 +216,10 @@ export function CreateInterviewTemplateModal({
     )
     if (!slotsConfigured) {
       newErrors.interviewerSlots = t("interviewTemplates.validation.slotsRequired")
+    }
+
+    if (!formState.emailTemplateId) {
+      newErrors.emailTemplateId = t("interviewTemplates.validation.emailTemplateRequired")
     }
 
     setErrors(newErrors)
@@ -382,6 +392,7 @@ export function CreateInterviewTemplateModal({
             label={t("interviewTemplates.department")}
             required
             help={t("interviewTemplates.help.department")}
+            error={errors.departmentId}
           >
             <DepartmentSelector
               value={formState.departmentId}
@@ -580,6 +591,7 @@ export function CreateInterviewTemplateModal({
             label={t("interviewTemplates.bookingEmailTemplate")}
             required
             help={t("interviewTemplates.help.bookingEmailTemplate")}
+            error={errors.emailTemplateId}
           >
             {isLoadingData ? (
               <div className="h-10 animate-pulse rounded-md bg-gray-200" />

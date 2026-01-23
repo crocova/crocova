@@ -1,0 +1,392 @@
+{
+  "creatingPools": {
+    "meta": {
+      "title": "Creating Interviewer Pools - Crocova Help",
+      "description": "Set up groups of interviewers for automatic assignment"
+    },
+    "title": "Creating Interviewer Pools",
+    "lead": "Interviewer pools allow you to group qualified team members together, enabling automatic interviewer assignment based on availability and workload.",
+    "readingTime": "6 min read",
+    "whatIsPool": {
+      "title": "What Is an Interviewer Pool?",
+      "description": "An interviewer pool is a collection of team members who are qualified to conduct a particular type of interview. Instead of manually assigning specific interviewers each time, Crocova automatically selects an available person from the pool.",
+      "whyMatters": {
+        "title": "Why Pools Matter",
+        "scalability": "Scalability - Handle high-volume hiring without bottlenecks",
+        "fairness": "Fairness - Distribute interview load evenly across the team",
+        "availability": "Availability - Always find an available interviewer",
+        "flexibility": "Flexibility - Add or remove members without changing templates"
+      },
+      "example": "For example, an \"Engineering Pool\" might include all senior engineers who can conduct technical interviews. When a candidate books, Crocova picks whoever is available."
+    },
+    "creatingFirstPool": {
+      "title": "Step-by-Step: Creating Your First Pool",
+      "step1": {
+        "title": "Navigate to Interviewer Pools",
+        "description": "From the main dashboard, click on \"Interviewers\" in the navigation. This takes you to the pools management page."
+      },
+      "step2": {
+        "title": "Click Create Pool",
+        "description": "Click the \"Create Pool\" button in the top-right corner. A form will open for configuring your new pool."
+      },
+      "step3": {
+        "title": "Enter Pool Details",
+        "description": "Give your pool a clear, descriptive name and optional description.",
+        "fields": {
+          "name": {
+            "label": "Pool Name",
+            "description": "A clear name that describes who's in the pool",
+            "example": "Engineering Interview Team"
+          },
+          "description": {
+            "label": "Description",
+            "description": "Internal notes about the pool's purpose",
+            "example": "Senior engineers for technical interviews"
+          }
+        },
+        "tip": "Use descriptive names like \"Engineering - Senior\" or \"Product - Hiring Managers\""
+      },
+      "step4": {
+        "title": "Choose Selection Mode",
+        "description": "Select how interviewers should be assigned from the pool.",
+        "modes": {
+          "roundRobin": "Round Robin - Takes turns fairly",
+          "random": "Random - Picks randomly",
+          "leastBusy": "Least Busy - Assigns to whoever has fewest interviews"
+        },
+        "tip": "Round Robin is best for fair distribution. Use Random for variety."
+      },
+      "step5": {
+        "title": "Set Workload Limits (Optional)",
+        "description": "Define maximum interviews per day/week to prevent interviewer burnout.",
+        "limits": {
+          "daily": "Daily limit - Max interviews per day",
+          "weekly": "Weekly limit - Max interviews per week"
+        }
+      },
+      "step6": {
+        "title": "Save the Pool",
+        "description": "Click \"Create\" to save your pool. You can now add members and use it in interview templates."
+      }
+    },
+    "commonExamples": {
+      "title": "Common Pool Examples",
+      "engineering": {
+        "name": "Engineering Team",
+        "description": "Technical interviewers for coding interviews",
+        "mode": "Round Robin",
+        "members": "5-10 senior engineers"
+      },
+      "recruiting": {
+        "name": "Recruiting Team",
+        "description": "Recruiters for phone screens",
+        "mode": "Least Busy",
+        "members": "All recruiters"
+      },
+      "leadership": {
+        "name": "Leadership Team",
+        "description": "Directors/VPs for final rounds",
+        "mode": "Random",
+        "members": "2-3 leaders"
+      }
+    },
+    "nextSteps": {
+      "title": "Next Steps",
+      "addMembers": "Add team members to your pool",
+      "configureMode": "Fine-tune the selection mode",
+      "useInTemplate": "Use this pool in interview templates"
+    }
+  },
+  "addingMembers": {
+    "meta": {
+      "title": "Adding Members to Pools - Crocova Help",
+      "description": "Manage who belongs to your interviewer pools"
+    },
+    "title": "Adding Members to Pools",
+    "lead": "Learn how to add and manage team members in your interviewer pools to ensure smooth interview scheduling.",
+    "readingTime": "4 min read",
+    "prerequisites": {
+      "title": "Before You Start",
+      "items": {
+        "poolCreated": "You have created an interviewer pool",
+        "membersExist": "Team members have been invited to your organization",
+        "availabilitySet": "Members have set their availability"
+      }
+    },
+    "addingMembers": {
+      "title": "How to Add Members",
+      "step1": {
+        "title": "Open Pool Details",
+        "description": "Navigate to Interviewer Pools and click on the pool you want to manage."
+      },
+      "step2": {
+        "title": "Click Add Member",
+        "description": "Click the \"Add Member\" button to open the member selection dialog."
+      },
+      "step3": {
+        "title": "Select Team Members",
+        "description": "Search for team members by name or email. Click to select one or more members.",
+        "tip": "You can add multiple members at once by selecting several before clicking Add."
+      },
+      "step4": {
+        "title": "Confirm Addition",
+        "description": "Click \"Add\" to add the selected members to the pool. They'll immediately be available for scheduling."
+      }
+    },
+    "removingMembers": {
+      "title": "Removing Members",
+      "description": "To remove a member from a pool:",
+      "steps": {
+        "1": "Open the pool details page",
+        "2": "Find the member in the members list",
+        "3": "Click the remove (X) button next to their name",
+        "4": "Confirm the removal"
+      },
+      "note": "Removing a member doesn't cancel their existing scheduled interviews."
+    },
+    "bulkManagement": {
+      "title": "Bulk Management",
+      "description": "For large pools, you can manage members in bulk:",
+      "features": {
+        "selectAll": "Select all members with one click",
+        "bulkRemove": "Remove multiple members at once",
+        "import": "Import members from a team or department"
+      }
+    },
+    "memberRequirements": {
+      "title": "Member Requirements",
+      "description": "For a member to be assignable from a pool, they must:",
+      "requirements": {
+        "active": "Be an active member of your organization",
+        "availability": "Have availability set (at least some available hours)",
+        "notBlocked": "Not have their calendar completely blocked"
+      },
+      "warning": "Members without availability won't appear in scheduling options."
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "practices": {
+        "size": "Keep pools at 3-10 members for optimal scheduling",
+        "skills": "Only add members qualified for the interview type",
+        "communication": "Notify team members when adding them to a pool",
+        "review": "Regularly review pool membership and remove inactive members"
+      }
+    }
+  },
+  "selectionModes": {
+    "meta": {
+      "title": "Selection Modes - Crocova Help",
+      "description": "Understand how Crocova assigns interviewers from pools"
+    },
+    "title": "Selection Modes",
+    "lead": "Selection modes determine how Crocova chooses which interviewer to assign when scheduling from a pool. Choosing the right mode ensures fair distribution and optimal scheduling.",
+    "readingTime": "5 min read",
+    "availableModes": {
+      "title": "Available Selection Modes",
+      "roundRobin": {
+        "title": "Round Robin",
+        "description": "Assigns interviewers in rotation, taking turns in order. After the last person is assigned, it starts again from the first.",
+        "howItWorks": "If a pool has Alice, Bob, and Carol: the first interview goes to Alice, second to Bob, third to Carol, fourth back to Alice.",
+        "bestFor": "Teams that want exactly equal distribution",
+        "pros": {
+          "1": "Perfectly fair distribution",
+          "2": "Predictable assignment pattern",
+          "3": "Easy to understand"
+        },
+        "cons": {
+          "1": "May skip unavailable people (keeps their turn)",
+          "2": "Doesn't account for existing workload"
+        }
+      },
+      "random": {
+        "title": "Random",
+        "description": "Selects a random available interviewer from the pool for each booking.",
+        "howItWorks": "Each time an interview is scheduled, Crocova randomly picks from available pool members.",
+        "bestFor": "Teams that want variety and don't need strict fairness",
+        "pros": {
+          "1": "Unpredictable variety",
+          "2": "Works well for any pool size",
+          "3": "Simple logic"
+        },
+        "cons": {
+          "1": "Can result in uneven distribution",
+          "2": "Same person might get multiple in a row"
+        }
+      },
+      "leastBusy": {
+        "title": "Least Busy",
+        "description": "Assigns to the pool member who currently has the fewest scheduled interviews.",
+        "howItWorks": "Crocova checks each member's upcoming interview count and picks the one with the least.",
+        "bestFor": "Balancing load across team members with different schedules",
+        "pros": {
+          "1": "Automatically balances workload",
+          "2": "Accounts for external calendar events",
+          "3": "Prevents overloading individuals"
+        },
+        "cons": {
+          "1": "New members get more interviews initially",
+          "2": "Doesn't account for interview difficulty"
+        }
+      }
+    },
+    "comparison": {
+      "title": "Which Mode Should You Use?",
+      "table": {
+        "headers": {
+          "mode": "Mode",
+          "fairness": "Fairness",
+          "simplicity": "Simplicity",
+          "workloadAware": "Workload Aware"
+        },
+        "roundRobin": {
+          "fairness": "Exact equal turns",
+          "simplicity": "Very simple",
+          "workloadAware": "No"
+        },
+        "random": {
+          "fairness": "Roughly equal over time",
+          "simplicity": "Very simple",
+          "workloadAware": "No"
+        },
+        "leastBusy": {
+          "fairness": "Based on current load",
+          "simplicity": "More complex",
+          "workloadAware": "Yes"
+        }
+      }
+    },
+    "recommendations": {
+      "title": "Recommendations",
+      "small": {
+        "scenario": "Small team (2-4 people)",
+        "recommendation": "Round Robin",
+        "why": "With few people, fair distribution matters most"
+      },
+      "large": {
+        "scenario": "Large team (10+ people)",
+        "recommendation": "Least Busy",
+        "why": "Naturally balances across many members"
+      },
+      "varied": {
+        "scenario": "Team with varied availability",
+        "recommendation": "Least Busy",
+        "why": "Accounts for different schedules"
+      },
+      "simple": {
+        "scenario": "Just want something simple",
+        "recommendation": "Random",
+        "why": "No configuration, works well enough"
+      }
+    },
+    "changingMode": {
+      "title": "Changing Selection Mode",
+      "description": "You can change a pool's selection mode at any time. The change applies to future bookings only - existing scheduled interviews aren't affected.",
+      "steps": {
+        "1": "Open the pool's settings",
+        "2": "Find the Selection Mode dropdown",
+        "3": "Select the new mode",
+        "4": "Save changes"
+      }
+    }
+  },
+  "workloadManagement": {
+    "meta": {
+      "title": "Workload Management - Crocova Help",
+      "description": "Balance interview load across your team"
+    },
+    "title": "Workload Management",
+    "lead": "Keep your team from getting overwhelmed by managing interview capacity and distribution. Proper workload management prevents burnout and maintains interview quality.",
+    "readingTime": "5 min read",
+    "whyItMatters": {
+      "title": "Why Workload Management Matters",
+      "description": "Too many interviews can lead to:",
+      "problems": {
+        "burnout": "Interviewer burnout and fatigue",
+        "quality": "Reduced interview quality",
+        "availability": "Less time for regular work",
+        "turnover": "Higher team member turnover"
+      }
+    },
+    "workloadLimits": {
+      "title": "Setting Workload Limits",
+      "description": "Crocova lets you set maximum interview limits per pool member.",
+      "dailyLimit": {
+        "title": "Daily Limit",
+        "description": "Maximum interviews a person can be assigned per day.",
+        "recommended": "2-4 interviews per day",
+        "tip": "Consider interview length - fewer long interviews, more short ones"
+      },
+      "weeklyLimit": {
+        "title": "Weekly Limit",
+        "description": "Maximum interviews a person can be assigned per week.",
+        "recommended": "8-15 interviews per week",
+        "tip": "Account for other responsibilities and meetings"
+      },
+      "howToSet": {
+        "title": "How to Set Limits",
+        "steps": {
+          "1": "Open the pool's settings",
+          "2": "Find the Workload Limits section",
+          "3": "Enter daily and/or weekly limits",
+          "4": "Save changes"
+        }
+      }
+    },
+    "monitoring": {
+      "title": "Monitoring Workload",
+      "description": "Keep track of how interviews are distributed.",
+      "metrics": {
+        "totalInterviews": "Total interviews scheduled",
+        "perMember": "Interviews per team member",
+        "distribution": "Workload distribution chart",
+        "trends": "Trends over time"
+      },
+      "where": "View workload metrics in the pool detail page under the 'Workload' tab."
+    },
+    "balancing": {
+      "title": "Balancing Workload",
+      "tips": {
+        "selectionMode": {
+          "title": "Use Least Busy Mode",
+          "description": "The 'Least Busy' selection mode automatically balances load"
+        },
+        "limits": {
+          "title": "Set Reasonable Limits",
+          "description": "Don't set limits too high - leave room for other work"
+        },
+        "poolSize": {
+          "title": "Maintain Pool Size",
+          "description": "Add more members if the pool is consistently hitting limits"
+        },
+        "review": {
+          "title": "Regular Review",
+          "description": "Check distribution weekly and adjust as needed"
+        }
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "practices": {
+        "communicate": "Communicate interview expectations with team members",
+        "flexible": "Allow flexibility for busy periods",
+        "buffer": "Leave buffer in limits for unexpected needs",
+        "feedback": "Collect feedback from interviewers regularly"
+      }
+    },
+    "troubleshooting": {
+      "title": "Troubleshooting",
+      "noAvailability": {
+        "problem": "No available interviewers",
+        "solution": "Check if limits are too low or if members need to update availability"
+      },
+      "uneven": {
+        "problem": "Uneven distribution",
+        "solution": "Switch to 'Least Busy' selection mode or adjust limits"
+      },
+      "overwhelmed": {
+        "problem": "Team members overwhelmed",
+        "solution": "Lower limits and/or add more members to the pool"
+      }
+    }
+  }
+}

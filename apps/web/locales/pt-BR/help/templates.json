@@ -1,0 +1,190 @@
+{
+  "creatingTemplates": {
+    "meta": {
+      "title": "Criando Modelos de Entrevista - Ajuda do Crocova",
+      "description": "Configure modelos de entrevista reutilizáveis para agendamento consistente"
+    },
+    "title": "Criando Modelos de Entrevista",
+    "lead": "Os modelos de entrevista são a base do agendamento no Crocova. Um modelo bem configurado garante experiências de entrevista consistentes e reduz o tempo de configuração para cada candidato.",
+    "whatIsTemplate": {
+      "title": "O Que é um Modelo de Entrevista?",
+      "description": "Um modelo de entrevista é uma configuração reutilizável que define tudo sobre uma entrevista:",
+      "items": {
+        "whoConducts": "Quem conduz",
+        "howLong": "Quanto tempo dura",
+        "whereTakesPlace": "Onde acontece",
+        "whenScheduled": "Quando pode ser agendada",
+        "whatNotifications": "Quais notificações são enviadas"
+      },
+      "tip": "Crie modelos diferentes para cada etapa do seu processo de contratação: Triagem Telefônica, Entrevista Técnica, Entrevista com Gerente de Contratação, etc."
+    },
+    "creatingFirstTemplate": {
+      "title": "Criando Seu Primeiro Modelo",
+      "step1": {
+        "title": "Passo 1: Navegue até Modelos de Entrevista",
+        "description": "Vá para Agendador → Modelos de Entrevista na barra lateral esquerda."
+      },
+      "step2": {
+        "title": "Passo 2: Clique em Criar Modelo",
+        "description": "Clique no botão Criar Modelo no canto superior direito."
+      },
+      "step3": {
+        "title": "Passo 3: Digite as Informações Básicas",
+        "headers": {
+          "field": "Campo",
+          "description": "Descrição",
+          "example": "Exemplo"
+        },
+        "name": {
+          "field": "Nome",
+          "description": "Um nome claro e descritivo",
+          "example": "Triagem Técnica por Telefone"
+        },
+        "templateDescription": {
+          "field": "Descrição",
+          "description": "Notas internas sobre este modelo",
+          "example": "Triagem técnica de 45 min para vagas de engenharia"
+        },
+        "tip": "Use convenções de nomenclatura consistentes como \"[Tipo] - [Duração]\" para fácil identificação."
+      },
+      "step4": {
+        "title": "Passo 4: Defina a Duração",
+        "description": "Escolha quanto tempo a entrevista deve durar:",
+        "durations": {
+          "15min": "15 minutos - Chamadas introdutórias rápidas",
+          "30min": "30 minutos - Triagens telefônicas, chamadas com recrutador",
+          "45min": "45 minutos - Entrevistas técnicas padrão",
+          "60min": "60 minutos - Entrevistas aprofundadas",
+          "90to120min": "90-120 minutos - Avaliações completas"
+        }
+      },
+      "step5": {
+        "title": "Passo 5: Selecione o Formato",
+        "headers": {
+          "format": "Formato",
+          "useCase": "Caso de Uso",
+          "meetingLink": "Link da Reunião"
+        },
+        "videoCall": {
+          "format": "Videochamada",
+          "useCase": "Entrevistas remotas",
+          "meetingLink": "Gerado automaticamente ou personalizado"
+        },
+        "phoneCall": {
+          "format": "Ligação Telefônica",
+          "useCase": "Triagens rápidas",
+          "meetingLink": "Número de telefone fornecido"
+        },
+        "inPerson": {
+          "format": "Presencial",
+          "useCase": "Entrevistas no local",
+          "meetingLink": "Endereço físico"
+        }
+      },
+      "step6": {
+        "title": "Passo 6: Atribua Entrevistadores",
+        "optionA": {
+          "title": "Opção A: Entrevistador Específico",
+          "description": "Selecione um ou mais membros específicos da equipe. Os candidatos veem horários quando essas pessoas estão disponíveis."
+        },
+        "optionB": {
+          "title": "Opção B: Grupo de Entrevistadores",
+          "description": "Selecione um grupo de entrevistadores qualificados. O Crocova automaticamente atribui alguém com base na disponibilidade e no modo de seleção do grupo."
+        }
+      },
+      "step7": {
+        "title": "Passo 7: Configure as Definições de Agendamento",
+        "headers": {
+          "setting": "Definição",
+          "description": "Descrição",
+          "recommended": "Recomendado"
+        },
+        "schedulingWindow": {
+          "setting": "Janela de Agendamento",
+          "description": "Com quanta antecedência os candidatos podem reservar",
+          "recommended": "14 dias"
+        },
+        "bufferBefore": {
+          "setting": "Intervalo Antes",
+          "description": "Espaço antes da entrevista",
+          "recommended": "0-15 min"
+        },
+        "bufferAfter": {
+          "setting": "Intervalo Depois",
+          "description": "Espaço depois da entrevista",
+          "recommended": "15-30 min"
+        },
+        "minimumNotice": {
+          "setting": "Aviso Mínimo",
+          "description": "O mais cedo que um candidato pode reservar",
+          "recommended": "24 horas"
+        }
+      },
+      "step8": {
+        "title": "Passo 8: Salve o Modelo",
+        "description": "Clique em Salvar para criar seu modelo. Agora está pronto para usar ao agendar entrevistas."
+      }
+    },
+    "commonExamples": {
+      "title": "Exemplos Comuns de Modelos",
+      "phoneScreen": {
+        "title": "Modelo de Triagem Telefônica",
+        "duration": "30 minutos",
+        "format": "Ligação Telefônica",
+        "interviewers": "Grupo de Recrutamento",
+        "buffer": "15 minutos depois",
+        "minimumNotice": "24 horas"
+      },
+      "technicalInterview": {
+        "title": "Modelo de Entrevista Técnica",
+        "duration": "60 minutos",
+        "format": "Videochamada",
+        "interviewers": "Grupo de Engenharia",
+        "buffer": "30 minutos depois",
+        "minimumNotice": "48 horas"
+      },
+      "labels": {
+        "duration": "Duração",
+        "format": "Formato",
+        "interviewers": "Entrevistadores",
+        "buffer": "Intervalo",
+        "minimumNotice": "Aviso mínimo"
+      }
+    },
+    "relatedGuides": {
+      "title": "Guias Relacionados",
+      "templateSettings": {
+        "title": "Configurações do Modelo",
+        "description": "Aprofunde-se em todas as opções de configuração."
+      },
+      "variablesGuide": {
+        "title": "Guia de Variáveis",
+        "description": "Use conteúdo dinâmico nas descrições."
+      }
+    }
+  },
+  "templateSettings": {
+    "meta": {
+      "title": "Configurações do Modelo - Ajuda do Crocova",
+      "description": "Configure todas as opções de modelo de entrevista em detalhes"
+    },
+    "title": "Configurações do Modelo",
+    "lead": "Este guia cobre todas as configurações disponíveis ao configurar modelos de entrevista."
+  },
+  "variablesGuide": {
+    "meta": {
+      "title": "Guia de Variáveis - Ajuda do Crocova",
+      "description": "Use conteúdo dinâmico em modelos de entrevista e e-mails"
+    },
+    "title": "Guia de Variáveis",
+    "lead": "Variáveis permitem que você insira conteúdo dinâmico que muda com base no contexto da entrevista."
+  },
+  "bestPractices": {
+    "meta": {
+      "title": "Melhores Práticas para Modelos de Entrevista - Ajuda do Crocova",
+      "description": "Dicas para criar modelos de entrevista eficazes"
+    },
+    "title": "Melhores Práticas para Modelos de Entrevista",
+    "lead": "Siga estas diretrizes para criar modelos que agilizem seu processo de contratação."
+  }
+}

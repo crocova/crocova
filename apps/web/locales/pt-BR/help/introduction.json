@@ -1,0 +1,297 @@
+{
+  "welcome": {
+    "meta": {
+      "title": "Bem-vindo à Central de Ajuda do Crocova",
+      "description": "Seu guia completo para dominar a plataforma de recrutamento Crocova"
+    },
+    "title": "Bem-vindo à Central de Ajuda do Crocova",
+    "lead": "Crocova é uma plataforma moderna de recrutamento projetada para otimizar seu processo de contratação desde a publicação da vaga até a aceitação da oferta. Esta central de ajuda irá guiá-lo através de cada recurso e ajudá-lo a aproveitar ao máximo a plataforma.",
+    "hero": {
+      "title": "Como podemos ajudá-lo?",
+      "subtitle": "Encontre respostas para suas perguntas sobre a plataforma de recrutamento Crocova"
+    },
+    "popular": {
+      "title": "Artigos Populares",
+      "quickStart": {
+        "title": "Guia de Início Rápido",
+        "description": "Comece a usar o Crocova em minutos"
+      },
+      "templates": {
+        "title": "Modelos de Entrevista",
+        "description": "Crie configurações de entrevista reutilizáveis"
+      },
+      "availability": {
+        "title": "Configurar Disponibilidade",
+        "description": "Configure quando você está disponível para entrevistas"
+      },
+      "faq": {
+        "title": "Perguntas Frequentes",
+        "description": "Respostas para perguntas frequentes"
+      }
+    },
+    "browse": {
+      "title": "Explorar por Tema",
+      "scheduler": {
+        "title": "Agendador Inteligente",
+        "description": "Automatize o agendamento de entrevistas com reservas de autoatendimento"
+      },
+      "pools": {
+        "title": "Grupos de Entrevistadores",
+        "description": "Organize entrevistadores e equilibre cargas de trabalho"
+      },
+      "reminders": {
+        "title": "Lembretes",
+        "description": "Configure notificações automáticas para entrevistas"
+      }
+    },
+    "quickLinks": {
+      "title": "Links Rápidos",
+      "quickStart": "Guia de Início Rápido",
+      "glossary": "Glossário",
+      "faq": "Perguntas Frequentes"
+    },
+    "whoIsThisFor": {
+      "title": "Para Quem É Isto?",
+      "recruiters": {
+        "title": "Recrutadores",
+        "description": "Aprenda a gerenciar candidatos, agendar entrevistas e acompanhar seu pipeline de contratação de forma eficiente."
+      },
+      "hiringManagers": {
+        "title": "Gerentes de Contratação",
+        "description": "Descubra como revisar candidatos, participar de entrevistas e colaborar com sua equipe."
+      },
+      "interviewers": {
+        "title": "Entrevistadores",
+        "description": "Configure sua disponibilidade, prepare-se para entrevistas e forneça feedback de forma fluida."
+      },
+      "administrators": {
+        "title": "Administradores",
+        "description": "Configure as configurações da organização, gerencie usuários e personalize a plataforma para sua equipe."
+      }
+    },
+    "keyFeatures": {
+      "title": "Principais Recursos",
+      "smartScheduler": {
+        "title": "Agendador Inteligente",
+        "description": "Nosso sistema de agendamento inteligente elimina a troca de mensagens para coordenar entrevistas. Os candidatos podem auto-agendar com base na disponibilidade em tempo real da sua equipe.",
+        "cta": "Começar com o Agendador Inteligente →"
+      },
+      "journeyBuilder": {
+        "title": "Construtor de Jornadas",
+        "description": "Crie fluxos de trabalho de contratação personalizados que guiam os candidatos através do seu processo único de entrevistas."
+      },
+      "emailTemplates": {
+        "title": "Modelos de E-mail",
+        "description": "Crie comunicações profissionais e consistentes com modelos de e-mail personalizáveis."
+      },
+      "jobsManagement": {
+        "title": "Gestão de Vagas",
+        "description": "Publique vagas, gerencie candidaturas e acompanhe candidatos através do seu pipeline de contratação."
+      }
+    },
+    "gettingHelp": {
+      "title": "Obtendo Ajuda",
+      "quickStartGuide": {
+        "title": "Guia de Início Rápido",
+        "description": "Comece a trabalhar em minutos com nosso guia passo a passo."
+      },
+      "glossary": {
+        "title": "Glossário",
+        "description": "Aprenda a terminologia usada no Crocova."
+      }
+    },
+    "needMoreHelp": {
+      "title": "Precisa de mais ajuda?",
+      "description": "Não encontrou o que procura? Entre em contato com nossa equipe de suporte em",
+      "emailSupport": "Suporte por E-mail:",
+      "responseTime": "Tempo de Resposta:",
+      "responseTimeValue": "Dentro de 24 horas em dias úteis"
+    }
+  },
+  "quickStart": {
+    "meta": {
+      "title": "Guia de Início Rápido - Ajuda do Crocova",
+      "description": "Comece a usar o Crocova em minutos"
+    },
+    "title": "Guia de Início Rápido",
+    "lead": "Configure sua organização e agende sua primeira entrevista em menos de 10 minutos.",
+    "readingTime": "5 min de leitura",
+    "prerequisites": {
+      "title": "Pré-requisitos",
+      "items": {
+        "signedUp": "Você se cadastrou em uma conta Crocova",
+        "verifiedEmail": "Seu e-mail está verificado",
+        "inviteTeam": "Você tem membros da equipe para convidar (opcional para começar)"
+      }
+    },
+    "steps": {
+      "title": "Passos para Começar",
+      "step1": {
+        "title": "Passo 1: Completar a Configuração da Organização",
+        "description": "Após fazer login, você será guiado pela configuração inicial:",
+        "items": {
+          "organizationName": "Nome e detalhes da organização",
+          "timezone": "Fuso horário padrão para agendamento",
+          "workingHours": "Horário de trabalho padrão"
+        }
+      },
+      "step2": {
+        "title": "Passo 2: Convidar Sua Equipe",
+        "description": "Adicione membros da equipe que participarão da contratação:",
+        "items": {
+          "goToMembers": "Vá para Configurações → Membros",
+          "inviteEmail": "Clique em \"Convidar\" e insira os endereços de e-mail",
+          "assignRoles": "Atribua funções (Admin, Recrutador, Gerente de Contratação, Entrevistador)"
+        }
+      },
+      "step3": {
+        "title": "Passo 3: Configurar Modelos de Entrevista",
+        "description": "Crie modelos reutilizáveis para diferentes tipos de entrevistas:",
+        "items": {
+          "goToTemplates": "Navegue até Agendador → Modelos de Entrevista",
+          "createNew": "Clique em \"Criar Modelo\"",
+          "configure": "Configure duração, entrevistadores e configurações de agendamento"
+        },
+        "learnMore": "Saiba mais sobre Modelos de Entrevista →"
+      },
+      "step4": {
+        "title": "Passo 4: Configurar Disponibilidade",
+        "description": "Os membros da equipe devem definir sua disponibilidade para entrevistas:",
+        "items": {
+          "goToProfile": "Vá para seu Perfil de Entrevistador",
+          "setHours": "Defina horários de disponibilidade semanal",
+          "blockTime": "Bloqueie tempo de férias ou foco"
+        },
+        "learnMore": "Saiba mais sobre Configurar Disponibilidade →"
+      },
+      "step5": {
+        "title": "Passo 5: Criar Sua Primeira Vaga",
+        "description": "Publique uma posição e comece a receber candidaturas:",
+        "items": {
+          "goToJobs": "Vá para Vagas → Criar Vaga",
+          "fillDetails": "Preencha os detalhes e requisitos da vaga",
+          "publish": "Publique sua página de carreiras"
+        }
+      }
+    },
+    "whatNext": {
+      "title": "O Que Vem a Seguir?",
+      "description": "Agora que você está configurado, explore estes recursos:",
+      "items": {
+        "scheduling": "Agende sua primeira entrevista usando o Agendador Inteligente",
+        "pools": "Configure grupos de entrevistadores para atribuição automática",
+        "journeys": "Construa jornadas de contratação personalizadas para cada função"
+      }
+    },
+    "tip": {
+      "label": "Dica",
+      "content": "Comece com uma publicação de vaga e um modelo de entrevista. Você sempre pode adicionar mais à medida que aprende a plataforma."
+    }
+  },
+  "glossary": {
+    "meta": {
+      "title": "Glossário - Ajuda do Crocova",
+      "description": "Termos-chave e definições usados no Crocova"
+    },
+    "title": "Glossário",
+    "lead": "Este glossário define os termos-chave que você encontrará ao usar o Crocova.",
+    "terms": {
+      "availability": {
+        "title": "Disponibilidade",
+        "description": "Os intervalos de tempo quando um entrevistador está disponível para realizar entrevistas. A disponibilidade pode ser definida como horários semanais recorrentes ou intervalos de datas específicos."
+      },
+      "ats": {
+        "title": "ATS (Sistema de Rastreamento de Candidatos)",
+        "description": "Software que gerencia o processo de recrutamento rastreando candidatos através das etapas do pipeline de contratação. O Crocova serve como seu ATS."
+      },
+      "blockedTime": {
+        "title": "Tempo Bloqueado",
+        "description": "Períodos quando um entrevistador está marcado como indisponível, como férias, reuniões ou tempo de foco. Os candidatos não podem agendar entrevistas durante o tempo bloqueado."
+      },
+      "bufferTime": {
+        "title": "Tempo de Intervalo",
+        "description": "Um intervalo entre entrevistas para dar tempo aos entrevistadores para se preparar, fazer anotações ou ter uma breve pausa. Configurado nos modelos de entrevista."
+      },
+      "candidate": {
+        "title": "Candidato",
+        "description": "Uma pessoa que se candidatou a uma vaga de emprego e está sendo considerada para contratação."
+      },
+      "candidatePool": {
+        "title": "Grupo de Candidatos",
+        "description": "Um grupo de candidatos associados a uma vaga específica ou fluxo de trabalho de contratação."
+      },
+      "hiringManager": {
+        "title": "Gerente de Contratação",
+        "description": "A pessoa que toma a decisão final de contratação e normalmente gerencia a equipe à qual o candidato se juntaria."
+      },
+      "hiringPipeline": {
+        "title": "Pipeline de Contratação",
+        "description": "A sequência de etapas pelas quais um candidato passa durante o processo de entrevista (ex., Aplicou → Triagem Telefônica → Presencial → Oferta)."
+      },
+      "interviewTemplate": {
+        "title": "Modelo de Entrevista",
+        "description": "Uma configuração reutilizável que define a estrutura de uma entrevista, incluindo duração, formato, entrevistadores, janela de agendamento e outras configurações."
+      },
+      "interviewerPool": {
+        "title": "Grupo de Entrevistadores",
+        "description": "Um grupo de membros da equipe que podem realizar um tipo específico de entrevista. Ao agendar, o Crocova seleciona automaticamente um entrevistador disponível do grupo com base no modo de seleção configurado."
+      },
+      "journey": {
+        "title": "Jornada",
+        "description": "Um fluxo de trabalho de contratação personalizado no Construtor de Jornadas do Crocova que define as etapas e passos pelos quais os candidatos passam para uma vaga específica."
+      },
+      "loadBalancing": {
+        "title": "Balanceamento de Carga",
+        "description": "Um modo de seleção de entrevistadores que atribui entrevistas ao membro da equipe com menos entrevistas agendadas, distribuindo a carga de trabalho uniformemente."
+      },
+      "meetingLink": {
+        "title": "Link da Reunião",
+        "description": "A URL onde uma entrevista por vídeo ocorre. Pode ser gerado automaticamente (Google Meet, Zoom) ou especificado manualmente."
+      },
+      "panelInterview": {
+        "title": "Entrevista em Painel",
+        "description": "Uma entrevista onde múltiplos entrevistadores se encontram com um candidato simultaneamente."
+      },
+      "recruiter": {
+        "title": "Recrutador",
+        "description": "Um membro da equipe responsável por buscar candidatos, gerenciar o processo de contratação e coordenar com os gerentes de contratação."
+      },
+      "reschedule": {
+        "title": "Reagendar",
+        "description": "O processo de alterar uma entrevista já agendada para um horário diferente. Pode ser iniciado pelo candidato, recrutador ou entrevistador."
+      },
+      "roundRobin": {
+        "title": "Round Robin",
+        "description": "Um modo de seleção de entrevistadores que rotaciona entre os membros do grupo em sequência, garantindo que todos tenham oportunidades iguais."
+      },
+      "schedulingWindow": {
+        "title": "Janela de Agendamento",
+        "description": "O intervalo de datas durante o qual um candidato pode agendar uma entrevista. Por exemplo, \"próximos 14 dias\" significa que os candidatos só podem selecionar horários dentro das próximas duas semanas."
+      },
+      "selfScheduling": {
+        "title": "Auto-Agendamento",
+        "description": "Um recurso que permite aos candidatos escolher seu próprio horário de entrevista dos slots disponíveis, eliminando a coordenação de ida e volta."
+      },
+      "selectionMode": {
+        "title": "Modo de Seleção",
+        "description": "O algoritmo usado para atribuir um entrevistador de um grupo. As opções incluem Round Robin, Balanceado por Carga, Aleatório e Manual."
+      },
+      "template": {
+        "title": "Modelo",
+        "description": "Ver Modelo de Entrevista."
+      },
+      "timezone": {
+        "title": "Fuso Horário",
+        "description": "O padrão de tempo usado para exibir e agendar entrevistas. O Crocova lida automaticamente com as conversões de fuso horário entre entrevistadores e candidatos em diferentes regiões."
+      },
+      "variables": {
+        "title": "Variáveis",
+        "description": "Marcadores em modelos de e-mail ou descrições de reuniões que são automaticamente substituídos por valores reais (ex., {{candidate.name}} se torna \"João Silva\")."
+      },
+      "workload": {
+        "title": "Carga de Trabalho",
+        "description": "O número de entrevistas atribuídas a um entrevistador dentro de um determinado período de tempo. Pode ser limitado através das configurações de capacidade."
+      }
+    }
+  }
+}
