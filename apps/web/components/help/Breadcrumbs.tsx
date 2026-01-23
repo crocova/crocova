@@ -35,6 +35,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
             <ListItem key={index} className="flex items-center gap-1.5">
               {index > 0 && (
                 <svg
+                  aria-hidden="true"
                   className="h-4 w-4 text-gray-400"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -50,6 +51,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
               )}
               {isLast || !item.href ? (
                 <span
+                  aria-current={isLast ? "page" : undefined}
                   className={cn("truncate", isLast ? "font-medium text-gray-900" : "text-gray-500")}
                 >
                   {item.label}

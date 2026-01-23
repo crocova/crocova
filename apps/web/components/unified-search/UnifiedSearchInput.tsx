@@ -129,17 +129,21 @@ export function UnifiedSearchInput() {
   // Handle keyboard navigation
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
-      const totalItems = getTotalItems()
-
       switch (event.key) {
-        case "ArrowDown":
+        case "ArrowDown": {
           event.preventDefault()
+          const totalItems = getTotalItems()
+          if (totalItems === 0) return
           setSelectedIndex((prev) => (prev + 1) % totalItems)
           break
-        case "ArrowUp":
+        }
+        case "ArrowUp": {
           event.preventDefault()
+          const totalItems = getTotalItems()
+          if (totalItems === 0) return
           setSelectedIndex((prev) => (prev - 1 + totalItems) % totalItems)
           break
+        }
         case "Enter":
           event.preventDefault()
           handleEnterKey()

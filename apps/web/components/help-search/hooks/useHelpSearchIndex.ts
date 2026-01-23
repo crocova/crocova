@@ -119,7 +119,7 @@ export function useHelpSearchIndex(): UseHelpSearchIndexReturn {
   const locale = useLocale()
 
   const { fuse, articles } = useMemo(() => {
-    const messages = messagesByLocale[locale]
+    const messages = messagesByLocale[locale] ?? messagesByLocale.en
     const articles = buildSearchIndex(messages)
     const fuse = new Fuse(articles, fuseOptions)
     return { fuse, articles }

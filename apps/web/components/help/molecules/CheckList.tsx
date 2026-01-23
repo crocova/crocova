@@ -40,17 +40,34 @@ const variantStyles: Record<CheckListVariant, { container: string; item: string;
 
 const icons: Record<CheckListIcon, ReactNode> = {
   check: (
-    <svg className="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg
+      aria-hidden="true"
+      className="h-4 w-4 flex-shrink-0"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
     </svg>
   ),
   arrow: (
-    <svg className="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg
+      aria-hidden="true"
+      className="h-4 w-4 flex-shrink-0"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
     </svg>
   ),
   dot: (
-    <svg className="h-4 w-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+    <svg
+      aria-hidden="true"
+      className="h-4 w-4 flex-shrink-0"
+      fill="currentColor"
+      viewBox="0 0 24 24"
+    >
       <circle cx="12" cy="12" r="4" />
     </svg>
   ),

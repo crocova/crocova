@@ -213,13 +213,6 @@ export function HelpSearchModal() {
     }
   }, [selectedIndex])
 
-  // Handle overlay click
-  const handleOverlayClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) {
-      closeSearch()
-    }
-  }
-
   // Detect OS for shortcut display
   const isMac = typeof navigator !== "undefined" && navigator.platform.toUpperCase().includes("MAC")
   const shortcutKey = isMac ? "⌘" : "Ctrl"
@@ -233,7 +226,6 @@ export function HelpSearchModal() {
         "transition-opacity duration-200",
         isVisible ? "opacity-100" : "opacity-0"
       )}
-      onClick={handleOverlayClick}
       role="dialog"
       aria-modal="true"
       aria-label={t("help.search.modal.placeholder")}
@@ -245,6 +237,7 @@ export function HelpSearchModal() {
           isVisible ? "opacity-100" : "opacity-0"
         )}
         aria-hidden="true"
+        onClick={closeSearch}
       />
 
       {/* Modal */}

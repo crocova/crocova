@@ -22,7 +22,13 @@ const variantStyles: Record<
     container: "bg-green-50 border-green-200 text-green-900",
     defaultTitle: "Tip",
     icon: (
-      <svg className="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-5 w-5 text-green-600"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -36,7 +42,13 @@ const variantStyles: Record<
     container: "bg-blue-50 border-blue-200 text-blue-900",
     defaultTitle: "Note",
     icon: (
-      <svg className="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-5 w-5 text-blue-600"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -50,7 +62,13 @@ const variantStyles: Record<
     container: "bg-amber-50 border-amber-200 text-amber-900",
     defaultTitle: "Warning",
     icon: (
-      <svg className="h-5 w-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-5 w-5 text-amber-600"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -64,7 +82,13 @@ const variantStyles: Record<
     container: "bg-[#80018a]/10 border-[#80018a]/30 text-[#80018a]",
     defaultTitle: "Important",
     icon: (
-      <svg className="h-5 w-5 text-[#80018a]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-5 w-5 text-[#80018a]"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"

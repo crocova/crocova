@@ -103,6 +103,7 @@ export function FeatureCard({
         <div className="mt-4 flex items-center text-sm font-medium text-[#80018a] transition-colors group-hover:text-[#6a0172]">
           {linkText}
           <svg
+            aria-hidden="true"
             className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1"
             fill="none"
             viewBox="0 0 24 24"

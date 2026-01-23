@@ -64,11 +64,7 @@ setup("authenticate", async ({ page }) => {
   // Automatic authentication with Google OAuth
   if (testEmail && testPassword && process.env.AUTH_MANUAL !== "true") {
     console.log("🔑 Starting automatic Google OAuth login...")
-    console.log("   Email:", testEmail)
-    console.log(
-      "   Password:",
-      testPassword.substring(0, 4) + "..." + testPassword.substring(testPassword.length - 4)
-    )
+    console.log("   Using TEST_USER_EMAIL and TEST_USER_PASSWORD from environment")
 
     // Click Sign in with Google
     await page.getByRole("button", { name: /sign in with google/i }).click()
@@ -120,11 +116,7 @@ setup("authenticate", async ({ page }) => {
       console.log(`   Consent screen ${i + 1} handled`)
     }
 
-    // Wait for redirect back to app
-    console.log("   Waiting for redirect to app...")
-    await page.waitForURL(/localhost:3003/, { timeout: 30000 })
-
-    // Wait for dashboard
+    // Wait for redirect back to app and dashboard
     console.log("   Waiting for dashboard...")
     await page.waitForURL(/\/(dashboard|en\/dashboard)/, { timeout: 30000 })
     console.log("✅ Automatic authentication successful!")
