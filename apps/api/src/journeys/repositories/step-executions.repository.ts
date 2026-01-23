@@ -39,8 +39,10 @@ function buildOutputData(
   output: Record<string, unknown> | undefined,
   callbackId: string | undefined
 ): Record<string, unknown> | null {
-  if (output) return { ...output, callbackId }
-  if (callbackId) return { callbackId }
+  if (output) {
+    return callbackId !== undefined ? { ...output, callbackId } : { ...output }
+  }
+  if (callbackId !== undefined) return { callbackId }
   return null
 }
 

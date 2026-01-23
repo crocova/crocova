@@ -236,8 +236,8 @@ export class SlotGenerationService {
 
     // Enforce scheduling window if configured on the interview (from template)
     const schedulingWindowDays = interview.schedulingWindowDays
-    if (schedulingWindowDays) {
-      const maxDate = this.addDays(new Date(), schedulingWindowDays)
+    if (schedulingWindowDays !== null && schedulingWindowDays !== undefined) {
+      const maxDate = this.addDays(new Date(), Math.max(0, schedulingWindowDays))
       if (endDate > maxDate) {
         this.logger.debug("Limiting end date to scheduling window", {
           requestedEndDate: endDate,
@@ -556,6 +556,8 @@ export class SlotGenerationService {
     // FULLY PARALLEL: Run ALL database queries at once using userIds directly
     // This eliminates the sequential pattern where we waited for members before querying schedules
     let stepStart = performance.now()
+    // Expand startDate backward by bufferMinutes to capture interviews that overlap due to buffer
+    const interviewQueryStartDate = new Date(startDate.getTime() - bufferMinutes * 60 * 1000)
     const [membersWithAvailabilities, blockedTimes, scheduledInterviewsRaw, interviewCounts] =
       await Promise.all([
         this.availabilityRepository.findMembersWithAvailabilitiesByUserIds(participantUserIds),
@@ -566,7 +568,7 @@ export class SlotGenerationService {
         ),
         this.availabilityRepository.getScheduledInterviewsForUserIds(
           participantUserIds,
-          startDate,
+          interviewQueryStartDate,
           endDate
         ),
         this.availabilityRepository.getInterviewCountsByDateRange(

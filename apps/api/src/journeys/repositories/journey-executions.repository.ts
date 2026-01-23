@@ -27,7 +27,7 @@ function extractTypedField<T>(
   const value = obj[key]
   if (type === "string" && typeof value === "string") return value as T
   if (type === "number" && typeof value === "number") return value as T
-  if (type === "boolean" && value === true) return true as T
+  if (type === "boolean" && typeof value === "boolean") return value as T
   return undefined
 }
 

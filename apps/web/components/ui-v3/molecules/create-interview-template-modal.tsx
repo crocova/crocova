@@ -325,8 +325,10 @@ export function CreateInterviewTemplateModal({
     },
   ]
 
-  // Only show templates that contain the booking link variable
-  const bookingTemplates = emailTemplates.filter((tpl) => tpl.body.includes("{{bookingLink}}"))
+  // Only show templates that contain the booking link variable (supports both token variants)
+  const bookingTemplates = emailTemplates.filter(
+    (tpl) => tpl.body.includes("{{bookingLink}}") || tpl.body.includes("{{interviewBookingLink}}")
+  )
 
   const emailTemplateOptions = [
     { value: "", label: t("interviewTemplates.form.selectTemplate") },

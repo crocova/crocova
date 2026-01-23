@@ -9,9 +9,10 @@ import { AuthEventsRepository } from "../repositories/auth-events.repository"
 
 function getForwardedForIp(headers: Record<string, unknown>): string | undefined {
   const xff = headers?.["x-forwarded-for"]
-  if (typeof xff === "string") return xff.split(",")[0]
-  if (Array.isArray(xff)) return xff[0]
-  return undefined
+  const first = Array.isArray(xff) ? xff[0] : xff
+  if (typeof first !== "string") return undefined
+  const ip = first.split(",")[0]?.trim()
+  return ip || undefined
 }
 
 @Injectable()
