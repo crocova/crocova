@@ -2,6 +2,7 @@
 
 import { ReactNode } from "react"
 
+import { Heading } from "@/components/ui-v3/atoms/heading"
 import { cn } from "@/lib/utils"
 
 type CalloutVariant = "tip" | "note" | "warning" | "important"
@@ -83,7 +84,9 @@ export function Callout({ variant, title, children, className }: CalloutProps) {
       <div className="flex gap-3">
         <div className="flex-shrink-0">{styles.icon}</div>
         <div className="flex-1">
-          <h4 className="font-primary mb-1 font-semibold">{title || styles.defaultTitle}</h4>
+          <Heading level={4} size="sm" className="mb-1">
+            {title || styles.defaultTitle}
+          </Heading>
           <div className="text-sm">{children}</div>
         </div>
       </div>

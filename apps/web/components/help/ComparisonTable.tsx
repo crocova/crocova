@@ -2,6 +2,14 @@
 
 import { ReactNode } from "react"
 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui-v3/atoms/table"
 import { cn } from "@/lib/utils"
 
 interface ComparisonTableProps {
@@ -20,43 +28,47 @@ export function ComparisonTable({
   className,
 }: ComparisonTableProps) {
   return (
-    <div className={cn("not-prose my-8 overflow-x-auto", className)}>
-      <table className="w-full border-collapse">
+    <div className={cn("not-prose my-8", className)}>
+      <Table className="border-collapse">
         {caption && <caption className="mb-2 text-left text-sm text-gray-500">{caption}</caption>}
-        <thead>
-          <tr>
+        <TableHeader>
+          <TableRow hoverable={false} className="border-b-2">
             {headers.map((header, index) => (
-              <th
+              <TableHead
                 key={index}
                 className={cn(
-                  "font-primary border-b-2 border-gray-200 bg-gray-50 px-4 py-3 text-left text-sm font-semibold text-gray-900",
+                  "font-primary bg-gray-50",
                   index === highlightColumn && "bg-[#80018a]/10 text-[#80018a]"
                 )}
               >
                 {header}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row, rowIndex) => (
-            <tr key={rowIndex} className={cn(rowIndex % 2 === 1 && "bg-gray-50/50")}>
+            <TableRow
+              key={rowIndex}
+              hoverable={false}
+              className={cn(rowIndex % 2 === 1 && "bg-gray-50/50")}
+            >
               {row.map((cell, cellIndex) => (
-                <td
+                <TableCell
                   key={cellIndex}
                   className={cn(
-                    "border-b border-gray-200 px-4 py-3 text-sm text-gray-600",
+                    "text-gray-600",
                     cellIndex === 0 && "font-primary font-medium text-gray-900",
                     cellIndex === highlightColumn && "bg-[#80018a]/5 text-[#80018a]"
                   )}
                 >
                   {cell}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   )
 }

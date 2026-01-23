@@ -1,8 +1,10 @@
 "use client"
 
-import Link from "next/link"
 import { useParams } from "next/navigation"
 
+import { Link } from "@/components/ui-v3/atoms/link"
+import { List, ListItem } from "@/components/ui-v3/atoms/list"
+import { Nav } from "@/components/ui-v3/atoms/semantic"
 import { cn } from "@/lib/utils"
 
 interface BreadcrumbItem {
@@ -21,16 +23,16 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
   if (items.length === 0) return null
 
   return (
-    <nav
+    <Nav
       aria-label="Breadcrumb"
       className={cn("not-prose mb-6 flex items-center text-sm", className)}
     >
-      <ol className="flex items-center gap-1.5">
+      <List as="ol" variant="none" spacing="sm" className="flex items-center gap-1.5 space-y-0">
         {items.map((item, index) => {
           const isLast = index === items.length - 1
 
           return (
-            <li key={index} className="flex items-center gap-1.5">
+            <ListItem key={index} className="flex items-center gap-1.5">
               {index > 0 && (
                 <svg
                   className="h-4 w-4 text-gray-400"
@@ -55,15 +57,16 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
               ) : (
                 <Link
                   href={`/${locale}${item.href}`}
-                  className="truncate text-gray-500 transition-colors hover:text-[#80018a]"
+                  variant="nav"
+                  className="truncate text-gray-500 hover:text-[#80018a]"
                 >
                   {item.label}
                 </Link>
               )}
-            </li>
+            </ListItem>
           )
         })}
-      </ol>
-    </nav>
+      </List>
+    </Nav>
   )
 }

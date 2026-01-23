@@ -1,8 +1,9 @@
 "use client"
 
-import Link from "next/link"
 import { useParams } from "next/navigation"
 
+import { Link } from "@/components/ui-v3/atoms/link"
+import { Nav } from "@/components/ui-v3/atoms/semantic"
 import { cn } from "@/lib/utils"
 
 interface NavigationLink {
@@ -22,7 +23,7 @@ export function NextPrevNavigation({ previous, next, className }: NextPrevNaviga
   if (!previous && !next) return null
 
   return (
-    <nav
+    <Nav
       className={cn(
         "not-prose mt-12 grid gap-4 border-t border-gray-200 pt-8",
         previous && next ? "grid-cols-2" : "grid-cols-1",
@@ -32,6 +33,7 @@ export function NextPrevNavigation({ previous, next, className }: NextPrevNaviga
       {previous && (
         <Link
           href={`/${locale}${previous.href}`}
+          variant="nav"
           className="group flex flex-col rounded-sm border border-gray-200 p-4 transition-all hover:border-[#80018a]/30 hover:bg-[#80018a]/5"
         >
           <span className="flex items-center text-sm text-gray-500 transition-colors group-hover:text-[#80018a]">
@@ -61,6 +63,7 @@ export function NextPrevNavigation({ previous, next, className }: NextPrevNaviga
       {next && (
         <Link
           href={`/${locale}${next.href}`}
+          variant="nav"
           className="group flex flex-col items-end rounded-sm border border-gray-200 p-4 text-right transition-all hover:border-[#80018a]/30 hover:bg-[#80018a]/5"
         >
           <span className="flex items-center text-sm text-gray-500 transition-colors group-hover:text-[#80018a]">
@@ -79,6 +82,6 @@ export function NextPrevNavigation({ previous, next, className }: NextPrevNaviga
           </span>
         </Link>
       )}
-    </nav>
+    </Nav>
   )
 }

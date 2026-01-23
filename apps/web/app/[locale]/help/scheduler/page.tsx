@@ -1,8 +1,5 @@
 "use client"
 
-import Link from "next/link"
-import { useParams } from "next/navigation"
-
 import {
   ArticleHeader,
   Breadcrumbs,
@@ -64,6 +61,96 @@ const keyFeatures = [
           strokeLinejoin="round"
           strokeWidth={2}
           d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+        />
+      </svg>
+    ),
+  },
+]
+
+const benefitCards = [
+  {
+    key: "saveTime",
+    variant: "success" as const,
+    icon: (
+      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+    ),
+  },
+  {
+    key: "reduceNoShows",
+    variant: "info" as const,
+    icon: (
+      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+    ),
+  },
+  {
+    key: "balanceWorkload",
+    variant: "primary" as const,
+    icon: (
+      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"
+        />
+      </svg>
+    ),
+  },
+  {
+    key: "improveCandidateExperience",
+    variant: "warning" as const,
+    icon: (
+      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+    ),
+  },
+]
+
+const gettingStartedLinks = [
+  {
+    key: "yourFirstInterview",
+    href: "/help/scheduler/getting-started/your-first-interview",
+    icon: (
+      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+        />
+      </svg>
+    ),
+  },
+  {
+    key: "schedulingBasics",
+    href: "/help/scheduler/getting-started/scheduling-basics",
+    icon: (
+      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
         />
       </svg>
     ),
@@ -135,7 +222,6 @@ const deepDiveLinks = [
 
 export default function SchedulerOverviewPage() {
   const t = useTranslations()
-  const { locale } = useParams()
 
   return (
     <div>
@@ -238,100 +324,17 @@ export default function SchedulerOverviewPage() {
         <h2 className="mb-6 text-xl font-semibold text-gray-900">
           {t("help.scheduler.overview.benefits.title")}
         </h2>
-        <div className="not-prose grid gap-4 sm:grid-cols-2">
-          <div className="rounded-sm border border-green-200 bg-green-50 p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-sm bg-green-100">
-              <svg
-                className="h-5 w-5 text-green-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-1 font-semibold text-green-900">
-              {t("help.scheduler.overview.benefits.saveTime.title")}
-            </h3>
-            <p className="text-sm text-green-800">
-              {t("help.scheduler.overview.benefits.saveTime.description")}
-            </p>
-          </div>
-          <div className="rounded-sm border border-blue-200 bg-blue-50 p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-sm bg-blue-100">
-              <svg
-                className="h-5 w-5 text-blue-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-1 font-semibold text-blue-900">
-              {t("help.scheduler.overview.benefits.reduceNoShows.title")}
-            </h3>
-            <p className="text-sm text-blue-800">
-              {t("help.scheduler.overview.benefits.reduceNoShows.description")}
-            </p>
-          </div>
-          <div className="rounded-sm border border-[#80018a]/20 bg-[#80018a]/5 p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-sm bg-[#80018a]/10">
-              <svg
-                className="h-5 w-5 text-[#80018a]"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-1 font-semibold text-[#80018a]">
-              {t("help.scheduler.overview.benefits.balanceWorkload.title")}
-            </h3>
-            <p className="text-sm text-[#80018a]/80">
-              {t("help.scheduler.overview.benefits.balanceWorkload.description")}
-            </p>
-          </div>
-          <div className="rounded-sm border border-amber-200 bg-amber-50 p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-sm bg-amber-100">
-              <svg
-                className="h-5 w-5 text-amber-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-1 font-semibold text-amber-900">
-              {t("help.scheduler.overview.benefits.improveCandidateExperience.title")}
-            </h3>
-            <p className="text-sm text-amber-800">
-              {t("help.scheduler.overview.benefits.improveCandidateExperience.description")}
-            </p>
-          </div>
-        </div>
+        <CardGrid columns={2}>
+          {benefitCards.map((card) => (
+            <FeatureCard
+              key={card.key}
+              icon={card.icon}
+              title={t(`help.scheduler.overview.benefits.${card.key}.title`)}
+              description={t(`help.scheduler.overview.benefits.${card.key}.description`)}
+              variant={card.variant}
+            />
+          ))}
+        </CardGrid>
       </section>
 
       {/* Getting Started */}
@@ -339,50 +342,18 @@ export default function SchedulerOverviewPage() {
         <h2 className="mb-6 text-xl font-semibold text-gray-900">
           {t("help.scheduler.overview.gettingStarted.title")}
         </h2>
-        <div className="not-prose grid gap-4 sm:grid-cols-2">
-          <Link
-            href={`/${locale}/help/scheduler/getting-started/your-first-interview`}
-            className="group rounded-sm border border-gray-200 bg-white p-6 transition-all hover:border-[#80018a]/30 hover:shadow-md"
-          >
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-sm bg-[#80018a]/10 text-[#80018a] transition-colors group-hover:bg-[#80018a]/20">
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-2 text-lg font-semibold text-gray-900">
-              {t("help.scheduler.overview.gettingStarted.yourFirstInterview.title")}
-            </h3>
-            <p className="text-sm text-gray-600">
-              {t("help.scheduler.overview.gettingStarted.yourFirstInterview.description")}
-            </p>
-          </Link>
-          <Link
-            href={`/${locale}/help/scheduler/getting-started/scheduling-basics`}
-            className="group rounded-sm border border-gray-200 bg-white p-6 transition-all hover:border-[#80018a]/30 hover:shadow-md"
-          >
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-sm bg-[#80018a]/10 text-[#80018a] transition-colors group-hover:bg-[#80018a]/20">
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-2 text-lg font-semibold text-gray-900">
-              {t("help.scheduler.overview.gettingStarted.schedulingBasics.title")}
-            </h3>
-            <p className="text-sm text-gray-600">
-              {t("help.scheduler.overview.gettingStarted.schedulingBasics.description")}
-            </p>
-          </Link>
-        </div>
+        <CardGrid columns={2}>
+          {gettingStartedLinks.map((link) => (
+            <FeatureCard
+              key={link.key}
+              icon={link.icon}
+              title={t(`help.scheduler.overview.gettingStarted.${link.key}.title`)}
+              description={t(`help.scheduler.overview.gettingStarted.${link.key}.description`)}
+              href={link.href}
+              linkText={t("help.common.ui.learnMore")}
+            />
+          ))}
+        </CardGrid>
       </section>
 
       {/* Feature Deep Dives */}

@@ -2,6 +2,7 @@
 
 import { ReactNode } from "react"
 
+import { Heading } from "@/components/ui-v3/atoms/heading"
 import { CardContainer } from "@/components/ui-v3/molecules/card-container"
 import { cn } from "@/lib/utils"
 
@@ -22,7 +23,9 @@ export function StepCard({ stepNumber, title, description, children, className }
           {stepNumber}
         </div>
         <div className="flex-1">
-          <h3 className="font-primary text-lg font-semibold text-gray-900">{title}</h3>
+          <Heading level={3} size="md" className="text-gray-900">
+            {title}
+          </Heading>
           {description && <p className="mt-1 text-gray-600">{description}</p>}
         </div>
       </div>
