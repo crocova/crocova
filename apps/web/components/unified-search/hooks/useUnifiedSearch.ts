@@ -11,7 +11,8 @@ import {
   useDashboardSections,
 } from "./useDashboardSections"
 
-const DEBOUNCE_MS = 100
+// Match the debounce timing in useHelpSearch to avoid double-debouncing
+const DEBOUNCE_MS = 150
 
 // Unified result type for keyboard navigation
 export type UnifiedResult =
@@ -58,10 +59,10 @@ export function useUnifiedSearch(): UseUnifiedSearchReturn {
     getArticleByPath,
   } = useHelpSearch()
 
-  // Sync query with help search
+  // Sync raw query with help search - let useHelpSearch handle its own debouncing
   useEffect(() => {
-    setHelpQuery(debouncedQuery)
-  }, [debouncedQuery, setHelpQuery])
+    setHelpQuery(query)
+  }, [query, setHelpQuery])
 
   // Debounce the query
   useEffect(() => {

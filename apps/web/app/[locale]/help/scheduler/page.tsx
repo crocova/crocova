@@ -16,7 +16,13 @@ const keyFeatures = [
   {
     key: "selfScheduling",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -29,7 +35,13 @@ const keyFeatures = [
   {
     key: "interviewerPools",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -42,7 +54,13 @@ const keyFeatures = [
   {
     key: "calendarSync",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -55,7 +73,13 @@ const keyFeatures = [
   {
     key: "smartReminders",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -72,7 +96,13 @@ const benefitCards = [
     key: "saveTime",
     variant: "success" as const,
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -86,7 +116,13 @@ const benefitCards = [
     key: "reduceNoShows",
     variant: "info" as const,
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -100,7 +136,13 @@ const benefitCards = [
     key: "balanceWorkload",
     variant: "primary" as const,
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -114,7 +156,13 @@ const benefitCards = [
     key: "improveCandidateExperience",
     variant: "warning" as const,
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -131,7 +179,13 @@ const gettingStartedLinks = [
     key: "yourFirstInterview",
     href: "/help/scheduler/getting-started/your-first-interview",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -145,7 +199,13 @@ const gettingStartedLinks = [
     key: "schedulingBasics",
     href: "/help/scheduler/getting-started/scheduling-basics",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -163,7 +223,13 @@ const deepDiveLinks = [
     descriptionKey: "help.scheduler.overview.featureDeepDives.interviewTemplates.description",
     href: "/help/scheduler/interview-templates/creating-templates",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -178,7 +244,13 @@ const deepDiveLinks = [
     descriptionKey: "help.scheduler.overview.featureDeepDives.interviewerPools.description",
     href: "/help/scheduler/interviewer-pools/creating-pools",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -193,7 +265,13 @@ const deepDiveLinks = [
     descriptionKey: "help.scheduler.overview.featureDeepDives.availabilitySettings.description",
     href: "/help/scheduler/availability/setting-availability",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -208,7 +286,13 @@ const deepDiveLinks = [
     descriptionKey: "help.scheduler.overview.featureDeepDives.candidateBooking.description",
     href: "/help/scheduler/booking/self-scheduling",
     icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        aria-hidden="true"
+        className="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -236,7 +320,13 @@ export default function SchedulerOverviewPage() {
       {/* Article Header */}
       <ArticleHeader
         icon={
-          <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg
+            aria-hidden="true"
+            className="h-7 w-7"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"

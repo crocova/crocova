@@ -88,10 +88,12 @@ setup("authenticate", async ({ page }) => {
     // Google OAuth can have multiple consent screens
     const handleConsentScreen = async () => {
       await page.waitForTimeout(2000)
-      const url = page.url()
-      console.log("   Current URL:", url)
+      const fullUrl = page.url()
+      // Only log origin + pathname to avoid leaking sensitive OAuth query params
+      const { origin, pathname } = new URL(fullUrl)
+      console.log("   Current URL:", `${origin}${pathname}`)
 
-      if (url.includes("accounts.google.com")) {
+      if (fullUrl.includes("accounts.google.com")) {
         // Look for any consent button (Continuar, Continue, Permitir, Allow)
         const consentButton = page.getByRole("button", {
           name: /Continuar|Continue|Permitir|Allow/i,

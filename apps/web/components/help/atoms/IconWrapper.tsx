@@ -38,7 +38,15 @@ export function IconWrapper({
   withBackground = false,
 }: IconWrapperProps) {
   const iconElement = (
-    <span className={cn(sizeClasses[size], "flex-shrink-0", className)}>{children}</span>
+    <span
+      className={cn(
+        "inline-flex flex-shrink-0 items-center justify-center",
+        sizeClasses[size],
+        className
+      )}
+    >
+      {children}
+    </span>
   )
 
   if (withBackground) {

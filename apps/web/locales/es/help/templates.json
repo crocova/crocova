@@ -51,11 +51,26 @@
         "title": "Paso 4: Establece la Duración",
         "description": "Elige cuánto debe durar la entrevista:",
         "durations": {
-          "15min": "15 minutos - Llamadas introductorias rápidas",
-          "30min": "30 minutos - Entrevistas telefónicas, llamadas con reclutador",
-          "45min": "45 minutos - Entrevistas técnicas estándar",
-          "60min": "60 minutos - Entrevistas en profundidad",
-          "90to120min": "90-120 minutos - Evaluaciones completas"
+          "15min": {
+            "label": "15 min",
+            "description": "Llamadas introductorias rápidas"
+          },
+          "30min": {
+            "label": "30 min",
+            "description": "Entrevistas telefónicas, llamadas con reclutador"
+          },
+          "45min": {
+            "label": "45 min",
+            "description": "Entrevistas técnicas estándar"
+          },
+          "60min": {
+            "label": "60 min",
+            "description": "Entrevistas en profundidad"
+          },
+          "90min": {
+            "label": "90-120 min",
+            "description": "Evaluaciones completas"
+          }
         }
       },
       "step5": {

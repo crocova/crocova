@@ -68,12 +68,26 @@
         "title": "Set Duration",
         "description": "Choose how long the interview should last. Pick a duration that gives interviewers enough time without being excessive.",
         "durations": {
-          "15min": "15 minutes - Quick introductory calls, basic screening",
-          "30min": "30 minutes - Phone screens, recruiter conversations",
-          "45min": "45 minutes - Standard technical or behavioral interviews",
-          "60min": "60 minutes - In-depth technical interviews with coding",
-          "90min": "90 minutes - Comprehensive technical assessments",
-          "120min": "120 minutes - Full-day onsite sessions, executive interviews"
+          "15min": {
+            "label": "15 min",
+            "description": "Quick introductory calls, basic screening"
+          },
+          "30min": {
+            "label": "30 min",
+            "description": "Phone screens, recruiter conversations"
+          },
+          "45min": {
+            "label": "45 min",
+            "description": "Standard technical or behavioral interviews"
+          },
+          "60min": {
+            "label": "60 min",
+            "description": "In-depth technical interviews with coding"
+          },
+          "90min": {
+            "label": "90-120 min",
+            "description": "Comprehensive technical assessments, full-day sessions"
+          }
         },
         "tip": "When in doubt, add 15 minutes of buffer. It's better to finish early than run over."
       },

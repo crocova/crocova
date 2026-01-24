@@ -263,36 +263,19 @@ export default function CreatingTemplatesPage() {
             )}
           >
             <ul className="mt-3 space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="font-medium text-gray-900">15 min:</span>
-                {t(
-                  "help.templates.creatingTemplates.creatingFirstTemplate.step4.durations.15min"
-                ).replace("15 minutes - ", "")}
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="font-medium text-gray-900">30 min:</span>
-                {t(
-                  "help.templates.creatingTemplates.creatingFirstTemplate.step4.durations.30min"
-                ).replace("30 minutes - ", "")}
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="font-medium text-gray-900">45 min:</span>
-                {t(
-                  "help.templates.creatingTemplates.creatingFirstTemplate.step4.durations.45min"
-                ).replace("45 minutes - ", "")}
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="font-medium text-gray-900">60 min:</span>
-                {t(
-                  "help.templates.creatingTemplates.creatingFirstTemplate.step4.durations.60min"
-                ).replace("60 minutes - ", "")}
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="font-medium text-gray-900">90-120 min:</span>
-                {t(
-                  "help.templates.creatingTemplates.creatingFirstTemplate.step4.durations.90min"
-                ).replace("90 minutes - ", "")}
-              </li>
+              {(["15min", "30min", "45min", "60min", "90min"] as const).map((duration) => (
+                <li key={duration} className="flex items-start gap-2">
+                  <span className="font-medium text-gray-900">
+                    {t(
+                      `help.templates.creatingTemplates.creatingFirstTemplate.step4.durations.${duration}.label`
+                    )}
+                    :
+                  </span>
+                  {t(
+                    `help.templates.creatingTemplates.creatingFirstTemplate.step4.durations.${duration}.description`
+                  )}
+                </li>
+              ))}
             </ul>
             <Callout variant="tip" title={t("help.common.ui.tip")} className="mt-4">
               {t("help.templates.creatingTemplates.creatingFirstTemplate.step4.tip")}

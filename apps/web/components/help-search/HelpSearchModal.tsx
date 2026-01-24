@@ -67,7 +67,13 @@ export function HelpSearchModal() {
   // Reset selected index when results change
   useEffect(() => {
     setSelectedIndex(0)
-  }, [results])
+  }, [
+    results,
+    isDashboard,
+    unifiedSearch.allResults,
+    unifiedSearch.quickNavigationSections,
+    unifiedSearch.popularArticles,
+  ])
 
   // Get items to display in the list
   const hasQuery = query.trim().length > 0
@@ -145,6 +151,22 @@ export function HelpSearchModal() {
     [router, locale, closeSearch]
   )
 
+  // Handle selecting an item from navigation list
+  const handleSelectItem = useCallback(
+    (item: NavigationItem) => {
+      if ("type" in item && item.type === "section") {
+        navigateToSection(item.data.path)
+      } else if ("type" in item && item.type === "article") {
+        navigateToArticle(item.data.path, query || undefined)
+      } else if ("query" in item) {
+        setQuery(item.query)
+      } else if ("article" in item) {
+        navigateToArticle(item.article.path, query || undefined)
+      }
+    },
+    [navigateToSection, navigateToArticle, query, setQuery]
+  )
+
   // Keyboard navigation
   useEffect(() => {
     if (!isOpen) return
@@ -153,29 +175,19 @@ export function HelpSearchModal() {
       switch (event.key) {
         case "ArrowDown":
           event.preventDefault()
+          if (navigationItems.length === 0) return
           setSelectedIndex((prev) => Math.min(prev + 1, navigationItems.length - 1))
           break
         case "ArrowUp":
           event.preventDefault()
+          if (navigationItems.length === 0) return
           setSelectedIndex((prev) => Math.max(prev - 1, 0))
           break
         case "Enter": {
           event.preventDefault()
           const selected = navigationItems[selectedIndex]
           if (selected) {
-            if ("type" in selected && selected.type === "section") {
-              // Dashboard section
-              navigateToSection(selected.data.path)
-            } else if ("type" in selected && selected.type === "article") {
-              // Article from unified search
-              navigateToArticle(selected.data.path, query || undefined)
-            } else if ("query" in selected) {
-              // Recent search
-              setQuery(selected.query)
-            } else if ("article" in selected) {
-              // Article from help search
-              navigateToArticle(selected.article.path, query || undefined)
-            }
+            handleSelectItem(selected)
           }
           break
         }
@@ -192,17 +204,7 @@ export function HelpSearchModal() {
 
     document.addEventListener("keydown", handleKeyDown)
     return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [
-    isOpen,
-    selectedIndex,
-    navigationItems,
-    query,
-    clearSearch,
-    closeSearch,
-    setQuery,
-    navigateToArticle,
-    navigateToSection,
-  ])
+  }, [isOpen, selectedIndex, navigationItems, query, clearSearch, closeSearch, handleSelectItem])
 
   // Scroll selected item into view
   useEffect(() => {
