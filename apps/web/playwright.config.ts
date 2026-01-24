@@ -2,8 +2,16 @@ import { defineConfig, devices } from "@playwright/test"
 
 /**
  * Playwright configuration for E2E testing
+ *
+ * Authentication:
+ * - Auth state is saved to playwright/.auth/user.json
+ * - All tests reuse the saved auth state
+ *
  * @see https://playwright.dev/docs/test-configuration
  */
+
+const AUTH_FILE = "playwright/.auth/user.json"
+
 export default defineConfig({
   testDir: "./e2e",
 
@@ -45,21 +53,32 @@ export default defineConfig({
       testMatch: /.*\.setup\.ts/,
     },
 
+    /* Main browser for testing */
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        // Use saved auth state
+        storageState: AUTH_FILE,
+      },
       dependencies: ["setup"],
     },
 
     {
       name: "firefox",
-      use: { ...devices["Desktop Firefox"] },
+      use: {
+        ...devices["Desktop Firefox"],
+        storageState: AUTH_FILE,
+      },
       dependencies: ["setup"],
     },
 
     {
       name: "webkit",
-      use: { ...devices["Desktop Safari"] },
+      use: {
+        ...devices["Desktop Safari"],
+        storageState: AUTH_FILE,
+      },
       dependencies: ["setup"],
     },
 

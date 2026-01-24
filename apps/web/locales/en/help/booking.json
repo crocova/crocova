@@ -1,0 +1,294 @@
+{
+  "selfScheduling": {
+    "meta": {
+      "title": "Self-Scheduling - Crocova Help",
+      "description": "Let candidates choose their own interview times"
+    },
+    "title": "Self-Scheduling",
+    "lead": "Self-scheduling empowers candidates to pick interview times that work for them, eliminating back-and-forth coordination and speeding up your hiring process.",
+    "readingTime": "5 min read",
+    "whatIs": {
+      "title": "What Is Self-Scheduling?",
+      "description": "Self-scheduling lets candidates book their own interview times from available slots. Instead of exchanging emails to find a mutually convenient time, candidates receive a link and choose when to interview.",
+      "benefits": {
+        "faster": "Faster scheduling - No more email back-and-forth",
+        "convenient": "Candidate convenience - They pick times that work for them",
+        "automated": "Automated confirmations - Instant calendar invites",
+        "reduced": "Reduced workload - Less manual coordination for recruiters"
+      }
+    },
+    "howItWorks": {
+      "title": "How It Works",
+      "step1": {
+        "title": "Create Scheduling Link",
+        "description": "From a candidate's profile, click 'Schedule Interview' and select a template."
+      },
+      "step2": {
+        "title": "Send to Candidate",
+        "description": "The link is automatically sent to the candidate's email with instructions."
+      },
+      "step3": {
+        "title": "Candidate Selects Time",
+        "description": "The candidate opens the link and sees available time slots based on interviewer availability."
+      },
+      "step4": {
+        "title": "Interview Confirmed",
+        "description": "Once they select a time, both parties receive calendar invitations automatically."
+      }
+    },
+    "sendingLinks": {
+      "title": "Sending Scheduling Links",
+      "methods": {
+        "fromCandidate": "From candidate profile - Click 'Schedule Interview'",
+        "fromPipeline": "From pipeline view - Use bulk actions or individual cards",
+        "fromJourney": "Automated via journeys - Links sent automatically at the right stage"
+      },
+      "tip": "Include a personal message with the scheduling link to increase booking rates."
+    },
+    "linkExpiry": {
+      "title": "Link Expiration",
+      "description": "Scheduling links expire after a set period (default: 7 days). You can configure this in template settings.",
+      "options": {
+        "short": "3 days - For urgent roles",
+        "standard": "7 days - Standard hiring",
+        "long": "14 days - Flexible timelines"
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "practices": {
+        "timing": "Send links during business hours for faster response",
+        "message": "Personalize the email message",
+        "reminder": "Enable automatic reminders for candidates who haven't booked",
+        "availability": "Ensure interviewers have availability set before sending"
+      }
+    }
+  },
+  "candidateExperience": {
+    "meta": {
+      "title": "Candidate Experience - Crocova Help",
+      "description": "What candidates see when booking interviews"
+    },
+    "title": "Candidate Experience",
+    "lead": "Understanding what candidates see helps you create a smooth booking experience. Here's the complete journey from receiving a link to confirming an interview.",
+    "readingTime": "4 min read",
+    "theJourney": {
+      "title": "The Booking Journey",
+      "step1": {
+        "title": "Email Received",
+        "description": "Candidate receives a professional email with a booking link and any custom message you included."
+      },
+      "step2": {
+        "title": "Landing Page",
+        "description": "Clicking the link opens a branded booking page showing interview details and available times."
+      },
+      "step3": {
+        "title": "Time Selection",
+        "description": "The candidate sees time slots in their local timezone. They can navigate weeks and pick a preferred time."
+      },
+      "step4": {
+        "title": "Confirmation",
+        "description": "After selecting a time, they see a confirmation screen and receive a calendar invite."
+      }
+    },
+    "whatTheySee": {
+      "title": "What Candidates See",
+      "elements": {
+        "companyBranding": "Your company logo and colors",
+        "interviewDetails": "Interview type, duration, and format",
+        "interviewerInfo": "Name and photo of the interviewer (if configured)",
+        "availableSlots": "Time slots shown in their local timezone",
+        "videoLink": "Video meeting link (if virtual)"
+      }
+    },
+    "mobileExperience": {
+      "title": "Mobile Experience",
+      "description": "The booking page is fully responsive. Candidates can easily book from their phone:",
+      "features": {
+        "responsive": "Adapts to any screen size",
+        "touch": "Touch-friendly date and time selection",
+        "fast": "Fast loading even on mobile networks"
+      }
+    },
+    "afterBooking": {
+      "title": "After Booking",
+      "description": "Once a candidate confirms their time:",
+      "events": {
+        "email": "Confirmation email with all details",
+        "calendar": "Calendar invite (.ics) attached",
+        "reminder": "Reminder emails before the interview",
+        "reschedule": "Link to reschedule if needed"
+      }
+    },
+    "troubleshooting": {
+      "title": "Common Candidate Issues",
+      "noSlots": {
+        "problem": "Candidate sees 'No available times'",
+        "solution": "Check that interviewers have availability set and the link hasn't expired"
+      },
+      "wrongTimezone": {
+        "problem": "Times showing in wrong timezone",
+        "solution": "Candidate can change timezone on the booking page using the dropdown"
+      },
+      "linkExpired": {
+        "problem": "Link shows expired message",
+        "solution": "Send a new scheduling link from the candidate's profile"
+      }
+    }
+  },
+  "rescheduling": {
+    "meta": {
+      "title": "Rescheduling Interviews - Crocova Help",
+      "description": "How to reschedule interviews in Crocova"
+    },
+    "title": "Rescheduling Interviews",
+    "lead": "Plans change. Whether it's the candidate or the interviewer who needs to reschedule, Crocova makes it easy to find a new time without starting over.",
+    "readingTime": "4 min read",
+    "whoCanReschedule": {
+      "title": "Who Can Reschedule?",
+      "parties": {
+        "candidate": {
+          "title": "Candidates",
+          "description": "Can reschedule via link in confirmation email (if allowed in template settings)"
+        },
+        "recruiter": {
+          "title": "Recruiters",
+          "description": "Can reschedule any interview from the candidate profile or calendar"
+        },
+        "interviewer": {
+          "title": "Interviewers",
+          "description": "Can request reschedule through their dashboard"
+        }
+      }
+    },
+    "recruiterReschedule": {
+      "title": "Recruiter-Initiated Reschedule",
+      "step1": {
+        "title": "Find the Interview",
+        "description": "Go to the candidate's profile or the interview on your calendar."
+      },
+      "step2": {
+        "title": "Click Reschedule",
+        "description": "Click the 'Reschedule' button on the interview details."
+      },
+      "step3": {
+        "title": "Choose Action",
+        "description": "Either select a new time directly or send a new scheduling link to the candidate."
+      },
+      "step4": {
+        "title": "Notifications Sent",
+        "description": "All parties receive updated calendar invites and notification emails."
+      }
+    },
+    "candidateReschedule": {
+      "title": "Candidate-Initiated Reschedule",
+      "description": "If enabled in template settings, candidates can reschedule themselves:",
+      "steps": {
+        "1": "Click 'Reschedule' link in their confirmation email",
+        "2": "See available alternative times",
+        "3": "Select a new time",
+        "4": "All parties notified automatically"
+      },
+      "policies": {
+        "title": "Reschedule Policies",
+        "unlimited": "Unlimited - Candidates can reschedule anytime",
+        "limited": "Limited - Only before a certain cutoff (e.g., 24 hours before)",
+        "disabled": "Disabled - Only recruiters can reschedule"
+      }
+    },
+    "notifications": {
+      "title": "Reschedule Notifications",
+      "description": "When an interview is rescheduled, Crocova automatically:",
+      "actions": {
+        "calendar": "Updates calendar events for all participants",
+        "email": "Sends email notifications with new time",
+        "old": "Cancels the old calendar event"
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "practices": {
+        "notice": "Give as much notice as possible when rescheduling",
+        "reason": "Include a brief reason for the change",
+        "options": "Offer multiple alternative times when possible",
+        "followUp": "Follow up to ensure the new time works"
+      }
+    }
+  },
+  "cancellations": {
+    "meta": {
+      "title": "Cancelling Interviews - Crocova Help",
+      "description": "How to cancel interviews and what happens next"
+    },
+    "title": "Cancelling Interviews",
+    "lead": "When an interview needs to be cancelled, Crocova handles the notifications and cleanup. Here's what you need to know about cancelling interviews.",
+    "readingTime": "3 min read",
+    "howToCancel": {
+      "title": "How to Cancel an Interview",
+      "step1": {
+        "title": "Find the Interview",
+        "description": "Navigate to the interview from the candidate profile, calendar, or dashboard."
+      },
+      "step2": {
+        "title": "Click Cancel",
+        "description": "Click the 'Cancel Interview' button or option from the actions menu."
+      },
+      "step3": {
+        "title": "Select Reason",
+        "description": "Choose a cancellation reason from the dropdown (helps with tracking)."
+      },
+      "step4": {
+        "title": "Confirm",
+        "description": "Review and confirm the cancellation. Notifications are sent automatically."
+      }
+    },
+    "cancellationReasons": {
+      "title": "Cancellation Reasons",
+      "reasons": {
+        "candidateWithdrew": "Candidate Withdrew - They're no longer interested",
+        "positionFilled": "Position Filled - Role has been filled",
+        "interviewerUnavailable": "Interviewer Unavailable - Need to reschedule",
+        "candidateNoShow": "Candidate No-Show - They didn't attend",
+        "other": "Other - Custom reason"
+      }
+    },
+    "whatHappens": {
+      "title": "What Happens After Cancellation",
+      "description": "When you cancel an interview:",
+      "events": {
+        "calendar": "Calendar events are removed for all participants",
+        "email": "Cancellation email sent to the candidate",
+        "status": "Interview status updated in the system",
+        "interviewer": "Interviewer's time is freed up"
+      }
+    },
+    "candidateCancellation": {
+      "title": "Candidate Cancellation",
+      "description": "If candidates are allowed to cancel (based on your template settings):",
+      "options": {
+        "allowed": "They can cancel via link in confirmation email",
+        "restricted": "They must contact you to cancel",
+        "automatic": "Cancellation automatically updates all systems"
+      }
+    },
+    "rebooking": {
+      "title": "Rebooking After Cancellation",
+      "description": "To schedule a new interview after cancellation:",
+      "steps": {
+        "1": "Go to the candidate's profile",
+        "2": "Click 'Schedule Interview'",
+        "3": "Select a template and send a new link"
+      },
+      "note": "Previous interview history is preserved for reference."
+    },
+    "trackingCancellations": {
+      "title": "Tracking Cancellations",
+      "description": "Monitor cancellation patterns in your analytics:",
+      "metrics": {
+        "rate": "Cancellation rate - Percentage of scheduled interviews cancelled",
+        "reasons": "Reason breakdown - Most common cancellation reasons",
+        "timing": "Timing - When cancellations typically happen"
+      }
+    }
+  }
+}

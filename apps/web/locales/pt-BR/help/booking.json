@@ -1,0 +1,34 @@
+{
+  "selfScheduling": {
+    "meta": {
+      "title": "Autoagendamento - Ajuda do Crocova",
+      "description": "Permita que os candidatos escolham seus próprios horários de entrevista"
+    },
+    "title": "Autoagendamento",
+    "lead": "O autoagendamento permite que os candidatos escolham horários de entrevista que funcionem para eles, eliminando a coordenação de ida e volta."
+  },
+  "candidateExperience": {
+    "meta": {
+      "title": "Experiência do Candidato - Ajuda do Crocova",
+      "description": "O que os candidatos veem ao agendar entrevistas"
+    },
+    "title": "Experiência do Candidato",
+    "lead": "Entenda a perspectiva do candidato quando ele recebe um link de agendamento e reserva sua entrevista."
+  },
+  "rescheduling": {
+    "meta": {
+      "title": "Reagendamento de Entrevistas - Ajuda do Crocova",
+      "description": "Como reagendar entrevistas no Crocova"
+    },
+    "title": "Reagendamento de Entrevistas",
+    "lead": "Às vezes os planos mudam. Aprenda como candidatos e recrutadores podem reagendar entrevistas."
+  },
+  "cancellations": {
+    "meta": {
+      "title": "Cancelamento de Entrevistas - Ajuda do Crocova",
+      "description": "Como cancelar entrevistas e o que acontece depois"
+    },
+    "title": "Cancelamento de Entrevistas",
+    "lead": "Quando uma entrevista precisa ser cancelada, o Crocova lida com notificações e limpeza automaticamente."
+  }
+}

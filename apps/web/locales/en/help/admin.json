@@ -1,0 +1,222 @@
+{
+  "organizationSettings": {
+    "title": "Organization Settings",
+    "lead": "Configure your organization's profile, branding, and general settings to customize Crocova for your team.",
+    "readingTime": "4 min read",
+    "whatAreSettings": {
+      "title": "What are Organization Settings?",
+      "description": "Organization settings define how your company appears to candidates and team members. These settings affect your career page branding, email communications, and overall platform experience."
+    },
+    "accessingSettings": {
+      "title": "Accessing Settings",
+      "step1": {
+        "title": "Open the Settings Menu",
+        "description": "Click on the gear icon in the sidebar navigation or access Settings from the main menu."
+      },
+      "step2": {
+        "title": "Select Organization",
+        "description": "Choose 'Organization' from the settings categories to view and edit your company details."
+      }
+    },
+    "basicInfo": {
+      "title": "Basic Information",
+      "fields": {
+        "name": "Organization Name - Your company's official name as it appears to candidates",
+        "website": "Website URL - Your company's main website for candidate reference",
+        "industry": "Industry - Helps categorize your job postings appropriately",
+        "size": "Company Size - Provides context for candidates about your organization"
+      }
+    },
+    "branding": {
+      "title": "Branding",
+      "description": "Customize how your organization appears across the platform:",
+      "options": {
+        "logo": "Upload your company logo (recommended: 200x200px PNG or SVG)",
+        "colors": "Set primary and secondary brand colors for your career page",
+        "favicon": "Custom favicon for your career page browser tab"
+      }
+    },
+    "planInfo": {
+      "title": "Plan & Billing",
+      "description": "View your current subscription plan, usage statistics, and billing information. Upgrade or modify your plan as your hiring needs change."
+    }
+  },
+  "teamManagement": {
+    "title": "Team Management",
+    "lead": "Create and organize teams to structure your hiring operations and manage interview assignments effectively.",
+    "readingTime": "5 min read",
+    "whatAreTeams": {
+      "title": "What are Teams?",
+      "description": "Teams allow you to group members by department, function, or project. This helps organize interview pools, assign responsibilities, and manage hiring workflows within specific groups."
+    },
+    "benefits": {
+      "title": "Benefits of Teams",
+      "items": {
+        "organization": "Clear organizational structure for interview assignments",
+        "permissions": "Team-specific access and permissions management",
+        "pools": "Create interviewer pools scoped to specific teams",
+        "reporting": "Team-level analytics and performance tracking"
+      }
+    },
+    "creatingTeam": {
+      "title": "Creating a Team",
+      "step1": {
+        "title": "Navigate to Teams",
+        "description": "Go to Settings → Teams to view all existing teams in your organization."
+      },
+      "step2": {
+        "title": "Click Create Team",
+        "description": "Click the 'Create Team' button to open the team creation form."
+      },
+      "step3": {
+        "title": "Enter Team Details",
+        "description": "Provide a name and optional description for your team. Choose a clear name that reflects the team's function (e.g., 'Engineering', 'Sales Hiring')."
+      },
+      "step4": {
+        "title": "Add Team Members",
+        "description": "Search and select members to add to the team. You can add more members later."
+      },
+      "step5": {
+        "title": "Assign Team Lead",
+        "description": "Optionally designate a team lead who can manage team settings and members."
+      }
+    },
+    "managingTeams": {
+      "title": "Managing Teams",
+      "actions": {
+        "edit": "Edit team name, description, and settings",
+        "addMembers": "Add new members to the team",
+        "removeMembers": "Remove members who no longer need access",
+        "delete": "Delete teams that are no longer needed"
+      }
+    }
+  },
+  "memberManagement": {
+    "title": "Member Management",
+    "lead": "Invite team members, assign roles, and manage access permissions across your organization.",
+    "readingTime": "5 min read",
+    "overview": {
+      "title": "Managing Members",
+      "description": "Members are the people who use Crocova in your organization. Each member has a role that determines what they can view and do within the platform."
+    },
+    "invitingMembers": {
+      "title": "Inviting Members",
+      "step1": {
+        "title": "Go to Members",
+        "description": "Navigate to Settings → Members to see all current members and pending invitations."
+      },
+      "step2": {
+        "title": "Click Invite Member",
+        "description": "Click the 'Invite Member' button to open the invitation form."
+      },
+      "step3": {
+        "title": "Enter Email Address",
+        "description": "Enter the email address of the person you want to invite. They'll receive an invitation link."
+      },
+      "step4": {
+        "title": "Select Role",
+        "description": "Choose the appropriate role for the new member based on their responsibilities."
+      },
+      "step5": {
+        "title": "Send Invitation",
+        "description": "Click send to deliver the invitation. The invitee will appear as 'Pending' until they accept."
+      }
+    },
+    "roles": {
+      "title": "Member Roles",
+      "description": "Each role has different permissions and access levels:",
+      "types": {
+        "owner": {
+          "name": "Owner",
+          "description": "Full access to all features including billing, member management, and organization deletion. There can only be one owner."
+        },
+        "admin": {
+          "name": "Admin",
+          "description": "Can manage members, teams, and all platform features except billing and critical organization settings."
+        },
+        "member": {
+          "name": "Member",
+          "description": "Can create and manage jobs, conduct interviews, and participate in hiring workflows. Cannot manage other members."
+        },
+        "viewer": {
+          "name": "Viewer",
+          "description": "Read-only access to view jobs, candidates, and reports. Cannot make any changes to the platform."
+        }
+      }
+    },
+    "managingMembers": {
+      "title": "Managing Existing Members",
+      "actions": {
+        "changeRole": "Change a member's role to adjust their permissions",
+        "resendInvite": "Resend invitation to pending members",
+        "deactivate": "Deactivate members who should no longer have access",
+        "transfer": "Transfer ownership to another admin (owner only)"
+      }
+    }
+  },
+  "integrations": {
+    "title": "Integrations",
+    "lead": "Connect Crocova with your existing tools to streamline your hiring workflow and sync data automatically.",
+    "readingTime": "4 min read",
+    "overview": {
+      "title": "Available Integrations",
+      "description": "Crocova integrates with popular tools to enhance your hiring process. Connect your calendar, email, and communication tools for a seamless experience."
+    },
+    "calendar": {
+      "title": "Calendar Integration",
+      "description": "Sync your calendar to automatically check availability and add interview events.",
+      "supported": {
+        "google": "Google Calendar - Full sync with automatic event creation",
+        "outlook": "Microsoft Outlook - Two-way calendar synchronization"
+      },
+      "setup": {
+        "title": "Setting Up Calendar Sync",
+        "step1": "Navigate to Settings → Integrations",
+        "step2": "Click 'Connect' next to your calendar provider",
+        "step3": "Authorize Crocova to access your calendar",
+        "step4": "Configure sync preferences (which calendars to check)"
+      },
+      "features": {
+        "title": "What Syncs",
+        "items": {
+          "availability": "Your busy times are automatically blocked for scheduling",
+          "events": "Interview events are added to your calendar",
+          "updates": "Reschedules and cancellations sync automatically"
+        }
+      }
+    },
+    "email": {
+      "title": "Email Integration",
+      "description": "Connect your email to send interview communications directly from Crocova.",
+      "supported": {
+        "gmail": "Gmail - Send emails using your work email address",
+        "outlook": "Microsoft 365 - Full email integration"
+      },
+      "benefits": {
+        "title": "Benefits",
+        "items": {
+          "branded": "Emails come from your address, not a generic sender",
+          "tracking": "See when candidates open and respond to emails",
+          "threads": "Keep all communication in one place"
+        }
+      }
+    },
+    "troubleshooting": {
+      "title": "Troubleshooting Integrations",
+      "issues": {
+        "disconnected": {
+          "problem": "Integration shows as disconnected",
+          "solution": "Try reconnecting by clicking 'Reconnect'. If the issue persists, revoke access in your provider's settings and connect again."
+        },
+        "notSyncing": {
+          "problem": "Calendar events not syncing",
+          "solution": "Check that you've selected the correct calendars in sync settings. Allow up to 5 minutes for changes to appear."
+        },
+        "permissions": {
+          "problem": "Permission denied errors",
+          "solution": "Ensure you're granting all requested permissions during authorization. Some features require full calendar/email access."
+        }
+      }
+    }
+  }
+}

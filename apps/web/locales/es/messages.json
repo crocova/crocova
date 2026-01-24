@@ -1677,7 +1677,8 @@
       "skip": "Omitir",
       "next": "Siguiente",
       "previous": "Atrás",
-      "goToSlide": "Ir a la diapositiva {number}"
+      "goToSlide": "Ir a la diapositiva {number}",
+      "learnMore": "Más información sobre recordatorios"
     }
   },
   "interviewerPools": {
@@ -1936,9 +1937,11 @@
       "nameRequired": "El nombre de la plantilla es requerido",
       "nameTooShort": "El nombre debe tener al menos 2 caracteres",
       "nameTooLong": "El nombre debe tener menos de 100 caracteres",
+      "departmentRequired": "Por favor selecciona un departamento",
       "durationRange": "La duración debe estar entre 15 y 120 minutos",
       "slotsRequired": "Por favor configura todos los slots de entrevistadores",
       "interviewerSlotsRequired": "Por favor configura todos los slots de entrevistadores",
+      "emailTemplateRequired": "Por favor selecciona una plantilla de email",
       "emailConfigRequired": "Por favor selecciona una plantilla de email y cuenta de envío"
     },
     "selector": {
@@ -2017,7 +2020,8 @@
         "ready": {
           "title": "Listo para Candidatos",
           "description": "¡Tu plantilla está lista! Úsala en procesos de contratación para enviar automáticamente enlaces de reserva a candidatos.",
-          "published": "¡Listo!"
+          "published": "¡Listo!",
+          "learnMore": "Más información sobre plantillas"
         }
       }
     },
@@ -3629,5 +3633,20 @@
         }
       }
     }
+  },
+  "unifiedSearch": {
+    "placeholder": "Buscar...",
+    "goTo": "Ir a",
+    "helpArticles": "Artículos de Ayuda",
+    "quickNavigation": "Navegación Rápida",
+    "popularArticles": "Artículos Populares",
+    "recentSearches": "Búsquedas Recientes",
+    "clear": "Limpiar",
+    "noResults": "Sin resultados para \"{query}\"",
+    "noResultsSuggestion": "Intenta con otras palabras clave",
+    "navigate": "navegar",
+    "select": "seleccionar",
+    "close": "cerrar",
+    "section": "Sección"
   }
 }

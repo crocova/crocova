@@ -1,0 +1,220 @@
+{
+  "commonIssues": {
+    "meta": {
+      "title": "Common Issues - Crocova Help",
+      "description": "Solutions to common scheduling problems"
+    },
+    "title": "Common Issues",
+    "lead": "Solutions to the most frequently encountered scheduling problems."
+  },
+  "faq": {
+    "meta": {
+      "title": "FAQ - Crocova Help",
+      "description": "Frequently asked questions about interview scheduling"
+    },
+    "title": "Frequently Asked Questions",
+    "lead": "Quick answers to the most common questions about Crocova's scheduling features.",
+    "intro": "Browse the categories below to find answers to common questions. If you can't find what you're looking for, contact our support team.",
+    "stillNeedHelp": {
+      "title": "Still need help?",
+      "description": "If you couldn't find the answer you were looking for, reach out to our support team at"
+    },
+    "categories": {
+      "scheduling": {
+        "title": "Scheduling",
+        "q1": {
+          "question": "Can I schedule an interview on behalf of someone else?",
+          "answer": "Yes. As a recruiter or admin, you can schedule interviews directly from a candidate's profile. Choose Schedule Directly instead of sending a self-scheduling link, then pick a specific time slot."
+        },
+        "q2": {
+          "question": "How do panel interviews work?",
+          "answer": "Panel interviews allow multiple interviewers to join the same session. When creating an interview template, add multiple interviewer slots. Crocova will only show times when all panelists are available."
+        },
+        "q3": {
+          "question": "What happens if an interviewer declines?",
+          "answer": "If an interviewer declines via calendar, the recruiter is notified. You can then either assign a replacement from the pool or reschedule the interview."
+        }
+      },
+      "templates": {
+        "title": "Interview Templates",
+        "q1": {
+          "question": "How do I change the meeting link provider?",
+          "answer": "Go to Settings → Integrations and connect your preferred video platform (Google Meet, Zoom, or Microsoft Teams). Then update your interview templates to use the new provider."
+        },
+        "q2": {
+          "question": "Can I use different templates for different job roles?",
+          "answer": "Yes! You can create as many templates as you need. Each job can use different templates for different interview stages. Organize templates by role, stage, or team."
+        }
+      },
+      "availability": {
+        "title": "Availability",
+        "q1": {
+          "question": "Can I set different availability for different interview types?",
+          "answer": "Currently, availability is set at the user level and applies to all interview types. You can create separate interviewer pools for different interview types to segment availability."
+        },
+        "q2": {
+          "question": "What if I need to block time temporarily?",
+          "answer": "You have two options: (1) Add a \"Busy\" event to your connected calendar, or (2) Use the blocked time feature in Crocova to mark specific periods as unavailable."
+        },
+        "q3": {
+          "question": "Does vacation time sync automatically?",
+          "answer": "Yes, if your calendar is connected. Any all-day event marked as \"Busy\" or \"Out of Office\" will block that entire day. For planned absences, you can also set blocked time directly in Crocova."
+        }
+      },
+      "pools": {
+        "title": "Interviewer Pools",
+        "q1": {
+          "question": "Can someone be in multiple pools?",
+          "answer": "Yes. An interviewer can belong to multiple pools (e.g., \"Technical Screens\" and \"System Design\"). Their capacity limits apply across all pools combined."
+        },
+        "q2": {
+          "question": "How do capacity limits work?",
+          "answer": "You can set maximum interviews per day and per week for each pool member. Once they hit their limit, they won't be assigned more interviews until the period resets."
+        }
+      },
+      "candidates": {
+        "title": "Candidates & Booking",
+        "q1": {
+          "question": "Can candidates reschedule multiple times?",
+          "answer": "By default, candidates can reschedule up to 2 times. You can change this limit in your scheduling settings or per interview template."
+        },
+        "q2": {
+          "question": "What timezone are times shown in for candidates?",
+          "answer": "Times are shown in the candidate's detected local timezone, with an option to change it. For interviewers, times are shown in the timezone set in their profile."
+        }
+      }
+    },
+    "generalQuestions": {
+      "title": "General Questions",
+      "scheduleOnBehalf": {
+        "question": "Can I schedule an interview on behalf of someone else?",
+        "answer": "Yes. As a recruiter or admin, you can schedule interviews directly from a candidate's profile. Choose Schedule Directly instead of sending a self-scheduling link, then pick a specific time slot."
+      },
+      "panelInterviews": {
+        "question": "How do panel interviews work?",
+        "answer": "Panel interviews allow multiple interviewers to join the same session. When creating an interview template, add multiple interviewer slots. Crocova will only show times when all panelists are available."
+      },
+      "interviewerDeclines": {
+        "question": "What happens if an interviewer declines?",
+        "answer": "If an interviewer declines via calendar, the recruiter is notified. You can then either assign a replacement from the pool or reschedule the interview."
+      },
+      "changeMeetingProvider": {
+        "question": "How do I change the meeting link provider?",
+        "answer": "Go to Settings → Integrations and connect your preferred video platform (Google Meet, Zoom, or Microsoft Teams). Then update your interview templates to use the new provider."
+      }
+    },
+    "availabilityQuestions": {
+      "title": "Availability Questions",
+      "differentAvailability": {
+        "question": "Can I set different availability for different interview types?",
+        "answer": "Currently, availability is set at the user level and applies to all interview types. You can create separate interviewer pools for different interview types to segment availability."
+      },
+      "blockTimeTemporarily": {
+        "question": "What if I need to block time temporarily?",
+        "answer": "You have two options: (1) Add a \"Busy\" event to your connected calendar, or (2) Use the blocked time feature in Crocova to mark specific periods as unavailable."
+      },
+      "vacationSync": {
+        "question": "Does vacation time sync automatically?",
+        "answer": "Yes, if your calendar is connected. Any all-day event marked as \"Busy\" or \"Out of Office\" will block that entire day. For planned absences, you can also set blocked time directly in Crocova."
+      }
+    },
+    "bookingQuestions": {
+      "title": "Booking Questions",
+      "linkValidity": {
+        "question": "How long are scheduling links valid?",
+        "answer": "By default, scheduling links expire after 7 days. You can customize this when sending the link or change the default in your scheduling settings."
+      },
+      "rescheduleMultiple": {
+        "question": "Can candidates reschedule multiple times?",
+        "answer": "By default, candidates can reschedule up to 2 times. You can change this limit in your scheduling settings or per interview template."
+      },
+      "timezone": {
+        "question": "What timezone are times shown in?",
+        "answer": "For candidates: Times are shown in their detected local timezone, with an option to change it. For interviewers: Times are shown in the timezone set in their profile."
+      },
+      "sameDayBooking": {
+        "question": "Can candidates book same-day interviews?",
+        "answer": "This depends on your scheduling settings. The \"minimum notice\" setting controls how far in advance interviews must be booked. Set it to 0 hours to allow same-day booking."
+      }
+    },
+    "poolQuestions": {
+      "title": "Interviewer Pool Questions",
+      "selectionModes": {
+        "question": "What's the difference between selection modes?",
+        "answer": "Each mode works differently:",
+        "modes": {
+          "roundRobin": {
+            "mode": "Round Robin",
+            "description": "Rotates through interviewers in order"
+          },
+          "loadBalanced": {
+            "mode": "Load Balanced",
+            "description": "Assigns to whoever has fewest interviews"
+          },
+          "random": {
+            "mode": "Random",
+            "description": "Random selection from available pool members"
+          },
+          "manual": {
+            "mode": "Manual",
+            "description": "Recruiter chooses for each interview"
+          }
+        },
+        "seeMore": "See Selection Modes for detailed guidance."
+      },
+      "multiplePools": {
+        "question": "Can someone be in multiple pools?",
+        "answer": "Yes. An interviewer can belong to multiple pools (e.g., \"Technical Screens\" and \"System Design\"). Their capacity limits apply across all pools combined."
+      },
+      "capacityLimits": {
+        "question": "How do capacity limits work?",
+        "answer": "You can set maximum interviews per day and per week for each pool member. Once they hit their limit, they won't be assigned more interviews until the period resets."
+      }
+    },
+    "calendarQuestions": {
+      "title": "Calendar Questions",
+      "whichCalendars": {
+        "question": "Which calendars can I connect?",
+        "answer": "Crocova supports Google Calendar and Microsoft Outlook/Office 365. Both reading availability and creating events are supported."
+      },
+      "multipleCalendars": {
+        "question": "Can I connect multiple calendars?",
+        "answer": "Yes. You can connect multiple calendars for availability checking. Select one as your primary calendar where interview events will be created."
+      },
+      "syncSpeed": {
+        "question": "How quickly do calendar changes sync?",
+        "answer": "Calendar changes typically sync within 5-10 minutes. If you need immediate sync, you can manually refresh from your integration settings."
+      }
+    },
+    "notificationQuestions": {
+      "title": "Notification Questions",
+      "disableReminders": {
+        "question": "Can I disable reminders for specific interviews?",
+        "answer": "You can't disable reminders for individual interviews, but you can create an interview template with reminders turned off and use it when needed."
+      },
+      "rescheduleNotification": {
+        "question": "Who gets notified when an interview is rescheduled?",
+        "answer": "Both the candidate and the interviewer(s) receive notifications with the updated time. Calendar events are automatically updated as well."
+      },
+      "customizeEmails": {
+        "question": "Can I customize notification emails?",
+        "answer": "Yes. Go to Settings → Email Templates to customize the content, branding, and tone of all scheduling-related emails."
+      }
+    },
+    "adminQuestions": {
+      "title": "Admin Questions",
+      "analytics": {
+        "question": "Can I see scheduling analytics?",
+        "answer": "Yes. The Scheduler dashboard shows metrics like time-to-schedule, no-show rates, reschedule rates, and interviewer workload distribution."
+      },
+      "exportData": {
+        "question": "How do I export scheduling data?",
+        "answer": "Go to Reports → Scheduling to export interview data as CSV or sync to your analytics tools via API."
+      },
+      "restrictScheduling": {
+        "question": "Can I restrict who can schedule interviews?",
+        "answer": "Yes. User permissions control who can send scheduling links, schedule directly, and modify scheduling settings. Configure these in Settings → Permissions."
+      }
+    }
+  }
+}

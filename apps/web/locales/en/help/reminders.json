@@ -1,0 +1,306 @@
+{
+  "settingUp": {
+    "title": "Setting Up Reminders"
+  },
+  "settingUpReminders": {
+    "meta": {
+      "title": "Setting Up Reminders - Crocova Help",
+      "description": "Configure automatic interview reminders for candidates and interviewers"
+    },
+    "title": "Setting Up Reminders",
+    "lead": "Automatic reminders help reduce no-shows and keep everyone prepared. Configure when and how reminders are sent to candidates and interviewers.",
+    "whyMatter": {
+      "title": "Why Reminders Matter",
+      "reduceNoShows": "Reduce no-shows - Gentle nudges keep interviews top of mind",
+      "improvePreparation": "Improve preparation - Give time to review and prepare",
+      "professionalImpression": "Professional impression - Shows organized, candidate-focused process",
+      "saveTime": "Save time - Fewer reschedules and follow-ups needed"
+    },
+    "reminderTypes": {
+      "title": "Reminder Types",
+      "headers": {
+        "type": "Type",
+        "recipient": "Recipient",
+        "purpose": "Purpose"
+      },
+      "candidateReminder": {
+        "type": "Candidate Reminder",
+        "recipient": "Candidate",
+        "purpose": "Interview is coming up"
+      },
+      "interviewerReminder": {
+        "type": "Interviewer Reminder",
+        "recipient": "Interviewer",
+        "purpose": "Prepare for interview"
+      },
+      "feedbackReminder": {
+        "type": "Feedback Reminder",
+        "recipient": "Interviewer",
+        "purpose": "Submit scorecard"
+      }
+    },
+    "configuringTiming": {
+      "title": "Configuring Reminder Timing",
+      "description": "Set when reminders are sent relative to the interview time:",
+      "candidateReminders": {
+        "title": "Candidate Reminders",
+        "headers": {
+          "timing": "Timing",
+          "bestFor": "Best For"
+        },
+        "24hours": {
+          "timing": "24 hours before",
+          "bestFor": "Standard interviews (recommended)"
+        },
+        "1hour": {
+          "timing": "1 hour before",
+          "bestFor": "Quick reminder with meeting link"
+        },
+        "15min": {
+          "timing": "15 minutes before",
+          "bestFor": "Final prompt to join"
+        }
+      },
+      "interviewerReminders": {
+        "title": "Interviewer Reminders",
+        "headers": {
+          "timing": "Timing",
+          "bestFor": "Best For"
+        },
+        "24hours": {
+          "timing": "24 hours before",
+          "bestFor": "Time to review resume and prep"
+        },
+        "1hour": {
+          "timing": "1 hour before",
+          "bestFor": "Quick heads-up"
+        },
+        "15min": {
+          "timing": "15 minutes before",
+          "bestFor": "Final alert"
+        }
+      }
+    },
+    "settingUp": {
+      "title": "Setting Up Reminders",
+      "orgWideSettings": {
+        "title": "Organization-Wide Settings",
+        "steps": {
+          "goToSettings": "Go to Settings → Scheduling",
+          "findReminders": "Find the Reminders section",
+          "enableDisable": "Enable/disable reminder types",
+          "setTiming": "Set default timing for each type",
+          "clickSave": "Click Save"
+        }
+      },
+      "templateOverrides": {
+        "title": "Template-Specific Overrides",
+        "description": "Override organization defaults for specific interview types:",
+        "steps": {
+          "openTemplate": "Open the interview template",
+          "goToNotifications": "Go to Notifications tab",
+          "toggleCustom": "Toggle Use custom reminder settings",
+          "configureTiming": "Configure timing for this template",
+          "saveTemplate": "Save the template"
+        }
+      },
+      "tip": "For high-stakes interviews (final rounds, executive meetings), consider adding an extra 24-hour reminder to both parties."
+    },
+    "feedbackReminders": {
+      "title": "Feedback Reminders",
+      "description": "Prompt interviewers to submit their scorecards:",
+      "headers": {
+        "timing": "Timing",
+        "whenSent": "When It's Sent"
+      },
+      "immediate": {
+        "timing": "Immediate",
+        "whenSent": "Right after interview ends"
+      },
+      "1hourAfter": {
+        "timing": "1 hour after",
+        "whenSent": "Gentle follow-up"
+      },
+      "24hoursAfter": {
+        "timing": "24 hours after",
+        "whenSent": "Final reminder"
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "dontOverRemind": "Don't over-remind - 2-3 reminders is usually enough",
+      "includeMeetingLinks": "Include meeting links - Make it easy to join",
+      "customizeForType": "Customize for interview type - Final rounds may need more prep time",
+      "monitorEffectiveness": "Monitor effectiveness - Track no-show rates and adjust"
+    }
+  },
+  "customizingNotifications": {
+    "meta": {
+      "title": "Customizing Notifications - Crocova Help",
+      "description": "Personalize email notifications for your interview process"
+    },
+    "title": "Customizing Notifications",
+    "lead": "Every email your candidates and interviewers receive can be customized to match your brand and communication style.",
+    "notificationTypes": {
+      "title": "Notification Types",
+      "headers": {
+        "notification": "Notification",
+        "recipient": "Recipient",
+        "trigger": "Trigger"
+      },
+      "schedulingInvitation": {
+        "notification": "Scheduling Invitation",
+        "recipient": "Candidate",
+        "trigger": "Self-scheduling link sent"
+      },
+      "bookingConfirmation": {
+        "notification": "Booking Confirmation",
+        "recipient": "Candidate",
+        "trigger": "Interview booked"
+      },
+      "interviewReminder": {
+        "notification": "Interview Reminder",
+        "recipient": "Candidate",
+        "trigger": "Before interview"
+      },
+      "rescheduleNotice": {
+        "notification": "Reschedule Notice",
+        "recipient": "Candidate",
+        "trigger": "Time changed"
+      },
+      "cancellationNotice": {
+        "notification": "Cancellation Notice",
+        "recipient": "Candidate",
+        "trigger": "Interview cancelled"
+      },
+      "interviewerAssignment": {
+        "notification": "Interviewer Assignment",
+        "recipient": "Interviewer",
+        "trigger": "Assigned to interview"
+      },
+      "interviewerReminder": {
+        "notification": "Interviewer Reminder",
+        "recipient": "Interviewer",
+        "trigger": "Before interview"
+      },
+      "feedbackRequest": {
+        "notification": "Feedback Request",
+        "recipient": "Interviewer",
+        "trigger": "After interview"
+      }
+    },
+    "customizingContent": {
+      "title": "Customizing Email Content",
+      "accessingTemplates": {
+        "title": "Accessing Email Templates",
+        "steps": {
+          "goToSettings": "Go to Settings → Email Templates",
+          "selectType": "Select the notification type to customize",
+          "editContent": "Edit the template content",
+          "preview": "Preview your changes",
+          "save": "Save the template"
+        }
+      },
+      "whatYouCanCustomize": {
+        "title": "What You Can Customize",
+        "subjectLine": "Subject line - What appears in the inbox",
+        "bodyContent": "Body content - Main message text",
+        "greeting": "Greeting - How you address the recipient",
+        "signOff": "Sign-off - Your closing message",
+        "buttonText": "Button text - Call-to-action labels"
+      }
+    },
+    "usingVariables": {
+      "title": "Using Variables",
+      "description": "Insert dynamic content that changes per recipient:",
+      "headers": {
+        "variable": "Variable",
+        "outputs": "Outputs"
+      },
+      "candidateName": {
+        "variable": "{{candidate_name}}",
+        "outputs": "Sarah Johnson"
+      },
+      "interviewerName": {
+        "variable": "{{interviewer_name}}",
+        "outputs": "Mike Chen"
+      },
+      "jobTitle": {
+        "variable": "{{job_title}}",
+        "outputs": "Senior Engineer"
+      },
+      "interviewDate": {
+        "variable": "{{interview_date}}",
+        "outputs": "January 15, 2025"
+      },
+      "interviewTime": {
+        "variable": "{{interview_time}}",
+        "outputs": "2:00 PM EST"
+      },
+      "interviewDuration": {
+        "variable": "{{interview_duration}}",
+        "outputs": "45 minutes"
+      },
+      "meetingLink": {
+        "variable": "{{meeting_link}}",
+        "outputs": "Zoom/Meet link"
+      },
+      "companyName": {
+        "variable": "{{company_name}}",
+        "outputs": "Your company name"
+      },
+      "important": "Always preview your template after adding variables to ensure they display correctly."
+    },
+    "branding": {
+      "title": "Branding Your Emails",
+      "visualBranding": {
+        "title": "Visual Branding",
+        "companyLogo": "Company logo - Appears in email header",
+        "brandColors": "Brand colors - Applied to buttons and accents",
+        "footer": "Footer - Company info and links"
+      },
+      "settingUpBranding": {
+        "title": "Setting Up Branding",
+        "steps": {
+          "goToSettings": "Go to Settings → Branding",
+          "uploadLogo": "Upload your logo (recommended: 200x50px)",
+          "setPrimaryColor": "Set primary brand color",
+          "addCompanyInfo": "Add company contact information",
+          "saveChanges": "Save changes"
+        }
+      }
+    },
+    "deliverySettings": {
+      "title": "Email Delivery Settings",
+      "senderInfo": {
+        "title": "Sender Information",
+        "fromName": "From name - e.g., \"Acme Recruiting Team\"",
+        "replyTo": "Reply-to address - Where replies go"
+      },
+      "deliveryOptions": {
+        "title": "Delivery Options",
+        "ccRecruiters": "CC recruiters - Copy on candidate emails",
+        "bccTracking": "BCC tracking - For compliance/records"
+      }
+    },
+    "testingTemplates": {
+      "title": "Testing Your Templates",
+      "steps": {
+        "clickSendTest": "Click Send Test Email in the template editor",
+        "enterEmail": "Enter your email address",
+        "reviewInbox": "Review how it looks in your inbox",
+        "checkMobile": "Check on mobile devices too",
+        "verifyVariables": "Verify all variables populate correctly"
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "keepConcise": "Keep it concise - Respect recipient's time",
+      "clearCta": "Clear call-to-action - One primary action per email",
+      "mobileFriendly": "Mobile-friendly - Many read on phones",
+      "professionalTone": "Professional tone - Matches your brand voice",
+      "includeEssentials": "Include essentials - Date, time, timezone, meeting link",
+      "testRegularly": "Test regularly - Check after any template changes"
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "title": "Agendador Inteligente",
+  "overview": {
+    "meta": {
+      "title": "Visão Geral do Agendador Inteligente - Ajuda do Crocova",
+      "description": "Agendamento inteligente de entrevistas que elimina dores de cabeça de coordenação"
+    },
+    "title": "Agendador Inteligente",
+    "lead": "O Agendador Inteligente do Crocova transforma a coordenação de entrevistas de uma tarefa demorada em um processo automatizado e fluido. Diga adeus às intermináveis cadeias de e-mails e conflitos de calendário.",
+    "readingTime": "7 min de leitura",
+    "tip": {
+      "title": "Começando",
+      "content": "Novo no agendador? Comece com o Guia de Início Rápido para configurar seu primeiro modelo de entrevista e enviar seu primeiro link de agendamento."
+    },
+    "keyFeatures": {
+      "title": "Principais Recursos",
+      "selfScheduling": {
+        "title": "Autoagendamento",
+        "description": "Os candidatos escolhem seu próprio horário de entrevista com base na disponibilidade em tempo real da sua equipe."
+      },
+      "interviewerPools": {
+        "title": "Grupos de Entrevistadores",
+        "description": "Atribua automaticamente entrevistadores com base na disponibilidade e carga de trabalho."
+      },
+      "calendarSync": {
+        "title": "Sincronização de Calendário",
+        "description": "Sincronização bidirecional com o Google Calendar mantém a agenda de todos atualizada."
+      },
+      "smartReminders": {
+        "title": "Lembretes Inteligentes",
+        "description": "Notificações automáticas reduzem ausências e mantêm todos preparados."
+      }
+    },
+    "howItWorks": {
+      "title": "Como Funciona",
+      "step1": {
+        "title": "Crie Modelos de Entrevista",
+        "description": "Defina a estrutura das suas entrevistas: duração, formato, entrevistadores e regras de agendamento."
+      },
+      "step2": {
+        "title": "Configure Disponibilidade",
+        "description": "Os membros da equipe configuram quando estão disponíveis para realizar entrevistas."
+      },
+      "step3": {
+        "title": "Envie Links de Agendamento",
+        "description": "Compartilhe links de autoagendamento com candidatos por e-mail."
+      },
+      "step4": {
+        "title": "Candidatos Reservam",
+        "description": "Os candidatos veem os horários disponíveis e escolhem um que funcione para eles."
+      },
+      "step5": {
+        "title": "Confirmação Automática",
+        "description": "Convites de calendário são enviados a todos e lembretes são agendados."
+      }
+    },
+    "whoUsesWhat": {
+      "title": "Quem Usa O Quê?",
+      "headers": {
+        "role": "Função",
+        "primaryTasks": "Tarefas Principais"
+      },
+      "recruiter": {
+        "role": "Recrutador",
+        "tasks": "Criar modelos, enviar links de agendamento, gerenciar o processo de entrevistas"
+      },
+      "interviewer": {
+        "role": "Entrevistador",
+        "tasks": "Configurar disponibilidade, conduzir entrevistas, fornecer feedback"
+      },
+      "hiringManager": {
+        "role": "Gerente de Contratação",
+        "tasks": "Revisar agendas, participar de entrevistas, tomar decisões"
+      },
+      "admin": {
+        "role": "Administrador",
+        "tasks": "Configurar ajustes da organização, gerenciar grupos, configurar integrações"
+      },
+      "candidate": {
+        "role": "Candidato",
+        "tasks": "Autoagendar entrevistas, receber lembretes, reagendar se necessário"
+      }
+    },
+    "benefits": {
+      "title": "Benefícios",
+      "saveTime": {
+        "title": "Economize Tempo",
+        "description": "Elimine a ida e volta de encontrar um horário que funcione para todos. O que costumava levar 5-10 e-mails agora acontece com um único link."
+      },
+      "reduceNoShows": {
+        "title": "Reduza Ausências",
+        "description": "Lembretes automáticos às 24 horas, 1 hora e 15 minutos antes das entrevistas garantem que candidatos e entrevistadores estejam preparados."
+      },
+      "balanceWorkload": {
+        "title": "Equilibre a Carga de Trabalho",
+        "description": "O balanceamento de carga garante que as entrevistas sejam distribuídas de forma justa na sua equipe, prevenindo o esgotamento dos entrevistadores."
+      },
+      "improveCandidateExperience": {
+        "title": "Melhore a Experiência do Candidato",
+        "description": "Os candidatos apreciam a flexibilidade de escolher horários que se encaixem na sua agenda, levando a maiores taxas de comparecimento e melhores impressões."
+      }
+    },
+    "gettingStarted": {
+      "title": "Começando",
+      "yourFirstInterview": {
+        "title": "Sua Primeira Entrevista",
+        "description": "Agende sua primeira entrevista em 5 minutos."
+      },
+      "schedulingBasics": {
+        "title": "Fundamentos de Agendamento",
+        "description": "Entenda os fundamentos do agendamento de entrevistas."
+      }
+    },
+    "featureDeepDives": {
+      "title": "Aprofundamento em Recursos",
+      "interviewTemplates": {
+        "title": "Modelos de Entrevista",
+        "description": "Crie configurações de entrevista reutilizáveis."
+      },
+      "interviewerPools": {
+        "title": "Grupos de Entrevistadores",
+        "description": "Configure a atribuição automática de entrevistadores."
+      },
+      "availabilitySettings": {
+        "title": "Configurações de Disponibilidade",
+        "description": "Configure quando sua equipe pode entrevistar."
+      },
+      "candidateBooking": {
+        "title": "Reserva de Candidatos",
+        "description": "Aprenda como o autoagendamento funciona."
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useParams, usePathname } from "next/navigation"
 
+import { UnifiedSearchInput } from "@/components/unified-search"
 import { useAuth } from "@/contexts/auth"
 import { useNotificationContext } from "@/contexts/notification"
 import { useOrganization } from "@/contexts/organization"
@@ -220,8 +221,10 @@ export function TopNavigation() {
             />
           </Nav>
 
-          {/* Right: Admin Dropdown + User Dropdown */}
-          <div className="flex items-center gap-1.5">
+          {/* Right: Search + Admin Dropdown + User Dropdown */}
+          <div className="flex items-center gap-3">
+            {/* Unified Search */}
+            <UnifiedSearchInput />
             {canManageMembers && (
               <TopNavDropdown
                 label={t("navigation.admin")}

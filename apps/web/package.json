@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
-    "test:ci": "vitest run --coverage && playwright test"
+    "test:ci": "vitest run --coverage && playwright test",
+    "validate:translations": "bun run scripts/validate-translations.ts"
   },
   "dependencies": {
     "@crocova/types": "workspace:*",

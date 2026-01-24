@@ -1,0 +1,46 @@
+{
+  "modal": {
+    "placeholder": "Search help articles...",
+    "noResults": "No articles found for \"{query}\"",
+    "noResultsSuggestion": "Try different keywords or browse the categories below",
+    "resultsCount": "{count, plural, =1 {1 result} other {# results}}",
+    "recentSearches": "Recent Searches",
+    "popularArticles": "Popular Articles",
+    "tip": "Press {shortcut} anytime to search",
+    "clearRecent": "Clear",
+    "searchAll": "Search all help articles",
+    "goTo": "Go to",
+    "helpArticles": "Help Articles",
+    "quickNavigation": "Quick Navigation"
+  },
+  "widget": {
+    "title": "Need help?",
+    "relevantArticles": "Relevant for this page",
+    "searchPlaceholder": "Search all help...",
+    "viewHelpCenter": "View Help Center",
+    "contactSupport": "Contact Support",
+    "noContextualHelp": "No specific help for this page",
+    "browseHelp": "Browse Help Center"
+  },
+  "keyboard": {
+    "navigate": "to navigate",
+    "select": "to select",
+    "close": "to close",
+    "openNewTab": "to open in new tab"
+  },
+  "sections": {
+    "getStarted": "Get Started",
+    "smartScheduler": "Smart Scheduler",
+    "gettingStarted": "Getting Started",
+    "interviewTemplates": "Interview Templates",
+    "interviewerPools": "Interviewer Pools",
+    "availability": "Availability",
+    "booking": "Booking",
+    "reminders": "Reminders",
+    "troubleshooting": "Troubleshooting",
+    "jobs": "Jobs & Career Page",
+    "journeys": "Journeys",
+    "admin": "Admin & Settings",
+    "analytics": "Analytics"
+  }
+}

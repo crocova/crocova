@@ -1,0 +1,303 @@
+{
+  "settingUpReminders": {
+    "meta": {
+      "title": "Configurando Lembretes - Ajuda do Crocova",
+      "description": "Configure lembretes automáticos de entrevista para candidatos e entrevistadores"
+    },
+    "title": "Configurando Lembretes",
+    "lead": "Lembretes automáticos ajudam a reduzir ausências e manter todos preparados. Configure quando e como os lembretes são enviados para candidatos e entrevistadores.",
+    "whyMatter": {
+      "title": "Por Que Lembretes Importam",
+      "reduceNoShows": "Reduzir ausências - Lembretes gentis mantêm as entrevistas em mente",
+      "improvePreparation": "Melhorar preparação - Dão tempo para revisar e preparar",
+      "professionalImpression": "Impressão profissional - Mostra um processo organizado e focado no candidato",
+      "saveTime": "Economizar tempo - Menos reagendamentos e acompanhamentos necessários"
+    },
+    "reminderTypes": {
+      "title": "Tipos de Lembretes",
+      "headers": {
+        "type": "Tipo",
+        "recipient": "Destinatário",
+        "purpose": "Propósito"
+      },
+      "candidateReminder": {
+        "type": "Lembrete ao Candidato",
+        "recipient": "Candidato",
+        "purpose": "A entrevista está chegando"
+      },
+      "interviewerReminder": {
+        "type": "Lembrete ao Entrevistador",
+        "recipient": "Entrevistador",
+        "purpose": "Preparar-se para a entrevista"
+      },
+      "feedbackReminder": {
+        "type": "Lembrete de Feedback",
+        "recipient": "Entrevistador",
+        "purpose": "Enviar avaliação"
+      }
+    },
+    "configuringTiming": {
+      "title": "Configurando o Tempo dos Lembretes",
+      "description": "Defina quando os lembretes são enviados em relação ao horário da entrevista:",
+      "candidateReminders": {
+        "title": "Lembretes ao Candidato",
+        "headers": {
+          "timing": "Tempo",
+          "bestFor": "Melhor Para"
+        },
+        "24hours": {
+          "timing": "24 horas antes",
+          "bestFor": "Entrevistas padrão (recomendado)"
+        },
+        "1hour": {
+          "timing": "1 hora antes",
+          "bestFor": "Lembrete rápido com link da reunião"
+        },
+        "15min": {
+          "timing": "15 minutos antes",
+          "bestFor": "Aviso final para entrar"
+        }
+      },
+      "interviewerReminders": {
+        "title": "Lembretes ao Entrevistador",
+        "headers": {
+          "timing": "Tempo",
+          "bestFor": "Melhor Para"
+        },
+        "24hours": {
+          "timing": "24 horas antes",
+          "bestFor": "Tempo para revisar currículo e preparar"
+        },
+        "1hour": {
+          "timing": "1 hora antes",
+          "bestFor": "Aviso rápido"
+        },
+        "15min": {
+          "timing": "15 minutos antes",
+          "bestFor": "Alerta final"
+        }
+      }
+    },
+    "settingUp": {
+      "title": "Configurando Lembretes",
+      "orgWideSettings": {
+        "title": "Configurações de Toda a Organização",
+        "steps": {
+          "goToSettings": "Vá para Configurações → Agendamento",
+          "findReminders": "Encontre a seção de Lembretes",
+          "enableDisable": "Habilite/desabilite tipos de lembretes",
+          "setTiming": "Defina o tempo padrão para cada tipo",
+          "clickSave": "Clique em Salvar"
+        }
+      },
+      "templateOverrides": {
+        "title": "Substituições Específicas do Modelo",
+        "description": "Substitua os padrões da organização para tipos específicos de entrevista:",
+        "steps": {
+          "openTemplate": "Abra o modelo de entrevista",
+          "goToNotifications": "Vá para a aba Notificações",
+          "toggleCustom": "Ative Usar configurações de lembretes personalizadas",
+          "configureTiming": "Configure o tempo para este modelo",
+          "saveTemplate": "Salve o modelo"
+        }
+      },
+      "tip": "Para entrevistas de alto impacto (rodadas finais, reuniões executivas), considere adicionar um lembrete extra de 24 horas para ambas as partes."
+    },
+    "feedbackReminders": {
+      "title": "Lembretes de Feedback",
+      "description": "Solicite aos entrevistadores que enviem suas avaliações:",
+      "headers": {
+        "timing": "Tempo",
+        "whenSent": "Quando é Enviado"
+      },
+      "immediate": {
+        "timing": "Imediato",
+        "whenSent": "Logo após o término da entrevista"
+      },
+      "1hourAfter": {
+        "timing": "1 hora depois",
+        "whenSent": "Acompanhamento gentil"
+      },
+      "24hoursAfter": {
+        "timing": "24 horas depois",
+        "whenSent": "Lembrete final"
+      }
+    },
+    "bestPractices": {
+      "title": "Melhores Práticas",
+      "dontOverRemind": "Não exagere nos lembretes - 2-3 lembretes geralmente é suficiente",
+      "includeMeetingLinks": "Inclua links de reunião - Facilite a entrada",
+      "customizeForType": "Personalize para o tipo de entrevista - Rodadas finais podem precisar de mais tempo de preparação",
+      "monitorEffectiveness": "Monitore a eficácia - Acompanhe taxas de ausência e ajuste"
+    }
+  },
+  "customizingNotifications": {
+    "meta": {
+      "title": "Personalizando Notificações - Ajuda do Crocova",
+      "description": "Personalize notificações por e-mail para seu processo de entrevistas"
+    },
+    "title": "Personalizando Notificações",
+    "lead": "Cada e-mail que seus candidatos e entrevistadores recebem pode ser personalizado para combinar com sua marca e estilo de comunicação.",
+    "notificationTypes": {
+      "title": "Tipos de Notificações",
+      "headers": {
+        "notification": "Notificação",
+        "recipient": "Destinatário",
+        "trigger": "Gatilho"
+      },
+      "schedulingInvitation": {
+        "notification": "Convite de Agendamento",
+        "recipient": "Candidato",
+        "trigger": "Link de autoagendamento enviado"
+      },
+      "bookingConfirmation": {
+        "notification": "Confirmação de Reserva",
+        "recipient": "Candidato",
+        "trigger": "Entrevista reservada"
+      },
+      "interviewReminder": {
+        "notification": "Lembrete de Entrevista",
+        "recipient": "Candidato",
+        "trigger": "Antes da entrevista"
+      },
+      "rescheduleNotice": {
+        "notification": "Aviso de Reagendamento",
+        "recipient": "Candidato",
+        "trigger": "Horário alterado"
+      },
+      "cancellationNotice": {
+        "notification": "Aviso de Cancelamento",
+        "recipient": "Candidato",
+        "trigger": "Entrevista cancelada"
+      },
+      "interviewerAssignment": {
+        "notification": "Atribuição de Entrevistador",
+        "recipient": "Entrevistador",
+        "trigger": "Atribuído à entrevista"
+      },
+      "interviewerReminder": {
+        "notification": "Lembrete ao Entrevistador",
+        "recipient": "Entrevistador",
+        "trigger": "Antes da entrevista"
+      },
+      "feedbackRequest": {
+        "notification": "Solicitação de Feedback",
+        "recipient": "Entrevistador",
+        "trigger": "Após a entrevista"
+      }
+    },
+    "customizingContent": {
+      "title": "Personalizando Conteúdo de E-mails",
+      "accessingTemplates": {
+        "title": "Acessando Modelos de E-mail",
+        "steps": {
+          "goToSettings": "Vá para Configurações → Modelos de E-mail",
+          "selectType": "Selecione o tipo de notificação para personalizar",
+          "editContent": "Edite o conteúdo do modelo",
+          "preview": "Visualize suas alterações",
+          "save": "Salve o modelo"
+        }
+      },
+      "whatYouCanCustomize": {
+        "title": "O Que Você Pode Personalizar",
+        "subjectLine": "Linha de assunto - O que aparece na caixa de entrada",
+        "bodyContent": "Conteúdo do corpo - Texto principal da mensagem",
+        "greeting": "Saudação - Como você se dirige ao destinatário",
+        "signOff": "Despedida - Sua mensagem de encerramento",
+        "buttonText": "Texto do botão - Rótulos de chamada para ação"
+      }
+    },
+    "usingVariables": {
+      "title": "Usando Variáveis",
+      "description": "Insira conteúdo dinâmico que muda por destinatário:",
+      "headers": {
+        "variable": "Variável",
+        "outputs": "Exibe"
+      },
+      "candidateName": {
+        "variable": "{{candidate_name}}",
+        "outputs": "Maria Silva"
+      },
+      "interviewerName": {
+        "variable": "{{interviewer_name}}",
+        "outputs": "Carlos Santos"
+      },
+      "jobTitle": {
+        "variable": "{{job_title}}",
+        "outputs": "Engenheiro Sênior"
+      },
+      "interviewDate": {
+        "variable": "{{interview_date}}",
+        "outputs": "15 de janeiro de 2025"
+      },
+      "interviewTime": {
+        "variable": "{{interview_time}}",
+        "outputs": "14:00 BRT"
+      },
+      "interviewDuration": {
+        "variable": "{{interview_duration}}",
+        "outputs": "45 minutos"
+      },
+      "meetingLink": {
+        "variable": "{{meeting_link}}",
+        "outputs": "Link do Zoom/Meet"
+      },
+      "companyName": {
+        "variable": "{{company_name}}",
+        "outputs": "Nome da sua empresa"
+      },
+      "important": "Sempre visualize seu modelo após adicionar variáveis para garantir que sejam exibidas corretamente."
+    },
+    "branding": {
+      "title": "Personalizando Marca nos E-mails",
+      "visualBranding": {
+        "title": "Marca Visual",
+        "companyLogo": "Logo da empresa - Aparece no cabeçalho do e-mail",
+        "brandColors": "Cores da marca - Aplicadas a botões e destaques",
+        "footer": "Rodapé - Informações e links da empresa"
+      },
+      "settingUpBranding": {
+        "title": "Configurando a Marca",
+        "steps": {
+          "goToSettings": "Vá para Configurações → Marca",
+          "uploadLogo": "Faça upload do seu logo (recomendado: 200x50px)",
+          "setPrimaryColor": "Defina a cor principal da marca",
+          "addCompanyInfo": "Adicione informações de contato da empresa",
+          "saveChanges": "Salve as alterações"
+        }
+      }
+    },
+    "deliverySettings": {
+      "title": "Configurações de Envio de E-mail",
+      "senderInfo": {
+        "title": "Informações do Remetente",
+        "fromName": "Nome do remetente - ex., \"Equipe de Recrutamento da Acme\"",
+        "replyTo": "Endereço de resposta - Para onde vão as respostas"
+      },
+      "deliveryOptions": {
+        "title": "Opções de Envio",
+        "ccRecruiters": "CC recrutadores - Cópia em e-mails para candidatos",
+        "bccTracking": "BCC rastreamento - Para conformidade/registros"
+      }
+    },
+    "testingTemplates": {
+      "title": "Testando Seus Modelos",
+      "steps": {
+        "clickSendTest": "Clique em Enviar E-mail de Teste no editor de modelos",
+        "enterEmail": "Digite seu endereço de e-mail",
+        "reviewInbox": "Revise como aparece na sua caixa de entrada",
+        "checkMobile": "Verifique também em dispositivos móveis",
+        "verifyVariables": "Verifique se todas as variáveis são preenchidas corretamente"
+      }
+    },
+    "bestPractices": {
+      "title": "Melhores Práticas",
+      "keepConcise": "Seja conciso - Respeite o tempo do destinatário",
+      "clearCta": "Chamada para ação clara - Uma ação principal por e-mail",
+      "mobileFriendly": "Amigável para celular - Muitos leem no telefone",
+      "professionalTone": "Tom profissional - Combine com a voz da sua marca",
+      "includeEssentials": "Inclua o essencial - Data, hora, fuso horário, link da reunião",
+      "testRegularly": "Teste regularmente - Verifique após qualquer alteração nos modelos"
+    }
+  }
+}

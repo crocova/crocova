@@ -1,0 +1,150 @@
+{
+  "commonIssues": {
+    "meta": {
+      "title": "Problemas Comunes - Ayuda de Crocova",
+      "description": "Soluciones a problemas comunes de programación"
+    },
+    "title": "Problemas Comunes",
+    "lead": "Soluciones a los problemas de programación más frecuentemente encontrados."
+  },
+  "faq": {
+    "meta": {
+      "title": "Preguntas Frecuentes - Ayuda de Crocova",
+      "description": "Preguntas frecuentes sobre programación de entrevistas"
+    },
+    "title": "Preguntas Frecuentes",
+    "lead": "Respuestas rápidas a las preguntas más comunes sobre las funciones de programación de Crocova.",
+    "generalQuestions": {
+      "title": "Preguntas Generales",
+      "scheduleOnBehalf": {
+        "question": "¿Puedo programar una entrevista en nombre de otra persona?",
+        "answer": "Sí. Como reclutador o administrador, puedes programar entrevistas directamente desde el perfil de un candidato. Elige Programar Directamente en lugar de enviar un enlace de auto-agendamiento, luego selecciona una franja horaria específica."
+      },
+      "panelInterviews": {
+        "question": "¿Cómo funcionan las entrevistas de panel?",
+        "answer": "Las entrevistas de panel permiten que múltiples entrevistadores se unan a la misma sesión. Al crear una plantilla de entrevista, agrega múltiples espacios de entrevistador. Crocova solo mostrará horarios cuando todos los panelistas estén disponibles."
+      },
+      "interviewerDeclines": {
+        "question": "¿Qué sucede si un entrevistador rechaza?",
+        "answer": "Si un entrevistador rechaza a través del calendario, el reclutador es notificado. Entonces puedes asignar un reemplazo del grupo o reprogramar la entrevista."
+      },
+      "changeMeetingProvider": {
+        "question": "¿Cómo cambio el proveedor de enlaces de reunión?",
+        "answer": "Ve a Configuración → Integraciones y conecta tu plataforma de video preferida (Google Meet, Zoom o Microsoft Teams). Luego actualiza tus plantillas de entrevista para usar el nuevo proveedor."
+      }
+    },
+    "availabilityQuestions": {
+      "title": "Preguntas de Disponibilidad",
+      "differentAvailability": {
+        "question": "¿Puedo establecer diferente disponibilidad para diferentes tipos de entrevista?",
+        "answer": "Actualmente, la disponibilidad se establece a nivel de usuario y aplica a todos los tipos de entrevista. Puedes crear grupos de entrevistadores separados para diferentes tipos de entrevista para segmentar la disponibilidad."
+      },
+      "blockTimeTemporarily": {
+        "question": "¿Qué pasa si necesito bloquear tiempo temporalmente?",
+        "answer": "Tienes dos opciones: (1) Agrega un evento \"Ocupado\" a tu calendario conectado, o (2) Usa la función de tiempo bloqueado en Crocova para marcar períodos específicos como no disponibles."
+      },
+      "vacationSync": {
+        "question": "¿Se sincroniza automáticamente el tiempo de vacaciones?",
+        "answer": "Sí, si tu calendario está conectado. Cualquier evento de día completo marcado como \"Ocupado\" o \"Fuera de Oficina\" bloqueará ese día completo. Para ausencias planificadas, también puedes establecer tiempo bloqueado directamente en Crocova."
+      }
+    },
+    "bookingQuestions": {
+      "title": "Preguntas de Reservas",
+      "linkValidity": {
+        "question": "¿Cuánto tiempo son válidos los enlaces de agendamiento?",
+        "answer": "Por defecto, los enlaces de agendamiento expiran después de 7 días. Puedes personalizar esto al enviar el enlace o cambiar el valor predeterminado en tu configuración de programación."
+      },
+      "rescheduleMultiple": {
+        "question": "¿Pueden los candidatos reprogramar múltiples veces?",
+        "answer": "Por defecto, los candidatos pueden reprogramar hasta 2 veces. Puedes cambiar este límite en tu configuración de programación o por plantilla de entrevista."
+      },
+      "timezone": {
+        "question": "¿En qué zona horaria se muestran los horarios?",
+        "answer": "Para candidatos: Los horarios se muestran en su zona horaria local detectada, con opción de cambiarla. Para entrevistadores: Los horarios se muestran en la zona horaria establecida en su perfil."
+      },
+      "sameDayBooking": {
+        "question": "¿Pueden los candidatos reservar entrevistas el mismo día?",
+        "answer": "Esto depende de tu configuración de programación. El ajuste de \"aviso mínimo\" controla con cuánta anticipación deben reservarse las entrevistas. Establécelo en 0 horas para permitir reservas el mismo día."
+      }
+    },
+    "poolQuestions": {
+      "title": "Preguntas sobre Grupos de Entrevistadores",
+      "selectionModes": {
+        "question": "¿Cuál es la diferencia entre los modos de selección?",
+        "answer": "Cada modo funciona de manera diferente:",
+        "modes": {
+          "roundRobin": {
+            "mode": "Round Robin",
+            "description": "Rota entre entrevistadores en orden"
+          },
+          "loadBalanced": {
+            "mode": "Balanceado por Carga",
+            "description": "Asigna a quien tenga menos entrevistas"
+          },
+          "random": {
+            "mode": "Aleatorio",
+            "description": "Selección aleatoria de miembros del grupo disponibles"
+          },
+          "manual": {
+            "mode": "Manual",
+            "description": "El reclutador elige para cada entrevista"
+          }
+        },
+        "seeMore": "Consulta Modos de Selección para orientación detallada."
+      },
+      "multiplePools": {
+        "question": "¿Puede alguien estar en múltiples grupos?",
+        "answer": "Sí. Un entrevistador puede pertenecer a múltiples grupos (ej., \"Entrevistas Técnicas\" y \"Diseño de Sistemas\"). Sus límites de capacidad aplican a todos los grupos combinados."
+      },
+      "capacityLimits": {
+        "question": "¿Cómo funcionan los límites de capacidad?",
+        "answer": "Puedes establecer máximo de entrevistas por día y por semana para cada miembro del grupo. Una vez que alcancen su límite, no se les asignarán más entrevistas hasta que el período se reinicie."
+      }
+    },
+    "calendarQuestions": {
+      "title": "Preguntas de Calendario",
+      "whichCalendars": {
+        "question": "¿Qué calendarios puedo conectar?",
+        "answer": "Crocova soporta Google Calendar y Microsoft Outlook/Office 365. Tanto la lectura de disponibilidad como la creación de eventos están soportados."
+      },
+      "multipleCalendars": {
+        "question": "¿Puedo conectar múltiples calendarios?",
+        "answer": "Sí. Puedes conectar múltiples calendarios para verificación de disponibilidad. Selecciona uno como tu calendario principal donde se crearán los eventos de entrevista."
+      },
+      "syncSpeed": {
+        "question": "¿Qué tan rápido se sincronizan los cambios de calendario?",
+        "answer": "Los cambios de calendario típicamente se sincronizan en 5-10 minutos. Si necesitas sincronización inmediata, puedes actualizar manualmente desde tu configuración de integraciones."
+      }
+    },
+    "notificationQuestions": {
+      "title": "Preguntas de Notificaciones",
+      "disableReminders": {
+        "question": "¿Puedo deshabilitar recordatorios para entrevistas específicas?",
+        "answer": "No puedes deshabilitar recordatorios para entrevistas individuales, pero puedes crear una plantilla de entrevista con recordatorios desactivados y usarla cuando sea necesario."
+      },
+      "rescheduleNotification": {
+        "question": "¿Quién recibe notificación cuando se reprograma una entrevista?",
+        "answer": "Tanto el candidato como el/los entrevistador(es) reciben notificaciones con el horario actualizado. Los eventos de calendario también se actualizan automáticamente."
+      },
+      "customizeEmails": {
+        "question": "¿Puedo personalizar los correos de notificación?",
+        "answer": "Sí. Ve a Configuración → Plantillas de Correo para personalizar el contenido, marca y tono de todos los correos relacionados con programación."
+      }
+    },
+    "adminQuestions": {
+      "title": "Preguntas de Administración",
+      "analytics": {
+        "question": "¿Puedo ver analíticas de programación?",
+        "answer": "Sí. El panel del Programador muestra métricas como tiempo hasta programación, tasas de ausencia, tasas de reprogramación y distribución de carga de trabajo de entrevistadores."
+      },
+      "exportData": {
+        "question": "¿Cómo exporto datos de programación?",
+        "answer": "Ve a Reportes → Programación para exportar datos de entrevistas como CSV o sincronizar con tus herramientas de analítica vía API."
+      },
+      "restrictScheduling": {
+        "question": "¿Puedo restringir quién puede programar entrevistas?",
+        "answer": "Sí. Los permisos de usuario controlan quién puede enviar enlaces de agendamiento, programar directamente y modificar configuraciones de programación. Configura esto en Configuración → Permisos."
+      }
+    }
+  }
+}
