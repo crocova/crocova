@@ -48,6 +48,11 @@ export async function cleanDatabase(): Promise<void> {
     prisma.teamMember.deleteMany(),
     prisma.team.deleteMany(),
     prisma.organizationInvitation.deleteMany(),
+    // Roles and permissions (must be before organizationMember)
+    prisma.userPermission.deleteMany(),
+    prisma.permissionEvent.deleteMany(),
+    prisma.rolePermission.deleteMany(),
+    prisma.customRole.deleteMany(),
     prisma.organizationMember.deleteMany(),
     prisma.organizationEvent.deleteMany(),
     prisma.organization.deleteMany(),

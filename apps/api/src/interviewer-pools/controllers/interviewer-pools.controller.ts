@@ -18,11 +18,11 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { ScheduledInterviewWithParticipantsDto } from "../../scheduling/dto/interview.dto"
 import { UserDto } from "../../users/dtos/user.dto"
 import { AddPoolMemberDto, AddPoolMembersDto } from "../dto/add-members.dto"
@@ -40,15 +40,13 @@ import { InterviewerPoolsService } from "../services/interviewer-pools.service"
 
 @ApiTags("interviewer-pools")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/interviewer-pools")
 export class InterviewerPoolsController {
-  constructor(
-    private readonly poolsService: InterviewerPoolsService,
-    private readonly organizationsService: OrganizationsService
-  ) {}
+  constructor(private readonly poolsService: InterviewerPoolsService) {}
 
   @Post()
+  @CheckPermission("manage", "InterviewerPool")
   @ApiOperation({ summary: "Create a new interviewer pool" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({ status: 201, description: "Pool created successfully", type: InterviewerPoolDto })
@@ -59,15 +57,11 @@ export class InterviewerPoolsController {
     @Request() req: { user: UserDto },
     @Body() createDto: CreateInterviewerPoolDto
   ): Promise<InterviewerPoolDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.poolsService.create(organizationId, req.user.id, createDto)
   }
 
   @Get()
+  @CheckPermission("read", "InterviewerPool")
   @ApiOperation({ summary: "List all interviewer pools in an organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -78,19 +72,13 @@ export class InterviewerPoolsController {
   @ApiResponse({ status: 403, description: "Not a member of this organization" })
   async findAll(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<InterviewerPoolWithDetailsDto[]> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.poolsService.findAll(organizationId)
   }
 
   @Get(":poolId")
+  @CheckPermission("read", "InterviewerPool")
   @ApiOperation({ summary: "Get interviewer pool by ID" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -99,19 +87,13 @@ export class InterviewerPoolsController {
   async findOne(
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<InterviewerPoolWithMembersDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.poolsService.findById(poolId)
   }
 
   @Get(":poolId/interviews")
+  @CheckPermission("read", "InterviewerPool")
   @ApiOperation({ summary: "Get scheduled interviews for pool members" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -126,17 +108,10 @@ export class InterviewerPoolsController {
   async getPoolInterviews(
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Query("from") from?: string,
     @Query("to") to?: string
   ): Promise<ScheduledInterviewWithParticipantsDto[]> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     const fromDate = from ? new Date(from) : undefined
     const toDate = to ? new Date(to) : undefined
 
@@ -144,6 +119,7 @@ export class InterviewerPoolsController {
   }
 
   @Patch(":poolId")
+  @CheckPermission("manage", "InterviewerPool")
   @ApiOperation({ summary: "Update interviewer pool" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -152,18 +128,14 @@ export class InterviewerPoolsController {
   async update(
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Body() updateDto: UpdateInterviewerPoolDto
   ): Promise<InterviewerPoolDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.poolsService.update(poolId, updateDto)
   }
 
   @Delete(":poolId")
+  @CheckPermission("manage", "InterviewerPool")
   @ApiOperation({ summary: "Delete interviewer pool" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -176,18 +148,14 @@ export class InterviewerPoolsController {
   async remove(
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<{ success: boolean }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.poolsService.delete(poolId)
   }
 
   // Member management endpoints
   @Post(":poolId/members")
+  @CheckPermission("manage", "InterviewerPool")
   @ApiOperation({ summary: "Add members to interviewer pool" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -195,19 +163,15 @@ export class InterviewerPoolsController {
   async addMembers(
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Body() addMembersDto: AddPoolMembersDto
   ): Promise<{ added: number; skipped: number }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.poolsService.addMembers(poolId, addMembersDto.members)
   }
 
   // eslint-disable-next-line crocova/no-unused-endpoints -- Reserved for future single-member add UI
   @Post(":poolId/members/single")
+  @CheckPermission("manage", "InterviewerPool")
   @ApiOperation({ summary: "Add a single member to interviewer pool" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -219,18 +183,14 @@ export class InterviewerPoolsController {
   async addMember(
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Body() addMemberDto: AddPoolMemberDto
   ): Promise<InterviewerPoolMemberDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.poolsService.addMember(poolId, addMemberDto)
   }
 
   @Patch(":poolId/members/:memberId")
+  @CheckPermission("manage", "InterviewerPool")
   @ApiOperation({ summary: "Update pool member settings" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -244,18 +204,14 @@ export class InterviewerPoolsController {
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
     @Param("memberId") memberId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Body() updateDto: UpdatePoolMemberDto
   ): Promise<InterviewerPoolMemberDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.poolsService.updateMember(poolId, memberId, updateDto)
   }
 
   @Delete(":poolId/members/:userId")
+  @CheckPermission("manage", "InterviewerPool")
   @ApiOperation({ summary: "Remove member from pool" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -269,19 +225,15 @@ export class InterviewerPoolsController {
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
     @Param("userId") userId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<{ success: boolean }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.poolsService.removeMember(poolId, userId)
   }
 
   // Selection endpoints - used during interview scheduling
   // eslint-disable-next-line crocova/no-unused-endpoints -- Used when scheduling is implemented
   @Post(":poolId/select")
+  @CheckPermission("read", "InterviewerPool")
   @ApiOperation({ summary: "Select next interviewer from pool based on selection mode" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -293,19 +245,14 @@ export class InterviewerPoolsController {
   async selectNextInterviewer(
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<InterviewerPoolMemberWithUserDto | null> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.poolsService.selectNextInterviewer(poolId)
   }
 
   // eslint-disable-next-line crocova/no-unused-endpoints -- Used when scheduling is implemented
   @Post(":poolId/select/:userId")
+  @CheckPermission("read", "InterviewerPool")
   @ApiOperation({ summary: "Select specific interviewer from pool" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -319,14 +266,8 @@ export class InterviewerPoolsController {
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
     @Param("userId") userId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<InterviewerPoolMemberWithUserDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.poolsService.selectSpecificInterviewer(poolId, userId)
   }
 }

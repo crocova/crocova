@@ -1,10 +1,10 @@
 import { Body, Controller, Delete, Get, Param, Post, Request, UseGuards } from "@nestjs/common"
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateTeamDto } from "../dtos/create-team.dto"
 import { TeamDto, TeamWithDetailsDto } from "../dtos/team.dto"
@@ -12,15 +12,13 @@ import { TeamsService } from "../services/teams.service"
 
 @ApiTags("teams")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/teams")
 export class TeamsController {
-  constructor(
-    private readonly teamsService: TeamsService,
-    private readonly organizationsService: OrganizationsService
-  ) {}
+  constructor(private readonly teamsService: TeamsService) {}
 
   @Post()
+  @CheckPermission("manage", "Team")
   @ApiOperation({ summary: "Create a new team" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({ status: 201, description: "Team created successfully", type: TeamDto })
@@ -31,36 +29,24 @@ export class TeamsController {
     @Request() req: { user: UserDto },
     @Body() createDto: CreateTeamDto
   ): Promise<TeamDto> {
-    // Only owner/admin can create teams
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.teamsService.create(organizationId, req.user.id, createDto)
   }
 
   @Get()
+  @CheckPermission("read", "Team")
   @ApiOperation({ summary: "List all teams in an organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({ status: 200, description: "List of teams", type: [TeamWithDetailsDto] })
   @ApiResponse({ status: 403, description: "Not a member of this organization" })
   async findAll(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<TeamWithDetailsDto[]> {
-    // Any member can view teams
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.teamsService.findAll(organizationId)
   }
 
   @Delete(":teamId")
+  @CheckPermission("manage", "Team")
   @ApiOperation({ summary: "Delete team" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "teamId", description: "Team ID" })
@@ -72,12 +58,6 @@ export class TeamsController {
     @Param("teamId") teamId: string,
     @Request() req: { user: UserDto }
   ): Promise<{ success: boolean }> {
-    // Only org owner/admin can delete teams
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.teamsService.delete(teamId, req.user.id)
   }
 }

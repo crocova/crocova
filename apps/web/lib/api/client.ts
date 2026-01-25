@@ -92,6 +92,16 @@ import type {
   JourneyExecutionsResponse,
   RejectExecutionRequest,
 } from "../../types/journey"
+import type {
+  CreateRoleDto,
+  CreateRolePermissionDto,
+  PermissionActionInfo,
+  PermissionResourceInfo,
+  RolePermissionDto,
+  RoleWithMemberCountDto,
+  RoleWithPermissionsDto,
+  UpdateRoleDto,
+} from "../../types/role"
 import type { TimezoneGroupDto } from "../../types/timezone"
 
 /**
@@ -497,6 +507,85 @@ class ApiClient {
     return this.request<SuccessResponseDto>(`/organizations/${organizationId}/teams/${teamId}`, {
       method: "DELETE",
     })
+  }
+
+  // ========================================
+  // Role Management endpoints
+  // ========================================
+
+  async getRoles(organizationId: string): Promise<RoleWithMemberCountDto[]> {
+    return this.request<RoleWithMemberCountDto[]>(`/organizations/${organizationId}/roles`)
+  }
+
+  async getRole(organizationId: string, roleId: string): Promise<RoleWithPermissionsDto> {
+    return this.request<RoleWithPermissionsDto>(`/organizations/${organizationId}/roles/${roleId}`)
+  }
+
+  async createRole(organizationId: string, data: CreateRoleDto): Promise<RoleWithPermissionsDto> {
+    return this.request<RoleWithPermissionsDto>(`/organizations/${organizationId}/roles`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateRole(
+    organizationId: string,
+    roleId: string,
+    data: UpdateRoleDto
+  ): Promise<RoleWithPermissionsDto> {
+    return this.request<RoleWithPermissionsDto>(
+      `/organizations/${organizationId}/roles/${roleId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }
+    )
+  }
+
+  async deleteRole(organizationId: string, roleId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(`/organizations/${organizationId}/roles/${roleId}`, {
+      method: "DELETE",
+    })
+  }
+
+  async duplicateRole(
+    organizationId: string,
+    roleId: string,
+    name: string
+  ): Promise<RoleWithPermissionsDto> {
+    return this.request<RoleWithPermissionsDto>(
+      `/organizations/${organizationId}/roles/${roleId}/duplicate`,
+      {
+        method: "POST",
+        body: JSON.stringify({ name }),
+      }
+    )
+  }
+
+  async updateRolePermissions(
+    organizationId: string,
+    roleId: string,
+    permissions: CreateRolePermissionDto[]
+  ): Promise<RolePermissionDto[]> {
+    return this.request<RolePermissionDto[]>(
+      `/organizations/${organizationId}/roles/${roleId}/permissions`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ permissions }),
+      }
+    )
+  }
+
+  async getPermissionResources(organizationId: string): Promise<PermissionResourceInfo[]> {
+    return this.request<PermissionResourceInfo[]>(
+      `/organizations/${organizationId}/permissions/resources`
+    )
+  }
+
+  async getPermissionActions(organizationId: string): Promise<PermissionActionInfo[]> {
+    return this.request<PermissionActionInfo[]>(
+      `/organizations/${organizationId}/permissions/actions`
+    )
   }
 
   // ========================================

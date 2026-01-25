@@ -244,6 +244,7 @@ model OrganizationMember {
   role           OrganizationRole @default(MEMBER)
   status         MemberStatus     @default(ACTIVE)
   permissions    Json?            @default("{}")
+  customRoleId   String?          @map("custom_role_id")
   invitedBy      String?          @map("invited_by")
   createdAt      DateTime         @default(now()) @map("created_at")
   updatedAt      DateTime         @updatedAt @map("updated_at")
@@ -251,12 +252,14 @@ model OrganizationMember {
   joinedAt       DateTime         @default(now()) @map("joined_at")
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customRole     CustomRole?      @relation(fields: [customRoleId], references: [id])
 
   @@unique([organizationId, userId])
   @@index([deletedAt])
   @@index([organizationId])
   @@index([role])
   @@index([userId])
+  @@index([customRoleId])
   @@map("organization_members")
 }
 
@@ -307,6 +310,9 @@ model Organization {
   jobPostingVersions  JobPostingVersion[]
   // Interview templates
   interviewTemplates  InterviewTemplate[]
+  // RBAC relations
+  customRoles         CustomRole[]
+  userPermissions     UserPermission[]
 
   @@index([deletedAt])
   @@index([ownerId])
@@ -1896,6 +1902,39 @@ enum CareerPageVersionChangeType {
   UNPUBLISH
 }
 
+// ============================================================================
+// PERMISSION ENUMS (RBAC System)
+// ============================================================================
+
+// Permission actions (extensible enum)
+enum PermissionAction {
+  CREATE
+  READ
+  UPDATE
+  DELETE
+  PUBLISH // Job postings
+  ARCHIVE // General archiving
+  MANAGE // Full control (includes all actions)
+}
+
+// Resources in the system
+enum PermissionResource {
+  JOB_POSTING
+  APPLICATION
+  APPLICANT
+  EMAIL_TEMPLATE
+  JOURNEY
+  TEAM
+  TEAM_MEMBER
+  ORGANIZATION_MEMBER
+  ORGANIZATION_SETTINGS
+  DEPARTMENT
+  INTERVIEW
+  INTERVIEWER_POOL
+  CAREER_PAGE
+  REPORT
+}
+
 model CareerPageVersion {
   id             String                       @id @default(uuid(7))
   careerPageId   String                       @map("career_page_id")
@@ -1945,5 +1984,93 @@ model CareerPageVersion {
   @@index([organizationId])
   @@index([createdAt])
   @@map("career_page_versions")
+}
+
+// ============================================================================
+// RBAC MODELS - Custom Roles & Permissions
+// ============================================================================
+
+// Custom roles per organization
+model CustomRole {
+  id             String    @id @default(uuid(7))
+  organizationId String    @map("organization_id")
+  name           String
+  description    String?
+  isSystem       Boolean   @default(false) @map("is_system") // Platform-defined, not editable
+  isDefault      Boolean   @default(false) @map("is_default") // Auto-assigned to new members
+  color          String? // UI badge color
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  permissions  RolePermission[]
+  members      OrganizationMember[]
+
+  @@unique([organizationId, name, deletedAt])
+  @@index([organizationId])
+  @@map("custom_roles")
+}
+
+// Permissions assigned to roles
+model RolePermission {
+  id         String             @id @default(uuid(7))
+  roleId     String             @map("role_id")
+  action     PermissionAction
+  resource   PermissionResource
+  conditions Json? // CASL conditions: { "createdById": "${user.id}" }
+  fields     String[]           @default([]) // Field-level restrictions
+  inverted   Boolean            @default(false) // For "cannot" rules
+  createdAt  DateTime           @default(now()) @map("created_at")
+  updatedAt  DateTime           @updatedAt @map("updated_at")
+  deletedAt  DateTime?          @map("deleted_at")
+
+  role CustomRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, action, resource])
+  @@index([roleId])
+  @@map("role_permissions")
+}
+
+// User-specific permission overrides (grants or revokes)
+model UserPermission {
+  id             String             @id @default(uuid(7))
+  organizationId String             @map("organization_id")
+  userId         String             @map("user_id")
+  action         PermissionAction
+  resource       PermissionResource
+  conditions     Json?
+  fields         String[]           @default([])
+  inverted       Boolean            @default(false)
+  reason         String? // Why this override was granted
+  grantedById    String?            @map("granted_by_id")
+  expiresAt      DateTime?          @map("expires_at") // Temporary permissions
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  deletedAt      DateTime?          @map("deleted_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId, action, resource, deletedAt])
+  @@index([organizationId, userId])
+  @@map("user_permissions")
+}
+
+// Audit log for permission changes
+model PermissionEvent {
+  id             String    @id @default(uuid(7))
+  organizationId String    @map("organization_id")
+  action         String // ROLE_CREATED, ROLE_UPDATED, PERMISSION_GRANTED, etc.
+  targetType     String    @map("target_type") // "role" or "user"
+  targetId       String    @map("target_id")
+  userId         String    @map("user_id") // Who made the change
+  changes        Json? // Before/after snapshot
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@index([organizationId, createdAt])
+  @@index([targetId])
+  @@map("permission_events")
 }
 

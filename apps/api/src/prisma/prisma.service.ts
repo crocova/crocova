@@ -177,6 +177,20 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     return this.prismaClient.careerPageVersion
   }
 
+  // RBAC models
+  get customRole() {
+    return this.prismaClient.customRole
+  }
+  get rolePermission() {
+    return this.prismaClient.rolePermission
+  }
+  get userPermission() {
+    return this.prismaClient.userPermission
+  }
+  get permissionEvent() {
+    return this.prismaClient.permissionEvent
+  }
+
   // Prisma client methods
   get $connect() {
     return this.prismaClient.$connect.bind(this.prismaClient)

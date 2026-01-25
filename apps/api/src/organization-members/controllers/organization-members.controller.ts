@@ -1,10 +1,10 @@
 import { Body, Controller, Delete, Get, Param, Patch, Request, UseGuards } from "@nestjs/common"
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import { OrganizationMemberWithUserDto } from "../dtos/organization-member.dto"
 import { UpdateMemberRoleDto } from "../dtos/update-member-role.dto"
@@ -12,15 +12,13 @@ import { OrganizationMembersService } from "../services/organization-members.ser
 
 @ApiTags("organization-members")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/members")
 export class OrganizationMembersController {
-  constructor(
-    private readonly membersService: OrganizationMembersService,
-    private readonly organizationsService: OrganizationsService
-  ) {}
+  constructor(private readonly membersService: OrganizationMembersService) {}
 
   @Get()
+  @CheckPermission("read", "OrganizationMember")
   @ApiOperation({ summary: "List all members of an organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -31,20 +29,13 @@ export class OrganizationMembersController {
   @ApiResponse({ status: 403, description: "Not a member of this organization" })
   async findAll(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<OrganizationMemberWithUserDto[]> {
-    // Verify user is a member
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.membersService.findAll(organizationId)
   }
 
   @Patch(":userId")
+  @CheckPermission("manage", "OrganizationMember")
   @ApiOperation({ summary: "Update member role" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "userId", description: "Target user ID" })
@@ -62,16 +53,11 @@ export class OrganizationMembersController {
     @Request() req: { user: UserDto },
     @Body() updateDto: UpdateMemberRoleDto
   ): Promise<OrganizationMemberWithUserDto> {
-    // Only owner/admin can change roles
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.membersService.updateRole(organizationId, userId, req.user.id, updateDto.role)
   }
 
   @Delete(":userId")
+  @CheckPermission("manage", "OrganizationMember")
   @ApiOperation({ summary: "Remove a member from the organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "userId", description: "Target user ID" })
@@ -88,12 +74,6 @@ export class OrganizationMembersController {
     @Param("userId") userId: string,
     @Request() req: { user: UserDto }
   ): Promise<{ success: boolean }> {
-    // Only owner/admin can remove members
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.membersService.removeMember(organizationId, userId, req.user.id)
   }
 }

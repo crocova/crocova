@@ -14,6 +14,7 @@ import {
   createTestApp,
   getTestPrismaClient,
   MockJwtAuthGuard,
+  MockPermissionsGuard,
 } from "../../utils"
 
 describe("Organization Members (e2e)", () => {
@@ -32,6 +33,7 @@ describe("Organization Members (e2e)", () => {
   beforeEach(async () => {
     await cleanDatabase()
     MockJwtAuthGuard.resetUser()
+    MockPermissionsGuard.reset()
   })
 
   function userToDto(user: {
@@ -128,11 +130,12 @@ describe("Organization Members (e2e)", () => {
       expect(response.body).toHaveLength(2)
     })
 
-    it("should deny for non-member", async () => {
+    it("should deny when permission denied", async () => {
       const org = await createOrganizationFixture()
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer()).get(`/organizations/${org.id}/members`).expect(403)
     })
@@ -197,7 +200,7 @@ describe("Organization Members (e2e)", () => {
       expect(response.body.role).toBe("VIEWER")
     })
 
-    it("should deny update by MEMBER", async () => {
+    it("should deny update when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id)
@@ -205,6 +208,7 @@ describe("Organization Members (e2e)", () => {
       await addOrganizationMemberFixture(org.id, otherMember.id)
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/members/${otherMember.id}`)
@@ -280,7 +284,7 @@ describe("Organization Members (e2e)", () => {
         .expect(200)
     })
 
-    it("should deny remove by MEMBER", async () => {
+    it("should deny remove when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id)
@@ -288,6 +292,7 @@ describe("Organization Members (e2e)", () => {
       await addOrganizationMemberFixture(org.id, otherMember.id)
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .delete(`/organizations/${org.id}/members/${otherMember.id}`)

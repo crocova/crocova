@@ -12,7 +12,13 @@ import {
   createUserFixture,
 } from "../../fixtures"
 import { ensureTestCountryFixture } from "../../fixtures/location.fixture"
-import { cleanDatabase, closeTestApp, createTestApp, MockJwtAuthGuard } from "../../utils"
+import {
+  cleanDatabase,
+  closeTestApp,
+  createTestApp,
+  MockJwtAuthGuard,
+  MockPermissionsGuard,
+} from "../../utils"
 
 describe("Job Posting Versions (e2e)", () => {
   let app: INestApplication
@@ -28,6 +34,7 @@ describe("Job Posting Versions (e2e)", () => {
   beforeEach(async () => {
     await cleanDatabase()
     MockJwtAuthGuard.resetUser()
+    MockPermissionsGuard.reset()
   })
 
   function userToDto(user: {
@@ -273,11 +280,12 @@ describe("Job Posting Versions (e2e)", () => {
         .expect(200)
     })
 
-    it("should return 403 for non-member", async () => {
+    it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       const jobPosting = await createJobPostingFixture({ organizationId: org.id })
       const nonMemberUser = await createUserFixture()
       MockJwtAuthGuard.setUser(userToDto(nonMemberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .get(`/organizations/${org.id}/job-postings/${jobPosting.id}/versions`)
@@ -735,7 +743,7 @@ describe("Job Posting Versions (e2e)", () => {
         .expect(200)
     })
 
-    it("should return 403 for member trying to restore", async () => {
+    it("should return 403 for member trying to restore when permission denied", async () => {
       const org = await createOrganizationFixture()
       const jobPosting = await createJobPostingFixture({ organizationId: org.id })
       const memberUser = await createUserFixture()
@@ -755,6 +763,7 @@ describe("Job Posting Versions (e2e)", () => {
 
       // Try to restore as member (should fail)
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
       await request(app.getHttpServer())
         .post(
           `/organizations/${org.id}/job-postings/${jobPosting.id}/versions/${versionId}/restore`
@@ -762,7 +771,7 @@ describe("Job Posting Versions (e2e)", () => {
         .expect(403)
     })
 
-    it("should return 403 for viewer trying to restore", async () => {
+    it("should return 403 for viewer trying to restore when permission denied", async () => {
       const org = await createOrganizationFixture()
       const jobPosting = await createJobPostingFixture({ organizationId: org.id })
       const viewerUser = await createUserFixture()
@@ -782,6 +791,7 @@ describe("Job Posting Versions (e2e)", () => {
 
       // Try to restore as viewer (should fail)
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
       await request(app.getHttpServer())
         .post(
           `/organizations/${org.id}/job-postings/${jobPosting.id}/versions/${versionId}/restore`

@@ -16,6 +16,7 @@ import {
   createTestApp,
   getTestPrismaClient,
   MockJwtAuthGuard,
+  MockPermissionsGuard,
 } from "../../utils"
 
 describe("Career Page (e2e)", () => {
@@ -34,6 +35,7 @@ describe("Career Page (e2e)", () => {
   beforeEach(async () => {
     await cleanDatabase()
     MockJwtAuthGuard.resetUser()
+    MockPermissionsGuard.reset()
   })
 
   function userToDto(user: {
@@ -154,12 +156,13 @@ describe("Career Page (e2e)", () => {
       }
     })
 
-    it("should return 403 for non-member of organization", async () => {
+    it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer()).get(`/organizations/${org.id}/career-page`).expect(403)
     })
@@ -281,12 +284,13 @@ describe("Career Page (e2e)", () => {
         .expect(409)
     })
 
-    it("should return 403 for member (write not allowed)", async () => {
+    it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/career-page`)
@@ -296,12 +300,13 @@ describe("Career Page (e2e)", () => {
         .expect(403)
     })
 
-    it("should return 403 for viewer (write not allowed)", async () => {
+    it("should return 403 for viewer when permission denied", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/career-page`)
@@ -444,13 +449,14 @@ describe("Career Page (e2e)", () => {
         .expect(404)
     })
 
-    it("should return 403 for member/viewer", async () => {
+    it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/career-page`)
@@ -538,13 +544,14 @@ describe("Career Page (e2e)", () => {
         .expect(404)
     })
 
-    it("should return 403 for member/viewer", async () => {
+    it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const viewerUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/career-page/publish`)
@@ -598,7 +605,7 @@ describe("Career Page (e2e)", () => {
         .expect(404)
     })
 
-    it("should return 403 for member/viewer", async () => {
+    it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({
         organizationId: org.id,
@@ -608,6 +615,7 @@ describe("Career Page (e2e)", () => {
       await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/career-page/unpublish`)

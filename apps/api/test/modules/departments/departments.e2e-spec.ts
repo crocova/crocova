@@ -16,6 +16,7 @@ import {
   createTestApp,
   getTestPrismaClient,
   MockJwtAuthGuard,
+  MockPermissionsGuard,
 } from "../../utils"
 
 describe("Departments (e2e)", () => {
@@ -34,6 +35,7 @@ describe("Departments (e2e)", () => {
   beforeEach(async () => {
     await cleanDatabase()
     MockJwtAuthGuard.resetUser()
+    MockPermissionsGuard.reset()
   })
 
   function userToDto(user: {
@@ -115,12 +117,13 @@ describe("Departments (e2e)", () => {
       expect(response.body.name).toBe("Sales")
     })
 
-    it("should reject department creation by MEMBER", async () => {
+    it("should reject department creation when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/departments`)
@@ -128,12 +131,13 @@ describe("Departments (e2e)", () => {
         .expect(403)
     })
 
-    it("should reject department creation by VIEWER", async () => {
+    it("should reject department creation when permission denied (viewer)", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/departments`)
@@ -141,11 +145,12 @@ describe("Departments (e2e)", () => {
         .expect(403)
     })
 
-    it("should reject department creation by non-member", async () => {
+    it("should reject department creation when permission denied (non-member)", async () => {
       const org = await createOrganizationFixture()
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/departments`)
@@ -263,11 +268,12 @@ describe("Departments (e2e)", () => {
       expect(response.body).toEqual([])
     })
 
-    it("should deny list for non-member", async () => {
+    it("should deny list when permission denied", async () => {
       const org = await createOrganizationFixture()
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer()).get(`/organizations/${org.id}/departments`).expect(403)
     })

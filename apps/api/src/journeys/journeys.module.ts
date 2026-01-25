@@ -6,6 +6,7 @@ import { DocumentsModule } from "../documents/documents.module"
 import { EmailTemplatesModule } from "../email-templates/email-templates.module"
 import { TemplateReferenceRegistry } from "../email-templates/services/template-reference-registry"
 import { OrganizationsModule } from "../organizations/organizations.module"
+import { PermissionsModule } from "../permissions/permissions.module"
 import { PrismaModule } from "../prisma/prisma.module"
 import { JourneyExecutionsController } from "./controllers/journey-executions.controller"
 import { JourneysController } from "./controllers/journeys.controller"
@@ -25,6 +26,7 @@ import { JourneysService } from "./services/journeys.service"
       "JourneyTemplateReferenceProvider",
     ]),
     forwardRef(() => OrganizationsModule),
+    PermissionsModule,
     PrismaModule,
     DocumentsModule,
     EmailTemplatesModule,
