@@ -11,6 +11,9 @@
   /* Brand color - main brand identity */
   --color-brand: #8a0194;
 
+  /* Override Tailwind purple-500 with brand purple */
+  --color-purple-500: #80018a;
+
   /* Font Families - integrating Next.js font variables */
   --font-family-primary: var(--font-space-grotesk), system-ui, sans-serif;
   --font-family-secondary: var(--font-inter), system-ui, sans-serif;

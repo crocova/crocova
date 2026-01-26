@@ -188,6 +188,14 @@ module.exports = [
       "crocova/prisma/consistent-timestamps": "warn",
       "crocova/prisma/require-timestamp-fields": "error",
       "crocova/prisma/require-uuid-v7-ids": "error",
+      "crocova/prisma/no-unused-models": [
+        "error",
+        {
+          whitelist: [
+            // Add intentionally kept but unreferenced models here
+          ],
+        },
+      ],
     },
   },
 

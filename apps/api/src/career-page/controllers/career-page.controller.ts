@@ -24,12 +24,12 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
 import { FileValidationPipe } from "../../common/pipes/file-validation.pipe"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CareerPageVersionListItemDto } from "../dtos/career-page-version.dto"
 import { CareerPagePerkDto, CareerPageWithDetailsDto } from "../dtos/career-page.dto"
@@ -41,13 +41,12 @@ import { CareerPageService } from "../services/career-page.service"
 
 @ApiTags("career-page")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/career-page")
 export class CareerPageController {
   constructor(
     private readonly careerPageService: CareerPageService,
-    private readonly versionsService: CareerPageVersionsService,
-    private readonly organizationsService: OrganizationsService
+    private readonly versionsService: CareerPageVersionsService
   ) {}
 
   // ============================================================================
@@ -55,21 +54,15 @@ export class CareerPageController {
   // ============================================================================
 
   @Get()
+  @CheckPermission("read", "CareerPage")
   @ApiOperation({ summary: "Get career page for organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({ status: 200, description: "Career page details", type: CareerPageWithDetailsDto })
   @ApiResponse({ status: 404, description: "Career page not found" })
   async findOne(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<CareerPageWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     const careerPage = await this.careerPageService.findByOrganizationId(organizationId)
     if (!careerPage) {
       throw new NotFoundException("Career page not found")
@@ -78,24 +71,21 @@ export class CareerPageController {
   }
 
   @Post()
+  @CheckPermission("manage", "CareerPage")
   @ApiOperation({ summary: "Create career page for organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({ status: 201, description: "Career page created", type: CareerPageWithDetailsDto })
   @ApiResponse({ status: 409, description: "Career page already exists" })
   async create(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Body() createDto: CreateCareerPageDto
   ): Promise<CareerPageWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.careerPageService.create(organizationId, createDto)
   }
 
   @Patch()
+  @CheckPermission("manage", "CareerPage")
   @ApiOperation({ summary: "Update career page" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({ status: 200, description: "Career page updated", type: CareerPageWithDetailsDto })
@@ -105,16 +95,12 @@ export class CareerPageController {
     @Request() req: { user: UserDto },
     @Body() updateDto: UpdateCareerPageDto
   ): Promise<CareerPageWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.careerPageService.update(organizationId, updateDto, req.user.id)
   }
 
   @Post("publish")
   @HttpCode(HttpStatus.OK)
+  @CheckPermission("publish", "CareerPage")
   @ApiOperation({ summary: "Publish career page" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -126,16 +112,12 @@ export class CareerPageController {
     @Param("organizationId") organizationId: string,
     @Request() req: { user: UserDto }
   ): Promise<CareerPageWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.careerPageService.publish(organizationId, req.user.id)
   }
 
   @Post("unpublish")
   @HttpCode(HttpStatus.OK)
+  @CheckPermission("publish", "CareerPage")
   @ApiOperation({ summary: "Unpublish career page" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -147,11 +129,6 @@ export class CareerPageController {
     @Param("organizationId") organizationId: string,
     @Request() req: { user: UserDto }
   ): Promise<CareerPageWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.careerPageService.unpublish(organizationId, req.user.id)
   }
 
@@ -161,6 +138,7 @@ export class CareerPageController {
 
   @Post("hero-image")
   @HttpCode(HttpStatus.OK)
+  @CheckPermission("manage", "CareerPage")
   @ApiOperation({ summary: "Upload hero background image" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiConsumes("multipart/form-data")
@@ -192,7 +170,7 @@ export class CareerPageController {
   @UseInterceptors(FileInterceptor("file"))
   async uploadHeroImage(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @UploadedFile(
       new FileValidationPipe({
         maxSize: 5 * 1024 * 1024,
@@ -201,15 +179,11 @@ export class CareerPageController {
     )
     file: Express.Multer.File
   ): Promise<{ url: string }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.careerPageService.uploadHeroImage(organizationId, file)
   }
 
   @Delete("hero-image")
+  @CheckPermission("manage", "CareerPage")
   @ApiOperation({ summary: "Delete hero background image" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -219,13 +193,8 @@ export class CareerPageController {
   })
   async deleteHeroImage(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<{ success: boolean }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.careerPageService.deleteHeroImage(organizationId)
   }
 
@@ -234,68 +203,52 @@ export class CareerPageController {
   // ============================================================================
 
   @Post("perks")
+  @CheckPermission("manage", "CareerPage")
   @ApiOperation({ summary: "Create perk" })
   @ApiResponse({ status: 201, description: "Perk created", type: CareerPagePerkDto })
   async createPerk(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Body() createDto: CreatePerkDto
   ): Promise<CareerPagePerkDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.careerPageService.createPerk(organizationId, createDto)
   }
 
   // IMPORTANT: Static route must come BEFORE parameterized route
   @Patch("perks/reorder")
+  @CheckPermission("manage", "CareerPage")
   @ApiOperation({ summary: "Reorder perks" })
   @ApiResponse({ status: 200, description: "Perks reordered", type: SuccessResponseDto })
   async reorderPerks(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Body() reorderDto: ReorderPerksDto
   ): Promise<{ success: boolean }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.careerPageService.reorderPerks(organizationId, reorderDto.ids)
   }
 
   @Patch("perks/:perkId")
+  @CheckPermission("manage", "CareerPage")
   @ApiOperation({ summary: "Update perk" })
   @ApiResponse({ status: 200, description: "Perk updated", type: CareerPagePerkDto })
   async updatePerk(
     @Param("organizationId") organizationId: string,
     @Param("perkId") perkId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Body() updateDto: UpdatePerkDto
   ): Promise<CareerPagePerkDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.careerPageService.updatePerk(organizationId, perkId, updateDto)
   }
 
   @Delete("perks/:perkId")
+  @CheckPermission("manage", "CareerPage")
   @ApiOperation({ summary: "Delete perk" })
   @ApiResponse({ status: 200, description: "Perk deleted", type: SuccessResponseDto })
   async deletePerk(
     @Param("organizationId") organizationId: string,
     @Param("perkId") perkId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<{ success: boolean }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.careerPageService.deletePerk(organizationId, perkId)
   }
 
@@ -304,6 +257,7 @@ export class CareerPageController {
   // ============================================================================
 
   @Get("versions")
+  @CheckPermission("read", "CareerPage")
   @ApiOperation({ summary: "Get version history for career page" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -313,20 +267,14 @@ export class CareerPageController {
   })
   async getVersions(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<CareerPageVersionListItemDto[]> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.versionsService.getVersions(organizationId)
   }
 
   @Post("versions/:versionId/restore")
   @HttpCode(HttpStatus.OK)
+  @CheckPermission("manage", "CareerPage")
   @ApiOperation({ summary: "Restore career page from a previous version" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "versionId", description: "Version ID to restore" })
@@ -341,11 +289,6 @@ export class CareerPageController {
     @Param("versionId") versionId: string,
     @Request() req: { user: UserDto }
   ): Promise<CareerPageWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.versionsService.restoreVersion(organizationId, versionId, req.user.id)
   }
 }

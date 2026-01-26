@@ -13,12 +13,12 @@ import {
   UseGuards,
 } from "@nestjs/common"
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateJobPostingDto } from "../dtos/create-job-posting.dto"
 import { JobPostingQueryDto } from "../dtos/job-posting-query.dto"
@@ -34,16 +34,16 @@ import { JobPostingsService } from "../services/job-postings.service"
 
 @ApiTags("job-postings")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/job-postings")
 export class JobPostingsController {
   constructor(
     private readonly jobPostingsService: JobPostingsService,
-    private readonly versionsService: JobPostingVersionsService,
-    private readonly organizationsService: OrganizationsService
+    private readonly versionsService: JobPostingVersionsService
   ) {}
 
   @Post()
+  @CheckPermission("create", "JobPosting")
   @ApiOperation({ summary: "Create a new job posting" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -57,16 +57,11 @@ export class JobPostingsController {
     @Request() req: { user: UserDto },
     @Body() createDto: CreateJobPostingDto
   ): Promise<JobPostingDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.jobPostingsService.create(organizationId, req.user.id, createDto)
   }
 
   @Get()
+  @CheckPermission("read", "JobPosting")
   @ApiOperation({ summary: "List all job postings in an organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -76,20 +71,14 @@ export class JobPostingsController {
   @ApiResponse({ status: 403, description: "Not a member of this organization" })
   async findAll(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Query() query: JobPostingQueryDto
   ): Promise<PaginatedResponseDto<JobPostingSummaryDto>> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.jobPostingsService.findAll(organizationId, query)
   }
 
   @Get(":jobPostingId")
+  @CheckPermission("read", "JobPosting")
   @ApiOperation({ summary: "Get job posting details" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "jobPostingId", description: "Job Posting ID" })
@@ -99,19 +88,13 @@ export class JobPostingsController {
   async findOne(
     @Param("organizationId") organizationId: string,
     @Param("jobPostingId") jobPostingId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<JobPostingWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.jobPostingsService.findById(jobPostingId, organizationId)
   }
 
   @Patch(":jobPostingId")
+  @CheckPermission("update", "JobPosting")
   @ApiOperation({ summary: "Update job posting" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "jobPostingId", description: "Job Posting ID" })
@@ -128,16 +111,11 @@ export class JobPostingsController {
     @Request() req: { user: UserDto },
     @Body() updateDto: UpdateJobPostingDto
   ): Promise<JobPostingDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.jobPostingsService.update(jobPostingId, organizationId, req.user.id, updateDto)
   }
 
   @Delete(":jobPostingId")
+  @CheckPermission("delete", "JobPosting")
   @ApiOperation({ summary: "Delete job posting" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "jobPostingId", description: "Job Posting ID" })
@@ -153,11 +131,6 @@ export class JobPostingsController {
     @Param("jobPostingId") jobPostingId: string,
     @Request() req: { user: UserDto }
   ): Promise<{ success: boolean }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.jobPostingsService.delete(jobPostingId, organizationId, req.user.id)
   }
 
@@ -166,6 +139,7 @@ export class JobPostingsController {
   // ============================================================================
 
   @Get(":jobPostingId/versions")
+  @CheckPermission("read", "JobPosting")
   @ApiOperation({ summary: "Get version history for job posting" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "jobPostingId", description: "Job Posting ID" })
@@ -178,20 +152,14 @@ export class JobPostingsController {
   async getVersions(
     @Param("organizationId") organizationId: string,
     @Param("jobPostingId") jobPostingId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<JobPostingVersionListItemDto[]> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.versionsService.getVersions(jobPostingId, organizationId)
   }
 
   @Post(":jobPostingId/versions/:versionId/restore")
   @HttpCode(HttpStatus.OK)
+  @CheckPermission("update", "JobPosting")
   @ApiOperation({ summary: "Restore job posting from a previous version" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "jobPostingId", description: "Job Posting ID" })
@@ -208,11 +176,6 @@ export class JobPostingsController {
     @Param("versionId") versionId: string,
     @Request() req: { user: UserDto }
   ): Promise<JobPostingWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.versionsService.restoreVersion(jobPostingId, organizationId, versionId, req.user.id)
   }
 }

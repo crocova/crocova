@@ -18,7 +18,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           "resize-none",
           error
             ? "border-red-600 text-red-900 focus-visible:ring-red-600"
-            : "border-gray-300 focus-visible:border-purple-600 focus-visible:ring-purple-600",
+            : "border-gray-300 focus-visible:border-[#80018A] focus-visible:ring-[#80018A]",
           className
         )}
         ref={ref}

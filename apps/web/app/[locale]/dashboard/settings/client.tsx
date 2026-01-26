@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 
+import type { OrganizationMemberWithUserDto } from "@crocova/types"
+
 import { SettingsTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
+import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
 
@@ -15,6 +18,7 @@ export function SettingsClient() {
   const { currentOrganization, isOwner, isAdmin, refreshOrganization, refreshOrganizations } =
     useOrganization()
   const t = useTranslations()
+  const notify = useNotification()
 
   const [orgName, setOrgName] = useState("")
   const [orgDescription, setOrgDescription] = useState("")
@@ -26,6 +30,15 @@ export function SettingsClient() {
   const [isDeleting, setIsDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+
+  // Transfer ownership state
+  const [showTransferModal, setShowTransferModal] = useState(false)
+  const [transferMembers, setTransferMembers] = useState<
+    Array<{ userId: string; name: string | null; email: string; image: string | null }>
+  >([])
+  const [selectedTransferUserId, setSelectedTransferUserId] = useState<string | null>(null)
+  const [transferConfirmText, setTransferConfirmText] = useState("")
+  const [isTransferring, setIsTransferring] = useState(false)
 
   // Initialize form with current organization data
   useEffect(() => {
@@ -118,6 +131,55 @@ export function SettingsClient() {
     }
   }
 
+  // Transfer ownership handlers
+  const handleOpenTransferModal = async () => {
+    if (!currentOrganization) return
+
+    try {
+      const members = await apiClient.getOrganizationMembers(currentOrganization.id)
+      // Filter out the current owner (can't transfer to self)
+      const eligibleMembers = members
+        .filter((m: OrganizationMemberWithUserDto) => m.userId !== currentOrganization.ownerId)
+        .map((m: OrganizationMemberWithUserDto) => ({
+          userId: m.userId,
+          name: m.user?.name || null,
+          email: m.user?.email || "",
+          image: m.user?.image || null,
+        }))
+      setTransferMembers(eligibleMembers)
+      setShowTransferModal(true)
+    } catch (err) {
+      console.error("Failed to fetch members:", err)
+      notify.error(t("notifications.fetchFailed"))
+    }
+  }
+
+  const handleCloseTransferModal = () => {
+    setShowTransferModal(false)
+    setSelectedTransferUserId(null)
+    setTransferConfirmText("")
+  }
+
+  const handleTransferOwnership = async () => {
+    if (!currentOrganization || !selectedTransferUserId) return
+
+    setIsTransferring(true)
+    try {
+      await apiClient.transferOwnership(currentOrganization.id, selectedTransferUserId)
+      handleCloseTransferModal()
+      await refreshOrganization()
+      await refreshOrganizations()
+      notify.success(t("dangerZone.transferSuccess"))
+      router.push(`/${locale}/dashboard`)
+    } catch (err) {
+      console.error("Failed to transfer ownership:", err)
+      const message = err instanceof Error ? err.message : t("notifications.saveFailed")
+      setError(message)
+    } finally {
+      setIsTransferring(false)
+    }
+  }
+
   // No organization state
   if (!currentOrganization) {
     return (
@@ -160,6 +222,16 @@ export function SettingsClient() {
       onDelete={handleDelete}
       onLogoUpload={handleLogoUpload}
       onLogoDelete={handleLogoDelete}
+      showTransferModal={showTransferModal}
+      transferMembers={transferMembers}
+      selectedTransferUserId={selectedTransferUserId}
+      transferConfirmText={transferConfirmText}
+      isTransferring={isTransferring}
+      onOpenTransferModal={isOwner ? handleOpenTransferModal : undefined}
+      onCloseTransferModal={handleCloseTransferModal}
+      onTransferUserIdChange={setSelectedTransferUserId}
+      onTransferConfirmTextChange={setTransferConfirmText}
+      onTransferOwnership={handleTransferOwnership}
     />
   )
 }

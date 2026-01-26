@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { OrganizationRole, UserRole, UserStatus } from "@prisma/client"
+import { UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -97,7 +97,7 @@ describe("Organizations (e2e)", () => {
       expect(response.body).toEqual([])
     })
 
-    it("should include userRole for each organization", async () => {
+    it("should include isOwner and customRole for each organization", async () => {
       const user = await createUserFixture()
       await createOrganizationFixture({ ownerId: user.id })
 
@@ -105,7 +105,8 @@ describe("Organizations (e2e)", () => {
 
       const response = await request(app.getHttpServer()).get("/organizations/my").expect(200)
 
-      expect(response.body[0].userRole).toBe("OWNER")
+      expect(response.body[0].isOwner).toBe(true)
+      expect(response.body[0]).toHaveProperty("customRole")
     })
   })
 
@@ -200,7 +201,7 @@ describe("Organizations (e2e)", () => {
     it("should update organization as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -215,7 +216,7 @@ describe("Organizations (e2e)", () => {
     it("should deny update by MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 
@@ -255,7 +256,7 @@ describe("Organizations (e2e)", () => {
     it("should deny deletion by ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -265,7 +266,7 @@ describe("Organizations (e2e)", () => {
     it("should deny deletion by MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 

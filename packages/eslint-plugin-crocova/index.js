@@ -36,6 +36,7 @@ const prismaFieldCamelCaseWithMap = require("./rules/prisma/field-camel-case-wit
 const prismaConsistentTimestamps = require("./rules/prisma/consistent-timestamps")
 const prismaRequireTimestampFields = require("./rules/prisma/require-timestamp-fields")
 const prismaRequireUuidV7Ids = require("./rules/prisma/require-uuid-v7-ids")
+const prismaNoUnusedModels = require("./rules/prisma/no-unused-models")
 
 // Prisma parser
 const prismaParser = require("./parsers/prisma-parser")
@@ -84,5 +85,6 @@ module.exports = {
     "prisma/consistent-timestamps": prismaConsistentTimestamps,
     "prisma/require-timestamp-fields": prismaRequireTimestampFields,
     "prisma/require-uuid-v7-ids": prismaRequireUuidV7Ids,
+    "prisma/no-unused-models": prismaNoUnusedModels,
   },
 }

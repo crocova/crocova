@@ -3,8 +3,9 @@ import { Test, TestingModule } from "@nestjs/testing"
 
 import { AppModule } from "../../src/app.module"
 import { JwtAuthGuard } from "../../src/auth/guards/jwt-auth.guard"
+import { PermissionsGuard } from "../../src/permissions/guards/permissions.guard"
 import { PrismaService } from "../../src/prisma/prisma.service"
-import { MockJwtAuthGuard } from "./test-auth"
+import { MockJwtAuthGuard, MockPermissionsGuard } from "./test-auth"
 import { getTestPrismaClient } from "./test-prisma"
 
 export interface TestAppOptions {
@@ -35,9 +36,6 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     },
     get session() {
       return prisma.session
-    },
-    get verificationToken() {
-      return prisma.verificationToken
     },
     get invitation() {
       return prisma.invitation
@@ -123,6 +121,16 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     get jobPostingVersion() {
       return prisma.jobPostingVersion
     },
+    // Roles and permissions model delegates
+    get customRole() {
+      return prisma.customRole
+    },
+    get rolePermission() {
+      return prisma.rolePermission
+    },
+    get permissionEvent() {
+      return prisma.permissionEvent
+    },
     // Prisma client methods
     $connect: () => prisma.$connect(),
     $disconnect: () => prisma.$disconnect(),
@@ -134,9 +142,10 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     onModuleDestroy: () => Promise.resolve(),
   })
 
-  // Mock auth guard if requested
+  // Mock auth guards if requested
   if (mockAuth) {
     moduleBuilder.overrideGuard(JwtAuthGuard).useClass(MockJwtAuthGuard)
+    moduleBuilder.overrideGuard(PermissionsGuard).useClass(MockPermissionsGuard)
   }
 
   const moduleFixture: TestingModule = await moduleBuilder.compile()

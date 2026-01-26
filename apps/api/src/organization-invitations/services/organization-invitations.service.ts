@@ -7,7 +7,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common"
-import { InvitationStatus, OrganizationRole } from "@prisma/client"
+import { InvitationStatus } from "@prisma/client"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
@@ -68,6 +68,25 @@ export class OrganizationInvitationsService {
       }
     }
 
+    // Validate customRoleId if provided
+    if (data.customRoleId) {
+      const customRole = await this.organizationInvitationsRepository.findCustomRole(
+        data.customRoleId,
+        organizationId
+      )
+      if (!customRole) {
+        throw new BadRequestException("Invalid custom role ID for this organization")
+      }
+    }
+
+    // If no customRoleId provided, assign the organization's default role
+    let customRoleId = data.customRoleId
+    if (!customRoleId) {
+      const defaultRole =
+        await this.organizationInvitationsRepository.findDefaultRole(organizationId)
+      customRoleId = defaultRole?.id ?? undefined
+    }
+
     // Generate secure token
     const token = randomBytes(32).toString("hex")
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
@@ -76,7 +95,7 @@ export class OrganizationInvitationsService {
       organizationId,
       email: data.email,
       token,
-      role: data.role || OrganizationRole.MEMBER,
+      customRoleId,
       invitedBy: invitedByUserId,
       expiresAt,
       message: data.message,
@@ -85,14 +104,16 @@ export class OrganizationInvitationsService {
     this.logger.log("Organization invitation created", {
       organizationId,
       email: this.redactEmail(data.email),
-      role: data.role || OrganizationRole.MEMBER,
+      customRoleId,
     })
+
+    const roleName = invitation.customRole?.name || "Member"
 
     await this.organizationEventsService.logInvitationSent(
       organizationId,
       invitedByUserId,
       data.email,
-      data.role || OrganizationRole.MEMBER
+      roleName
     )
 
     // Send invitation email
@@ -101,7 +122,7 @@ export class OrganizationInvitationsService {
       inviterName: invitation.inviter?.name || invitation.inviter?.email || "Someone",
       organizationName: invitation.organization?.name || "an organization",
       invitationToken: token,
-      role: data.role || OrganizationRole.MEMBER,
+      role: roleName,
     })
 
     return invitation
@@ -146,7 +167,7 @@ export class OrganizationInvitationsService {
     return {
       valid: true,
       email: invitation.email,
-      role: invitation.role,
+      customRole: invitation.customRole,
       organization: invitation.organization,
     }
   }
@@ -194,11 +215,11 @@ export class OrganizationInvitationsService {
       return { success: true, organizationId: invitation.organizationId }
     }
 
-    // Create membership
+    // Create membership with custom role if assigned
     await this.organizationInvitationsRepository.createMembership({
       organizationId: invitation.organizationId,
       userId,
-      role: invitation.role,
+      customRoleId: invitation.customRoleId,
       invitedBy: invitation.invitedBy,
     })
 
@@ -220,7 +241,7 @@ export class OrganizationInvitationsService {
       invitation.organizationId,
       userId,
       invitation.email,
-      invitation.role
+      invitation.customRole?.name || "Member"
     )
 
     this.logger.log("Organization invitation accepted", {
@@ -291,7 +312,7 @@ export class OrganizationInvitationsService {
       inviterName: invitation.inviter?.name || invitation.inviter?.email || "Someone",
       organizationName: invitation.organization?.name || "an organization",
       invitationToken: token,
-      role: invitation.role,
+      role: invitation.customRole?.name || "Member",
     })
 
     this.logger.log("Organization invitation resent", {

@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { OrganizationRole, UserRole, UserStatus } from "@prisma/client"
+import { UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -15,6 +15,7 @@ import {
   createTestApp,
   getTestPrismaClient,
   MockJwtAuthGuard,
+  MockPermissionsGuard,
 } from "../../utils"
 
 describe("Teams (e2e)", () => {
@@ -33,6 +34,7 @@ describe("Teams (e2e)", () => {
   beforeEach(async () => {
     await cleanDatabase()
     MockJwtAuthGuard.resetUser()
+    MockPermissionsGuard.reset()
   })
 
   function userToDto(user: {
@@ -105,7 +107,7 @@ describe("Teams (e2e)", () => {
     it("should create team as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -117,12 +119,13 @@ describe("Teams (e2e)", () => {
       expect(response.body.name).toBe("Design Team")
     })
 
-    it("should reject team creation by MEMBER", async () => {
+    it("should reject team creation when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/teams`)
@@ -212,7 +215,7 @@ describe("Teams (e2e)", () => {
     it("should list teams for MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       await createTeamFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -238,11 +241,12 @@ describe("Teams (e2e)", () => {
       expect(response.body).toEqual([])
     })
 
-    it("should deny list for non-member", async () => {
+    it("should deny list when permission denied", async () => {
       const org = await createOrganizationFixture()
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer()).get(`/organizations/${org.id}/teams`).expect(403)
     })
@@ -298,7 +302,7 @@ describe("Teams (e2e)", () => {
         createdById: org.owner.id,
       })
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -307,32 +311,17 @@ describe("Teams (e2e)", () => {
         .expect(200)
     })
 
-    it("should deny deletion by TEAM_LEAD (not org admin)", async () => {
+    it("should deny deletion when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       const team = await createTeamFixture({
         organizationId: org.id,
         createdById: memberUser.id,
       })
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
-
-      await request(app.getHttpServer())
-        .delete(`/organizations/${org.id}/teams/${team.id}`)
-        .expect(403)
-    })
-
-    it("should deny deletion by org MEMBER", async () => {
-      const org = await createOrganizationFixture()
-      const team = await createTeamFixture({
-        organizationId: org.id,
-        createdById: org.owner.id,
-      })
-      const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
-
-      MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .delete(`/organizations/${org.id}/teams/${team.id}`)

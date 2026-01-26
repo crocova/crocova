@@ -3,6 +3,7 @@ import { forwardRef, Module } from "@nestjs/common"
 import { CrocovaLoggerModule } from "@crocova/logger"
 
 import { OrganizationsModule } from "../organizations/organizations.module"
+import { PermissionsModule } from "../permissions/permissions.module"
 import { EmailTemplatesController } from "./controllers/email-templates.controller"
 import { EmailTemplateEventsRepository } from "./repositories/email-template-events.repository"
 import { EmailTemplateUsagesRepository } from "./repositories/email-template-usages.repository"
@@ -14,6 +15,7 @@ import { TemplateReferenceRegistry } from "./services/template-reference-registr
 @Module({
   imports: [
     forwardRef(() => OrganizationsModule),
+    PermissionsModule,
     CrocovaLoggerModule.forFeature([
       "EmailTemplatesService",
       "EmailTemplateEventsService",

@@ -65,6 +65,7 @@
     "turbo": "^2.3.3"
   },
   "dependencies": {
+    "@casl/ability": "6.8.0",
     "fuse.js": "7.1.0"
   }
 }

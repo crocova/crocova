@@ -69,13 +69,6 @@ export enum OrganizationPlan {
   ENTERPRISE = "ENTERPRISE",
 }
 
-export enum OrganizationRole {
-  OWNER = "OWNER",
-  ADMIN = "ADMIN",
-  MEMBER = "MEMBER",
-  VIEWER = "VIEWER",
-}
-
 export enum OrganizationStatus {
   ACTIVE = "ACTIVE",
   SUSPENDED = "SUSPENDED",

@@ -22,7 +22,7 @@ export type AcceptInvitationPageState =
 
 export interface InvitationData {
   email: string
-  role: string
+  roleName: string
   organization: {
     id: string
     name: string
@@ -168,7 +168,7 @@ export function AcceptInvitationTemplate({
                   {t("invitations.welcomeTo", { organization: invitation.organization.name })}
                 </Heading>
                 <p className="font-secondary text-sm text-gray-600">
-                  {t("invitations.successDescription", { role: formatRole(invitation.role) })}
+                  {t("invitations.successDescription", { role: formatRole(invitation.roleName) })}
                 </p>
               </div>
             </div>
@@ -223,7 +223,7 @@ export function AcceptInvitationTemplate({
                 <p className="font-secondary text-sm text-gray-600">
                   {t("invitations.joinAs", {
                     organization: invitation.organization.name,
-                    role: formatRole(invitation.role),
+                    role: formatRole(invitation.roleName),
                   })}
                 </p>
               </div>

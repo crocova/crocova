@@ -18,12 +18,13 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger"
-import { EmailTemplateCategory, EmailTemplateStatus, OrganizationRole } from "@prisma/client"
+import { EmailTemplateCategory, EmailTemplateStatus } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateEmailTemplateDto } from "../dtos/create-email-template.dto"
 import { EmailTemplateQueryDto } from "../dtos/email-template-query.dto"
@@ -33,15 +34,13 @@ import { EmailTemplatesService } from "../services/email-templates.service"
 
 @ApiTags("email-templates")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/email-templates")
 export class EmailTemplatesController {
-  constructor(
-    private readonly emailTemplatesService: EmailTemplatesService,
-    private readonly organizationsService: OrganizationsService
-  ) {}
+  constructor(private readonly emailTemplatesService: EmailTemplatesService) {}
 
   @Post()
+  @CheckPermission("manage", "EmailTemplate")
   @ApiOperation({ summary: "Create a new email template" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -56,16 +55,11 @@ export class EmailTemplatesController {
     @Request() req: { user: UserDto },
     @Body() createDto: CreateEmailTemplateDto
   ): Promise<EmailTemplateDto> {
-    // Only owner/admin can create templates
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.emailTemplatesService.create(organizationId, req.user.id, createDto)
   }
 
   @Get()
+  @CheckPermission("read", "EmailTemplate")
   @ApiOperation({ summary: "List all email templates in an organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiQuery({ name: "page", required: false, description: "Page number" })
@@ -94,21 +88,14 @@ export class EmailTemplatesController {
   @ApiResponse({ status: 403, description: "Not a member of this organization" })
   async findAll(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Query() query: EmailTemplateQueryDto
   ): Promise<PaginatedResponseDto<EmailTemplateWithDetailsDto>> {
-    // Any member can view templates
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.emailTemplatesService.findAll(organizationId, query)
   }
 
   @Get(":templateId")
+  @CheckPermission("read", "EmailTemplate")
   @ApiOperation({ summary: "Get email template details" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "templateId", description: "Email Template ID" })
@@ -122,19 +109,13 @@ export class EmailTemplatesController {
   async findOne(
     @Param("organizationId") organizationId: string,
     @Param("templateId") templateId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<EmailTemplateWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.emailTemplatesService.findById(templateId, organizationId)
   }
 
   @Patch(":templateId")
+  @CheckPermission("manage", "EmailTemplate")
   @ApiOperation({ summary: "Update email template" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "templateId", description: "Email Template ID" })
@@ -152,16 +133,11 @@ export class EmailTemplatesController {
     @Request() req: { user: UserDto },
     @Body() updateDto: UpdateEmailTemplateDto
   ): Promise<EmailTemplateDto> {
-    // Only owner/admin can update templates
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.emailTemplatesService.update(templateId, organizationId, req.user.id, updateDto)
   }
 
   @Delete(":templateId")
+  @CheckPermission("manage", "EmailTemplate")
   @ApiOperation({ summary: "Delete email template" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "templateId", description: "Email Template ID" })
@@ -177,12 +153,6 @@ export class EmailTemplatesController {
     @Param("templateId") templateId: string,
     @Request() req: { user: UserDto }
   ): Promise<{ success: boolean }> {
-    // Only org owner/admin can delete templates
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.emailTemplatesService.delete(templateId, organizationId, req.user.id)
   }
 }

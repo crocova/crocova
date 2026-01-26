@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { OrganizationPlan, OrganizationRole, OrganizationStatus } from "@prisma/client"
+import { OrganizationPlan, OrganizationStatus } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
@@ -89,14 +89,37 @@ export class OrganizationWithDetailsDto extends OrganizationDto {
   teamCount?: number
 }
 
+export class CustomRoleBasicDto {
+  @ApiProperty({ description: "Role ID" })
+  @Expose()
+  id: string
+
+  @ApiProperty({ description: "Role name" })
+  @Expose()
+  name: string
+
+  @ApiPropertyOptional({ description: "Role color", nullable: true })
+  @Expose()
+  color: string | null
+}
+
 export class OrganizationWithUserRoleDto extends OrganizationDto {
   @ApiPropertyOptional({ description: "Number of members in the organization" })
   @Expose()
   memberCount?: number
 
-  @ApiProperty({ enum: OrganizationRole, description: "Current user's role in the organization" })
+  @ApiProperty({ description: "Whether the current user is the organization owner" })
   @Expose()
-  userRole: OrganizationRole
+  isOwner: boolean
+
+  @ApiPropertyOptional({
+    type: () => CustomRoleBasicDto,
+    description: "Custom role assigned to the current user",
+    nullable: true,
+  })
+  @Expose()
+  @Type(() => CustomRoleBasicDto)
+  customRole?: CustomRoleBasicDto | null
 }
 
 export class SwitchOrganizationResponseDto {

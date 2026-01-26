@@ -5,6 +5,7 @@ import { plainToInstance } from "class-transformer"
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { PrismaService } from "../../prisma/prisma.service"
 import {
+  CustomRoleBasicDto,
   OrganizationDto,
   OrganizationWithDetailsDto,
   OrganizationWithUserRoleDto,
@@ -23,6 +24,7 @@ type OrganizationWithRelations = Organization & {
 
 type MembershipWithOrganization = OrganizationMember & {
   organization: Organization & { _count: { members: number }; country?: { name: string } | null }
+  customRole?: { id: string; name: string; color: string | null } | null
 }
 
 @Injectable()
@@ -66,7 +68,12 @@ export class OrganizationsRepository {
         ...org,
         memberCount: org._count?.members,
         countryName: org.country?.name ?? null,
-        userRole: membership.role,
+        isOwner: org.ownerId === membership.userId,
+        customRole: membership.customRole
+          ? plainToInstance(CustomRoleBasicDto, membership.customRole, {
+              excludeExtraneousValues: true,
+            })
+          : null,
       },
       { excludeExtraneousValues: true }
     )
@@ -172,6 +179,13 @@ export class OrganizationsRepository {
             country: {
               select: { name: true },
             },
+          },
+        },
+        customRole: {
+          select: {
+            id: true,
+            name: true,
+            color: true,
           },
         },
       },

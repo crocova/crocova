@@ -1,6 +1,15 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common"
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common"
+import { Reflector } from "@nestjs/core"
 import { UserRole, UserStatus } from "@prisma/client"
 
+import { PERMISSION_CHECK_KEY } from "../../src/permissions/decorators/check-permission.decorator"
+import { PermissionCheckMetadata } from "../../src/permissions/types/permission.types"
 import { UserDto } from "../../src/users/dtos/user.dto"
 
 /**
@@ -108,5 +117,94 @@ export function createTestUserDto(overrides: Partial<UserDto> = {}): UserDto {
     ...DEFAULT_TEST_USER,
     id: `test-user-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
     ...overrides,
+  }
+}
+
+/**
+ * Mock ability object for testing
+ * Provides can/cannot methods that respect MockPermissionsGuard configuration
+ */
+interface MockAbility {
+  can: (action: string, subject: string, field?: string) => boolean
+  cannot: (action: string, subject: string, field?: string) => boolean
+}
+
+/**
+ * Mocked Permissions Guard that bypasses CASL permission checks in tests.
+ * Supports configuring which permissions to allow/deny.
+ */
+@Injectable()
+export class MockPermissionsGuard implements CanActivate {
+  private static shouldAllow = true
+  private static deniedPermissions: Set<string> = new Set()
+
+  /**
+   * Allow all permissions (default state)
+   */
+  static allowAll(): void {
+    this.shouldAllow = true
+    this.deniedPermissions.clear()
+  }
+
+  /**
+   * Deny all permissions - returns 403 for all protected routes
+   */
+  static denyAll(): void {
+    this.shouldAllow = false
+  }
+
+  /**
+   * Deny a specific permission (action + resource)
+   */
+  static denyPermission(action: string, resource: string): void {
+    this.deniedPermissions.add(`${action}:${resource}`)
+  }
+
+  /**
+   * Reset to default state (allow all)
+   */
+  static reset(): void {
+    this.shouldAllow = true
+    this.deniedPermissions.clear()
+  }
+
+  canActivate(context: ExecutionContext): boolean {
+    const request = context.switchToHttp().getRequest()
+
+    // Attach mock ability to request for controllers that use it
+    const mockAbility: MockAbility = {
+      can: (action: string, subject: string, _field?: string) => {
+        if (!MockPermissionsGuard.shouldAllow) return false
+        return !MockPermissionsGuard.deniedPermissions.has(`${action}:${subject}`)
+      },
+      cannot: (action: string, subject: string, field?: string) => {
+        return !mockAbility.can(action, subject, field)
+      },
+    }
+    request.ability = mockAbility
+
+    // If denyAll is set, throw ForbiddenException
+    if (!MockPermissionsGuard.shouldAllow) {
+      throw new ForbiddenException("Permission denied (test mock)")
+    }
+
+    // Check @CheckPermission metadata against denied permissions
+    if (MockPermissionsGuard.deniedPermissions.size > 0) {
+      const reflector = new Reflector()
+      const permissionChecks = reflector.getAllAndOverride<PermissionCheckMetadata[]>(
+        PERMISSION_CHECK_KEY,
+        [context.getHandler(), context.getClass()]
+      )
+      if (permissionChecks && permissionChecks.length > 0) {
+        const hasPermission = permissionChecks.some((check) =>
+          mockAbility.can(check.action, check.subject, check.field)
+        )
+        if (!hasPermission) {
+          throw new ForbiddenException("Permission denied (test mock - denied permission)")
+        }
+      }
+    }
+
+    return true
   }
 }

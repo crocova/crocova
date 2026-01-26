@@ -143,6 +143,11 @@ export function TopNavigation() {
       label: t("navigation.members"),
     },
     {
+      href: `/${locale}/dashboard/roles`,
+      icon: <ShieldIcon size="sm" />,
+      label: t("navigation.roles"),
+    },
+    {
       href: `/${locale}/dashboard/invitations`,
       icon: <InvitationsIcon size="sm" />,
       label: t("navigation.invitations"),

@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common"
 import { CrocovaLoggerModule } from "@crocova/logger"
 
 import { OrganizationsModule } from "../organizations/organizations.module"
+import { PermissionsModule } from "../permissions/permissions.module"
 import { JobPostingsController } from "./controllers/job-postings.controller"
 import { PublicJobPostingsController } from "./controllers/public-job-postings.controller"
 import { JobPostingEventsRepository } from "./repositories/job-posting-events.repository"
@@ -20,6 +21,7 @@ import { JobPostingsService } from "./services/job-postings.service"
       "JobPostingVersionsService",
     ]),
     OrganizationsModule,
+    PermissionsModule,
   ],
   controllers: [JobPostingsController, PublicJobPostingsController],
   providers: [

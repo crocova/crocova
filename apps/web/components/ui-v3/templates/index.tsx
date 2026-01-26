@@ -2,6 +2,7 @@
 export { AccountTemplate } from "./account-template"
 export { InvitationsTemplate } from "./invitations-template"
 export { MembersTemplate } from "./members-template"
+export { RolesListTemplate } from "./roles-list-template"
 export { TeamsTemplate } from "./teams-template"
 export { SettingsTemplate } from "./settings-template"
 export { JobPostingsListTemplate } from "./job-postings-list-template"
