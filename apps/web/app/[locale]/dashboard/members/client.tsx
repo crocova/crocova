@@ -118,6 +118,7 @@ export function MembersClient() {
     if (!currentOrganization) return
 
     setViewingPermissionsMember(member)
+    setEffectivePermissions([])
     setIsLoadingPermissions(true)
     try {
       const permissions = await apiClient.getEffectivePermissions(
@@ -141,10 +142,8 @@ export function MembersClient() {
   const handleEditMember = (member: OrganizationMemberWithUserDto) => {
     setEditingMember(member)
     // Set the current role as default selection
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const memberWithCustomRole = member as any
-    if (memberWithCustomRole.customRole?.id) {
-      setNewRoleId(memberWithCustomRole.customRole.id)
+    if (member.customRole?.id) {
+      setNewRoleId(member.customRole.id)
     } else if (availableRoles.length > 0) {
       // Default to first available role if member has no custom role
       setNewRoleId(availableRoles[0].id)
@@ -173,13 +172,11 @@ export function MembersClient() {
   }, [])
 
   const filteredMembers = members.filter((member) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const memberWithCustomRole = member as any
     const matchesSearch =
       (member.user?.name?.toLowerCase() || "").includes(searchQuery.toLowerCase()) ||
       (member.user?.email?.toLowerCase() || "").includes(searchQuery.toLowerCase())
     // Filter by custom role name or legacy role
-    const memberRoleName = memberWithCustomRole.customRole?.name || member.role
+    const memberRoleName = member.customRole?.name || member.role
     const matchesRole = roleFilter === "all" || memberRoleName === roleFilter
     return matchesSearch && matchesRole
   })

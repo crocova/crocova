@@ -1,16 +1,16 @@
 import { AbilityBuilder, createMongoAbility, MongoAbility } from "@casl/ability"
 import { Injectable } from "@nestjs/common"
-import {
-  OrganizationRole,
-  PermissionAction,
-  PermissionResource,
-  RolePermission,
-  UserPermission,
-} from "@prisma/client"
+import { OrganizationRole, RolePermission, UserPermission } from "@prisma/client"
 
 import { PrismaService } from "../prisma/prisma.service"
 import { DEFAULT_ROLE_PERMISSIONS } from "./constants/default-permissions"
-import { AbilityContext, AppActions, PermissionRule } from "./types/permission.types"
+import {
+  AbilityContext,
+  AppActions,
+  mapActionToAbility,
+  mapResourceToSubject,
+  PermissionRule,
+} from "./types/permission.types"
 
 // Subject types for CASL - using strings for simplicity
 export type AppSubjects =
@@ -112,8 +112,8 @@ export class CaslAbilityFactory {
     userId: string
   ): void {
     for (const rule of rules) {
-      const action = this.mapActionToAbility(rule.action)
-      const subject = this.mapResourceToSubject(rule.resource)
+      const action = mapActionToAbility(rule.action)
+      const subject = mapResourceToSubject(rule.resource)
       const conditions = this.interpolateConditions(rule.conditions, userId)
       const fields = rule.fields && rule.fields.length > 0 ? rule.fields : undefined
 
@@ -131,8 +131,8 @@ export class CaslAbilityFactory {
     userId: string
   ): void {
     for (const perm of permissions) {
-      const action = this.mapActionToAbility(perm.action)
-      const subject = this.mapResourceToSubject(perm.resource)
+      const action = mapActionToAbility(perm.action)
+      const subject = mapResourceToSubject(perm.resource)
       const conditions = this.interpolateConditions(
         perm.conditions as Record<string, unknown> | null,
         userId
@@ -157,53 +157,15 @@ export class CaslAbilityFactory {
   ): void {
     const method = inverted ? cannot : can
 
-    if (conditions) {
+    if (conditions && fields) {
+      method(action, subject, fields, conditions)
+    } else if (conditions) {
       method(action, subject, conditions)
     } else if (fields) {
       method(action, subject, fields)
     } else {
       method(action, subject)
     }
-  }
-
-  /**
-   * Map database action enum to CASL action string.
-   */
-  private mapActionToAbility(action: PermissionAction): AppActions {
-    const actionMap: Record<PermissionAction, AppActions> = {
-      CREATE: "create",
-      READ: "read",
-      UPDATE: "update",
-      DELETE: "delete",
-      PUBLISH: "publish",
-      ARCHIVE: "archive",
-      MANAGE: "manage",
-    }
-    return actionMap[action]
-  }
-
-  /**
-   * Map database resource enum to CASL subject string.
-   */
-  private mapResourceToSubject(resource: PermissionResource): Exclude<AppSubjects, "all"> {
-    const resourceMap: Record<PermissionResource, Exclude<AppSubjects, "all">> = {
-      JOB_POSTING: "JobPosting",
-      APPLICATION: "Application",
-      APPLICANT: "Applicant",
-      EMAIL_TEMPLATE: "EmailTemplate",
-      JOURNEY: "Journey",
-      TEAM: "Team",
-      TEAM_MEMBER: "TeamMember",
-      ORGANIZATION_MEMBER: "OrganizationMember",
-      ORGANIZATION_SETTINGS: "Organization",
-      DEPARTMENT: "Department",
-      INTERVIEW: "ScheduledInterview",
-      INTERVIEWER_POOL: "InterviewerPool",
-      CAREER_PAGE: "CareerPage",
-      REPORT: "Organization",
-      ROLE: "CustomRole",
-    }
-    return resourceMap[resource]
   }
 
   /**
@@ -224,6 +186,17 @@ export class CaslAbilityFactory {
       if (typeof value === "string") {
         // Replace ${user.id} placeholder
         result[key] = value.replace(/\$\{user\.id\}/g, userId)
+      } else if (Array.isArray(value)) {
+        // Preserve array structure and interpolate elements
+        result[key] = value.map((item) => {
+          if (typeof item === "string") {
+            return item.replace(/\$\{user\.id\}/g, userId)
+          }
+          if (typeof item === "object" && item !== null) {
+            return this.interpolateConditions(item as Record<string, unknown>, userId)
+          }
+          return item
+        })
       } else if (typeof value === "object" && value !== null) {
         // Recursively process nested objects
         result[key] = this.interpolateConditions(value as Record<string, unknown>, userId)

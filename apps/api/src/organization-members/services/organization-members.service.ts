@@ -59,8 +59,8 @@ export class OrganizationMembersService {
       organizationId,
       updatedByUserId,
       targetUserId,
-      oldRoleName as OrganizationRole,
-      customRole.name as OrganizationRole
+      oldRoleName,
+      customRole.name
     )
 
     this.logger.log("Member role updated", {
@@ -100,14 +100,8 @@ export class OrganizationMembersService {
       throw new NotFoundException("Target member not found")
     }
 
-    // Demote all current owners to ADMIN
-    await this.organizationMembersRepository.demoteAllOwners(organizationId)
-
-    // Promote the new owner
-    await this.organizationMembersRepository.promoteToOwner(organizationId, newOwnerId)
-
-    // Update the organization's owner reference
-    await this.organizationMembersRepository.updateOrganizationOwner(organizationId, newOwnerId)
+    // Transfer ownership atomically (demote current owners, promote new owner, update org reference)
+    await this.organizationMembersRepository.transferOwnership(organizationId, newOwnerId)
 
     this.logger.log("Ownership transferred", {
       organizationId,

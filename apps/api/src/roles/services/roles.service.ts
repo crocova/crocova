@@ -10,12 +10,15 @@ import {
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
-import { AppSubjects } from "../../permissions/casl-ability.factory"
 import { SYSTEM_ROLES } from "../../permissions/constants/default-permissions"
 import { PermissionsRepository } from "../../permissions/repositories/permissions.repository"
 import { PermissionLevelMapperService } from "../../permissions/services/permission-level-mapper.service"
 import { PermissionsService } from "../../permissions/services/permissions.service"
-import { PermissionAction, PermissionResource } from "../../permissions/types/permission.types"
+import {
+  mapResourceToSubject,
+  PermissionAction,
+  PermissionResource,
+} from "../../permissions/types/permission.types"
 import { CreateRoleDto } from "../dtos/create-role.dto"
 import { RoleQueryDto } from "../dtos/role-query.dto"
 import {
@@ -207,7 +210,10 @@ export class RolesService {
     })
 
     const refreshed = await this.rolesRepository.findById(roleId)
-    return this.toRoleWithPermissionsDto(refreshed!)
+    if (!refreshed) {
+      throw new NotFoundException("Role not found after update")
+    }
+    return this.toRoleWithPermissionsDto(refreshed)
   }
 
   /**
@@ -473,7 +479,7 @@ export class RolesService {
         continue
       }
 
-      const subject = this.mapResourceToSubject(perm.resource)
+      const subject = mapResourceToSubject(perm.resource)
       const action = perm.action.toLowerCase() as
         | "create"
         | "read"
@@ -492,30 +498,6 @@ export class RolesService {
         )
       }
     }
-  }
-
-  /**
-   * Map resource enum to CASL subject.
-   */
-  private mapResourceToSubject(resource: PermissionResource): AppSubjects {
-    const map: Record<PermissionResource, AppSubjects> = {
-      JOB_POSTING: "JobPosting",
-      APPLICATION: "Application",
-      APPLICANT: "Applicant",
-      EMAIL_TEMPLATE: "EmailTemplate",
-      JOURNEY: "Journey",
-      TEAM: "Team",
-      TEAM_MEMBER: "TeamMember",
-      ORGANIZATION_MEMBER: "OrganizationMember",
-      ORGANIZATION_SETTINGS: "Organization",
-      DEPARTMENT: "Department",
-      INTERVIEW: "ScheduledInterview",
-      INTERVIEWER_POOL: "InterviewerPool",
-      CAREER_PAGE: "CareerPage",
-      REPORT: "Organization",
-      ROLE: "CustomRole",
-    }
-    return map[resource]
   }
 
   private toRoleWithPermissionsDto(role: RoleWithPermissions): RoleWithPermissionsDto {

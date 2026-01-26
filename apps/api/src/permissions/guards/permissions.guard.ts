@@ -69,12 +69,10 @@ export class PermissionsGuard implements CanActivate {
     request.organizationId = organizationId
 
     // Get user's membership in the organization
-    const membership = await this.prisma.organizationMember.findUnique({
+    const membership = await this.prisma.organizationMember.findFirst({
       where: {
-        organizationId_userId: {
-          organizationId,
-          userId: user.id,
-        },
+        organizationId,
+        userId: user.id,
         deletedAt: null,
       },
       select: {

@@ -334,7 +334,7 @@ export class OrganizationInvitationsRepository {
   async findCustomRole(
     roleId: string,
     organizationId: string
-  ): Promise<Pick<CustomRole, "id" | "name" | "description" | "color"> | null> {
+  ): Promise<Pick<CustomRole, "id" | "name" | "description" | "color" | "isSystem"> | null> {
     return this.prisma.customRole.findFirst({
       where: {
         id: roleId,
@@ -346,6 +346,7 @@ export class OrganizationInvitationsRepository {
         name: true,
         description: true,
         color: true,
+        isSystem: true,
       },
     })
   }

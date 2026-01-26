@@ -17,8 +17,11 @@ import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@ne
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateRoleDto } from "../dtos/create-role.dto"
+import { DuplicateRoleDto } from "../dtos/duplicate-role.dto"
 import { RoleQueryDto } from "../dtos/role-query.dto"
 import {
   ResourcePermissionResponseDto,
@@ -30,12 +33,13 @@ import { RolesService } from "../services/roles.service"
 
 @ApiTags("roles")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/roles")
 export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
 
   @Get()
+  @CheckPermission("read", "CustomRole")
   @ApiOperation({ summary: "List all roles in an organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({ status: 200, description: "Paginated list of roles" })
@@ -48,6 +52,7 @@ export class RolesController {
   }
 
   @Get("selectable")
+  @CheckPermission("read", "CustomRole")
   @ApiOperation({ summary: "Get roles for invitation dropdown" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -64,6 +69,7 @@ export class RolesController {
   }
 
   @Get(":roleId")
+  @CheckPermission("read", "CustomRole")
   @ApiOperation({ summary: "Get a role by ID" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "roleId", description: "Role ID" })
@@ -82,6 +88,7 @@ export class RolesController {
   }
 
   @Post()
+  @CheckPermission("manage", "CustomRole")
   @ApiOperation({ summary: "Create a new custom role" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({ status: 201, description: "Role created", type: RoleWithPermissionsDto })
@@ -96,6 +103,7 @@ export class RolesController {
   }
 
   @Patch(":roleId")
+  @CheckPermission("manage", "CustomRole")
   @ApiOperation({ summary: "Update a role" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "roleId", description: "Role ID" })
@@ -115,6 +123,7 @@ export class RolesController {
   }
 
   @Delete(":roleId")
+  @CheckPermission("manage", "CustomRole")
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: "Delete a custom role" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
@@ -132,6 +141,7 @@ export class RolesController {
   }
 
   @Put(":roleId/permissions")
+  @CheckPermission("manage", "CustomRole")
   @ApiOperation({ summary: "Update permissions for a role (replaces all)" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "roleId", description: "Role ID" })
@@ -155,6 +165,7 @@ export class RolesController {
   }
 
   @Post(":roleId/duplicate")
+  @CheckPermission("manage", "CustomRole")
   @ApiOperation({ summary: "Duplicate a role" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "roleId", description: "Role ID to duplicate" })
@@ -166,8 +177,8 @@ export class RolesController {
     @Param("organizationId") organizationId: string,
     @Param("roleId") roleId: string,
     @Request() req: { user: UserDto },
-    @Body() body: { name: string }
+    @Body() dto: DuplicateRoleDto
   ): Promise<RoleWithPermissionsDto> {
-    return this.rolesService.duplicate(organizationId, roleId, req.user.id, body.name)
+    return this.rolesService.duplicate(organizationId, roleId, req.user.id, dto.name)
   }
 }

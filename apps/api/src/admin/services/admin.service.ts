@@ -107,12 +107,19 @@ export class AdminService {
     )
 
     // Seed default system roles for the organization
-    await this.rolesService.seedSystemRoles(organization.id)
+    try {
+      await this.rolesService.seedSystemRoles(organization.id)
 
-    // Assign the Admin system role to the owner
-    const adminRole = await this.rolesService.findSystemRoleByName(organization.id, "Admin")
-    if (adminRole) {
-      await this.adminRepository.updateMembershipCustomRole(ownerMembership.id, adminRole.id)
+      // Assign the Admin system role to the owner
+      const adminRole = await this.rolesService.findSystemRoleByName(organization.id, "Admin")
+      if (adminRole) {
+        await this.adminRepository.updateMembershipCustomRole(ownerMembership.id, adminRole.id)
+      }
+    } catch (error) {
+      this.logger.error("Failed to seed system roles for organization", {
+        organizationId: organization.id,
+        error: error instanceof Error ? error.message : String(error),
+      })
     }
 
     // Set as user's current organization if they don't have one

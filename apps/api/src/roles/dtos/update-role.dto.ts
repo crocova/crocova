@@ -1,4 +1,4 @@
-import { ApiPropertyOptional } from "@nestjs/swagger"
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { PermissionResource } from "@prisma/client"
 import { Type } from "class-transformer"
 import {
@@ -17,14 +17,14 @@ import { PermissionLevel } from "../../permissions/services/permission-level-map
  * Simplified resource permission DTO for updates.
  */
 export class UpdateResourcePermissionDto {
-  @ApiPropertyOptional({
+  @ApiProperty({
     enum: PermissionResource,
     description: "The resource to set permission for",
   })
   @IsEnum(PermissionResource)
   resource: PermissionResource
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     enum: PermissionLevel,
     description: "Permission level: NONE (no access), VIEWER (read-only), MANAGER (full access)",
   })

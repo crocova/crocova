@@ -132,16 +132,6 @@ export class OrganizationMembersRepository {
     return this.toWithUserDto(member)
   }
 
-  async demoteAllOwners(organizationId: string): Promise<void> {
-    await this.prisma.organizationMember.updateMany({
-      where: {
-        organizationId,
-        role: OrganizationRole.OWNER,
-      },
-      data: { role: OrganizationRole.ADMIN },
-    })
-  }
-
   async softDelete(memberId: string): Promise<void> {
     await this.prisma.organizationMember.update({
       where: { id: memberId },
@@ -149,22 +139,33 @@ export class OrganizationMembersRepository {
     })
   }
 
-  async promoteToOwner(organizationId: string, userId: string): Promise<void> {
-    await this.prisma.organizationMember.update({
-      where: {
-        organizationId_userId: {
+  async transferOwnership(organizationId: string, newOwnerId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      // Demote all current owners to ADMIN
+      await tx.organizationMember.updateMany({
+        where: {
           organizationId,
-          userId,
+          role: OrganizationRole.OWNER,
         },
-      },
-      data: { role: OrganizationRole.OWNER },
-    })
-  }
+        data: { role: OrganizationRole.ADMIN },
+      })
 
-  async updateOrganizationOwner(organizationId: string, newOwnerId: string): Promise<void> {
-    await this.prisma.organization.update({
-      where: { id: organizationId },
-      data: { ownerId: newOwnerId },
+      // Promote the new owner
+      await tx.organizationMember.update({
+        where: {
+          organizationId_userId: {
+            organizationId,
+            userId: newOwnerId,
+          },
+        },
+        data: { role: OrganizationRole.OWNER },
+      })
+
+      // Update the organization's owner reference
+      await tx.organization.update({
+        where: { id: organizationId },
+        data: { ownerId: newOwnerId },
+      })
     })
   }
 

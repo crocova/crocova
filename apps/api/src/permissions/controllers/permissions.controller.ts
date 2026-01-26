@@ -1,4 +1,12 @@
-import { Controller, Get, Param, Query, Request, UseGuards } from "@nestjs/common"
+import {
+  Controller,
+  ForbiddenException,
+  Get,
+  Param,
+  Query,
+  Request,
+  UseGuards,
+} from "@nestjs/common"
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -11,6 +19,7 @@ import {
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import { PERMISSION_RESOURCES } from "../constants/default-permissions"
+import { PermissionsGuard } from "../guards/permissions.guard"
 import { PermissionsService } from "../services/permissions.service"
 import { PermissionAction, PermissionResource } from "../types/permission.types"
 
@@ -48,7 +57,7 @@ export class PermissionEventsResponseDto {
 
 @ApiTags("permissions")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/permissions")
 export class PermissionsController {
   constructor(private readonly permissionsService: PermissionsService) {}
@@ -88,8 +97,20 @@ export class PermissionsController {
   async getEffectivePermissions(
     @Param("organizationId") organizationId: string,
     @Param("userId") userId: string,
-    @Request() _req: { user: UserDto }
+    @Request() req: { user: UserDto }
   ): Promise<EffectivePermissionDto[]> {
+    // Users can view their own permissions; viewing others requires manage permission
+    if (req.user.id !== userId) {
+      const canManage = await this.permissionsService.checkPermission(
+        organizationId,
+        req.user.id,
+        PermissionAction.MANAGE,
+        PermissionResource.ORGANIZATION_MEMBER
+      )
+      if (!canManage) {
+        throw new ForbiddenException("You do not have permission to view other users' permissions")
+      }
+    }
     return this.permissionsService.getEffectivePermissions(organizationId, userId)
   }
 
@@ -115,13 +136,30 @@ export class PermissionsController {
     @Query("targetId") targetId?: string,
     @Query("limit") limit?: string,
     @Query("offset") offset?: string,
-    @Request() _req?: { user: UserDto }
+    @Request() req?: { user: UserDto }
   ): Promise<PermissionEventsResponseDto> {
+    // Viewing audit logs requires manage permission on roles
+    if (req?.user) {
+      const canManage = await this.permissionsService.checkPermission(
+        organizationId,
+        req.user.id,
+        PermissionAction.MANAGE,
+        PermissionResource.ROLE
+      )
+      if (!canManage) {
+        throw new ForbiddenException("You do not have permission to view permission audit logs")
+      }
+    }
+
+    // Sanitize pagination bounds
+    const parsedLimit = limit ? Math.min(Math.max(parseInt(limit, 10) || 50, 1), 100) : 50
+    const parsedOffset = offset ? Math.max(parseInt(offset, 10) || 0, 0) : 0
+
     return this.permissionsService.getPermissionEvents(organizationId, {
       targetType,
       targetId,
-      limit: limit ? parseInt(limit, 10) : undefined,
-      offset: offset ? parseInt(offset, 10) : undefined,
+      limit: parsedLimit,
+      offset: parsedOffset,
     })
   }
 }

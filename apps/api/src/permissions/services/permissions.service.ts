@@ -6,7 +6,6 @@ import { CaslAbility, CaslAbilityFactory } from "../casl-ability.factory"
 import { PermissionsRepository } from "../repositories/permissions.repository"
 import {
   AbilityContext,
-  AppSubjects,
   mapActionToAbility,
   mapResourceToSubject,
   PermissionAction,
@@ -118,7 +117,7 @@ export class PermissionsService {
           | "publish"
           | "archive"
           | "manage"
-        const subject = this.mapResourceToSubject(resource)
+        const subject = mapResourceToSubject(resource)
         const allowed = ability.can(caslAction, subject)
 
         effectivePermissions.push({
@@ -157,26 +156,5 @@ export class PermissionsService {
     total: number
   }> {
     return this.permissionsRepository.getPermissionEvents(organizationId, options)
-  }
-
-  private mapResourceToSubject(resource: PermissionResource): AppSubjects {
-    const map: Record<PermissionResource, AppSubjects> = {
-      JOB_POSTING: "JobPosting",
-      APPLICATION: "Application",
-      APPLICANT: "Applicant",
-      EMAIL_TEMPLATE: "EmailTemplate",
-      JOURNEY: "Journey",
-      TEAM: "Team",
-      TEAM_MEMBER: "TeamMember",
-      ORGANIZATION_MEMBER: "OrganizationMember",
-      ORGANIZATION_SETTINGS: "Organization",
-      DEPARTMENT: "Department",
-      INTERVIEW: "ScheduledInterview",
-      INTERVIEWER_POOL: "InterviewerPool",
-      CAREER_PAGE: "CareerPage",
-      REPORT: "Organization",
-      ROLE: "CustomRole",
-    }
-    return map[resource]
   }
 }

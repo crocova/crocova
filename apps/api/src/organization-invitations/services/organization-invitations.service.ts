@@ -82,7 +82,7 @@ export class OrganizationInvitationsService {
 
     // Determine legacy role: if customRoleId provided, map to legacy enum for backward compat
     const legacyRole =
-      this.mapCustomRoleToLegacyEnum(customRole?.name) || data.role || OrganizationRole.MEMBER
+      this.mapCustomRoleToLegacyEnum(customRole) || data.role || OrganizationRole.MEMBER
 
     // Generate secure token
     const token = randomBytes(32).toString("hex")
@@ -126,14 +126,19 @@ export class OrganizationInvitationsService {
   }
 
   /**
-   * Map custom role name to legacy OrganizationRole enum for backward compatibility.
+   * Map custom role to legacy OrganizationRole enum for backward compatibility.
+   * Only system roles map to their named enum values. Non-system roles always map to MEMBER
+   * to prevent privilege escalation via custom role names.
    */
-  private mapCustomRoleToLegacyEnum(roleName?: string | null): OrganizationRole | null {
-    if (!roleName) return null
-    const roleNameUpper = roleName.toUpperCase()
+  private mapCustomRoleToLegacyEnum(
+    role?: { name: string; isSystem: boolean } | null
+  ): OrganizationRole | null {
+    if (!role?.name) return null
+    // Non-system roles always map to MEMBER regardless of name
+    if (!role.isSystem) return OrganizationRole.MEMBER
+    const roleNameUpper = role.name.toUpperCase()
     if (roleNameUpper === "ADMIN") return OrganizationRole.ADMIN
     if (roleNameUpper === "VIEWER") return OrganizationRole.VIEWER
-    // Recruiter and any custom role maps to MEMBER
     return OrganizationRole.MEMBER
   }
 
