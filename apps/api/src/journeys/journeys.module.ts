@@ -1,11 +1,10 @@
-import { forwardRef, Module, OnModuleInit } from "@nestjs/common"
+import { Module, OnModuleInit } from "@nestjs/common"
 
 import { CrocovaLoggerModule } from "@crocova/logger"
 
 import { DocumentsModule } from "../documents/documents.module"
 import { EmailTemplatesModule } from "../email-templates/email-templates.module"
 import { TemplateReferenceRegistry } from "../email-templates/services/template-reference-registry"
-import { OrganizationsModule } from "../organizations/organizations.module"
 import { PermissionsModule } from "../permissions/permissions.module"
 import { PrismaModule } from "../prisma/prisma.module"
 import { JourneyExecutionsController } from "./controllers/journey-executions.controller"
@@ -25,7 +24,6 @@ import { JourneysService } from "./services/journeys.service"
       "CriteriaExtractionService",
       "JourneyTemplateReferenceProvider",
     ]),
-    forwardRef(() => OrganizationsModule),
     PermissionsModule,
     PrismaModule,
     DocumentsModule,

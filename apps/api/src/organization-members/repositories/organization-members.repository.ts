@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { OrganizationMember, OrganizationRole } from "@prisma/client"
+import { OrganizationMember } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
@@ -63,7 +63,7 @@ export class OrganizationMembersRepository {
           },
         },
       },
-      orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
+      orderBy: [{ joinedAt: "asc" }],
     })
 
     return members.map((m) => this.toWithUserDto(m))
@@ -140,33 +140,19 @@ export class OrganizationMembersRepository {
   }
 
   async transferOwnership(organizationId: string, newOwnerId: string): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      // Demote all current owners to ADMIN
-      await tx.organizationMember.updateMany({
-        where: {
-          organizationId,
-          role: OrganizationRole.OWNER,
-        },
-        data: { role: OrganizationRole.ADMIN },
-      })
-
-      // Promote the new owner
-      await tx.organizationMember.update({
-        where: {
-          organizationId_userId: {
-            organizationId,
-            userId: newOwnerId,
-          },
-        },
-        data: { role: OrganizationRole.OWNER },
-      })
-
-      // Update the organization's owner reference
-      await tx.organization.update({
-        where: { id: organizationId },
-        data: { ownerId: newOwnerId },
-      })
+    // Simply update the organization's owner reference
+    await this.prisma.organization.update({
+      where: { id: organizationId },
+      data: { ownerId: newOwnerId },
     })
+  }
+
+  async getOrganizationOwnerId(organizationId: string): Promise<string | null> {
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { ownerId: true },
+    })
+    return org?.ownerId ?? null
   }
 
   async clearUserCurrentOrganization(userId: string, organizationId: string): Promise<void> {

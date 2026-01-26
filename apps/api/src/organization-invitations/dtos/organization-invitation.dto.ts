@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { InvitationStatus, OrganizationRole } from "@prisma/client"
+import { InvitationStatus } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
@@ -60,10 +60,6 @@ export class OrganizationInvitationDto {
   @ApiProperty({ description: "Invitation token" })
   @Expose()
   token: string
-
-  @ApiProperty({ enum: OrganizationRole, description: "Legacy role assigned to invited user" })
-  @Expose()
-  role: OrganizationRole
 
   @ApiPropertyOptional({ description: "Custom role ID assigned to invited user", nullable: true })
   @Expose()
@@ -136,10 +132,6 @@ export class ValidateTokenResponseDto {
   @ApiProperty({ description: "Invited email address" })
   @Expose()
   email: string
-
-  @ApiProperty({ enum: OrganizationRole, description: "Assigned role (legacy)" })
-  @Expose()
-  role: OrganizationRole
 
   @ApiPropertyOptional({
     type: () => CustomRoleSummaryDto,

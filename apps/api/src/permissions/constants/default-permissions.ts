@@ -1,4 +1,4 @@
-import { OrganizationRole, PermissionAction, PermissionResource } from "@prisma/client"
+import { PermissionAction, PermissionResource } from "@prisma/client"
 
 import { PermissionRule } from "../types/permission.types"
 
@@ -206,14 +206,3 @@ export const PERMISSION_RESOURCES = [
   { value: PermissionResource.REPORT, label: "Reports", description: "Analytics and reporting" },
   { value: PermissionResource.ROLE, label: "Roles", description: "Role and permission management" },
 ]
-
-/**
- * Default permission matrix for organization roles.
- * Maps OrganizationRole to permission arrays for CASL ability resolution.
- */
-export const DEFAULT_ROLE_PERMISSIONS: Record<OrganizationRole, PermissionRule[]> = {
-  OWNER: ADMIN_PERMISSIONS, // Map to Admin
-  ADMIN: ADMIN_PERMISSIONS,
-  MEMBER: RECRUITER_PERMISSIONS, // Map to Recruiter
-  VIEWER: VIEWER_PERMISSIONS,
-}

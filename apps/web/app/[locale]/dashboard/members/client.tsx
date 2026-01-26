@@ -175,8 +175,11 @@ export function MembersClient() {
     const matchesSearch =
       (member.user?.name?.toLowerCase() || "").includes(searchQuery.toLowerCase()) ||
       (member.user?.email?.toLowerCase() || "").includes(searchQuery.toLowerCase())
-    // Filter by custom role name or legacy role
-    const memberRoleName = member.customRole?.name || member.role
+    // Filter by custom role name
+    const memberWithRole = member as OrganizationMemberWithUserDto & {
+      customRole?: { name: string } | null
+    }
+    const memberRoleName = memberWithRole.customRole?.name || ""
     const matchesRole = roleFilter === "all" || memberRoleName === roleFilter
     return matchesSearch && matchesRole
   })

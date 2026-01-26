@@ -11,11 +11,10 @@ import {
   UseGuards,
 } from "@nestjs/common"
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { PermissionsService } from "../../permissions/services/permissions.service"
 import { TeamsService } from "../../teams/services/teams.service"
 import { AddTeamMemberDto, TeamMemberWithUserDto, UpdateTeamMemberRoleDto } from "../dtos"
 import { TeamMembersService } from "../services/team-members.service"
@@ -28,7 +27,7 @@ export class TeamMembersController {
   constructor(
     private readonly teamMembersService: TeamMembersService,
     private readonly teamsService: TeamsService,
-    private readonly organizationsService: OrganizationsService
+    private readonly permissionsService: PermissionsService
   ) {}
 
   private async checkPermission(
@@ -37,17 +36,9 @@ export class TeamMembersController {
     requireLead: boolean = false
   ): Promise<void> {
     const organizationId = await this.teamsService.getTeamOrganizationId(teamId)
-    const orgMembership = await this.organizationsService.getMembership(organizationId, userId)
+    const ability = await this.permissionsService.buildAbilityForUser(organizationId, userId)
 
-    if (!orgMembership) {
-      throw new ForbiddenException("You are not a member of this organization")
-    }
-
-    // Org owners and admins can do everything
-    if (
-      orgMembership.role === OrganizationRole.OWNER ||
-      orgMembership.role === OrganizationRole.ADMIN
-    ) {
+    if (ability.can("manage", "TeamMember")) {
       return
     }
 
@@ -71,13 +62,12 @@ export class TeamMembersController {
   async findAll(@Param("teamId") teamId: string, @Request() req): Promise<TeamMemberWithUserDto[]> {
     const organizationId = await this.teamsService.getTeamOrganizationId(teamId)
 
-    // Any org member can view team members
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
+    // Verify user is an active member of the organization by building ability
+    // (buildAbilityForUser returns empty ability for non-members)
+    const ability = await this.permissionsService.buildAbilityForUser(organizationId, req.user.id)
+    if (!ability.can("read", "TeamMember")) {
+      throw new ForbiddenException("You are not an active member of this organization")
+    }
 
     return this.teamMembersService.findAll(teamId)
   }

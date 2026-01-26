@@ -2,7 +2,6 @@
 export {
   UserRole,
   UserStatus,
-  OrganizationRole,
   OrganizationStatus,
   OrganizationPlan,
   TeamRole,

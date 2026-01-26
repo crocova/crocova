@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { OrganizationRole, UserRole, UserStatus } from "@prisma/client"
+import { UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -105,7 +105,7 @@ describe("Departments (e2e)", () => {
     it("should create department as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -120,7 +120,7 @@ describe("Departments (e2e)", () => {
     it("should reject department creation when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
       MockPermissionsGuard.denyAll()
@@ -134,7 +134,7 @@ describe("Departments (e2e)", () => {
     it("should reject department creation when permission denied (viewer)", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
       MockPermissionsGuard.denyAll()
@@ -230,7 +230,7 @@ describe("Departments (e2e)", () => {
     it("should list departments for MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       await createDepartmentFixture({ organizationId: org.id })
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
@@ -245,7 +245,7 @@ describe("Departments (e2e)", () => {
     it("should list departments for VIEWER", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
       await createDepartmentFixture({ organizationId: org.id })
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))

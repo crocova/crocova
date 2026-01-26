@@ -199,9 +199,7 @@ export function InvitationsTemplate({
                           {invitation.customRole.name}
                         </Badge>
                       ) : (
-                        <Badge variant={invitation.role as "OWNER" | "ADMIN" | "MEMBER" | "VIEWER"}>
-                          {invitation.role}
-                        </Badge>
+                        <Badge variant="neutral">—</Badge>
                       )}
                     </TableCell>
                     <TableCell>

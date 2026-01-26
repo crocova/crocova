@@ -56,7 +56,6 @@ export class PermissionsRepository {
     userId: string
   ): Promise<{
     id: string
-    role: string
     customRoleId: string | null
     status: string
   } | null> {
@@ -67,7 +66,6 @@ export class PermissionsRepository {
       },
       select: {
         id: true,
-        role: true,
         customRoleId: true,
         status: true,
       },

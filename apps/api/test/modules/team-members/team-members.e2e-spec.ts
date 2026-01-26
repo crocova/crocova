@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { OrganizationRole, TeamRole, UserRole, UserStatus } from "@prisma/client"
+import { TeamRole, UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -93,7 +93,7 @@ describe("Team Members (e2e)", () => {
     it("should return list of team members for org ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const team = await createTeamFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -111,7 +111,7 @@ describe("Team Members (e2e)", () => {
     it("should return list for org MEMBER (not in team)", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       const team = await createTeamFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -202,7 +202,7 @@ describe("Team Members (e2e)", () => {
     it("should add member as org ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id)
       const team = await createTeamFixture({
@@ -393,7 +393,7 @@ describe("Team Members (e2e)", () => {
     it("should update role as org ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id)
       const team = await createTeamFixture({
@@ -516,7 +516,7 @@ describe("Team Members (e2e)", () => {
     it("should remove member as org ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id)
       const team = await createTeamFixture({

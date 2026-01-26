@@ -17,11 +17,11 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { PermissionsService } from "../../permissions/services/permissions.service"
+import { PermissionAction, PermissionResource } from "../../permissions/types/permission.types"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateOrganizationInvitationDto } from "../dtos/create-organization-invitation.dto"
 import {
@@ -38,7 +38,7 @@ import { OrganizationInvitationsService } from "../services/organization-invitat
 export class OrganizationInvitationsController {
   constructor(
     private readonly invitationsService: OrganizationInvitationsService,
-    private readonly organizationsService: OrganizationsService
+    private readonly permissionsService: PermissionsService
   ) {}
 
   // Scoped endpoints under /organizations/:organizationId/invitations
@@ -61,11 +61,13 @@ export class OrganizationInvitationsController {
     @Request() req: { user: UserDto },
     @Body() createDto: CreateOrganizationInvitationDto
   ): Promise<OrganizationInvitationWithDetailsDto> {
-    // Only owner/admin can send invitations
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
+    // Only users who can manage members can send invitations
+    await this.permissionsService.requirePermission(
+      organizationId,
+      req.user.id,
+      PermissionAction.MANAGE,
+      PermissionResource.ORGANIZATION_MEMBER
+    )
 
     return this.invitationsService.create(organizationId, req.user.id, createDto)
   }
@@ -84,10 +86,12 @@ export class OrganizationInvitationsController {
     @Param("organizationId") organizationId: string,
     @Request() req: { user: UserDto }
   ): Promise<OrganizationInvitationWithDetailsDto[]> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
+    await this.permissionsService.requirePermission(
+      organizationId,
+      req.user.id,
+      PermissionAction.MANAGE,
+      PermissionResource.ORGANIZATION_MEMBER
+    )
 
     return this.invitationsService.findAll(organizationId)
   }
@@ -110,10 +114,12 @@ export class OrganizationInvitationsController {
     @Param("id") id: string,
     @Request() req: { user: UserDto }
   ): Promise<{ success: boolean }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
+    await this.permissionsService.requirePermission(
+      organizationId,
+      req.user.id,
+      PermissionAction.MANAGE,
+      PermissionResource.ORGANIZATION_MEMBER
+    )
 
     return this.invitationsService.revoke(id, req.user.id)
   }
@@ -136,10 +142,12 @@ export class OrganizationInvitationsController {
     @Param("id") id: string,
     @Request() req: { user: UserDto }
   ): Promise<OrganizationInvitationDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
+    await this.permissionsService.requirePermission(
+      organizationId,
+      req.user.id,
+      PermissionAction.MANAGE,
+      PermissionResource.ORGANIZATION_MEMBER
+    )
 
     return this.invitationsService.resend(id)
   }

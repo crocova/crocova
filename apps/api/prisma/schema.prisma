@@ -215,7 +215,6 @@ model OrganizationInvitation {
   organizationId String           @map("organization_id")
   email          String
   token          String           @unique
-  role           OrganizationRole @default(MEMBER)
   customRoleId   String?          @map("custom_role_id")
   status         InvitationStatus @default(PENDING)
   message        String?
@@ -241,26 +240,23 @@ model OrganizationInvitation {
 }
 
 model OrganizationMember {
-  id             String           @id @default(uuid(7))
-  organizationId String           @map("organization_id")
-  userId         String           @map("user_id")
-  role           OrganizationRole @default(MEMBER)
-  status         MemberStatus     @default(ACTIVE)
-  permissions    Json?            @default("{}")
-  customRoleId   String?          @map("custom_role_id")
-  invitedBy      String?          @map("invited_by")
-  createdAt      DateTime         @default(now()) @map("created_at")
-  updatedAt      DateTime         @updatedAt @map("updated_at")
-  deletedAt      DateTime?        @map("deleted_at")
-  joinedAt       DateTime         @default(now()) @map("joined_at")
-  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  customRole     CustomRole?      @relation(fields: [customRoleId], references: [id])
+  id             String       @id @default(uuid(7))
+  organizationId String       @map("organization_id")
+  userId         String       @map("user_id")
+  status         MemberStatus @default(ACTIVE)
+  customRoleId   String?      @map("custom_role_id")
+  invitedBy      String?      @map("invited_by")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  deletedAt      DateTime?    @map("deleted_at")
+  joinedAt       DateTime     @default(now()) @map("joined_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customRole     CustomRole?  @relation(fields: [customRoleId], references: [id])
 
   @@unique([organizationId, userId])
   @@index([deletedAt])
   @@index([organizationId])
-  @@index([role])
   @@index([userId])
   @@index([customRoleId])
   @@map("organization_members")
@@ -469,13 +465,6 @@ enum OrganizationPlan {
   FREE
   PRO
   ENTERPRISE
-}
-
-enum OrganizationRole {
-  OWNER
-  ADMIN
-  MEMBER
-  VIEWER
 }
 
 enum OrganizationStatus {

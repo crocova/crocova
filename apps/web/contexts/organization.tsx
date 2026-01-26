@@ -1,8 +1,8 @@
 "use client"
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react"
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
-import type { OrganizationDto, OrganizationRole } from "@crocova/types"
+import type { OrganizationDto, OrganizationWithUserRoleDto } from "@crocova/types"
 
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
@@ -10,13 +10,18 @@ import { useTranslations } from "@/lib/i18n"
 
 import { useAuth } from "./auth"
 
+interface EffectivePermission {
+  resource: string
+  action: string
+  allowed: boolean
+  source: string
+}
+
 interface OrganizationContextType {
   // Current organization
   currentOrganization: OrganizationDto | null
   // All organizations the user belongs to
-  organizations: (OrganizationDto & { userRole: OrganizationRole })[]
-  // Current user's role in the current organization
-  currentRole: OrganizationRole | null
+  organizations: OrganizationWithUserRoleDto[]
   // Loading states
   isLoading: boolean
   isInitialized: boolean
@@ -32,6 +37,8 @@ interface OrganizationContextType {
   canManageMembers: boolean
   canManageTeams: boolean
   canManageEmailTemplates: boolean
+  // Effective permissions for fine-grained checks
+  effectivePermissions: EffectivePermission[]
 }
 
 const OrganizationContext = createContext<OrganizationContextType | undefined>(undefined)
@@ -42,23 +49,62 @@ export function OrganizationProvider({ children }: { readonly children: React.Re
   const t = useTranslations()
 
   const [currentOrganization, setCurrentOrganization] = useState<OrganizationDto | null>(null)
-  const [organizations, setOrganizations] = useState<
-    (OrganizationDto & { userRole: OrganizationRole })[]
-  >([])
+  const [organizations, setOrganizations] = useState<OrganizationWithUserRoleDto[]>([])
+  const [effectivePermissions, setEffectivePermissions] = useState<EffectivePermission[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isInitialized, setIsInitialized] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Find current user's role in the current organization
-  const currentRole =
-    organizations.find((org) => org.id === currentOrganization?.id)?.userRole || null
+  // Permission helpers derived from ownerId + effective permissions
+  const isOwner = currentOrganization?.ownerId === user?.id
+  // isAdmin = owner OR has MANAGE on ORGANIZATION_SETTINGS
+  const isAdmin = useMemo(
+    () =>
+      isOwner ||
+      effectivePermissions.some(
+        (p) => p.resource === "ORGANIZATION_SETTINGS" && p.action === "MANAGE" && p.allowed
+      ),
+    [isOwner, effectivePermissions]
+  )
+  const canManageMembers = useMemo(
+    () =>
+      isOwner ||
+      effectivePermissions.some(
+        (p) => p.resource === "ORGANIZATION_MEMBER" && p.action === "MANAGE" && p.allowed
+      ),
+    [isOwner, effectivePermissions]
+  )
+  const canManageTeams = useMemo(
+    () =>
+      isOwner ||
+      effectivePermissions.some((p) => p.resource === "TEAM" && p.action === "MANAGE" && p.allowed),
+    [isOwner, effectivePermissions]
+  )
+  const canManageEmailTemplates = useMemo(
+    () =>
+      isOwner ||
+      effectivePermissions.some(
+        (p) => p.resource === "EMAIL_TEMPLATE" && p.action === "MANAGE" && p.allowed
+      ),
+    [isOwner, effectivePermissions]
+  )
 
-  // Permission helpers
-  const isOwner = currentRole === "OWNER"
-  const isAdmin = currentRole === "OWNER" || currentRole === "ADMIN"
-  const canManageMembers = isAdmin
-  const canManageTeams = isAdmin
-  const canManageEmailTemplates = isAdmin
+  // Fetch effective permissions for the current org
+  const fetchEffectivePermissions = useCallback(
+    async (orgId: string) => {
+      if (!user) return
+      try {
+        const perms = await apiClient.getEffectivePermissions(orgId, user.id)
+        setEffectivePermissions(perms)
+      } catch (err) {
+        console.error("Failed to fetch effective permissions:", err)
+        notify.error(t("notifications.fetchFailed"))
+        setEffectivePermissions([])
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
+    [user]
+  )
 
   // Fetch all organizations the user belongs to
   const fetchOrganizations = useCallback(async () => {
@@ -115,6 +161,9 @@ export function OrganizationProvider({ children }: { readonly children: React.Re
         // If user has orgs but no current org set, use the first one
         if (orgs && orgs.length > 0 && !currentOrg) {
           await switchOrganization(orgs[0].id)
+        } else if (currentOrg) {
+          // Fetch permissions for the current org
+          await fetchEffectivePermissions(currentOrg.id)
         }
       } catch (err) {
         console.error("Failed to initialize organizations:", err)
@@ -126,7 +175,8 @@ export function OrganizationProvider({ children }: { readonly children: React.Re
     }
 
     initialize()
-  }, [user, authLoading, fetchOrganizations, fetchCurrentOrganization])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- switchOrganization and fetchEffectivePermissions are stable
+  }, [user, authLoading, fetchOrganizations, fetchCurrentOrganization, fetchEffectivePermissions])
 
   // Switch to a different organization
   const switchOrganization = async (organizationId: string) => {
@@ -139,6 +189,9 @@ export function OrganizationProvider({ children }: { readonly children: React.Re
       // Refresh current organization
       const org = await apiClient.getOrganization(organizationId)
       setCurrentOrganization(org)
+
+      // Fetch permissions for the new org
+      await fetchEffectivePermissions(organizationId)
     } catch (err) {
       console.error("Failed to switch organization:", err)
       setError("Failed to switch organization")
@@ -164,7 +217,6 @@ export function OrganizationProvider({ children }: { readonly children: React.Re
   const value: OrganizationContextType = {
     currentOrganization,
     organizations,
-    currentRole,
     isLoading,
     isInitialized,
     error,
@@ -176,6 +228,7 @@ export function OrganizationProvider({ children }: { readonly children: React.Re
     canManageMembers,
     canManageTeams,
     canManageEmailTemplates,
+    effectivePermissions,
   }
 
   return <OrganizationContext.Provider value={value}>{children}</OrganizationContext.Provider>

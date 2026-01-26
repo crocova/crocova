@@ -41,7 +41,7 @@ import type {
   OrganizationDto,
   OrganizationInvitationWithDetailsDto,
   OrganizationMemberWithUserDto,
-  OrganizationRole,
+  OrganizationWithUserRoleDto,
   PublicJobPostingDto,
   RequestUploadUrlDto,
   SuccessResponseDto,
@@ -321,8 +321,8 @@ class ApiClient {
   // Organization endpoints
   // ========================================
 
-  async getMyOrganizations(): Promise<(OrganizationDto & { userRole: OrganizationRole })[]> {
-    return this.request<(OrganizationDto & { userRole: OrganizationRole })[]>("/organizations/my")
+  async getMyOrganizations(): Promise<OrganizationWithUserRoleDto[]> {
+    return this.request<OrganizationWithUserRoleDto[]>("/organizations/my")
   }
 
   async getCurrentOrganization(): Promise<OrganizationDto | null> {

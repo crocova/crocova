@@ -44,7 +44,6 @@ export class PermissionsService {
       organizationId,
       membership: {
         id: membership.id,
-        role: membership.role,
         customRoleId: membership.customRoleId,
       },
     }

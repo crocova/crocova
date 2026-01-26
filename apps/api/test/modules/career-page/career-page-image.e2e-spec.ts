@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { OrganizationRole, UserRole, UserStatus } from "@prisma/client"
+import { UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -258,7 +258,7 @@ describe("Career Page Image (e2e)", () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
       MockPermissionsGuard.denyAll()
@@ -273,7 +273,7 @@ describe("Career Page Image (e2e)", () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
       MockPermissionsGuard.denyAll()
@@ -356,7 +356,7 @@ describe("Career Page Image (e2e)", () => {
         heroImageUrl: "https://example.com/hero.png",
       })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
       MockPermissionsGuard.denyAll()
@@ -373,7 +373,7 @@ describe("Career Page Image (e2e)", () => {
         heroImageUrl: "https://example.com/hero.png",
       })
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
       MockPermissionsGuard.denyAll()

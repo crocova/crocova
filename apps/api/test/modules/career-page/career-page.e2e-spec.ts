@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { CareerPageStatus, OrganizationRole, UserRole, UserStatus } from "@prisma/client"
+import { CareerPageStatus, UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -96,7 +96,7 @@ describe("Career Page (e2e)", () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -111,7 +111,7 @@ describe("Career Page (e2e)", () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 
@@ -126,7 +126,7 @@ describe("Career Page (e2e)", () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
 
@@ -257,7 +257,7 @@ describe("Career Page (e2e)", () => {
     it("should create career page as admin", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -287,7 +287,7 @@ describe("Career Page (e2e)", () => {
     it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
       MockPermissionsGuard.denyAll()
@@ -303,7 +303,7 @@ describe("Career Page (e2e)", () => {
     it("should return 403 for viewer when permission denied", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
       MockPermissionsGuard.denyAll()
@@ -453,7 +453,7 @@ describe("Career Page (e2e)", () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
       MockPermissionsGuard.denyAll()
@@ -483,7 +483,7 @@ describe("Career Page (e2e)", () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -548,7 +548,7 @@ describe("Career Page (e2e)", () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
       MockPermissionsGuard.denyAll()
@@ -612,7 +612,7 @@ describe("Career Page (e2e)", () => {
         status: CareerPageStatus.PUBLISHED,
       })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
       MockPermissionsGuard.denyAll()

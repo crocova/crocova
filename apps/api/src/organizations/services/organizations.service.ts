@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common"
-import { OrganizationRole } from "@prisma/client"
 
+import { PermissionsService } from "../../permissions/services/permissions.service"
+import { PermissionAction, PermissionResource } from "../../permissions/types/permission.types"
 import { S3Service } from "../../s3/services/s3.service"
 import {
   OrganizationDto,
@@ -23,7 +24,8 @@ export class OrganizationsService {
   constructor(
     private readonly organizationsRepository: OrganizationsRepository,
     private readonly organizationEventsService: OrganizationEventsService,
-    private readonly s3Service: S3Service
+    private readonly s3Service: S3Service,
+    private readonly permissionsService: PermissionsService
   ) {}
 
   async findAllForUser(userId: string): Promise<OrganizationWithUserRoleDto[]> {
@@ -41,8 +43,13 @@ export class OrganizationsService {
   }
 
   async update(id: string, userId: string, data: UpdateOrganizationDto): Promise<OrganizationDto> {
-    // Check user has permission
-    await this.requireRole(id, userId, [OrganizationRole.OWNER, OrganizationRole.ADMIN])
+    // Check user has permission to manage organization settings
+    await this.permissionsService.requirePermission(
+      id,
+      userId,
+      PermissionAction.MANAGE,
+      PermissionResource.ORGANIZATION_SETTINGS
+    )
 
     const org = await this.organizationsRepository.update(id, {
       name: data.name,
@@ -61,7 +68,7 @@ export class OrganizationsService {
 
   async delete(id: string, userId: string): Promise<{ success: boolean }> {
     // Only owner can delete
-    await this.requireRole(id, userId, [OrganizationRole.OWNER])
+    await this.requireOwner(id, userId)
 
     await this.organizationsRepository.softDelete(id)
 
@@ -96,18 +103,14 @@ export class OrganizationsService {
     return this.organizationsRepository.findMembership(organizationId, userId)
   }
 
-  async requireRole(organizationId: string, userId: string, roles: OrganizationRole[]) {
-    const membership = await this.getMembership(organizationId, userId)
-
-    if (!membership || membership.status !== "ACTIVE") {
-      throw new ForbiddenException("You are not a member of this organization")
+  async requireOwner(organizationId: string, userId: string): Promise<void> {
+    const org = await this.organizationsRepository.findById(organizationId)
+    if (!org) {
+      throw new NotFoundException("Organization not found")
     }
-
-    if (!roles.includes(membership.role)) {
-      throw new ForbiddenException("You do not have permission to perform this action")
+    if (org.ownerId !== userId) {
+      throw new ForbiddenException("Only the organization owner can perform this action")
     }
-
-    return membership
   }
 
   async isMember(organizationId: string, userId: string): Promise<boolean> {
@@ -120,7 +123,12 @@ export class OrganizationsService {
     userId: string,
     file: Express.Multer.File
   ): Promise<UploadLogoResponseDto> {
-    await this.requireRole(organizationId, userId, [OrganizationRole.OWNER, OrganizationRole.ADMIN])
+    await this.permissionsService.requirePermission(
+      organizationId,
+      userId,
+      PermissionAction.MANAGE,
+      PermissionResource.ORGANIZATION_SETTINGS
+    )
 
     const org = await this.organizationsRepository.findById(organizationId)
     if (!org) {
@@ -156,7 +164,12 @@ export class OrganizationsService {
   }
 
   async deleteLogo(organizationId: string, userId: string): Promise<{ success: boolean }> {
-    await this.requireRole(organizationId, userId, [OrganizationRole.OWNER, OrganizationRole.ADMIN])
+    await this.permissionsService.requirePermission(
+      organizationId,
+      userId,
+      PermissionAction.MANAGE,
+      PermissionResource.ORGANIZATION_SETTINGS
+    )
 
     const org = await this.organizationsRepository.findById(organizationId)
     if (!org) {
@@ -208,8 +221,13 @@ export class OrganizationsService {
     userId: string,
     dto: UpdateReminderSettingsDto
   ): Promise<ReminderSettingsDto> {
-    // Only owner or admin can update reminder settings
-    await this.requireRole(organizationId, userId, [OrganizationRole.OWNER, OrganizationRole.ADMIN])
+    // Only users with MANAGE ORGANIZATION_SETTINGS permission can update reminder settings
+    await this.permissionsService.requirePermission(
+      organizationId,
+      userId,
+      PermissionAction.MANAGE,
+      PermissionResource.ORGANIZATION_SETTINGS
+    )
 
     const org = await this.organizationsRepository.findById(organizationId)
 

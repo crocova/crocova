@@ -1,6 +1,6 @@
 "use client"
 
-import { OrganizationRole, type OrganizationMemberWithUserDto } from "@crocova/types"
+import type { OrganizationMemberWithUserDto } from "@crocova/types"
 
 import { useTranslations } from "@/lib/i18n"
 
@@ -75,21 +75,6 @@ export function MemberTable({
     })
   }
 
-  const getRoleVariant = (role: string): "success" | "warning" | "error" | "info" | "neutral" => {
-    switch (role) {
-      case OrganizationRole.OWNER:
-        return "info"
-      case OrganizationRole.ADMIN:
-        return "success"
-      case OrganizationRole.MEMBER:
-        return "neutral"
-      case OrganizationRole.VIEWER:
-        return "warning"
-      default:
-        return "neutral"
-    }
-  }
-
   const getStatusVariant = (
     status: string
   ): "success" | "warning" | "error" | "info" | "neutral" => {
@@ -137,7 +122,6 @@ export function MemberTable({
       width: "120px",
       render: (member) => {
         const memberWithCustomRole = member as MemberWithCustomRole
-        // Display custom role if available, otherwise fall back to legacy role
         if (memberWithCustomRole.customRole) {
           return (
             <Badge
@@ -148,8 +132,7 @@ export function MemberTable({
             </Badge>
           )
         }
-        // Fallback to legacy role display
-        return <Badge variant={getRoleVariant(member.role)}>{member.role}</Badge>
+        return <Badge variant="neutral">—</Badge>
       },
     },
     {
@@ -171,8 +154,8 @@ export function MemberTable({
   ]
 
   const renderActions = (member: OrganizationMemberWithUserDto) => {
-    const canEdit = member.role !== "OWNER" && member.userId !== currentUserId && isOwner
-    const canRemove = member.role !== "OWNER" && member.userId !== currentUserId
+    const canEdit = member.userId !== currentUserId && isOwner
+    const canRemove = member.userId !== currentUserId && canManageMembers
 
     if (!canEdit && !canRemove && !onViewPermissions) return null
 

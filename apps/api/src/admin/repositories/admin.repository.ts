@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { Organization, OrganizationRole, OrganizationStatus, UserStatus } from "@prisma/client"
+import { Organization, OrganizationStatus, UserStatus } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos"
@@ -143,9 +143,7 @@ export class AdminRepository {
       data: {
         organizationId,
         userId,
-        role: OrganizationRole.OWNER,
         status: "ACTIVE",
-        permissions: {},
       },
     })
   }

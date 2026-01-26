@@ -77,7 +77,6 @@ export class PermissionsGuard implements CanActivate {
       },
       select: {
         id: true,
-        role: true,
         customRoleId: true,
         status: true,
       },
@@ -94,7 +93,6 @@ export class PermissionsGuard implements CanActivate {
       organizationId,
       membership: {
         id: membership.id,
-        role: membership.role,
         customRoleId: membership.customRoleId,
       },
     }

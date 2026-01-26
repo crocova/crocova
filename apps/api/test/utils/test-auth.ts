@@ -5,8 +5,11 @@ import {
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common"
+import { Reflector } from "@nestjs/core"
 import { UserRole, UserStatus } from "@prisma/client"
 
+import { PERMISSION_CHECK_KEY } from "../../src/permissions/decorators/check-permission.decorator"
+import { PermissionCheckMetadata } from "../../src/permissions/types/permission.types"
 import { UserDto } from "../../src/users/dtos/user.dto"
 
 /**
@@ -183,6 +186,23 @@ export class MockPermissionsGuard implements CanActivate {
     // If denyAll is set, throw ForbiddenException
     if (!MockPermissionsGuard.shouldAllow) {
       throw new ForbiddenException("Permission denied (test mock)")
+    }
+
+    // Check @CheckPermission metadata against denied permissions
+    if (MockPermissionsGuard.deniedPermissions.size > 0) {
+      const reflector = new Reflector()
+      const permissionChecks = reflector.getAllAndOverride<PermissionCheckMetadata[]>(
+        PERMISSION_CHECK_KEY,
+        [context.getHandler(), context.getClass()]
+      )
+      if (permissionChecks && permissionChecks.length > 0) {
+        const hasPermission = permissionChecks.some((check) =>
+          mockAbility.can(check.action, check.subject, check.field)
+        )
+        if (!hasPermission) {
+          throw new ForbiddenException("Permission denied (test mock - denied permission)")
+        }
+      }
     }
 
     return true

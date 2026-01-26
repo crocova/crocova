@@ -3,7 +3,6 @@ import {
   EmailTemplateCategory,
   EmailTemplateEventAction,
   EmailTemplateStatus,
-  OrganizationRole,
   UserRole,
   UserStatus,
 } from "@prisma/client"
@@ -122,7 +121,7 @@ describe("Email Templates (e2e)", () => {
     it("should create template with valid data as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -166,7 +165,7 @@ describe("Email Templates (e2e)", () => {
     it("should deny create when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
       MockPermissionsGuard.denyAll()
@@ -184,7 +183,7 @@ describe("Email Templates (e2e)", () => {
     it("should deny create when permission denied (viewer)", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
       MockPermissionsGuard.denyAll()
@@ -475,7 +474,7 @@ describe("Email Templates (e2e)", () => {
     it("should list templates as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -493,7 +492,7 @@ describe("Email Templates (e2e)", () => {
     it("should list templates as MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -511,7 +510,7 @@ describe("Email Templates (e2e)", () => {
     it("should list templates as VIEWER", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
       await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -837,7 +836,7 @@ describe("Email Templates (e2e)", () => {
     it("should get template as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -853,7 +852,7 @@ describe("Email Templates (e2e)", () => {
     it("should get template as MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -869,7 +868,7 @@ describe("Email Templates (e2e)", () => {
     it("should get template as VIEWER", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -994,7 +993,7 @@ describe("Email Templates (e2e)", () => {
     it("should update template as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -1013,7 +1012,7 @@ describe("Email Templates (e2e)", () => {
     it("should deny update when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -1031,7 +1030,7 @@ describe("Email Templates (e2e)", () => {
     it("should deny update when permission denied (viewer)", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -1178,7 +1177,7 @@ describe("Email Templates (e2e)", () => {
     it("should update updatedById", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -1251,7 +1250,7 @@ describe("Email Templates (e2e)", () => {
     it("should delete template as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -1272,7 +1271,7 @@ describe("Email Templates (e2e)", () => {
     it("should deny delete when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -1289,7 +1288,7 @@ describe("Email Templates (e2e)", () => {
     it("should deny delete when permission denied (viewer)", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,

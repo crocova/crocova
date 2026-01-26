@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { InvitationStatus, OrganizationRole, UserRole, UserStatus } from "@prisma/client"
+import { InvitationStatus, UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -87,7 +87,6 @@ describe("Organization Invitations (e2e)", () => {
 
       expect(response.body).toMatchObject({
         email: "newmember@example.com",
-        role: OrganizationRole.MEMBER,
         status: InvitationStatus.PENDING,
         organizationId: org.id,
         invitedBy: org.owner.id,
@@ -103,7 +102,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should create invitation as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
       const response = await request(app.getHttpServer())
@@ -117,7 +116,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should reject invitation by MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 
       await request(app.getHttpServer())
@@ -129,7 +128,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should reject invitation by VIEWER", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
 
       await request(app.getHttpServer())
@@ -149,7 +148,7 @@ describe("Organization Invitations (e2e)", () => {
         .expect(403)
     })
 
-    it("should create invitation with custom role", async () => {
+    it("should create invitation", async () => {
       const org = await createOrganizationFixture()
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
@@ -157,12 +156,11 @@ describe("Organization Invitations (e2e)", () => {
         .post(`/organizations/${org.id}/invitations`)
         .send({
           email: "admin@example.com",
-          role: OrganizationRole.ADMIN,
           timezoneId: "test-utc-timezone",
         })
         .expect(201)
 
-      expect(response.body.role).toBe(OrganizationRole.ADMIN)
+      expect(response.body.email).toBe("admin@example.com")
     })
 
     it("should create invitation with message", async () => {
@@ -219,7 +217,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should reject invitation for existing member", async () => {
       const org = await createOrganizationFixture()
       const existingMember = await createUserFixture({ email: "existing@example.com" })
-      await addOrganizationMemberFixture(org.id, existingMember.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, existingMember.id)
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       await request(app.getHttpServer())
@@ -266,7 +264,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should list invitations as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       await createPendingOrgInvitationFixture(org.id, org.owner.id)
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -280,7 +278,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should reject list by MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 
       await request(app.getHttpServer()).get(`/organizations/${org.id}/invitations`).expect(403)
@@ -343,7 +341,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should revoke invitation as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const invitation = await createPendingOrgInvitationFixture(org.id, org.owner.id)
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -357,7 +355,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should reject revoke by MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       const invitation = await createPendingOrgInvitationFixture(org.id, org.owner.id)
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 
@@ -426,7 +424,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should resend invitation as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const invitation = await createPendingOrgInvitationFixture(org.id, org.owner.id)
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -440,7 +438,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should reject resend by MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       const invitation = await createPendingOrgInvitationFixture(org.id, org.owner.id)
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 
@@ -524,7 +522,6 @@ describe("Organization Invitations (e2e)", () => {
       expect(response.body).toMatchObject({
         valid: true,
         email: "validate@test.com",
-        role: OrganizationRole.MEMBER,
       })
       expect(response.body.organization).toBeDefined()
     })
@@ -601,8 +598,7 @@ describe("Organization Invitations (e2e)", () => {
       const invitation = await createPendingOrgInvitationFixture(
         org.id,
         org.owner.id,
-        "invited@test.com",
-        OrganizationRole.ADMIN
+        "invited@test.com"
       )
       MockJwtAuthGuard.setUser(userToDto(invitedUser))
 
@@ -620,7 +616,6 @@ describe("Organization Invitations (e2e)", () => {
         where: { organizationId: org.id, userId: invitedUser.id },
       })
       expect(membership).not.toBeNull()
-      expect(membership!.role).toBe(OrganizationRole.ADMIN)
 
       // Verify invitation status
       const updatedInvitation = await prisma.organizationInvitation.findUnique({
@@ -776,7 +771,7 @@ describe("Organization Invitations (e2e)", () => {
     it("should handle already a member gracefully", async () => {
       const org = await createOrganizationFixture()
       const existingMember = await createUserFixture({ email: "existing-member@test.com" })
-      await addOrganizationMemberFixture(org.id, existingMember.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, existingMember.id)
 
       // Create invitation for existing member (edge case)
       const invitation = await createOrganizationInvitationFixture({

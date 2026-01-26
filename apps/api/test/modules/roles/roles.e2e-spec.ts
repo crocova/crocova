@@ -1,11 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import {
-  OrganizationRole,
-  PermissionAction,
-  PermissionResource,
-  UserRole,
-  UserStatus,
-} from "@prisma/client"
+import { PermissionAction, PermissionResource, UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -101,12 +95,13 @@ describe("Roles (e2e)", () => {
         .expect(200)
 
       expect(response.body.data).toBeInstanceOf(Array)
-      expect(response.body.data.length).toBe(2)
+      // 3 system roles (Admin, Recruiter, Viewer) + 2 custom roles
+      expect(response.body.data.length).toBe(5)
       expect(response.body.data.map((r: { name: string }) => r.name)).toContain("Custom Role 1")
       expect(response.body.data.map((r: { name: string }) => r.name)).toContain("Custom Role 2")
     })
 
-    it("should return empty array for org with no roles", async () => {
+    it("should return only system roles for org with no custom roles", async () => {
       const org = await createOrganizationFixture()
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
@@ -114,7 +109,9 @@ describe("Roles (e2e)", () => {
         .get(`/organizations/${org.id}/roles`)
         .expect(200)
 
-      expect(response.body.data).toEqual([])
+      // Organization fixture seeds 3 system roles: Admin, Recruiter, Viewer
+      expect(response.body.data.length).toBe(3)
+      expect(response.body.data.every((r: { isSystem: boolean }) => r.isSystem)).toBe(true)
     })
 
     it("should not include soft-deleted roles", async () => {
@@ -133,7 +130,9 @@ describe("Roles (e2e)", () => {
         .get(`/organizations/${org.id}/roles`)
         .expect(200)
 
-      expect(response.body.data).toEqual([])
+      // Only the 3 system roles should remain; the soft-deleted custom role is excluded
+      expect(response.body.data.length).toBe(3)
+      expect(response.body.data.every((r: { isSystem: boolean }) => r.isSystem)).toBe(true)
     })
 
     it("should include member count for each role", async () => {
@@ -142,7 +141,7 @@ describe("Roles (e2e)", () => {
 
       // Assign role to a member
       const user = await createUserFixture()
-      const member = await addOrganizationMemberFixture(org.id, user.id, OrganizationRole.MEMBER)
+      const member = await addOrganizationMemberFixture(org.id, user.id)
       await prisma.organizationMember.update({
         where: { id: member.id },
         data: { customRoleId: role.id },
@@ -154,8 +153,10 @@ describe("Roles (e2e)", () => {
         .get(`/organizations/${org.id}/roles`)
         .expect(200)
 
-      expect(response.body.data[0]).toHaveProperty("memberCount")
-      expect(response.body.data[0].memberCount).toBe(1)
+      const customRole = response.body.data.find((r: { id: string }) => r.id === role.id)
+      expect(customRole).toBeDefined()
+      expect(customRole).toHaveProperty("memberCount")
+      expect(customRole.memberCount).toBe(1)
     })
   })
 
@@ -444,7 +445,7 @@ describe("Roles (e2e)", () => {
 
       // Assign role to a member
       const user = await createUserFixture()
-      const member = await addOrganizationMemberFixture(org.id, user.id, OrganizationRole.MEMBER)
+      const member = await addOrganizationMemberFixture(org.id, user.id)
       await prisma.organizationMember.update({
         where: { id: member.id },
         data: { customRoleId: role.id },

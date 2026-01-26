@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { JobPostingStatus, OrganizationRole, UserRole, UserStatus } from "@prisma/client"
+import { JobPostingStatus, UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -113,7 +113,7 @@ describe("Job Postings (e2e)", () => {
       const org = await createOrganizationFixture()
       const testCountry = await ensureTestCountryFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -133,7 +133,7 @@ describe("Job Postings (e2e)", () => {
       const org = await createOrganizationFixture()
       const testCountry = await ensureTestCountryFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 
@@ -153,7 +153,7 @@ describe("Job Postings (e2e)", () => {
       const org = await createOrganizationFixture()
       const testCountry = await ensureTestCountryFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
       MockPermissionsGuard.denyAll()
@@ -564,7 +564,7 @@ describe("Job Postings (e2e)", () => {
         createdById: org.owner.id,
       })
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -583,7 +583,7 @@ describe("Job Postings (e2e)", () => {
         createdById: org.owner.id,
       })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 
@@ -602,7 +602,7 @@ describe("Job Postings (e2e)", () => {
         createdById: org.owner.id,
       })
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
       MockPermissionsGuard.denyAll()
@@ -688,7 +688,7 @@ describe("Job Postings (e2e)", () => {
         createdById: org.owner.id,
       })
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -704,7 +704,7 @@ describe("Job Postings (e2e)", () => {
         createdById: org.owner.id,
       })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
       MockPermissionsGuard.denyAll()
@@ -721,7 +721,7 @@ describe("Job Postings (e2e)", () => {
         createdById: org.owner.id,
       })
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
       MockPermissionsGuard.denyAll()

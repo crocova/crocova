@@ -1,5 +1,4 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common"
-import { OrganizationRole } from "@prisma/client"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
@@ -35,7 +34,8 @@ export class OrganizationMembersService {
     }
 
     // Cannot change owner role
-    if (member.role === OrganizationRole.OWNER) {
+    const ownerId = await this.organizationMembersRepository.getOrganizationOwnerId(organizationId)
+    if (ownerId === targetUserId) {
       throw new BadRequestException("Cannot change owner role. Transfer ownership first.")
     }
 
@@ -49,7 +49,7 @@ export class OrganizationMembersService {
       throw new NotFoundException("Role not found")
     }
 
-    const oldRoleName = member.customRole?.name || member.role
+    const oldRoleName = member.customRole?.name || "Unknown"
     const updated = await this.organizationMembersRepository.updateCustomRole(
       member.id,
       customRoleId
@@ -78,11 +78,9 @@ export class OrganizationMembersService {
     newOwnerId: string
   ): Promise<{ success: boolean }> {
     // Verify the requestor is the current owner
-    const currentOwner = await this.organizationMembersRepository.findOne(
-      organizationId,
-      currentOwnerId
-    )
-    if (!currentOwner || currentOwner.role !== OrganizationRole.OWNER) {
+    const currentOwnerIdFromOrg =
+      await this.organizationMembersRepository.getOrganizationOwnerId(organizationId)
+    if (currentOwnerIdFromOrg !== currentOwnerId) {
       throw new BadRequestException("Only the current owner can transfer ownership")
     }
 
@@ -124,7 +122,9 @@ export class OrganizationMembersService {
     }
 
     // Cannot remove owner
-    if (member.role === OrganizationRole.OWNER) {
+    const removeOwnerId =
+      await this.organizationMembersRepository.getOrganizationOwnerId(organizationId)
+    if (removeOwnerId === targetUserId) {
       throw new BadRequestException("Cannot remove organization owner")
     }
 
@@ -144,13 +144,13 @@ export class OrganizationMembersService {
       organizationId,
       removedByUserId,
       targetUserId,
-      { role: member.customRole?.name || member.role }
+      { role: member.customRole?.name || "Unknown" }
     )
 
     this.logger.log("Member removed", {
       organizationId,
       targetUserId,
-      role: member.customRole?.name || member.role,
+      role: member.customRole?.name || "Unknown",
     })
     return { success: true }
   }

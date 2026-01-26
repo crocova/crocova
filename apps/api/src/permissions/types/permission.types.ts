@@ -24,7 +24,6 @@ export interface AbilityContext {
   organizationId: string
   membership: {
     id: string
-    role: string
     customRoleId: string | null
   } | null
 }

@@ -139,7 +139,7 @@ export function SettingsClient() {
       const members = await apiClient.getOrganizationMembers(currentOrganization.id)
       // Filter out the current owner (can't transfer to self)
       const eligibleMembers = members
-        .filter((m: OrganizationMemberWithUserDto) => m.role !== "OWNER")
+        .filter((m: OrganizationMemberWithUserDto) => m.userId !== currentOrganization.ownerId)
         .map((m: OrganizationMemberWithUserDto) => ({
           userId: m.userId,
           name: m.user?.name || null,
