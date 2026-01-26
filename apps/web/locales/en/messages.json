@@ -729,6 +729,36 @@
       "sourceCustomRole": "Custom Role",
       "sourceOverride": "Override",
       "noPermissions": "No permissions found"
+    },
+    "help": {
+      "slides": {
+        "welcome": {
+          "title": "Roles & Permissions",
+          "description": "Control who can do what in your organization. Use system roles for common setups or create custom roles with fine-grained permissions."
+        },
+        "createRole": {
+          "title": "Create a Custom Role",
+          "description": "Give your role a name, description, and color. Colors help you quickly identify roles across the platform."
+        },
+        "permissions": {
+          "title": "Set Permission Levels",
+          "description": "For each resource, choose None, Viewer, or Manager. Viewers can read data while Managers can create, edit, and delete."
+        },
+        "assign": {
+          "title": "Assign Roles to Members",
+          "description": "Assign roles to team members from the Members page. Each member can have one role that defines their access level."
+        },
+        "getStarted": {
+          "title": "You're All Set!",
+          "description": "Start by creating a custom role tailored to your team's needs, or explore the existing system roles."
+        }
+      },
+      "navigation": {
+        "skip": "Skip",
+        "back": "Back",
+        "next": "Next",
+        "getStarted": "Get Started"
+      }
     }
   },
   "permissions": {

@@ -18,10 +18,10 @@ import { CardContainer } from "../molecules/card-container"
 import { ConfirmationModal } from "../molecules/confirmation-modal"
 import { EmptyState } from "../molecules/empty-state"
 import { FormField } from "../molecules/form-field"
-import { LoadingSkeleton, PageHeaderSkeleton } from "../molecules/loading-skeleton"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
 import { TimezoneSelector } from "../molecules/timezone-selector"
+import { InvitationsSkeletonTemplate } from "./invitations-skeleton-template"
 
 interface InvitationsTemplateProps {
   // Data
@@ -123,12 +123,7 @@ export function InvitationsTemplate({
 
   // Loading state
   if (isLoading) {
-    return (
-      <div className="p-8">
-        <PageHeaderSkeleton />
-        <LoadingSkeleton variant="card" count={1} />
-      </div>
-    )
+    return <InvitationsSkeletonTemplate canManageMembers={canManageMembers} />
   }
 
   const subtitle = `${pendingCount} pending invitation${pendingCount !== 1 ? "s" : ""}${expiringCount > 0 ? ` (${expiringCount} expiring soon)` : ""}`

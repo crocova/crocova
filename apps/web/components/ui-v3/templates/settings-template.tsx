@@ -4,6 +4,7 @@ import type { OrganizationDto } from "@crocova/types"
 
 import { useTranslations } from "@/lib/i18n"
 
+import { Avatar } from "../atoms/avatar"
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
 import { Dropdown } from "../atoms/dropdown"
@@ -20,6 +21,7 @@ interface TransferOwnershipMember {
   readonly userId: string
   readonly name: string | null
   readonly email: string
+  readonly image: string | null
 }
 
 interface SettingsTemplateProps {
@@ -290,7 +292,14 @@ export function SettingsTemplate({
                   transferMembers?.map((m) => ({
                     value: m.userId,
                     label: m.name || m.email,
-                    description: m.name ? m.email : undefined,
+                    icon: (
+                      <Avatar
+                        src={m.image}
+                        fallback={m.name?.[0] || m.email[0] || "?"}
+                        size="xs"
+                        alt={m.name || m.email}
+                      />
+                    ),
                   })) || []
                 }
                 value={selectedTransferUserId || ""}

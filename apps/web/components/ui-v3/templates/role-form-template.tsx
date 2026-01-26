@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useRef, useState } from "react"
 
 import { motion } from "framer-motion"
 
@@ -11,7 +11,7 @@ import type { PermissionLevel, PermissionResourceInfo, ResourcePermission } from
 import { Button } from "../atoms/button"
 import { Form } from "../atoms/form"
 import { Heading } from "../atoms/heading"
-import { InfoIcon } from "../atoms/icons"
+import { HelpCircleIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
 import { Radio } from "../atoms/radio"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../atoms/table"
@@ -20,6 +20,7 @@ import { CardContainer } from "../molecules/card-container"
 import { FormField } from "../molecules/form-field"
 import { SkeletonBox } from "../molecules/loading-skeleton"
 import { EditorHeader } from "../organisms/editor-header"
+import { RolesHelpModal } from "../organisms/roles-help"
 
 // Colors for role color picker
 const COLORS = [
@@ -90,6 +91,7 @@ export function RoleFormTemplate({
 }: RoleFormTemplateProps) {
   const t = useTranslations()
   const formRef = useRef<HTMLFormElement>(null)
+  const [showHelpModal, setShowHelpModal] = useState(false)
 
   const isCreateMode = mode === "create"
   const title = isCreateMode ? t("rolesManagement.createRole") : t("rolesManagement.editRole")
@@ -106,7 +108,7 @@ export function RoleFormTemplate({
   function getSubmitButtonText() {
     if (isSaving) return t("common.saving")
     if (isCreateMode) return t("rolesManagement.createRole")
-    return t("common.save")
+    return isDirty ? t("common.saveChanges") : t("common.saved")
   }
 
   // Check if save should be disabled
@@ -242,6 +244,17 @@ export function RoleFormTemplate({
           onClick: onCancel,
           disabled: isSaving,
         }}
+        dangerAction={
+          isSystemRole
+            ? {
+                label: t("rolesManagement.systemRoleWarning"),
+                onClick: () => {},
+                disabled: true,
+                variant: "outline",
+                className: "cursor-default border-amber-300 bg-amber-50 text-amber-700 opacity-100",
+              }
+            : undefined
+        }
         saveAction={
           isSystemRole
             ? undefined
@@ -265,26 +278,27 @@ export function RoleFormTemplate({
       >
         <CardContainer padding="lg" shadow="sm" className="max-w-3xl">
           <Form ref={formRef} onSubmit={onSubmit} spacing="lg">
-            {/* System Role Warning */}
-            {isSystemRole && (
-              <div className="mb-6 flex items-start gap-3 rounded-lg bg-amber-50 p-4 text-sm text-amber-700">
-                <InfoIcon size="sm" className="mt-0.5 shrink-0" />
-                <div>
-                  <p className="font-medium">{t("rolesManagement.systemRoleTitle")}</p>
-                  <p className="mt-1">{t("rolesManagement.systemRoleWarning")}</p>
-                </div>
-              </div>
-            )}
-
             {/* Section: Role Information */}
             <div className="space-y-4">
-              <div className="border-b border-gray-100 pb-3">
-                <Heading level={3} size="sm" className="text-gray-900">
-                  {t("rolesManagement.roleInformation")}
-                </Heading>
-                <p className="mt-0.5 text-xs text-gray-500">
-                  {t("rolesManagement.roleInformationHint")}
-                </p>
+              <div className="flex items-start justify-between border-b border-gray-100 pb-3">
+                <div>
+                  <Heading level={3} size="sm" className="text-gray-900">
+                    {t("rolesManagement.roleInformation")}
+                  </Heading>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    {t("rolesManagement.roleInformationHint")}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowHelpModal(true)}
+                  className="gap-1.5 text-gray-400 hover:text-gray-600"
+                >
+                  <HelpCircleIcon size="sm" />
+                  <span>{t("common.help")}</span>
+                </Button>
               </div>
 
               {/* Name and Color row */}
@@ -370,6 +384,8 @@ export function RoleFormTemplate({
           </Form>
         </CardContainer>
       </motion.div>
+
+      <RolesHelpModal isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} />
     </div>
   )
 }

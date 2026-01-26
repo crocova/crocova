@@ -729,6 +729,36 @@
       "sourceCustomRole": "Função Personalizada",
       "sourceOverride": "Substituição",
       "noPermissions": "Nenhuma permissão encontrada"
+    },
+    "help": {
+      "slides": {
+        "welcome": {
+          "title": "Funções e Permissões",
+          "description": "Controle quem pode fazer o quê na sua organização. Use funções do sistema para configurações comuns ou crie funções personalizadas com permissões detalhadas."
+        },
+        "createRole": {
+          "title": "Criar uma Função Personalizada",
+          "description": "Dê à sua função um nome, descrição e cor. As cores ajudam a identificar funções rapidamente na plataforma."
+        },
+        "permissions": {
+          "title": "Definir Níveis de Permissão",
+          "description": "Para cada recurso, escolha Nenhum, Visualizador ou Gerente. Visualizadores podem ler dados enquanto Gerentes podem criar, editar e excluir."
+        },
+        "assign": {
+          "title": "Atribuir Funções aos Membros",
+          "description": "Atribua funções aos membros da equipe na página de Membros. Cada membro pode ter uma função que define seu nível de acesso."
+        },
+        "getStarted": {
+          "title": "Tudo Pronto!",
+          "description": "Comece criando uma função personalizada adaptada às necessidades da sua equipe, ou explore as funções do sistema existentes."
+        }
+      },
+      "navigation": {
+        "skip": "Pular",
+        "back": "Voltar",
+        "next": "Próximo",
+        "getStarted": "Começar"
+      }
     }
   },
   "permissions": {

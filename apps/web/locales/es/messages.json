@@ -729,6 +729,36 @@
       "sourceCustomRole": "Rol Personalizado",
       "sourceOverride": "Anulación",
       "noPermissions": "No se encontraron permisos"
+    },
+    "help": {
+      "slides": {
+        "welcome": {
+          "title": "Roles y Permisos",
+          "description": "Controla quién puede hacer qué en tu organización. Usa roles del sistema para configuraciones comunes o crea roles personalizados con permisos detallados."
+        },
+        "createRole": {
+          "title": "Crear un Rol Personalizado",
+          "description": "Dale a tu rol un nombre, descripción y color. Los colores te ayudan a identificar roles rápidamente en la plataforma."
+        },
+        "permissions": {
+          "title": "Establecer Niveles de Permiso",
+          "description": "Para cada recurso, elige Ninguno, Visor o Administrador. Los visores pueden leer datos mientras los administradores pueden crear, editar y eliminar."
+        },
+        "assign": {
+          "title": "Asignar Roles a Miembros",
+          "description": "Asigna roles a los miembros del equipo desde la página de Miembros. Cada miembro puede tener un rol que define su nivel de acceso."
+        },
+        "getStarted": {
+          "title": "¡Todo Listo!",
+          "description": "Comienza creando un rol personalizado adaptado a las necesidades de tu equipo, o explora los roles del sistema existentes."
+        }
+      },
+      "navigation": {
+        "skip": "Omitir",
+        "back": "Atrás",
+        "next": "Siguiente",
+        "getStarted": "Comenzar"
+      }
     }
   },
   "permissions": {

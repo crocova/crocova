@@ -34,7 +34,7 @@ export function SettingsClient() {
   // Transfer ownership state
   const [showTransferModal, setShowTransferModal] = useState(false)
   const [transferMembers, setTransferMembers] = useState<
-    Array<{ userId: string; name: string | null; email: string }>
+    Array<{ userId: string; name: string | null; email: string; image: string | null }>
   >([])
   const [selectedTransferUserId, setSelectedTransferUserId] = useState<string | null>(null)
   const [transferConfirmText, setTransferConfirmText] = useState("")
@@ -144,6 +144,7 @@ export function SettingsClient() {
           userId: m.userId,
           name: m.user?.name || null,
           email: m.user?.email || "",
+          image: m.user?.image || null,
         }))
       setTransferMembers(eligibleMembers)
       setShowTransferModal(true)

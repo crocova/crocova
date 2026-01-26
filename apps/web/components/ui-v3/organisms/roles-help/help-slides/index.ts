@@ -1,0 +1,5 @@
+export { SlideWelcome } from "./slide-welcome"
+export { SlideCreateRole } from "./slide-create-role"
+export { SlidePermissions } from "./slide-permissions"
+export { SlideAssign } from "./slide-assign"
+export { SlideGetStarted } from "./slide-get-started"
