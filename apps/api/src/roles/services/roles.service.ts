@@ -9,16 +9,20 @@ import {
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
+import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { AppSubjects } from "../../permissions/casl-ability.factory"
-import {
-  DEFAULT_ROLE_PERMISSIONS,
-  SYSTEM_ROLES,
-} from "../../permissions/constants/default-permissions"
+import { SYSTEM_ROLES } from "../../permissions/constants/default-permissions"
 import { PermissionsRepository } from "../../permissions/repositories/permissions.repository"
+import { PermissionLevelMapperService } from "../../permissions/services/permission-level-mapper.service"
 import { PermissionsService } from "../../permissions/services/permissions.service"
 import { PermissionAction, PermissionResource } from "../../permissions/types/permission.types"
-import { CreateRoleDto, CreateRolePermissionDto } from "../dtos/create-role.dto"
-import { RolePermissionDto, RoleWithMemberCountDto, RoleWithPermissionsDto } from "../dtos/role.dto"
+import { CreateRoleDto } from "../dtos/create-role.dto"
+import { RoleQueryDto } from "../dtos/role-query.dto"
+import {
+  ResourcePermissionResponseDto,
+  RoleWithMemberCountDto,
+  RoleWithPermissionsDto,
+} from "../dtos/role.dto"
 import { UpdateRoleDto, UpdateRolePermissionsDto } from "../dtos/update-role.dto"
 import { RolesRepository, RoleWithPermissions } from "../repositories/roles.repository"
 
@@ -29,14 +33,30 @@ export class RolesService {
     private readonly logger: CrocovaLogger,
     private readonly rolesRepository: RolesRepository,
     private readonly permissionsService: PermissionsService,
-    private readonly permissionsRepository: PermissionsRepository
+    private readonly permissionsRepository: PermissionsRepository,
+    private readonly permissionLevelMapper: PermissionLevelMapperService
   ) {}
 
   /**
-   * Get all roles for an organization.
+   * Get all roles for an organization with pagination, search, and sorting.
    */
-  async findAll(organizationId: string): Promise<RoleWithMemberCountDto[]> {
-    return this.rolesRepository.findAll(organizationId)
+  async findAll(
+    organizationId: string,
+    query: RoleQueryDto
+  ): Promise<PaginatedResponseDto<RoleWithMemberCountDto>> {
+    return this.rolesRepository.findAll(organizationId, query)
+  }
+
+  /**
+   * Get all roles for dropdown selection (invitation flow).
+   * Returns minimal data: id, name, description, color
+   */
+  async getSelectableRoles(
+    organizationId: string
+  ): Promise<
+    Array<{ id: string; name: string; description: string | null; color: string | null }>
+  > {
+    return this.rolesRepository.findSelectableRoles(organizationId)
   }
 
   /**
@@ -65,7 +85,7 @@ export class RolesService {
       organizationId,
       userId,
       PermissionAction.MANAGE,
-      PermissionResource.ORGANIZATION_MEMBER
+      PermissionResource.ROLE
     )
 
     // Check for duplicate name
@@ -74,9 +94,18 @@ export class RolesService {
       throw new ConflictException(`A role with name "${dto.name}" already exists`)
     }
 
+    // Expand simplified resourcePermissions to granular permissions
+    const permissionsToGrant = dto.resourcePermissions?.length
+      ? this.permissionLevelMapper.expandAll(dto.resourcePermissions).map((p) => ({
+          action: p.action,
+          resource: p.resource,
+          inverted: p.inverted,
+        }))
+      : []
+
     // Validate that user has all permissions they're trying to grant
-    if (dto.permissions && dto.permissions.length > 0) {
-      await this.validateCanGrantPermissions(organizationId, userId, dto.permissions)
+    if (permissionsToGrant.length > 0) {
+      await this.validateCanGrantPermissions(organizationId, userId, permissionsToGrant)
     }
 
     const role = await this.rolesRepository.createWithPermissions(
@@ -84,10 +113,9 @@ export class RolesService {
         organizationId,
         name: dto.name,
         description: dto.description,
-        isDefault: dto.isDefault,
         color: dto.color,
       },
-      dto.permissions ?? []
+      permissionsToGrant
     )
 
     // Log the event
@@ -100,7 +128,6 @@ export class RolesService {
       changes: {
         name: role.name,
         description: role.description,
-        isDefault: role.isDefault,
         permissionCount: role.permissions.length,
       },
     })
@@ -129,7 +156,7 @@ export class RolesService {
       organizationId,
       userId,
       PermissionAction.MANAGE,
-      PermissionResource.ORGANIZATION_MEMBER
+      PermissionResource.ROLE
     )
 
     const role = await this.rolesRepository.findById(roleId)
@@ -138,7 +165,7 @@ export class RolesService {
       throw new NotFoundException("Role not found")
     }
 
-    // Cannot modify system roles (except isDefault)
+    // Cannot modify system roles
     if (role.isSystem && (dto.name || dto.description || dto.color)) {
       throw new ForbiddenException("Cannot modify system role properties")
     }
@@ -154,7 +181,6 @@ export class RolesService {
     const updated = await this.rolesRepository.update(roleId, {
       name: dto.name,
       description: dto.description,
-      isDefault: dto.isDefault,
       color: dto.color,
     })
 
@@ -166,11 +192,10 @@ export class RolesService {
       targetId: role.id,
       userId,
       changes: {
-        before: { name: role.name, description: role.description, isDefault: role.isDefault },
+        before: { name: role.name, description: role.description },
         after: {
           name: updated.name,
           description: updated.description,
-          isDefault: updated.isDefault,
         },
       },
     })
@@ -194,7 +219,7 @@ export class RolesService {
       organizationId,
       userId,
       PermissionAction.MANAGE,
-      PermissionResource.ORGANIZATION_MEMBER
+      PermissionResource.ROLE
     )
 
     const role = await this.rolesRepository.findById(roleId)
@@ -237,26 +262,6 @@ export class RolesService {
   }
 
   /**
-   * Get permissions for a role.
-   */
-  async getPermissions(organizationId: string, roleId: string): Promise<RolePermissionDto[]> {
-    const role = await this.rolesRepository.findById(roleId)
-
-    if (!role || role.organizationId !== organizationId) {
-      throw new NotFoundException("Role not found")
-    }
-
-    return role.permissions.map((p) => ({
-      id: p.id,
-      action: p.action,
-      resource: p.resource,
-      conditions: p.conditions as Record<string, unknown> | null,
-      fields: p.fields,
-      inverted: p.inverted,
-    }))
-  }
-
-  /**
    * Update permissions for a role (replace all).
    */
   async updatePermissions(
@@ -264,13 +269,13 @@ export class RolesService {
     roleId: string,
     userId: string,
     dto: UpdateRolePermissionsDto
-  ): Promise<RolePermissionDto[]> {
+  ): Promise<ResourcePermissionResponseDto[]> {
     // Check permission
     await this.permissionsService.requirePermission(
       organizationId,
       userId,
       PermissionAction.MANAGE,
-      PermissionResource.ORGANIZATION_MEMBER
+      PermissionResource.ROLE
     )
 
     const role = await this.rolesRepository.findById(roleId)
@@ -283,10 +288,21 @@ export class RolesService {
       throw new ForbiddenException("Cannot modify permissions of system roles")
     }
 
-    // Validate permissions
-    await this.validateCanGrantPermissions(organizationId, userId, dto.permissions)
+    // Expand simplified resourcePermissions to granular permissions
+    const permissionsToGrant = dto.resourcePermissions?.length
+      ? this.permissionLevelMapper.expandAll(dto.resourcePermissions).map((p) => ({
+          action: p.action,
+          resource: p.resource,
+          inverted: p.inverted,
+        }))
+      : []
 
-    const permissions = await this.rolesRepository.replacePermissions(roleId, dto.permissions)
+    // Validate permissions
+    if (permissionsToGrant.length > 0) {
+      await this.validateCanGrantPermissions(organizationId, userId, permissionsToGrant)
+    }
+
+    const permissions = await this.rolesRepository.replacePermissions(roleId, permissionsToGrant)
 
     // Log the event
     await this.permissionsRepository.logPermissionEvent({
@@ -307,14 +323,28 @@ export class RolesService {
       updatedBy: userId,
     })
 
-    return permissions.map((p) => ({
-      id: p.id,
-      action: p.action,
-      resource: p.resource,
-      conditions: p.conditions as Record<string, unknown> | null,
-      fields: p.fields,
-      inverted: p.inverted,
-    }))
+    // Return simplified resource permissions
+    return this.permissionLevelMapper.collapseAll(
+      permissions.map((p) => ({
+        action: p.action,
+        resource: p.resource,
+        inverted: p.inverted,
+      }))
+    ) as ResourcePermissionResponseDto[]
+  }
+
+  /**
+   * Find a system role by name for an organization.
+   */
+  async findSystemRoleByName(
+    organizationId: string,
+    name: string
+  ): Promise<{ id: string; name: string } | null> {
+    const role = await this.rolesRepository.findByName(organizationId, name)
+    if (!role || !role.isSystem) {
+      return null
+    }
+    return { id: role.id, name: role.name }
   }
 
   /**
@@ -329,9 +359,7 @@ export class RolesService {
         continue
       }
 
-      // Get default permissions for this role
-      const defaultPermissions = DEFAULT_ROLE_PERMISSIONS[systemRole.mappedRole]
-      const permissionInputs = defaultPermissions.map((p) => ({
+      const permissionInputs = systemRole.permissions.map((p) => ({
         action: p.action,
         resource: p.resource,
         conditions: p.conditions as Record<string, unknown> | undefined,
@@ -345,7 +373,6 @@ export class RolesService {
           name: systemRole.name,
           description: systemRole.description,
           isSystem: true,
-          isDefault: systemRole.isDefault,
           color: systemRole.color,
         },
         permissionInputs
@@ -369,7 +396,7 @@ export class RolesService {
       organizationId,
       userId,
       PermissionAction.MANAGE,
-      PermissionResource.ORGANIZATION_MEMBER
+      PermissionResource.ROLE
     )
 
     const sourceRole = await this.rolesRepository.findById(roleId)
@@ -397,7 +424,6 @@ export class RolesService {
         organizationId,
         name: newName,
         description: sourceRole.description ?? undefined,
-        isDefault: false,
         color: sourceRole.color ?? undefined,
       },
       permissions
@@ -433,7 +459,11 @@ export class RolesService {
   private async validateCanGrantPermissions(
     organizationId: string,
     userId: string,
-    permissions: CreateRolePermissionDto[]
+    permissions: Array<{
+      action: PermissionAction
+      resource: PermissionResource
+      inverted?: boolean
+    }>
   ): Promise<void> {
     const ability = await this.permissionsService.buildAbilityForUser(organizationId, userId)
 
@@ -483,160 +513,31 @@ export class RolesService {
       INTERVIEWER_POOL: "InterviewerPool",
       CAREER_PAGE: "CareerPage",
       REPORT: "Organization",
+      ROLE: "CustomRole",
     }
     return map[resource]
   }
 
-  /**
-   * Assign a custom role to a member.
-   */
-  async assignRoleToMember(
-    organizationId: string,
-    roleId: string,
-    targetUserId: string,
-    assignedById: string
-  ): Promise<void> {
-    // Check permission
-    await this.permissionsService.requirePermission(
-      organizationId,
-      assignedById,
-      PermissionAction.MANAGE,
-      PermissionResource.ORGANIZATION_MEMBER
-    )
-
-    // Verify role exists and belongs to the organization
-    const role = await this.rolesRepository.findById(roleId)
-    if (!role || role.organizationId !== organizationId) {
-      throw new NotFoundException("Role not found")
-    }
-
-    // Verify target user is a member
-    const membership = await this.rolesRepository.findMemberByOrgAndUser(
-      organizationId,
-      targetUserId
-    )
-
-    if (!membership) {
-      throw new NotFoundException("Member not found")
-    }
-
-    // Assign the role
-    await this.rolesRepository.assignToMember(membership.id, roleId)
-
-    // Log the event
-    await this.permissionsRepository.logPermissionEvent({
-      organizationId,
-      action: "ROLE_ASSIGNED",
-      targetType: "user",
-      targetId: targetUserId,
-      userId: assignedById,
-      changes: {
-        roleId,
-        roleName: role.name,
-        previousRoleId: membership.customRoleId,
-      },
-    })
-
-    this.logger.log("Role assigned to member", {
-      organizationId,
-      roleId,
-      targetUserId,
-      assignedBy: assignedById,
-    })
-  }
-
-  /**
-   * Unassign a custom role from a member (revert to default role based on OrganizationRole).
-   */
-  async unassignRoleFromMember(
-    organizationId: string,
-    targetUserId: string,
-    unassignedById: string
-  ): Promise<void> {
-    // Check permission
-    await this.permissionsService.requirePermission(
-      organizationId,
-      unassignedById,
-      PermissionAction.MANAGE,
-      PermissionResource.ORGANIZATION_MEMBER
-    )
-
-    // Verify target user is a member
-    const membership = await this.rolesRepository.findMemberByOrgAndUser(
-      organizationId,
-      targetUserId
-    )
-
-    if (!membership) {
-      throw new NotFoundException("Member not found")
-    }
-
-    const previousRoleId = membership.customRoleId
-
-    // Remove the custom role assignment
-    await this.rolesRepository.assignToMember(membership.id, null)
-
-    // Log the event
-    await this.permissionsRepository.logPermissionEvent({
-      organizationId,
-      action: "ROLE_UNASSIGNED",
-      targetType: "user",
-      targetId: targetUserId,
-      userId: unassignedById,
-      changes: {
-        previousRoleId,
-      },
-    })
-
-    this.logger.log("Role unassigned from member", {
-      organizationId,
-      targetUserId,
-      previousRoleId,
-      unassignedBy: unassignedById,
-    })
-  }
-
-  /**
-   * Get all members assigned to a specific role.
-   */
-  async getRoleMembers(
-    organizationId: string,
-    roleId: string
-  ): Promise<
-    Array<{
-      id: string
-      userId: string
-      role: string
-      user: { id: string; email: string; name: string | null; image: string | null }
-    }>
-  > {
-    const role = await this.rolesRepository.findById(roleId)
-    if (!role || role.organizationId !== organizationId) {
-      throw new NotFoundException("Role not found")
-    }
-
-    return this.rolesRepository.findMembersByRoleId(roleId)
-  }
-
   private toRoleWithPermissionsDto(role: RoleWithPermissions): RoleWithPermissionsDto {
+    // Collapse granular permissions to simplified levels
+    const resourcePermissions = this.permissionLevelMapper.collapseAll(
+      role.permissions.map((p) => ({
+        action: p.action,
+        resource: p.resource,
+        inverted: p.inverted,
+      }))
+    ) as ResourcePermissionResponseDto[]
+
     return {
       id: role.id,
       organizationId: role.organizationId,
       name: role.name,
       description: role.description,
       isSystem: role.isSystem,
-      isDefault: role.isDefault,
       color: role.color,
       createdAt: role.createdAt,
       updatedAt: role.updatedAt,
-      permissions: role.permissions.map((p) => ({
-        id: p.id,
-        action: p.action,
-        resource: p.resource,
-        conditions: p.conditions as Record<string, unknown> | null,
-        fields: p.fields,
-        inverted: p.inverted,
-      })),
+      resourcePermissions,
     }
   }
 }

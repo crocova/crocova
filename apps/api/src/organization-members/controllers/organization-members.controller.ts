@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Patch, Request, UseGuards } from "@nestjs/common"
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Request,
+  UseGuards,
+} from "@nestjs/common"
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
@@ -7,6 +17,7 @@ import { CheckPermission } from "../../permissions/decorators/check-permission.d
 import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import { OrganizationMemberWithUserDto } from "../dtos/organization-member.dto"
+import { TransferOwnershipDto } from "../dtos/transfer-ownership.dto"
 import { UpdateMemberRoleDto } from "../dtos/update-member-role.dto"
 import { OrganizationMembersService } from "../services/organization-members.service"
 
@@ -44,16 +55,21 @@ export class OrganizationMembersController {
     description: "Member role updated successfully",
     type: OrganizationMemberWithUserDto,
   })
-  @ApiResponse({ status: 400, description: "Cannot demote owner" })
+  @ApiResponse({ status: 400, description: "Cannot change owner role" })
   @ApiResponse({ status: 403, description: "Insufficient permissions" })
-  @ApiResponse({ status: 404, description: "Member not found" })
+  @ApiResponse({ status: 404, description: "Member or role not found" })
   async updateRole(
     @Param("organizationId") organizationId: string,
     @Param("userId") userId: string,
     @Request() req: { user: UserDto },
     @Body() updateDto: UpdateMemberRoleDto
   ): Promise<OrganizationMemberWithUserDto> {
-    return this.membersService.updateRole(organizationId, userId, req.user.id, updateDto.role)
+    return this.membersService.updateRole(
+      organizationId,
+      userId,
+      req.user.id,
+      updateDto.customRoleId
+    )
   }
 
   @Delete(":userId")
@@ -75,5 +91,24 @@ export class OrganizationMembersController {
     @Request() req: { user: UserDto }
   ): Promise<{ success: boolean }> {
     return this.membersService.removeMember(organizationId, userId, req.user.id)
+  }
+
+  @Post("transfer-ownership")
+  @CheckPermission("manage", "OrganizationMember")
+  @ApiOperation({ summary: "Transfer organization ownership to another member" })
+  @ApiParam({ name: "organizationId", description: "Organization ID" })
+  @ApiResponse({
+    status: 200,
+    description: "Ownership transferred successfully",
+    type: SuccessResponseDto,
+  })
+  @ApiResponse({ status: 400, description: "Only the current owner can transfer ownership" })
+  @ApiResponse({ status: 404, description: "Target member not found" })
+  async transferOwnership(
+    @Param("organizationId") organizationId: string,
+    @Request() req: { user: UserDto },
+    @Body() dto: TransferOwnershipDto
+  ): Promise<{ success: boolean }> {
+    return this.membersService.transferOwnership(organizationId, req.user.id, dto.newOwnerId)
   }
 }

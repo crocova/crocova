@@ -4,6 +4,20 @@ import { Expose, Type } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 
+export class CustomRoleSummaryDto {
+  @ApiProperty({ description: "Role ID" })
+  @Expose()
+  id: string
+
+  @ApiProperty({ description: "Role name" })
+  @Expose()
+  name: string
+
+  @ApiPropertyOptional({ description: "Role color (hex)", nullable: true })
+  @Expose()
+  color: string | null
+}
+
 export class OrganizationMemberDto {
   @ApiProperty({ description: "Member record unique identifier" })
   @Expose()
@@ -17,7 +31,7 @@ export class OrganizationMemberDto {
   @Expose()
   userId: string
 
-  @ApiProperty({ enum: OrganizationRole, description: "Member role in the organization" })
+  @ApiProperty({ enum: OrganizationRole, description: "Member role in the organization (legacy)" })
   @Expose()
   role: OrganizationRole
 
@@ -28,6 +42,13 @@ export class OrganizationMemberDto {
   @ApiPropertyOptional({ description: "Custom permissions", nullable: true })
   @Expose()
   permissions: Record<string, unknown> | null
+
+  @ApiPropertyOptional({
+    description: "ID of the custom role assigned to this member",
+    nullable: true,
+  })
+  @Expose()
+  customRoleId: string | null
 
   @ApiPropertyOptional({ description: "ID of user who invited this member", nullable: true })
   @Expose()
@@ -51,4 +72,13 @@ export class OrganizationMemberWithUserDto extends OrganizationMemberDto {
   @Expose()
   @Type(() => UserSummaryDto)
   user: UserSummaryDto
+
+  @ApiPropertyOptional({
+    type: CustomRoleSummaryDto,
+    description: "Custom role details",
+    nullable: true,
+  })
+  @Expose()
+  @Type(() => CustomRoleSummaryDto)
+  customRole?: CustomRoleSummaryDto | null
 }

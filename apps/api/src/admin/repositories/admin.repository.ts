@@ -150,6 +150,13 @@ export class AdminRepository {
     })
   }
 
+  async updateMembershipCustomRole(membershipId: string, customRoleId: string) {
+    return this.prisma.organizationMember.update({
+      where: { id: membershipId },
+      data: { customRoleId },
+    })
+  }
+
   async setUserCurrentOrg(userId: string, organizationId: string) {
     return this.prisma.user.update({
       where: { id: userId },

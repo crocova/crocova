@@ -1,55 +1,88 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { Suspense, useCallback, useEffect, useState } from "react"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
 
-import { RolesListTemplate } from "@/components/ui-v3/templates/roles-list-template"
+import type { PaginationMeta } from "@crocova/types"
+
+import {
+  RolesListTemplate,
+  type RoleSortColumn,
+  type ViewMode,
+} from "@/components/ui-v3/templates/roles-list-template"
 import { useOrganization } from "@/contexts/organization"
 import { useNotification } from "@/hooks/use-notification"
+import { useTableParams } from "@/hooks/use-table-params"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
-import type {
-  CreateRolePermissionDto,
-  PermissionAction,
-  PermissionActionInfo,
-  PermissionResource,
-  PermissionResourceInfo,
-  RoleWithMemberCountDto,
-  RoleWithPermissionsDto,
-} from "@/types/role"
+import type { RoleWithMemberCountDto } from "@/types/role"
 
-export function RolesClient() {
+function RolesPageContent() {
   const { currentOrganization, isAdmin } = useOrganization()
   const t = useTranslations()
   const notify = useNotification()
+  const router = useRouter()
+  const routeParams = useParams()
+  const searchParams = useSearchParams()
+  const locale = routeParams.locale as string
+
+  // Get highlight param from URL
+  const highlightedRoleId = searchParams.get("highlight")
+
+  // URL-synced table params
+  const { params, setParam, setParams, toggleSort, resetParams, hasActiveFilters } = useTableParams(
+    {
+      defaultLimit: 20,
+      defaultSortBy: "createdAt",
+      defaultSortOrder: "desc",
+    }
+  )
 
   // Data state
   const [roles, setRoles] = useState<RoleWithMemberCountDto[]>([])
-  const [permissionResources, setPermissionResources] = useState<PermissionResourceInfo[]>([])
-  const [permissionActions, setPermissionActions] = useState<PermissionActionInfo[]>([])
+  const [meta, setMeta] = useState<PaginationMeta>({
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  })
   const [isLoading, setIsLoading] = useState(true)
+  const [viewMode, setViewMode] = useState<ViewMode>("list")
+  const [searchInput, setSearchInput] = useState(params.search ?? "")
 
-  // Modal state
-  const [showCreateModal, setShowCreateModal] = useState(false)
-  const [showEditModal, setShowEditModal] = useState(false)
+  // Modal state (only for delete and duplicate)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [showDuplicateModal, setShowDuplicateModal] = useState(false)
-  const [editingRole, setEditingRole] = useState<RoleWithPermissionsDto | null>(null)
   const [deletingRole, setDeletingRole] = useState<RoleWithMemberCountDto | null>(null)
   const [duplicatingRole, setDuplicatingRole] = useState<RoleWithMemberCountDto | null>(null)
 
-  // Form state
-  const [formName, setFormName] = useState("")
-  const [formDescription, setFormDescription] = useState("")
-  const [formColor, setFormColor] = useState("#6366F1")
-  const [formIsDefault, setFormIsDefault] = useState(false)
-  const [formPermissions, setFormPermissions] = useState<CreateRolePermissionDto[]>([])
+  // Form state (only for duplicate)
   const [duplicateName, setDuplicateName] = useState("")
 
   // Action state
-  const [isSaving, setIsSaving] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isDuplicating, setIsDuplicating] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Clear highlight after a delay
+  useEffect(() => {
+    if (highlightedRoleId) {
+      const timer = setTimeout(() => {
+        // Remove highlight from URL without navigation
+        const url = new URL(window.location.href)
+        url.searchParams.delete("highlight")
+        window.history.replaceState({}, "", url.toString())
+      }, 3000)
+      return () => clearTimeout(timer)
+    }
+  }, [highlightedRoleId])
+
+  // Sync search input when URL params change (browser navigation)
+  useEffect(() => {
+    setSearchInput(params.search ?? "")
+  }, [params.search])
 
   // Fetch data
   const fetchRoles = useCallback(async () => {
@@ -57,83 +90,73 @@ export function RolesClient() {
 
     try {
       setIsLoading(true)
-      const [rolesData, resourcesData, actionsData] = await Promise.all([
-        apiClient.getRoles(currentOrganization.id),
-        apiClient.getPermissionResources(currentOrganization.id),
-        apiClient.getPermissionActions(currentOrganization.id),
-      ])
-      setRoles(rolesData)
-      setPermissionResources(resourcesData)
-      setPermissionActions(actionsData)
+      const response = await apiClient.getRoles(currentOrganization.id, {
+        page: params.page,
+        limit: params.limit,
+        search: params.search,
+        sortBy: params.sortBy,
+        sortOrder: params.sortOrder,
+      })
+      setRoles(response.data)
+      setMeta(response.meta)
     } catch (err) {
       console.error("Failed to fetch roles:", err)
       notify.error(t("notifications.fetchFailed"))
     } finally {
       setIsLoading(false)
     }
-  }, [currentOrganization, notify, t])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify and t should not trigger refetch
+  }, [
+    currentOrganization,
+    params.page,
+    params.limit,
+    params.search,
+    params.sortBy,
+    params.sortOrder,
+  ])
 
   useEffect(() => {
     fetchRoles()
   }, [fetchRoles])
 
-  // Reset form
-  const resetForm = useCallback(() => {
-    setFormName("")
-    setFormDescription("")
-    setFormColor("#6366F1")
-    setFormIsDefault(false)
-    setFormPermissions([])
-    setError(null)
-  }, [])
+  // Handler functions
+  const handleSort = (column: RoleSortColumn) => {
+    toggleSort(column)
+  }
 
-  // Create modal handlers
-  const handleOpenCreateModal = useCallback(() => {
-    resetForm()
-    setShowCreateModal(true)
-  }, [resetForm])
+  // Search handler
+  const handleSearch = useCallback(() => {
+    setParams({ search: searchInput || undefined, page: 1 })
+  }, [searchInput, setParams])
 
-  const handleCloseCreateModal = useCallback(() => {
-    setShowCreateModal(false)
-    resetForm()
-  }, [resetForm])
+  const handlePageChange = (page: number) => {
+    setParam("page", page)
+  }
 
-  // Edit modal handlers
-  const handleOpenEditModal = useCallback(
-    async (role: RoleWithMemberCountDto) => {
-      if (!currentOrganization) return
+  const handleItemsPerPageChange = (limit: number) => {
+    setParams({ limit, page: 1 })
+  }
 
-      try {
-        const roleWithPermissions = await apiClient.getRole(currentOrganization.id, role.id)
-        setEditingRole(roleWithPermissions)
-        setFormName(roleWithPermissions.name)
-        setFormDescription(roleWithPermissions.description || "")
-        setFormColor(roleWithPermissions.color || "#6366F1")
-        setFormIsDefault(roleWithPermissions.isDefault)
-        setFormPermissions(
-          roleWithPermissions.permissions.map((p) => ({
-            action: p.action,
-            resource: p.resource,
-            conditions: p.conditions || undefined,
-            fields: p.fields,
-            inverted: p.inverted,
-          }))
-        )
-        setError(null)
-        setShowEditModal(true)
-      } catch (err) {
-        console.error("Failed to fetch role:", err)
-        notify.error(t("notifications.fetchFailed"))
-      }
+  const handleClearFilters = () => {
+    setSearchInput("")
+    resetParams()
+  }
+
+  // Navigation handlers
+  const handleCreateRole = useCallback(() => {
+    router.push(`/${locale}/dashboard/roles/new`)
+  }, [router, locale])
+
+  const handleViewAuditLog = useCallback(() => {
+    router.push(`/${locale}/dashboard/roles/audit`)
+  }, [router, locale])
+
+  const handleEditRole = useCallback(
+    (role: RoleWithMemberCountDto) => {
+      router.push(`/${locale}/dashboard/roles/${role.id}/edit`)
     },
-    [currentOrganization, notify, t]
+    [router, locale]
   )
-
-  const handleCloseEditModal = useCallback(() => {
-    setShowEditModal(false)
-    setEditingRole(null)
-    resetForm()
-  }, [resetForm])
 
   // Delete modal handlers
   const handleOpenDeleteConfirm = useCallback((role: RoleWithMemberCountDto) => {
@@ -162,122 +185,6 @@ export function RolesClient() {
     setDuplicateName("")
     setError(null)
   }, [])
-
-  // Permission toggle
-  const handlePermissionToggle = useCallback((resource: string, action: string) => {
-    setFormPermissions((prev) => {
-      const existing = prev.find((p) => p.resource === resource && p.action === action)
-      if (existing) {
-        // Remove the permission
-        return prev.filter((p) => !(p.resource === resource && p.action === action))
-      } else {
-        // Add the permission
-        return [
-          ...prev,
-          {
-            action: action as PermissionAction,
-            resource: resource as PermissionResource,
-            inverted: false,
-          },
-        ]
-      }
-    })
-  }, [])
-
-  // Create role
-  const handleCreateRole = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault()
-      if (!currentOrganization) return
-
-      setIsSaving(true)
-      setError(null)
-
-      try {
-        await apiClient.createRole(currentOrganization.id, {
-          name: formName.trim(),
-          description: formDescription.trim() || undefined,
-          color: formColor,
-          isDefault: formIsDefault,
-          permissions: formPermissions,
-        })
-        notify.success(t("rolesManagement.roleCreated"))
-        handleCloseCreateModal()
-        await fetchRoles()
-      } catch (err) {
-        console.error("Failed to create role:", err)
-        const message = err instanceof Error ? err.message : t("notifications.saveFailed")
-        setError(message)
-      } finally {
-        setIsSaving(false)
-      }
-    },
-    [
-      currentOrganization,
-      formName,
-      formDescription,
-      formColor,
-      formIsDefault,
-      formPermissions,
-      notify,
-      t,
-      handleCloseCreateModal,
-      fetchRoles,
-    ]
-  )
-
-  // Update role
-  const handleUpdateRole = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault()
-      if (!currentOrganization || !editingRole) return
-
-      setIsSaving(true)
-      setError(null)
-
-      try {
-        // Update role metadata
-        await apiClient.updateRole(currentOrganization.id, editingRole.id, {
-          name: formName.trim(),
-          description: formDescription.trim() || undefined,
-          color: formColor,
-          isDefault: formIsDefault,
-        })
-
-        // Update permissions (only for non-system roles)
-        if (!editingRole.isSystem) {
-          await apiClient.updateRolePermissions(
-            currentOrganization.id,
-            editingRole.id,
-            formPermissions
-          )
-        }
-
-        notify.success(t("rolesManagement.roleUpdated"))
-        handleCloseEditModal()
-        await fetchRoles()
-      } catch (err) {
-        console.error("Failed to update role:", err)
-        const message = err instanceof Error ? err.message : t("notifications.saveFailed")
-        setError(message)
-      } finally {
-        setIsSaving(false)
-      }
-    },
-    [
-      currentOrganization,
-      editingRole,
-      formName,
-      formDescription,
-      formColor,
-      formIsDefault,
-      formPermissions,
-      notify,
-      t,
-      handleCloseEditModal,
-      fetchRoles,
-    ]
-  )
 
   // Delete role
   const handleDeleteRole = useCallback(async () => {
@@ -310,7 +217,7 @@ export function RolesClient() {
       setError(null)
 
       try {
-        await apiClient.duplicateRole(
+        const newRole = await apiClient.duplicateRole(
           currentOrganization.id,
           duplicatingRole.id,
           duplicateName.trim()
@@ -318,6 +225,8 @@ export function RolesClient() {
         notify.success(t("rolesManagement.roleDuplicated"))
         handleCloseDuplicateModal()
         await fetchRoles()
+        // Navigate to edit the new role
+        router.push(`/${locale}/dashboard/roles/${newRole.id}/edit`)
       } catch (err) {
         console.error("Failed to duplicate role:", err)
         const message = err instanceof Error ? err.message : t("notifications.saveFailed")
@@ -334,6 +243,8 @@ export function RolesClient() {
       t,
       handleCloseDuplicateModal,
       fetchRoles,
+      router,
+      locale,
     ]
   )
 
@@ -351,47 +262,58 @@ export function RolesClient() {
     )
   }
 
+  // Use totalItems for determining if we should show filters (data exists in DB)
+  // Use roles.length for current page results
+  const hasAnyRoles = meta.total > 0 || roles.length > 0
+
   return (
     <RolesListTemplate
       roles={roles}
-      permissionResources={permissionResources}
-      permissionActions={permissionActions}
       isLoading={isLoading}
       canManageRoles={isAdmin}
-      showCreateModal={showCreateModal}
-      showEditModal={showEditModal}
+      highlightedRoleId={highlightedRoleId}
+      searchQuery={searchInput}
+      onSearchChange={setSearchInput}
+      onSearch={handleSearch}
+      viewMode={viewMode}
+      onViewModeChange={setViewMode}
+      sortColumn={(params.sortBy as RoleSortColumn) ?? "createdAt"}
+      sortDirection={params.sortOrder ?? "desc"}
+      onSort={handleSort}
       showDeleteConfirm={showDeleteConfirm}
       showDuplicateModal={showDuplicateModal}
-      editingRole={editingRole}
       deletingRole={deletingRole}
-      formName={formName}
-      formDescription={formDescription}
-      formColor={formColor}
-      formIsDefault={formIsDefault}
-      formPermissions={formPermissions}
       duplicateName={duplicateName}
-      isSaving={isSaving}
       isDeleting={isDeleting}
       isDuplicating={isDuplicating}
       error={error}
-      onOpenCreateModal={handleOpenCreateModal}
-      onCloseCreateModal={handleCloseCreateModal}
-      onOpenEditModal={handleOpenEditModal}
-      onCloseEditModal={handleCloseEditModal}
+      hasAnyRoles={hasAnyRoles}
+      hasActiveFilters={hasActiveFilters}
+      onViewAuditLog={handleViewAuditLog}
+      onCreateRole={handleCreateRole}
+      onEditRole={handleEditRole}
       onOpenDeleteConfirm={handleOpenDeleteConfirm}
       onCloseDeleteConfirm={handleCloseDeleteConfirm}
       onOpenDuplicateModal={handleOpenDuplicateModal}
       onCloseDuplicateModal={handleCloseDuplicateModal}
-      onNameChange={setFormName}
-      onDescriptionChange={setFormDescription}
-      onColorChange={setFormColor}
-      onIsDefaultChange={setFormIsDefault}
-      onPermissionToggle={handlePermissionToggle}
+      onClearFilters={handleClearFilters}
       onDuplicateNameChange={setDuplicateName}
-      onCreateRole={handleCreateRole}
-      onUpdateRole={handleUpdateRole}
       onDeleteRole={handleDeleteRole}
       onDuplicateRole={handleDuplicateRole}
+      // Pagination props
+      totalItems={meta.total}
+      currentPage={meta.page}
+      itemsPerPage={meta.limit}
+      onPageChange={handlePageChange}
+      onItemsPerPageChange={handleItemsPerPageChange}
     />
+  )
+}
+
+export function RolesClient() {
+  return (
+    <Suspense fallback={null}>
+      <RolesPageContent />
+    </Suspense>
   )
 }

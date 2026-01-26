@@ -1,8 +1,9 @@
 "use client"
 
-import { OrganizationRole, type OrganizationInvitationWithDetailsDto } from "@crocova/types"
+import type { OrganizationInvitationWithDetailsDto } from "@crocova/types"
 
 import { useTranslations } from "@/lib/i18n"
+import type { RoleSelectOption } from "@/types/role"
 import type { TimezoneDto } from "@/types/timezone"
 
 import { Badge } from "../atoms/badge"
@@ -28,6 +29,7 @@ interface InvitationsTemplateProps {
   readonly filteredInvitations: OrganizationInvitationWithDetailsDto[]
   readonly pendingCount: number
   readonly expiringCount: number
+  readonly availableRoles: RoleSelectOption[]
 
   // State
   readonly isLoading: boolean
@@ -37,7 +39,7 @@ interface InvitationsTemplateProps {
   // Invite modal state
   readonly showInviteModal: boolean
   readonly inviteEmail: string
-  readonly inviteRole: OrganizationRole
+  readonly inviteRoleId: string | null
   readonly inviteMessage: string
   readonly inviteTimezoneId: string | null
   readonly isSending: boolean
@@ -53,7 +55,7 @@ interface InvitationsTemplateProps {
   readonly onOpenInviteModal: () => void
   readonly onCloseInviteModal: () => void
   readonly onInviteEmailChange: (value: string) => void
-  readonly onInviteRoleChange: (value: OrganizationRole) => void
+  readonly onInviteRoleIdChange: (value: string | null) => void
   readonly onInviteMessageChange: (value: string) => void
   readonly onInviteTimezoneChange: (timezoneId: string, timezone: TimezoneDto) => void
   readonly onSendInvitation: (e: React.FormEvent) => void
@@ -68,12 +70,13 @@ export function InvitationsTemplate({
   filteredInvitations,
   pendingCount,
   expiringCount,
+  availableRoles,
   isLoading,
   statusFilter,
   canManageMembers,
   showInviteModal,
   inviteEmail,
-  inviteRole,
+  inviteRoleId,
   inviteMessage,
   inviteTimezoneId,
   isSending,
@@ -85,7 +88,7 @@ export function InvitationsTemplate({
   onOpenInviteModal,
   onCloseInviteModal,
   onInviteEmailChange,
-  onInviteRoleChange,
+  onInviteRoleIdChange,
   onInviteMessageChange,
   onInviteTimezoneChange,
   onSendInvitation,
@@ -96,11 +99,12 @@ export function InvitationsTemplate({
 }: InvitationsTemplateProps) {
   const t = useTranslations()
 
-  const roleOptions = [
-    { value: OrganizationRole.ADMIN, label: t("roles.admin") },
-    { value: OrganizationRole.MEMBER, label: t("roles.member") },
-    { value: OrganizationRole.VIEWER, label: t("roles.viewer") },
-  ]
+  // Build role options from available roles with descriptions
+  const roleOptions = availableRoles.map((role) => ({
+    value: role.id,
+    label: role.name,
+    description: role.description || undefined,
+  }))
 
   const statusTabs = [
     { value: "all", label: t("common.all") },
@@ -192,9 +196,18 @@ export function InvitationsTemplate({
                       </p>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={invitation.role as "OWNER" | "ADMIN" | "MEMBER" | "VIEWER"}>
-                        {invitation.role}
-                      </Badge>
+                      {invitation.customRole ? (
+                        <Badge
+                          variant="custom"
+                          customColor={invitation.customRole.color || undefined}
+                        >
+                          {invitation.customRole.name}
+                        </Badge>
+                      ) : (
+                        <Badge variant={invitation.role as "OWNER" | "ADMIN" | "MEMBER" | "VIEWER"}>
+                          {invitation.role}
+                        </Badge>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Badge
@@ -292,9 +305,11 @@ export function InvitationsTemplate({
           <FormField label={t("members.role")} required>
             <Dropdown
               options={roleOptions}
-              value={inviteRole}
-              onChange={(value) => onInviteRoleChange(value as OrganizationRole)}
+              value={inviteRoleId || ""}
+              onChange={(value) => onInviteRoleIdChange(value)}
               size="md"
+              placeholder={t("invitations.selectRole")}
+              fullWidth
             />
           </FormField>
           <FormField label={t("common.timezone")} required>
@@ -327,7 +342,10 @@ export function InvitationsTemplate({
             >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" disabled={isSending || !inviteEmail.trim() || !inviteTimezoneId}>
+            <Button
+              type="submit"
+              disabled={isSending || !inviteEmail.trim() || !inviteTimezoneId || !inviteRoleId}
+            >
               {isSending ? t("common.saving") : t("invitations.send")}
             </Button>
           </ModalFooter>

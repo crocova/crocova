@@ -5,12 +5,14 @@ import { plainToInstance } from "class-transformer"
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { PrismaService } from "../../prisma/prisma.service"
 import {
+  CustomRoleSummaryDto,
   OrganizationMemberDto,
   OrganizationMemberWithUserDto,
 } from "../dtos/organization-member.dto"
 
 type MemberWithUser = OrganizationMember & {
   user: { id: string; name: string | null; email: string; image: string | null; status?: string }
+  customRole?: { id: string; name: string; color: string | null } | null
 }
 
 @Injectable()
@@ -27,6 +29,11 @@ export class OrganizationMembersRepository {
       {
         ...member,
         user: plainToInstance(UserSummaryDto, member.user, { excludeExtraneousValues: true }),
+        customRole: member.customRole
+          ? plainToInstance(CustomRoleSummaryDto, member.customRole, {
+              excludeExtraneousValues: true,
+            })
+          : null,
       },
       { excludeExtraneousValues: true }
     )
@@ -46,6 +53,13 @@ export class OrganizationMembersRepository {
             email: true,
             image: true,
             status: true,
+          },
+        },
+        customRole: {
+          select: {
+            id: true,
+            name: true,
+            color: true,
           },
         },
       },
@@ -76,19 +90,26 @@ export class OrganizationMembersRepository {
             status: true,
           },
         },
+        customRole: {
+          select: {
+            id: true,
+            name: true,
+            color: true,
+          },
+        },
       },
     })
 
     return member ? this.toWithUserDto(member) : null
   }
 
-  async updateRole(
+  async updateCustomRole(
     memberId: string,
-    role: OrganizationRole
+    customRoleId: string
   ): Promise<OrganizationMemberWithUserDto> {
     const member = await this.prisma.organizationMember.update({
       where: { id: memberId },
-      data: { role },
+      data: { customRoleId },
       include: {
         user: {
           select: {
@@ -96,6 +117,13 @@ export class OrganizationMembersRepository {
             name: true,
             email: true,
             image: true,
+          },
+        },
+        customRole: {
+          select: {
+            id: true,
+            name: true,
+            color: true,
           },
         },
       },
@@ -121,6 +149,18 @@ export class OrganizationMembersRepository {
     })
   }
 
+  async promoteToOwner(organizationId: string, userId: string): Promise<void> {
+    await this.prisma.organizationMember.update({
+      where: {
+        organizationId_userId: {
+          organizationId,
+          userId,
+        },
+      },
+      data: { role: OrganizationRole.OWNER },
+    })
+  }
+
   async updateOrganizationOwner(organizationId: string, newOwnerId: string): Promise<void> {
     await this.prisma.organization.update({
       where: { id: organizationId },
@@ -135,6 +175,24 @@ export class OrganizationMembersRepository {
         currentOrganizationId: organizationId,
       },
       data: { currentOrganizationId: null },
+    })
+  }
+
+  async findCustomRoleById(
+    roleId: string,
+    organizationId: string
+  ): Promise<{ id: string; name: string; color: string | null } | null> {
+    return this.prisma.customRole.findFirst({
+      where: {
+        id: roleId,
+        organizationId,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        color: true,
+      },
     })
   }
 }

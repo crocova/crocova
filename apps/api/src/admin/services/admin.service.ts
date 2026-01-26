@@ -101,10 +101,19 @@ export class AdminService {
     })
 
     // Add user as owner member
-    await this.adminRepository.createOwnerMembership(organization.id, owner.id)
+    const ownerMembership = await this.adminRepository.createOwnerMembership(
+      organization.id,
+      owner.id
+    )
 
     // Seed default system roles for the organization
     await this.rolesService.seedSystemRoles(organization.id)
+
+    // Assign the Admin system role to the owner
+    const adminRole = await this.rolesService.findSystemRoleByName(organization.id, "Admin")
+    if (adminRole) {
+      await this.adminRepository.updateMembershipCustomRole(ownerMembership.id, adminRole.id)
+    }
 
     // Set as user's current organization if they don't have one
     if (!owner.currentOrganizationId) {

@@ -6,6 +6,7 @@ import { UserDto } from "../../../src/users/dtos/user.dto"
 import {
   addOrganizationMemberFixture,
   createOrganizationFixture,
+  createRoleFixture,
   createUserFixture,
 } from "../../fixtures"
 import {
@@ -159,6 +160,37 @@ describe("Organization Members (e2e)", () => {
 
       expect(response.body).toHaveLength(1)
     })
+
+    it("should include customRole in response when member has one assigned", async () => {
+      const org = await createOrganizationFixture()
+      const memberUser = await createUserFixture()
+      const membership = await addOrganizationMemberFixture(org.id, memberUser.id)
+      const role = await createRoleFixture({
+        organizationId: org.id,
+        name: "Custom Role",
+        color: "#FF5733",
+      })
+
+      // Assign the custom role to the member
+      await prisma.organizationMember.update({
+        where: { id: membership.id },
+        data: { customRoleId: role.id },
+      })
+
+      MockJwtAuthGuard.setUser(userToDto(org.owner))
+
+      const response = await request(app.getHttpServer())
+        .get(`/organizations/${org.id}/members`)
+        .expect(200)
+
+      const memberWithRole = response.body.find(
+        (m: { userId: string }) => m.userId === memberUser.id
+      )
+      expect(memberWithRole.customRole).toBeDefined()
+      expect(memberWithRole.customRole.id).toBe(role.id)
+      expect(memberWithRole.customRole.name).toBe("Custom Role")
+      expect(memberWithRole.customRole.color).toBe("#FF5733")
+    })
   })
 
   describe("PATCH /organizations/:organizationId/members/:userId", () => {
@@ -167,20 +199,29 @@ describe("Organization Members (e2e)", () => {
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id)
 
+      // Create a custom role to assign
+      const newRole = await createRoleFixture({
+        organizationId: org.id,
+        name: "Admin Role",
+        color: "#3B82F6",
+      })
+
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       const response = await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/members/${memberUser.id}`)
-        .send({ role: "ADMIN" })
+        .send({ customRoleId: newRole.id })
         .expect(200)
 
-      expect(response.body.role).toBe("ADMIN")
+      expect(response.body.customRoleId).toBe(newRole.id)
+      expect(response.body.customRole.id).toBe(newRole.id)
+      expect(response.body.customRole.name).toBe("Admin Role")
 
       // Verify in database
       const membership = await prisma.organizationMember.findFirst({
         where: { organizationId: org.id, userId: memberUser.id },
       })
-      expect(membership!.role).toBe("ADMIN")
+      expect(membership!.customRoleId).toBe(newRole.id)
     })
 
     it("should update role as ADMIN", async () => {
@@ -190,14 +231,22 @@ describe("Organization Members (e2e)", () => {
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id)
 
+      // Create a custom role to assign
+      const viewerRole = await createRoleFixture({
+        organizationId: org.id,
+        name: "Viewer Role",
+        color: "#F59E0B",
+      })
+
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
       const response = await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/members/${memberUser.id}`)
-        .send({ role: "VIEWER" })
+        .send({ customRoleId: viewerRole.id })
         .expect(200)
 
-      expect(response.body.role).toBe("VIEWER")
+      expect(response.body.customRoleId).toBe(viewerRole.id)
+      expect(response.body.customRole.name).toBe("Viewer Role")
     })
 
     it("should deny update when permission denied", async () => {
@@ -207,37 +256,42 @@ describe("Organization Members (e2e)", () => {
       const otherMember = await createUserFixture()
       await addOrganizationMemberFixture(org.id, otherMember.id)
 
+      const role = await createRoleFixture({ organizationId: org.id })
+
       MockJwtAuthGuard.setUser(userToDto(memberUser))
       MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/members/${otherMember.id}`)
-        .send({ role: "ADMIN" })
+        .send({ customRoleId: role.id })
         .expect(403)
     })
 
     it("should reject changing OWNER role without transfer", async () => {
       const org = await createOrganizationFixture()
+      const role = await createRoleFixture({ organizationId: org.id })
 
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/members/${org.owner.id}`)
-        .send({ role: "ADMIN" })
+        .send({ customRoleId: role.id })
         .expect(400)
     })
 
     it("should return 404 for non-existent member", async () => {
       const org = await createOrganizationFixture()
+      const role = await createRoleFixture({ organizationId: org.id })
+
       MockJwtAuthGuard.setUser(userToDto(org.owner))
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/members/non-existent-user`)
-        .send({ role: "ADMIN" })
+        .send({ customRoleId: role.id })
         .expect(404)
     })
 
-    it("should reject invalid role", async () => {
+    it("should reject invalid customRoleId format", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
       await addOrganizationMemberFixture(org.id, memberUser.id)
@@ -246,8 +300,38 @@ describe("Organization Members (e2e)", () => {
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/members/${memberUser.id}`)
-        .send({ role: "INVALID_ROLE" })
+        .send({ customRoleId: "invalid-not-uuid" })
         .expect(400)
+    })
+
+    it("should return 404 for non-existent role", async () => {
+      const org = await createOrganizationFixture()
+      const memberUser = await createUserFixture()
+      await addOrganizationMemberFixture(org.id, memberUser.id)
+
+      MockJwtAuthGuard.setUser(userToDto(org.owner))
+
+      await request(app.getHttpServer())
+        .patch(`/organizations/${org.id}/members/${memberUser.id}`)
+        .send({ customRoleId: "00000000-0000-0000-0000-000000000000" })
+        .expect(404)
+    })
+
+    it("should reject role from different organization", async () => {
+      const org = await createOrganizationFixture()
+      const otherOrg = await createOrganizationFixture()
+      const memberUser = await createUserFixture()
+      await addOrganizationMemberFixture(org.id, memberUser.id)
+
+      // Create a role in a different organization
+      const otherOrgRole = await createRoleFixture({ organizationId: otherOrg.id })
+
+      MockJwtAuthGuard.setUser(userToDto(org.owner))
+
+      await request(app.getHttpServer())
+        .patch(`/organizations/${org.id}/members/${memberUser.id}`)
+        .send({ customRoleId: otherOrgRole.id })
+        .expect(404) // Role not found in this organization
     })
   })
 

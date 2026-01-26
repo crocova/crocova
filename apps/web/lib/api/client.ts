@@ -94,11 +94,12 @@ import type {
 } from "../../types/journey"
 import type {
   CreateRoleDto,
-  CreateRolePermissionDto,
-  PermissionActionInfo,
+  EffectivePermission,
+  PermissionEventsResponse,
   PermissionResourceInfo,
-  RolePermissionDto,
-  RoleWithMemberCountDto,
+  ResourcePermission,
+  RoleSelectOption,
+  RolesListResponseDto,
   RoleWithPermissionsDto,
   UpdateRoleDto,
 } from "../../types/role"
@@ -406,7 +407,7 @@ class ApiClient {
   async updateOrganizationMember(
     organizationId: string,
     userId: string,
-    data: { role?: OrganizationRole }
+    data: { customRoleId: string }
   ): Promise<OrganizationMemberWithUserDto> {
     return this.request<OrganizationMemberWithUserDto>(
       `/organizations/${organizationId}/members/${userId}`,
@@ -513,8 +514,33 @@ class ApiClient {
   // Role Management endpoints
   // ========================================
 
-  async getRoles(organizationId: string): Promise<RoleWithMemberCountDto[]> {
-    return this.request<RoleWithMemberCountDto[]>(`/organizations/${organizationId}/roles`)
+  async getRoles(
+    organizationId: string,
+    options?: {
+      page?: number
+      limit?: number
+      search?: string
+      sortBy?: string
+      sortOrder?: "asc" | "desc"
+    }
+  ): Promise<RolesListResponseDto> {
+    const params = new URLSearchParams()
+    if (options?.page) params.set("page", String(options.page))
+    if (options?.limit) params.set("limit", String(options.limit))
+    if (options?.search) params.set("search", options.search)
+    if (options?.sortBy) params.set("sortBy", options.sortBy)
+    if (options?.sortOrder) params.set("sortOrder", options.sortOrder)
+
+    const query = params.toString() ? `?${params.toString()}` : ""
+    return this.request<RolesListResponseDto>(`/organizations/${organizationId}/roles${query}`)
+  }
+
+  /**
+   * Get roles for invitation dropdown selection.
+   * Returns minimal data: id, name, description, color.
+   */
+  async getSelectableRoles(organizationId: string): Promise<RoleSelectOption[]> {
+    return this.request<RoleSelectOption[]>(`/organizations/${organizationId}/roles/selectable`)
   }
 
   async getRole(organizationId: string, roleId: string): Promise<RoleWithPermissionsDto> {
@@ -565,13 +591,13 @@ class ApiClient {
   async updateRolePermissions(
     organizationId: string,
     roleId: string,
-    permissions: CreateRolePermissionDto[]
-  ): Promise<RolePermissionDto[]> {
-    return this.request<RolePermissionDto[]>(
+    resourcePermissions: ResourcePermission[]
+  ): Promise<ResourcePermission[]> {
+    return this.request<ResourcePermission[]>(
       `/organizations/${organizationId}/roles/${roleId}/permissions`,
       {
         method: "PUT",
-        body: JSON.stringify({ permissions }),
+        body: JSON.stringify({ resourcePermissions }),
       }
     )
   }
@@ -582,9 +608,47 @@ class ApiClient {
     )
   }
 
-  async getPermissionActions(organizationId: string): Promise<PermissionActionInfo[]> {
-    return this.request<PermissionActionInfo[]>(
-      `/organizations/${organizationId}/permissions/actions`
+  async getEffectivePermissions(
+    organizationId: string,
+    userId: string
+  ): Promise<EffectivePermission[]> {
+    return this.request<EffectivePermission[]>(
+      `/organizations/${organizationId}/permissions/effective/${userId}`
+    )
+  }
+
+  async getPermissionEvents(
+    organizationId: string,
+    options?: {
+      targetType?: string
+      targetId?: string
+      limit?: number
+      offset?: number
+    }
+  ): Promise<PermissionEventsResponse> {
+    const params = new URLSearchParams()
+    if (options?.targetType) params.set("targetType", options.targetType)
+    if (options?.targetId) params.set("targetId", options.targetId)
+    if (options?.limit) params.set("limit", String(options.limit))
+    if (options?.offset) params.set("offset", String(options.offset))
+
+    const query = params.toString() ? `?${params.toString()}` : ""
+    return this.request<PermissionEventsResponse>(
+      `/organizations/${organizationId}/permissions/events${query}`
+    )
+  }
+
+  // ========================================
+  // Ownership Transfer endpoints
+  // ========================================
+
+  async transferOwnership(organizationId: string, newOwnerId: string): Promise<SuccessResponseDto> {
+    return this.request<SuccessResponseDto>(
+      `/organizations/${organizationId}/members/transfer-ownership`,
+      {
+        method: "POST",
+        body: JSON.stringify({ newOwnerId }),
+      }
     )
   }
 

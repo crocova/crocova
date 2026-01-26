@@ -26,6 +26,10 @@ import {
   MockPermissionsGuard,
 } from "../../utils"
 
+// Dynamically get the total number of permission resources
+// This prevents test breakage when new resources are added
+const TOTAL_PERMISSION_RESOURCES = Object.values(PermissionResource).length
+
 describe("Roles (e2e)", () => {
   let app: INestApplication
   let prisma: ReturnType<typeof getTestPrismaClient>
@@ -96,10 +100,10 @@ describe("Roles (e2e)", () => {
         .get(`/organizations/${org.id}/roles`)
         .expect(200)
 
-      expect(response.body).toBeInstanceOf(Array)
-      expect(response.body.length).toBe(2)
-      expect(response.body.map((r: { name: string }) => r.name)).toContain("Custom Role 1")
-      expect(response.body.map((r: { name: string }) => r.name)).toContain("Custom Role 2")
+      expect(response.body.data).toBeInstanceOf(Array)
+      expect(response.body.data.length).toBe(2)
+      expect(response.body.data.map((r: { name: string }) => r.name)).toContain("Custom Role 1")
+      expect(response.body.data.map((r: { name: string }) => r.name)).toContain("Custom Role 2")
     })
 
     it("should return empty array for org with no roles", async () => {
@@ -110,7 +114,7 @@ describe("Roles (e2e)", () => {
         .get(`/organizations/${org.id}/roles`)
         .expect(200)
 
-      expect(response.body).toEqual([])
+      expect(response.body.data).toEqual([])
     })
 
     it("should not include soft-deleted roles", async () => {
@@ -129,7 +133,7 @@ describe("Roles (e2e)", () => {
         .get(`/organizations/${org.id}/roles`)
         .expect(200)
 
-      expect(response.body).toEqual([])
+      expect(response.body.data).toEqual([])
     })
 
     it("should include member count for each role", async () => {
@@ -150,8 +154,8 @@ describe("Roles (e2e)", () => {
         .get(`/organizations/${org.id}/roles`)
         .expect(200)
 
-      expect(response.body[0]).toHaveProperty("memberCount")
-      expect(response.body[0].memberCount).toBe(1)
+      expect(response.body.data[0]).toHaveProperty("memberCount")
+      expect(response.body.data[0].memberCount).toBe(1)
     })
   })
 
@@ -180,7 +184,15 @@ describe("Roles (e2e)", () => {
         id: role.id,
         name: "Editor Role",
       })
-      expect(response.body.permissions).toHaveLength(2)
+      // resourcePermissions returns all resources with their levels
+      expect(response.body.resourcePermissions).toBeInstanceOf(Array)
+      expect(response.body.resourcePermissions.length).toBe(TOTAL_PERMISSION_RESOURCES)
+      // Check that JOB_POSTING has MANAGER level (since it has READ+UPDATE permissions)
+      const jobPostingPerm = response.body.resourcePermissions.find(
+        (p: { resource: string }) => p.resource === "JOB_POSTING"
+      )
+      expect(jobPostingPerm).toHaveProperty("level")
+      expect(jobPostingPerm.level).toBe("MANAGER")
     })
 
     it("should return 404 for non-existent role", async () => {
@@ -247,21 +259,32 @@ describe("Roles (e2e)", () => {
         .post(`/organizations/${org.id}/roles`)
         .send({
           name: "Editor Role",
-          permissions: [
-            { action: "READ", resource: "JOB_POSTING" },
-            { action: "UPDATE", resource: "JOB_POSTING" },
-            { action: "READ", resource: "APPLICATION" },
+          resourcePermissions: [
+            { resource: "JOB_POSTING", level: "MANAGER" },
+            { resource: "APPLICATION", level: "VIEWER" },
           ],
         })
         .expect(201)
 
-      expect(response.body.permissions).toHaveLength(3)
+      // resourcePermissions returns all resources with their levels
+      expect(response.body.resourcePermissions.length).toBe(TOTAL_PERMISSION_RESOURCES)
 
-      // Verify permissions in database
+      // Check specific permissions were set
+      const jobPostingPerm = response.body.resourcePermissions.find(
+        (p: { resource: string }) => p.resource === "JOB_POSTING"
+      )
+      expect(jobPostingPerm.level).toBe("MANAGER")
+
+      const applicationPerm = response.body.resourcePermissions.find(
+        (p: { resource: string }) => p.resource === "APPLICATION"
+      )
+      expect(applicationPerm.level).toBe("VIEWER")
+
+      // Verify permissions in database (MANAGER = 1 MANAGE action, VIEWER = 1 READ action)
       const dbPermissions = await prisma.rolePermission.findMany({
         where: { roleId: response.body.id },
       })
-      expect(dbPermissions).toHaveLength(3)
+      expect(dbPermissions).toHaveLength(2)
     })
 
     it("should reject duplicate role name in same org", async () => {
@@ -445,44 +468,6 @@ describe("Roles (e2e)", () => {
   })
 
   // ============================================================================
-  // GET /organizations/:orgId/roles/:roleId/permissions - Get role permissions
-  // ============================================================================
-
-  describe("GET /organizations/:orgId/roles/:roleId/permissions", () => {
-    it("should return permissions for a role", async () => {
-      const org = await createOrganizationFixture()
-      const role = await createRoleWithPermissionsFixture({
-        organizationId: org.id,
-        permissions: [
-          { action: PermissionAction.READ, resource: PermissionResource.JOB_POSTING },
-          { action: PermissionAction.CREATE, resource: PermissionResource.APPLICATION },
-        ],
-      })
-      MockJwtAuthGuard.setUser(userToDto(org.owner))
-
-      const response = await request(app.getHttpServer())
-        .get(`/organizations/${org.id}/roles/${role.id}/permissions`)
-        .expect(200)
-
-      expect(response.body).toHaveLength(2)
-      expect(response.body[0]).toHaveProperty("action")
-      expect(response.body[0]).toHaveProperty("resource")
-    })
-
-    it("should return empty array for role with no permissions", async () => {
-      const org = await createOrganizationFixture()
-      const role = await createRoleFixture({ organizationId: org.id })
-      MockJwtAuthGuard.setUser(userToDto(org.owner))
-
-      const response = await request(app.getHttpServer())
-        .get(`/organizations/${org.id}/roles/${role.id}/permissions`)
-        .expect(200)
-
-      expect(response.body).toEqual([])
-    })
-  })
-
-  // ============================================================================
   // PUT /organizations/:orgId/roles/:roleId/permissions - Update role permissions
   // ============================================================================
 
@@ -498,22 +483,31 @@ describe("Roles (e2e)", () => {
       const response = await request(app.getHttpServer())
         .put(`/organizations/${org.id}/roles/${role.id}/permissions`)
         .send({
-          permissions: [
-            { action: "CREATE", resource: "APPLICATION" },
-            { action: "READ", resource: "APPLICATION" },
-            { action: "UPDATE", resource: "APPLICATION" },
-          ],
+          resourcePermissions: [{ resource: "APPLICATION", level: "MANAGER" }],
         })
         .expect(200)
 
-      expect(response.body).toHaveLength(3)
+      // Returns all resources with their levels
+      expect(response.body).toHaveLength(TOTAL_PERMISSION_RESOURCES)
 
-      // Verify old permissions are gone
+      // Check APPLICATION has MANAGER level
+      const applicationPerm = response.body.find(
+        (p: { resource: string }) => p.resource === "APPLICATION"
+      )
+      expect(applicationPerm.level).toBe("MANAGER")
+
+      // Verify old permissions are gone (JOB_POSTING should be NONE now)
+      const jobPostingPerm = response.body.find(
+        (p: { resource: string }) => p.resource === "JOB_POSTING"
+      )
+      expect(jobPostingPerm.level).toBe("NONE")
+
+      // Verify in database - only 1 MANAGE permission for APPLICATION
       const dbPermissions = await prisma.rolePermission.findMany({
         where: { roleId: role.id },
       })
-      expect(dbPermissions).toHaveLength(3)
-      expect(dbPermissions.some((p) => p.resource === "JOB_POSTING")).toBe(false)
+      expect(dbPermissions).toHaveLength(1)
+      expect(dbPermissions[0].resource).toBe("APPLICATION")
     })
 
     it("should reject permission update for system role", async () => {
@@ -524,7 +518,7 @@ describe("Roles (e2e)", () => {
       await request(app.getHttpServer())
         .put(`/organizations/${org.id}/roles/${systemRole.id}/permissions`)
         .send({
-          permissions: [{ action: "MANAGE", resource: "JOB_POSTING" }],
+          resourcePermissions: [{ resource: "JOB_POSTING", level: "MANAGER" }],
         })
         .expect(403)
     })
@@ -542,10 +536,12 @@ describe("Roles (e2e)", () => {
 
       const response = await request(app.getHttpServer())
         .put(`/organizations/${org.id}/roles/${role.id}/permissions`)
-        .send({ permissions: [] })
+        .send({ resourcePermissions: [] })
         .expect(200)
 
-      expect(response.body).toEqual([])
+      // Returns all resources with NONE level
+      expect(response.body).toHaveLength(TOTAL_PERMISSION_RESOURCES)
+      expect(response.body.every((p: { level: string }) => p.level === "NONE")).toBe(true)
     })
 
     it("should return 404 for non-existent role", async () => {
@@ -554,7 +550,7 @@ describe("Roles (e2e)", () => {
 
       await request(app.getHttpServer())
         .put(`/organizations/${org.id}/roles/non-existent-id/permissions`)
-        .send({ permissions: [] })
+        .send({ resourcePermissions: [] })
         .expect(404)
     })
   })
@@ -583,7 +579,13 @@ describe("Roles (e2e)", () => {
 
       expect(response.body.name).toBe("Duplicated Role")
       expect(response.body.id).not.toBe(role.id)
-      expect(response.body.permissions).toHaveLength(2)
+      // resourcePermissions returns all resources with their levels
+      expect(response.body.resourcePermissions).toHaveLength(TOTAL_PERMISSION_RESOURCES)
+      // Check that JOB_POSTING has MANAGER level (since it has READ+UPDATE permissions)
+      const jobPostingPerm = response.body.resourcePermissions.find(
+        (p: { resource: string }) => p.resource === "JOB_POSTING"
+      )
+      expect(jobPostingPerm.level).toBe("MANAGER")
       expect(response.body.isSystem).toBe(false)
     })
 
@@ -606,153 +608,6 @@ describe("Roles (e2e)", () => {
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/roles/non-existent-id/duplicate`)
         .send({ name: "New Role" })
-        .expect(404)
-    })
-  })
-
-  // ============================================================================
-  // POST /organizations/:orgId/roles/:roleId/assign/:userId - Assign role
-  // ============================================================================
-
-  describe("POST /organizations/:orgId/roles/:roleId/assign/:userId", () => {
-    it("should assign role to a member", async () => {
-      const org = await createOrganizationFixture()
-      const role = await createRoleFixture({ organizationId: org.id })
-      const user = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, user.id, OrganizationRole.MEMBER)
-
-      MockJwtAuthGuard.setUser(userToDto(org.owner))
-
-      const response = await request(app.getHttpServer())
-        .post(`/organizations/${org.id}/roles/${role.id}/assign/${user.id}`)
-        .expect(200)
-
-      expect(response.body.success).toBe(true)
-
-      // Verify in database
-      const member = await prisma.organizationMember.findFirst({
-        where: { organizationId: org.id, userId: user.id },
-      })
-      expect(member!.customRoleId).toBe(role.id)
-    })
-
-    it("should return 404 for non-member", async () => {
-      const org = await createOrganizationFixture()
-      const role = await createRoleFixture({ organizationId: org.id })
-      const nonMember = await createUserFixture()
-
-      MockJwtAuthGuard.setUser(userToDto(org.owner))
-
-      await request(app.getHttpServer())
-        .post(`/organizations/${org.id}/roles/${role.id}/assign/${nonMember.id}`)
-        .expect(404)
-    })
-
-    it("should return 404 for non-existent role", async () => {
-      const org = await createOrganizationFixture()
-      const user = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, user.id, OrganizationRole.MEMBER)
-
-      MockJwtAuthGuard.setUser(userToDto(org.owner))
-
-      await request(app.getHttpServer())
-        .post(`/organizations/${org.id}/roles/non-existent-id/assign/${user.id}`)
-        .expect(404)
-    })
-  })
-
-  // ============================================================================
-  // POST /organizations/:orgId/roles/:roleId/unassign/:userId - Unassign role
-  // ============================================================================
-
-  describe("POST /organizations/:orgId/roles/:roleId/unassign/:userId", () => {
-    it("should unassign role from a member", async () => {
-      const org = await createOrganizationFixture()
-      const role = await createRoleFixture({ organizationId: org.id })
-      const user = await createUserFixture()
-      const member = await addOrganizationMemberFixture(org.id, user.id, OrganizationRole.MEMBER)
-
-      // Assign role first
-      await prisma.organizationMember.update({
-        where: { id: member.id },
-        data: { customRoleId: role.id },
-      })
-
-      MockJwtAuthGuard.setUser(userToDto(org.owner))
-
-      const response = await request(app.getHttpServer())
-        .post(`/organizations/${org.id}/roles/${role.id}/unassign/${user.id}`)
-        .expect(200)
-
-      expect(response.body.success).toBe(true)
-
-      // Verify role is removed
-      const updatedMember = await prisma.organizationMember.findFirst({
-        where: { organizationId: org.id, userId: user.id },
-      })
-      expect(updatedMember!.customRoleId).toBeNull()
-    })
-
-    it("should return 404 for non-member", async () => {
-      const org = await createOrganizationFixture()
-      const role = await createRoleFixture({ organizationId: org.id })
-      const nonMember = await createUserFixture()
-
-      MockJwtAuthGuard.setUser(userToDto(org.owner))
-
-      await request(app.getHttpServer())
-        .post(`/organizations/${org.id}/roles/${role.id}/unassign/${nonMember.id}`)
-        .expect(404)
-    })
-  })
-
-  // ============================================================================
-  // GET /organizations/:orgId/roles/:roleId/members - Get role members
-  // ============================================================================
-
-  describe("GET /organizations/:orgId/roles/:roleId/members", () => {
-    it("should return all members assigned to a role", async () => {
-      const org = await createOrganizationFixture()
-      const role = await createRoleFixture({ organizationId: org.id })
-
-      // Create and assign multiple members
-      const user1 = await createUserFixture()
-      const user2 = await createUserFixture()
-      const member1 = await addOrganizationMemberFixture(org.id, user1.id, OrganizationRole.MEMBER)
-      const member2 = await addOrganizationMemberFixture(org.id, user2.id, OrganizationRole.MEMBER)
-
-      await prisma.organizationMember.updateMany({
-        where: { id: { in: [member1.id, member2.id] } },
-        data: { customRoleId: role.id },
-      })
-
-      MockJwtAuthGuard.setUser(userToDto(org.owner))
-
-      const response = await request(app.getHttpServer())
-        .get(`/organizations/${org.id}/roles/${role.id}/members`)
-        .expect(200)
-
-      expect(response.body).toHaveLength(2)
-    })
-
-    it("should return empty array for role with no members", async () => {
-      const org = await createOrganizationFixture()
-      const role = await createRoleFixture({ organizationId: org.id })
-      MockJwtAuthGuard.setUser(userToDto(org.owner))
-
-      const response = await request(app.getHttpServer())
-        .get(`/organizations/${org.id}/roles/${role.id}/members`)
-        .expect(200)
-
-      expect(response.body).toEqual([])
-    })
-
-    it("should return 404 for non-existent role", async () => {
-      const org = await createOrganizationFixture()
-      MockJwtAuthGuard.setUser(userToDto(org.owner))
-
-      await request(app.getHttpServer())
-        .get(`/organizations/${org.id}/roles/non-existent-id/members`)
         .expect(404)
     })
   })

@@ -7,7 +7,9 @@ import {
   RolePermission,
 } from "@prisma/client"
 
+import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { PrismaService } from "../../prisma/prisma.service"
+import { RoleQueryDto } from "../dtos/role-query.dto"
 import { RoleWithMemberCountDto } from "../dtos/role.dto"
 
 export interface CreateRoleInput {
@@ -15,7 +17,6 @@ export interface CreateRoleInput {
   name: string
   description?: string
   isSystem?: boolean
-  isDefault?: boolean
   color?: string
 }
 
@@ -36,34 +37,66 @@ export class RolesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Find all roles for an organization.
+   * Find all roles for an organization with pagination, search, and sorting.
    */
-  async findAll(organizationId: string): Promise<RoleWithMemberCountDto[]> {
-    const roles = await this.prisma.customRole.findMany({
-      where: {
-        organizationId,
-        deletedAt: null,
-      },
-      include: {
-        _count: {
-          select: { members: true },
-        },
-      },
-      orderBy: [{ isSystem: "desc" }, { name: "asc" }],
-    })
+  async findAll(
+    organizationId: string,
+    query: RoleQueryDto
+  ): Promise<PaginatedResponseDto<RoleWithMemberCountDto>> {
+    const { page = 1, limit = 20, search, sortBy = "createdAt", sortOrder = "desc" } = query
 
-    return roles.map((role) => ({
+    const where: Prisma.CustomRoleWhereInput = {
+      organizationId,
+      deletedAt: null,
+      ...(search && {
+        OR: [
+          { name: { contains: search, mode: "insensitive" as const } },
+          { description: { contains: search, mode: "insensitive" as const } },
+        ],
+      }),
+    }
+
+    // Get unfiltered total for empty state detection
+    const unfilteredTotal = search
+      ? await this.prisma.customRole.count({
+          where: { organizationId, deletedAt: null },
+        })
+      : undefined
+
+    // Build orderBy based on sortBy - memberCount requires special handling
+    let orderBy:
+      | Prisma.CustomRoleOrderByWithRelationInput
+      | Prisma.CustomRoleOrderByWithRelationInput[]
+    if (sortBy === "memberCount") {
+      orderBy = { members: { _count: sortOrder } }
+    } else {
+      orderBy = { [sortBy]: sortOrder }
+    }
+
+    const [roles, total] = await Promise.all([
+      this.prisma.customRole.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy,
+        include: { _count: { select: { members: true } } },
+      }),
+      this.prisma.customRole.count({ where }),
+    ])
+
+    const data = roles.map((role) => ({
       id: role.id,
       organizationId: role.organizationId,
       name: role.name,
       description: role.description,
       isSystem: role.isSystem,
-      isDefault: role.isDefault,
       color: role.color,
       createdAt: role.createdAt,
       updatedAt: role.updatedAt,
       memberCount: role._count.members,
     }))
+
+    return PaginatedResponseDto.create(data, total, page, limit, unfilteredTotal)
   }
 
   /**
@@ -95,37 +128,6 @@ export class RolesRepository {
   }
 
   /**
-   * Find the default role for an organization.
-   */
-  // eslint-disable-next-line crocova/no-unused-repository-methods -- Reserved for role auto-assignment
-  async findDefaultRole(organizationId: string): Promise<CustomRole | null> {
-    return this.prisma.customRole.findFirst({
-      where: {
-        organizationId,
-        isDefault: true,
-        deletedAt: null,
-      },
-    })
-  }
-
-  /**
-   * Create a new role.
-   */
-  // eslint-disable-next-line crocova/no-unused-repository-methods -- Reserved for simple role creation
-  async create(input: CreateRoleInput): Promise<CustomRole> {
-    return this.prisma.customRole.create({
-      data: {
-        organizationId: input.organizationId,
-        name: input.name,
-        description: input.description,
-        isSystem: input.isSystem ?? false,
-        isDefault: input.isDefault ?? false,
-        color: input.color,
-      },
-    })
-  }
-
-  /**
    * Create a role with permissions in a transaction.
    */
   async createWithPermissions(
@@ -133,25 +135,12 @@ export class RolesRepository {
     permissions: CreateRolePermissionInput[]
   ): Promise<RoleWithPermissions> {
     return this.prisma.$transaction(async (tx) => {
-      // If setting as default, unset other default roles
-      if (input.isDefault) {
-        await tx.customRole.updateMany({
-          where: {
-            organizationId: input.organizationId,
-            isDefault: true,
-            deletedAt: null,
-          },
-          data: { isDefault: false },
-        })
-      }
-
       const role = await tx.customRole.create({
         data: {
           organizationId: input.organizationId,
           name: input.name,
           description: input.description,
           isSystem: input.isSystem ?? false,
-          isDefault: input.isDefault ?? false,
           color: input.color,
         },
       })
@@ -183,24 +172,8 @@ export class RolesRepository {
    */
   async update(
     id: string,
-    data: Partial<Pick<CustomRole, "name" | "description" | "isDefault" | "color">>
+    data: Partial<Pick<CustomRole, "name" | "description" | "color">>
   ): Promise<CustomRole> {
-    // If setting as default, need to unset other defaults first
-    if (data.isDefault) {
-      const role = await this.findById(id)
-      if (role) {
-        await this.prisma.customRole.updateMany({
-          where: {
-            organizationId: role.organizationId,
-            isDefault: true,
-            deletedAt: null,
-            id: { not: id },
-          },
-          data: { isDefault: false },
-        })
-      }
-    }
-
     return this.prisma.customRole.update({
       where: { id },
       data,
@@ -214,17 +187,6 @@ export class RolesRepository {
     return this.prisma.customRole.update({
       where: { id },
       data: { deletedAt: new Date() },
-    })
-  }
-
-  /**
-   * Get role permissions.
-   */
-  // eslint-disable-next-line crocova/no-unused-repository-methods -- Reserved for role permission queries
-  async getPermissions(roleId: string): Promise<RolePermission[]> {
-    return this.prisma.rolePermission.findMany({
-      where: { roleId },
-      orderBy: [{ resource: "asc" }, { action: "asc" }],
     })
   }
 
@@ -262,59 +224,6 @@ export class RolesRepository {
   }
 
   /**
-   * Add a single permission to a role.
-   */
-  // eslint-disable-next-line crocova/no-unused-repository-methods -- Reserved for incremental permission updates
-  async addPermission(
-    roleId: string,
-    permission: CreateRolePermissionInput
-  ): Promise<RolePermission> {
-    return this.prisma.rolePermission.upsert({
-      where: {
-        roleId_action_resource: {
-          roleId,
-          action: permission.action,
-          resource: permission.resource,
-        },
-      },
-      update: {
-        conditions: (permission.conditions as Prisma.InputJsonValue) ?? Prisma.JsonNull,
-        fields: permission.fields ?? [],
-        inverted: permission.inverted ?? false,
-      },
-      create: {
-        roleId,
-        action: permission.action,
-        resource: permission.resource,
-        conditions: (permission.conditions as Prisma.InputJsonValue) ?? Prisma.JsonNull,
-        fields: permission.fields ?? [],
-        inverted: permission.inverted ?? false,
-      },
-    })
-  }
-
-  /**
-   * Remove a single permission from a role.
-   */
-  // eslint-disable-next-line crocova/no-unused-repository-methods -- Reserved for incremental permission updates
-  async removePermission(
-    roleId: string,
-    action: PermissionAction,
-    resource: PermissionResource
-  ): Promise<boolean> {
-    // RolePermission doesn't have soft delete - it's a child entity of CustomRole
-    // eslint-disable-next-line crocova/no-hard-deletes
-    const result = await this.prisma.rolePermission.deleteMany({
-      where: {
-        roleId,
-        action,
-        resource,
-      },
-    })
-    return result.count > 0
-  }
-
-  /**
    * Count members assigned to a role.
    */
   async countMembers(roleId: string): Promise<number> {
@@ -327,69 +236,31 @@ export class RolesRepository {
   }
 
   /**
-   * Assign a role to a member.
+   * Get all roles for dropdown selection (invitation flow).
+   * Returns minimal data: id, name, description, color
    */
-  async assignToMember(memberId: string, roleId: string | null): Promise<void> {
-    await this.prisma.organizationMember.update({
-      where: { id: memberId },
-      data: { customRoleId: roleId },
-    })
-  }
-
-  /**
-   * Find a member by organization and user ID.
-   */
-  async findMemberByOrgAndUser(
-    organizationId: string,
-    userId: string
-  ): Promise<{ id: string; customRoleId: string | null } | null> {
-    return this.prisma.organizationMember.findUnique({
-      where: {
-        organizationId_userId: { organizationId, userId },
-      },
-      select: {
-        id: true,
-        customRoleId: true,
-      },
-    })
-  }
-
-  /**
-   * Find all members assigned to a specific role with user info.
-   */
-  async findMembersByRoleId(roleId: string): Promise<
-    Array<{
-      id: string
-      userId: string
-      role: string
-      user: { id: string; email: string; name: string | null; image: string | null }
-    }>
+  async findSelectableRoles(
+    organizationId: string
+  ): Promise<
+    Array<{ id: string; name: string; description: string | null; color: string | null }>
   > {
-    const members = await this.prisma.organizationMember.findMany({
+    const roles = await this.prisma.customRole.findMany({
       where: {
-        customRoleId: roleId,
+        organizationId,
         deletedAt: null,
       },
       select: {
         id: true,
-        userId: true,
-        role: true,
-        user: {
-          select: {
-            id: true,
-            email: true,
-            name: true,
-            image: true,
-          },
-        },
+        name: true,
+        description: true,
+        color: true,
       },
+      orderBy: [
+        { isSystem: "desc" }, // System roles first
+        { name: "asc" },
+      ],
     })
 
-    return members.map((m) => ({
-      id: m.id,
-      userId: m.userId,
-      role: m.role,
-      user: m.user,
-    }))
+    return roles
   }
 }

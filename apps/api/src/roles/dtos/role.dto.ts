@@ -1,31 +1,23 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { PermissionAction, PermissionResource } from "@prisma/client"
+import { PermissionResource } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
 
-export class RolePermissionDto {
-  @ApiProperty({ description: "Permission ID" })
-  @Expose()
-  id: string
+import { PermissionLevel } from "../../permissions/services/permission-level-mapper.service"
 
-  @ApiProperty({ enum: PermissionAction, description: "Permission action" })
-  @Expose()
-  action: PermissionAction
-
-  @ApiProperty({ enum: PermissionResource, description: "Permission resource" })
+/**
+ * Simplified resource permission response DTO for the Viewer/Manager model.
+ */
+export class ResourcePermissionResponseDto {
+  @ApiProperty({ enum: PermissionResource, description: "The resource" })
   @Expose()
   resource: PermissionResource
 
-  @ApiPropertyOptional({ description: "CASL conditions for the permission" })
+  @ApiProperty({
+    enum: PermissionLevel,
+    description: "Permission level: NONE, VIEWER, or MANAGER",
+  })
   @Expose()
-  conditions: Record<string, unknown> | null
-
-  @ApiProperty({ description: "Field-level restrictions", type: [String] })
-  @Expose()
-  fields: string[]
-
-  @ApiProperty({ description: "Whether this is an inverted (cannot) rule" })
-  @Expose()
-  inverted: boolean
+  level: PermissionLevel
 }
 
 export class RoleDto {
@@ -49,10 +41,6 @@ export class RoleDto {
   @Expose()
   isSystem: boolean
 
-  @ApiProperty({ description: "Whether this role is assigned to new members by default" })
-  @Expose()
-  isDefault: boolean
-
   @ApiPropertyOptional({ description: "UI badge color" })
   @Expose()
   color: string | null
@@ -67,10 +55,13 @@ export class RoleDto {
 }
 
 export class RoleWithPermissionsDto extends RoleDto {
-  @ApiProperty({ type: [RolePermissionDto], description: "Permissions assigned to this role" })
+  @ApiProperty({
+    type: [ResourcePermissionResponseDto],
+    description: "Simplified permissions using the Viewer/Manager model",
+  })
   @Expose()
-  @Type(() => RolePermissionDto)
-  permissions: RolePermissionDto[]
+  @Type(() => ResourcePermissionResponseDto)
+  resourcePermissions: ResourcePermissionResponseDto[]
 }
 
 export class RoleWithMemberCountDto extends RoleDto {

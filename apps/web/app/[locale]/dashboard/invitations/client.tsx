@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react"
 
-import { OrganizationRole, type OrganizationInvitationWithDetailsDto } from "@crocova/types"
+import type { OrganizationInvitationWithDetailsDto } from "@crocova/types"
 
 import { InvitationsTemplate } from "@/components/ui-v3/templates"
 import { useOrganization } from "@/contexts/organization"
 import { useNotification } from "@/hooks/use-notification"
 import { apiClient } from "@/lib/api/client"
 import { useTranslations } from "@/lib/i18n"
+import type { RoleSelectOption } from "@/types/role"
 import type { TimezoneDto } from "@/types/timezone"
 
 export function InvitationsClient() {
@@ -17,13 +18,14 @@ export function InvitationsClient() {
   const notify = useNotification()
 
   const [invitations, setInvitations] = useState<OrganizationInvitationWithDetailsDto[]>([])
+  const [availableRoles, setAvailableRoles] = useState<RoleSelectOption[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [showInviteModal, setShowInviteModal] = useState(false)
   const [statusFilter, setStatusFilter] = useState<string>("all")
 
   // New invitation form state
   const [inviteEmail, setInviteEmail] = useState("")
-  const [inviteRole, setInviteRole] = useState<OrganizationRole>(OrganizationRole.MEMBER)
+  const [inviteRoleId, setInviteRoleId] = useState<string | null>(null)
   const [inviteMessage, setInviteMessage] = useState("")
   const [inviteTimezoneId, setInviteTimezoneId] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
@@ -40,8 +42,18 @@ export function InvitationsClient() {
 
     try {
       setIsLoading(true)
-      const data = await apiClient.getOrganizationInvitations(currentOrganization.id)
-      setInvitations(data)
+      const [invitationsData, rolesData] = await Promise.all([
+        apiClient.getOrganizationInvitations(currentOrganization.id),
+        apiClient.getSelectableRoles(currentOrganization.id),
+      ])
+      setInvitations(invitationsData)
+      setAvailableRoles(rolesData)
+
+      // Set default role to "Recruiter" if available, otherwise first role
+      if (rolesData.length > 0 && !inviteRoleId) {
+        const recruiterRole = rolesData.find((r) => r.name.toLowerCase() === "recruiter")
+        setInviteRoleId(recruiterRole?.id || rolesData[0].id)
+      }
     } catch (err) {
       console.error("Failed to fetch invitations:", err)
       notify.error(t("notifications.fetchFailed"))
@@ -57,7 +69,7 @@ export function InvitationsClient() {
 
   const handleSendInvitation = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!currentOrganization || !inviteEmail.trim() || !inviteTimezoneId) return
+    if (!currentOrganization || !inviteEmail.trim() || !inviteTimezoneId || !inviteRoleId) return
 
     setIsSending(true)
     setError(null)
@@ -65,12 +77,11 @@ export function InvitationsClient() {
     try {
       await apiClient.createOrganizationInvitation(currentOrganization.id, {
         email: inviteEmail.trim(),
-        role: inviteRole,
+        customRoleId: inviteRoleId,
         message: inviteMessage.trim() || undefined,
         timezoneId: inviteTimezoneId,
       })
       setInviteEmail("")
-      setInviteRole(OrganizationRole.MEMBER)
       setInviteMessage("")
       setInviteTimezoneId(null)
       setShowInviteModal(false)
@@ -163,12 +174,13 @@ export function InvitationsClient() {
       filteredInvitations={filteredInvitations}
       pendingCount={pendingCount}
       expiringCount={expiringCount}
+      availableRoles={availableRoles}
       isLoading={isLoading}
       statusFilter={statusFilter}
       canManageMembers={canManageMembers}
       showInviteModal={showInviteModal}
       inviteEmail={inviteEmail}
-      inviteRole={inviteRole}
+      inviteRoleId={inviteRoleId}
       inviteMessage={inviteMessage}
       inviteTimezoneId={inviteTimezoneId}
       isSending={isSending}
@@ -180,7 +192,7 @@ export function InvitationsClient() {
       onOpenInviteModal={() => setShowInviteModal(true)}
       onCloseInviteModal={handleCloseInviteModal}
       onInviteEmailChange={setInviteEmail}
-      onInviteRoleChange={setInviteRole}
+      onInviteRoleIdChange={setInviteRoleId}
       onInviteMessageChange={setInviteMessage}
       onInviteTimezoneChange={handleTimezoneChange}
       onSendInvitation={handleSendInvitation}

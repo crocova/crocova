@@ -1,11 +1,9 @@
 import { ApiPropertyOptional } from "@nestjs/swagger"
-import { PermissionAction, PermissionResource } from "@prisma/client"
+import { PermissionResource } from "@prisma/client"
 import { Type } from "class-transformer"
 import {
   IsArray,
-  IsBoolean,
   IsEnum,
-  IsObject,
   IsOptional,
   IsString,
   MaxLength,
@@ -13,30 +11,25 @@ import {
   ValidateNested,
 } from "class-validator"
 
-export class UpdateRolePermissionDto {
-  @ApiPropertyOptional({ enum: PermissionAction, description: "Permission action" })
-  @IsEnum(PermissionAction)
-  action: PermissionAction
+import { PermissionLevel } from "../../permissions/services/permission-level-mapper.service"
 
-  @ApiPropertyOptional({ enum: PermissionResource, description: "Permission resource" })
+/**
+ * Simplified resource permission DTO for updates.
+ */
+export class UpdateResourcePermissionDto {
+  @ApiPropertyOptional({
+    enum: PermissionResource,
+    description: "The resource to set permission for",
+  })
   @IsEnum(PermissionResource)
   resource: PermissionResource
 
-  @ApiPropertyOptional({ description: "CASL conditions for the permission" })
-  @IsOptional()
-  @IsObject()
-  conditions?: Record<string, unknown>
-
-  @ApiPropertyOptional({ description: "Field-level restrictions", type: [String] })
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  fields?: string[]
-
-  @ApiPropertyOptional({ description: "Whether this is an inverted (cannot) rule", default: false })
-  @IsOptional()
-  @IsBoolean()
-  inverted?: boolean
+  @ApiPropertyOptional({
+    enum: PermissionLevel,
+    description: "Permission level: NONE (no access), VIEWER (read-only), MANAGER (full access)",
+  })
+  @IsEnum(PermissionLevel)
+  level: PermissionLevel
 }
 
 export class UpdateRoleDto {
@@ -53,11 +46,6 @@ export class UpdateRoleDto {
   @MaxLength(500)
   description?: string
 
-  @ApiPropertyOptional({ description: "Whether this role is assigned to new members by default" })
-  @IsOptional()
-  @IsBoolean()
-  isDefault?: boolean
-
   @ApiPropertyOptional({ description: "UI badge color (hex color code)", example: "#3B82F6" })
   @IsOptional()
   @IsString()
@@ -66,12 +54,16 @@ export class UpdateRoleDto {
 }
 
 export class UpdateRolePermissionsDto {
+  /**
+   * Simplified resource permissions using the Viewer/Manager model.
+   */
   @ApiPropertyOptional({
-    description: "Permissions to assign to this role",
-    type: [UpdateRolePermissionDto],
+    description: "Simplified permissions using the Viewer/Manager model",
+    type: [UpdateResourcePermissionDto],
   })
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => UpdateRolePermissionDto)
-  permissions: UpdateRolePermissionDto[]
+  @Type(() => UpdateResourcePermissionDto)
+  resourcePermissions?: UpdateResourcePermissionDto[]
 }

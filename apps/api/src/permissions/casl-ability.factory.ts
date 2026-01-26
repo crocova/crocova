@@ -201,6 +201,7 @@ export class CaslAbilityFactory {
       INTERVIEWER_POOL: "InterviewerPool",
       CAREER_PAGE: "CareerPage",
       REPORT: "Organization",
+      ROLE: "CustomRole",
     }
     return resourceMap[resource]
   }

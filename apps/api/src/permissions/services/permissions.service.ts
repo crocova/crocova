@@ -1,4 +1,4 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common"
+import { ForbiddenException, Inject, Injectable } from "@nestjs/common"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
@@ -12,51 +12,6 @@ import {
   PermissionAction,
   PermissionResource,
 } from "../types/permission.types"
-
-export interface GrantUserPermissionDto {
-  userId: string
-  action: PermissionAction
-  resource: PermissionResource
-  conditions?: Record<string, unknown>
-  fields?: string[]
-  inverted?: boolean
-  reason?: string
-  expiresAt?: Date
-}
-
-export interface RevokeUserPermissionDto {
-  userId: string
-  action: PermissionAction
-  resource: PermissionResource
-}
-
-export interface UserPermissionDto {
-  id: string
-  userId: string
-  action: PermissionAction
-  resource: PermissionResource
-  conditions: Record<string, unknown> | null
-  fields: string[]
-  inverted: boolean
-  reason: string | null
-  grantedById: string | null
-  expiresAt: Date | null
-  createdAt: Date
-}
-
-export interface UserPermission {
-  id: string
-  userId: string
-  action: PermissionAction
-  resource: PermissionResource
-  conditions: unknown
-  fields: string[]
-  inverted: boolean
-  reason: string | null
-  grantedById: string | null
-  expiresAt: Date | null
-  createdAt: Date
-}
 
 @Injectable()
 export class PermissionsService {
@@ -127,177 +82,6 @@ export class PermissionsService {
       throw new ForbiddenException(
         `You do not have permission to ${action.toLowerCase()} ${resource}`
       )
-    }
-  }
-
-  /**
-   * Get all user permission overrides for a member.
-   */
-  async getUserPermissions(organizationId: string, userId: string): Promise<UserPermissionDto[]> {
-    const permissions = await this.permissionsRepository.findUserPermissions(organizationId, userId)
-    return permissions.map((p) => this.toUserPermissionDto(p))
-  }
-
-  /**
-   * Grant a permission to a specific user.
-   */
-  async grantUserPermission(
-    organizationId: string,
-    grantedById: string,
-    dto: GrantUserPermissionDto
-  ): Promise<UserPermissionDto> {
-    // Verify the granting user has permission to manage permissions
-    const granterAbility = await this.buildAbilityForUser(organizationId, grantedById)
-    if (!granterAbility.can("manage", "OrganizationMember")) {
-      throw new ForbiddenException("You do not have permission to manage member permissions")
-    }
-
-    // Prevent escalation: cannot grant permissions you don't have
-    const caslAction = mapActionToAbility(dto.action)
-    const subject = mapResourceToSubject(dto.resource)
-    if (!granterAbility.can(caslAction, subject) && !granterAbility.can("manage", subject)) {
-      throw new ForbiddenException("You cannot grant permissions you do not have")
-    }
-
-    // Verify target user is a member
-    const membership = await this.permissionsRepository.findMemberByOrgAndUser(
-      organizationId,
-      dto.userId
-    )
-
-    if (!membership) {
-      throw new NotFoundException("User is not a member of this organization")
-    }
-
-    // Create or update the permission
-    const permission = await this.permissionsRepository.upsertUserPermission({
-      organizationId,
-      userId: dto.userId,
-      action: dto.action,
-      resource: dto.resource,
-      conditions: dto.conditions,
-      fields: dto.fields,
-      inverted: dto.inverted ?? false,
-      reason: dto.reason,
-      grantedById,
-      expiresAt: dto.expiresAt,
-    })
-
-    // Log the event
-    await this.permissionsRepository.logPermissionEvent({
-      organizationId,
-      action: dto.inverted ? "PERMISSION_REVOKED" : "PERMISSION_GRANTED",
-      targetType: "user",
-      targetId: dto.userId,
-      userId: grantedById,
-      changes: {
-        action: dto.action,
-        resource: dto.resource,
-        inverted: dto.inverted ?? false,
-        reason: dto.reason,
-        expiresAt: dto.expiresAt,
-      },
-    })
-
-    this.logger.log("User permission granted", {
-      organizationId,
-      targetUserId: dto.userId,
-      grantedById,
-      action: dto.action,
-      resource: dto.resource,
-    })
-
-    return this.toUserPermissionDto(permission)
-  }
-
-  /**
-   * Revoke a specific permission from a user.
-   */
-  async revokeUserPermission(
-    organizationId: string,
-    revokedById: string,
-    dto: RevokeUserPermissionDto
-  ): Promise<void> {
-    // Verify the revoking user has permission to manage permissions
-    const ability = await this.buildAbilityForUser(organizationId, revokedById)
-    if (!ability.can("manage", "OrganizationMember")) {
-      throw new ForbiddenException("You do not have permission to manage member permissions")
-    }
-
-    const deleted = await this.permissionsRepository.deleteUserPermission(
-      organizationId,
-      dto.userId,
-      dto.action,
-      dto.resource
-    )
-
-    if (!deleted) {
-      throw new NotFoundException("Permission not found")
-    }
-
-    // Log the event
-    await this.permissionsRepository.logPermissionEvent({
-      organizationId,
-      action: "PERMISSION_REMOVED",
-      targetType: "user",
-      targetId: dto.userId,
-      userId: revokedById,
-      changes: {
-        action: dto.action,
-        resource: dto.resource,
-      },
-    })
-
-    this.logger.log("User permission revoked", {
-      organizationId,
-      targetUserId: dto.userId,
-      revokedById,
-      action: dto.action,
-      resource: dto.resource,
-    })
-  }
-
-  /**
-   * Get the full permission matrix for an organization.
-   * Shows all roles and their permissions.
-   */
-  async getPermissionMatrix(organizationId: string): Promise<{
-    resources: Array<{ value: string; label: string }>
-    actions: Array<{ value: string; label: string }>
-    roles: Array<{
-      id: string
-      name: string
-      isSystem: boolean
-      permissions: Array<{
-        resource: PermissionResource
-        action: PermissionAction
-        inverted: boolean
-        conditions: Record<string, unknown> | null
-      }>
-    }>
-  }> {
-    const roles = await this.permissionsRepository.findRolesWithPermissions(organizationId)
-
-    return {
-      resources: Object.values(PermissionResource).map((r) => ({
-        value: r,
-        label: this.formatResourceLabel(r as PermissionResource),
-      })),
-      actions: Object.values(PermissionAction).map((a) => ({
-        value: a,
-        label: a.charAt(0) + a.slice(1).toLowerCase(),
-      })),
-      roles: roles.map((role) => ({
-        id: role.id,
-        name: role.name,
-        isSystem: role.isSystem,
-        permissions: role.permissions.map((p) => ({
-          resource: p.resource,
-          action: p.action,
-          inverted: p.inverted,
-          conditions: p.conditions as Record<string, unknown> | null,
-        })),
-      })),
     }
   }
 
@@ -391,33 +175,8 @@ export class PermissionsService {
       INTERVIEWER_POOL: "InterviewerPool",
       CAREER_PAGE: "CareerPage",
       REPORT: "Organization",
+      ROLE: "CustomRole",
     }
     return map[resource]
-  }
-
-  /**
-   * Format resource enum value to human-readable label.
-   */
-  private formatResourceLabel(resource: PermissionResource): string {
-    return resource
-      .split("_")
-      .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
-      .join(" ")
-  }
-
-  private toUserPermissionDto(permission: UserPermission): UserPermissionDto {
-    return {
-      id: permission.id,
-      userId: permission.userId,
-      action: permission.action,
-      resource: permission.resource,
-      conditions: permission.conditions as Record<string, unknown> | null,
-      fields: permission.fields,
-      inverted: permission.inverted,
-      reason: permission.reason,
-      grantedById: permission.grantedById,
-      expiresAt: permission.expiresAt,
-      createdAt: permission.createdAt,
-    }
   }
 }

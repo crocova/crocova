@@ -216,6 +216,7 @@ model OrganizationInvitation {
   email          String
   token          String           @unique
   role           OrganizationRole @default(MEMBER)
+  customRoleId   String?          @map("custom_role_id")
   status         InvitationStatus @default(PENDING)
   message        String?
   invitedBy      String           @map("invited_by")
@@ -228,12 +229,14 @@ model OrganizationInvitation {
   inviter        User             @relation(fields: [invitedBy], references: [id])
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   timezone       Timezone         @relation(fields: [timezoneId], references: [id])
+  customRole     CustomRole?      @relation(fields: [customRoleId], references: [id])
 
   @@index([deletedAt])
   @@index([email])
   @@index([organizationId])
   @@index([status])
   @@index([token])
+  @@index([customRoleId])
   @@map("organization_invitations")
 }
 
@@ -1933,6 +1936,7 @@ enum PermissionResource {
   INTERVIEWER_POOL
   CAREER_PAGE
   REPORT
+  ROLE
 }
 
 model CareerPageVersion {
@@ -2006,6 +2010,7 @@ model CustomRole {
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   permissions  RolePermission[]
   members      OrganizationMember[]
+  invitations  OrganizationInvitation[]
 
   @@unique([organizationId, name, deletedAt])
   @@index([organizationId])

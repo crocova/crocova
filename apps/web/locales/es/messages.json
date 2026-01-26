@@ -86,6 +86,7 @@
     "none": "Ninguno",
     "settings": "Configuración",
     "copy": "Copiar",
+    "view": "Ver",
     "unsavedChanges": {
       "title": "Cambios Sin Guardar",
       "message": "Tienes cambios sin guardar. ¿Salir sin guardar?",
@@ -655,11 +656,11 @@
     "descriptionPlaceholder": "¿Qué permisos tiene este rol?",
     "noDescription": "Sin descripción",
     "color": "Color",
-    "setAsDefault": "Establecer como rol predeterminado para nuevos miembros",
     "permissions": "Permisos",
     "resource": "Recurso",
     "action": "Acción",
     "systemRole": "Sistema",
+    "customRole": "Personalizado",
     "default": "Predeterminado",
     "created": "Creado",
     "member": "miembro",
@@ -670,10 +671,70 @@
     "roleDuplicated": "Rol duplicado exitosamente",
     "deleteConfirmation": "¿Estás seguro de que deseas eliminar el rol \"{name}\"? Esta acción no se puede deshacer.",
     "deleteWithMembers": "Este rol tiene {count} miembros asignados. Debes reasignarlos antes de eliminar.",
-    "systemRoleWarning": "Los roles del sistema no pueden tener sus permisos modificados. Solo puedes cambiar la configuración predeterminada.",
+    "systemRoleWarning": "Los roles del sistema no pueden ser modificados.",
     "duplicate": "Duplicar",
     "newRoleName": "Nuevo Nombre del Rol",
-    "newRoleNamePlaceholder": "Ingresa un nombre para el rol duplicado"
+    "newRoleNamePlaceholder": "Ingresa un nombre para el rol duplicado",
+    "createRoleSubtitle": "Define un nuevo rol con permisos personalizados",
+    "editRoleSubtitle": "Modificar configuración y permisos del rol",
+    "systemRoleTitle": "Rol del Sistema",
+    "roleInformation": "Información del Rol",
+    "roleInformationHint": "Detalles básicos sobre este rol",
+    "roleNameHint": "Un nombre descriptivo para este rol (máximo 100 caracteres)",
+    "colorHint": "Elige un color para identificar este rol",
+    "descriptionHint": "Descripción opcional de las responsabilidades de este rol",
+    "permissionsHint": "Define qué acciones pueden realizar los miembros con este rol",
+    "type": "Tipo",
+    "noResults": "No hay roles que coincidan con tu búsqueda",
+    "clearFilters": "Limpiar filtros",
+    "searchPlaceholder": "Buscar roles...",
+    "validation": {
+      "nameRequired": "El nombre del rol es obligatorio",
+      "nameTooLong": "El nombre del rol debe tener 100 caracteres o menos"
+    },
+    "permissionLevels": {
+      "none": "Ninguno",
+      "viewer": "Visor",
+      "manager": "Administrador"
+    },
+    "auditLog": "Registro de Auditoría",
+    "groups": {
+      "organization": "Organización y Personas",
+      "recruitment": "Reclutamiento",
+      "automation": "Automatización y Comunicación",
+      "branding": "Marca y Análisis",
+      "access": "Control de Acceso"
+    },
+    "audit": {
+      "title": "Registro de Auditoría de Permisos",
+      "subtitle": "Seguimiento de cambios en roles y permisos",
+      "date": "Fecha",
+      "action": "Acción",
+      "targetType": "Tipo de Objetivo",
+      "targetId": "ID de Objetivo",
+      "changes": "Cambios",
+      "noEvents": "No se encontraron eventos de permisos",
+      "filterAll": "Todos los Eventos",
+      "filterRole": "Cambios de Rol",
+      "filterUser": "Cambios de Usuario",
+      "showing": "Mostrando {from}-{to} de {total}",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "effectivePermissions": {
+      "title": "Permisos Efectivos",
+      "allowed": "Permitido",
+      "denied": "Denegado",
+      "sourceRole": "Rol",
+      "sourceCustomRole": "Rol Personalizado",
+      "sourceOverride": "Anulación",
+      "noPermissions": "No se encontraron permisos"
+    }
+  },
+  "permissions": {
+    "none": "Sin Acceso",
+    "viewer": "Visor",
+    "manager": "Administrador"
   },
   "jobPostings": {
     "title": "Ofertas de Empleo",
@@ -2520,7 +2581,11 @@
     "joined": "Se unió",
     "actions": "Acciones",
     "member": "Miembro",
-    "confirmRemove": "¿Estás seguro de que deseas eliminar a este miembro?"
+    "confirmRemove": "¿Estás seguro de que deseas eliminar a este miembro?",
+    "removeMember": "Eliminar Miembro",
+    "removeMessage": "¿Estás seguro de que deseas eliminar a {name} de esta organización? Perderá acceso a todos los recursos de la organización.",
+    "removeConfirm": "Eliminar",
+    "viewPermissions": "Ver Permisos"
   },
   "invitations": {
     "title": "Invitaciones",
@@ -2530,6 +2595,7 @@
     "noInvitations": "No se encontraron invitaciones",
     "email": "Email",
     "emailPlaceholder": "colega@ejemplo.com",
+    "selectRole": "Seleccionar un rol",
     "message": "Mensaje Personal",
     "messagePlaceholder": "Agrega un mensaje personal a la invitación...",
     "expires": "Expira",
@@ -2625,7 +2691,15 @@
     "deleteOrganization": "Eliminar Organización",
     "deleteOrganizationDescription": "Eliminar permanentemente esta organización y todos sus datos",
     "deleteConfirmation": "¿Estás seguro de que deseas eliminar esta organización? Esta acción no se puede deshacer. Todos los equipos, miembros y datos serán eliminados permanentemente.",
-    "typeToConfirm": "Escribe \"{name}\" para confirmar"
+    "typeToConfirm": "Escribe \"{name}\" para confirmar",
+    "transferOwnership": "Transferir Propiedad",
+    "transferOwnershipDescription": "Transferir la propiedad de la organización a otro miembro",
+    "transfer": "Transferir",
+    "transferConfirmation": "Esto transferirá la propiedad completa de esta organización a otro miembro. Serás degradado a Administrador. Esta acción no se puede deshacer fácilmente.",
+    "selectNewOwner": "Nuevo Propietario",
+    "selectMember": "Selecciona un miembro...",
+    "typeTransferConfirm": "Escribe \"{text}\" para confirmar",
+    "transferSuccess": "Propiedad transferida exitosamente"
   },
   "status": {
     "pending": "Pendiente",

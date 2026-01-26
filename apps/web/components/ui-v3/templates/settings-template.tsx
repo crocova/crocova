@@ -6,6 +6,7 @@ import { useTranslations } from "@/lib/i18n"
 
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
+import { Dropdown } from "../atoms/dropdown"
 import { Heading } from "../atoms/heading"
 import { Input } from "../atoms/input"
 import { Textarea } from "../atoms/textarea"
@@ -14,6 +15,12 @@ import { FormField } from "../molecules/form-field"
 import { ImageUpload } from "../molecules/image-upload"
 import { Modal, ModalFooter } from "../molecules/modal"
 import { PageHeader } from "../molecules/page-header"
+
+interface TransferOwnershipMember {
+  readonly userId: string
+  readonly name: string | null
+  readonly email: string
+}
 
 interface SettingsTemplateProps {
   // Data
@@ -37,6 +44,13 @@ interface SettingsTemplateProps {
   readonly deleteConfirmText: string
   readonly isDeleting: boolean
 
+  // Transfer ownership state
+  readonly showTransferModal?: boolean
+  readonly transferMembers?: TransferOwnershipMember[]
+  readonly selectedTransferUserId?: string | null
+  readonly transferConfirmText?: string
+  readonly isTransferring?: boolean
+
   // Handlers
   readonly onOrgNameChange: (value: string) => void
   readonly onOrgDescriptionChange: (value: string) => void
@@ -49,6 +63,11 @@ interface SettingsTemplateProps {
   readonly onDelete: () => void
   readonly onLogoUpload: (file: File) => Promise<void>
   readonly onLogoDelete: () => Promise<void>
+  readonly onOpenTransferModal?: () => void
+  readonly onCloseTransferModal?: () => void
+  readonly onTransferUserIdChange?: (userId: string) => void
+  readonly onTransferConfirmTextChange?: (value: string) => void
+  readonly onTransferOwnership?: () => void
 }
 
 export function SettingsTemplate({
@@ -76,6 +95,16 @@ export function SettingsTemplate({
   onDelete,
   onLogoUpload,
   onLogoDelete,
+  showTransferModal,
+  transferMembers,
+  selectedTransferUserId,
+  transferConfirmText,
+  isTransferring,
+  onOpenTransferModal,
+  onCloseTransferModal,
+  onTransferUserIdChange,
+  onTransferConfirmTextChange,
+  onTransferOwnership,
 }: SettingsTemplateProps) {
   const t = useTranslations()
 
@@ -203,6 +232,26 @@ export function SettingsTemplate({
             <p className="mt-1 text-sm text-gray-500">{t("dangerZone.subtitle")}</p>
 
             <div className="mt-6 space-y-4">
+              {onOpenTransferModal && (
+                <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 p-4">
+                  <div>
+                    <p className="font-medium text-amber-700">
+                      {t("dangerZone.transferOwnership")}
+                    </p>
+                    <p className="text-sm text-amber-600">
+                      {t("dangerZone.transferOwnershipDescription")}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border-amber-300 text-amber-700 hover:bg-amber-100"
+                    onClick={onOpenTransferModal}
+                  >
+                    {t("dangerZone.transfer")}
+                  </Button>
+                </div>
+              )}
               <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-4">
                 <div>
                   <p className="font-medium text-red-600">{t("dangerZone.deleteOrganization")}</p>
@@ -223,6 +272,61 @@ export function SettingsTemplate({
           </CardContainer>
         )}
       </div>
+
+      {/* Transfer Ownership Modal */}
+      {onCloseTransferModal && (
+        <Modal
+          isOpen={!!showTransferModal}
+          onClose={onCloseTransferModal}
+          title={t("dangerZone.transferOwnership")}
+          size="md"
+        >
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">{t("dangerZone.transferConfirmation")}</p>
+
+            <FormField label={t("dangerZone.selectNewOwner")}>
+              <Dropdown
+                options={
+                  transferMembers?.map((m) => ({
+                    value: m.userId,
+                    label: m.name || m.email,
+                    description: m.name ? m.email : undefined,
+                  })) || []
+                }
+                value={selectedTransferUserId || ""}
+                onChange={(value) => onTransferUserIdChange?.(value)}
+                placeholder={t("dangerZone.selectMember")}
+                fullWidth
+                size="md"
+              />
+            </FormField>
+
+            <FormField label={t("dangerZone.typeTransferConfirm").replace("{text}", "TRANSFER")}>
+              <Input
+                type="text"
+                value={transferConfirmText || ""}
+                onChange={(e) => onTransferConfirmTextChange?.(e.target.value)}
+                placeholder="TRANSFER"
+              />
+            </FormField>
+          </div>
+
+          <ModalFooter>
+            <Button variant="outline" onClick={onCloseTransferModal} disabled={isTransferring}>
+              {t("common.cancel")}
+            </Button>
+            <Button
+              className="bg-amber-600 hover:bg-amber-700 active:bg-amber-800"
+              onClick={onTransferOwnership}
+              disabled={
+                isTransferring || !selectedTransferUserId || transferConfirmText !== "TRANSFER"
+              }
+            >
+              {isTransferring ? t("common.processing") : t("dangerZone.transferOwnership")}
+            </Button>
+          </ModalFooter>
+        </Modal>
+      )}
 
       {/* Delete Confirmation Modal */}
       <Modal

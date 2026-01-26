@@ -7,11 +7,20 @@ import { useTranslations } from "@/lib/i18n"
 import { Avatar } from "../atoms/avatar"
 import { Badge } from "../atoms/badge"
 import { Button } from "../atoms/button"
-import { EditIcon, TrashIcon } from "../atoms/icons"
+import { EditIcon, ShieldIcon, TrashIcon } from "../atoms/icons"
 import { DataTable, type DataTableColumn } from "../organisms/data-table"
 
 export type MemberSortColumn = "member" | "role" | "status" | "joinedAt"
 export type SortDirection = "asc" | "desc"
+
+// Extended type that includes customRole from the API response
+interface MemberWithCustomRole extends OrganizationMemberWithUserDto {
+  customRole?: {
+    id: string
+    name: string
+    color: string | null
+  } | null
+}
 
 interface MemberTableProps {
   readonly members: OrganizationMemberWithUserDto[]
@@ -20,6 +29,7 @@ interface MemberTableProps {
   readonly isOwner: boolean
   readonly onEditMember: (member: OrganizationMemberWithUserDto) => void
   readonly onRemoveMember: (userId: string) => void
+  readonly onViewPermissions?: (member: OrganizationMemberWithUserDto) => void
   // Sorting
   readonly sortColumn?: MemberSortColumn | null
   readonly sortDirection?: SortDirection
@@ -43,6 +53,7 @@ export function MemberTable({
   isOwner,
   onEditMember,
   onRemoveMember,
+  onViewPermissions,
   sortColumn,
   sortDirection = "asc",
   onSort,
@@ -124,7 +135,22 @@ export function MemberTable({
       header: t("members.role"),
       sortable: true,
       width: "120px",
-      render: (member) => <Badge variant={getRoleVariant(member.role)}>{member.role}</Badge>,
+      render: (member) => {
+        const memberWithCustomRole = member as MemberWithCustomRole
+        // Display custom role if available, otherwise fall back to legacy role
+        if (memberWithCustomRole.customRole) {
+          return (
+            <Badge
+              variant="custom"
+              customColor={memberWithCustomRole.customRole.color || undefined}
+            >
+              {memberWithCustomRole.customRole.name}
+            </Badge>
+          )
+        }
+        // Fallback to legacy role display
+        return <Badge variant={getRoleVariant(member.role)}>{member.role}</Badge>
+      },
     },
     {
       key: "status",
@@ -148,10 +174,21 @@ export function MemberTable({
     const canEdit = member.role !== "OWNER" && member.userId !== currentUserId && isOwner
     const canRemove = member.role !== "OWNER" && member.userId !== currentUserId
 
-    if (!canEdit && !canRemove) return null
+    if (!canEdit && !canRemove && !onViewPermissions) return null
 
     return (
       <>
+        {onViewPermissions && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onViewPermissions(member)}
+            className="rounded-sm p-1.5 text-gray-400 hover:bg-purple-50 hover:text-purple-600"
+            title={t("members.viewPermissions")}
+          >
+            <ShieldIcon size="sm" />
+          </Button>
+        )}
         {canEdit && (
           <Button
             variant="ghost"
@@ -188,7 +225,7 @@ export function MemberTable({
       sortColumn={sortColumn ?? undefined}
       sortDirection={sortDirection}
       onSort={onSort ? (column) => onSort(column as MemberSortColumn) : undefined}
-      renderActions={canManageMembers ? renderActions : undefined}
+      renderActions={canManageMembers || onViewPermissions ? renderActions : undefined}
       totalItems={totalItems}
       currentPage={currentPage}
       itemsPerPage={itemsPerPage}

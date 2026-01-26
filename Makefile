@@ -1,7 +1,7 @@
 # E2E Test Environment - Mirrors GitHub Actions CI workflow
 # Usage: make test-e2e
 
-.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate db-migrate db-seed db-migrate-seed check playwright playwright-ui playwright-headed playwright-install setup-git-hooks setup-test-env
+.PHONY: test-db-up test-db-down test-db-wait test-db-push test-e2e test-e2e-cov test-e2e-clean db-generate db-migrate db-seed db-migrate-seed seed-system-roles check playwright playwright-ui playwright-headed playwright-install setup-git-hooks setup-test-env
 
 # Paths
 API_DIR := apps/api
@@ -77,6 +77,11 @@ db-seed:
 
 db-migrate-seed: db-migrate db-seed
 	@echo "Migrations and seeders completed"
+
+# Seed system roles to all existing organizations
+seed-system-roles:
+	@echo "Seeding system roles to existing organizations..."
+	cd $(API_DIR) && bunx tsx prisma/scripts/seed-system-roles.ts
 
 # Playwright E2E tests for web app
 playwright-install:

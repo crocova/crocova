@@ -5,6 +5,27 @@ import { Expose, Type } from "class-transformer"
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { TimezoneDto } from "../../timezones/dto/timezone.dto"
 
+/**
+ * Custom role summary for invitation responses.
+ */
+export class CustomRoleSummaryDto {
+  @ApiProperty({ description: "Role ID" })
+  @Expose()
+  id: string
+
+  @ApiProperty({ description: "Role name" })
+  @Expose()
+  name: string
+
+  @ApiPropertyOptional({ description: "Role description", nullable: true })
+  @Expose()
+  description: string | null
+
+  @ApiPropertyOptional({ description: "UI badge color", nullable: true })
+  @Expose()
+  color: string | null
+}
+
 export class OrganizationSummaryDto {
   @ApiProperty({ description: "Organization ID" })
   @Expose()
@@ -40,9 +61,22 @@ export class OrganizationInvitationDto {
   @Expose()
   token: string
 
-  @ApiProperty({ enum: OrganizationRole, description: "Role assigned to invited user" })
+  @ApiProperty({ enum: OrganizationRole, description: "Legacy role assigned to invited user" })
   @Expose()
   role: OrganizationRole
+
+  @ApiPropertyOptional({ description: "Custom role ID assigned to invited user", nullable: true })
+  @Expose()
+  customRoleId: string | null
+
+  @ApiPropertyOptional({
+    type: () => CustomRoleSummaryDto,
+    description: "Custom role assigned to invited user",
+    nullable: true,
+  })
+  @Expose()
+  @Type(() => CustomRoleSummaryDto)
+  customRole: CustomRoleSummaryDto | null
 
   @ApiProperty({ enum: InvitationStatus, description: "Invitation status" })
   @Expose()
@@ -103,9 +137,18 @@ export class ValidateTokenResponseDto {
   @Expose()
   email: string
 
-  @ApiProperty({ enum: OrganizationRole, description: "Assigned role" })
+  @ApiProperty({ enum: OrganizationRole, description: "Assigned role (legacy)" })
   @Expose()
   role: OrganizationRole
+
+  @ApiPropertyOptional({
+    type: () => CustomRoleSummaryDto,
+    description: "Custom role assigned",
+    nullable: true,
+  })
+  @Expose()
+  @Type(() => CustomRoleSummaryDto)
+  customRole?: CustomRoleSummaryDto | null
 
   @ApiPropertyOptional({ type: OrganizationSummaryDto, description: "Organization details" })
   @Expose()

@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import {
+  CustomRole,
   InvitationStatus,
   MemberStatus,
   OrganizationInvitation,
@@ -13,6 +14,7 @@ import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { PrismaService } from "../../prisma/prisma.service"
 import { TimezoneDto } from "../../timezones/dto/timezone.dto"
 import {
+  CustomRoleSummaryDto,
   OrganizationInvitationDto,
   OrganizationInvitationWithDetailsDto,
   OrganizationSummaryDto,
@@ -22,11 +24,20 @@ type InvitationWithRelations = OrganizationInvitation & {
   organization?: { id: string; name: string; slug: string; description?: string | null }
   inviter?: { id: string; name: string | null; email: string; image?: string | null }
   timezone: Timezone
+  customRole?: Pick<CustomRole, "id" | "name" | "description" | "color"> | null
 }
 
-// Include timezone relation for all queries
+// Include timezone and customRole relations for all queries
 const invitationInclude = {
   timezone: true,
+  customRole: {
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      color: true,
+    },
+  },
 } satisfies Prisma.OrganizationInvitationInclude
 
 @Injectable()
@@ -41,6 +52,11 @@ export class OrganizationInvitationsRepository {
         timezone: plainToInstance(TimezoneDto, invitation.timezone, {
           excludeExtraneousValues: true,
         }),
+        customRole: invitation.customRole
+          ? plainToInstance(CustomRoleSummaryDto, invitation.customRole, {
+              excludeExtraneousValues: true,
+            })
+          : null,
       },
       { excludeExtraneousValues: true }
     )
@@ -68,6 +84,11 @@ export class OrganizationInvitationsRepository {
         timezone: plainToInstance(TimezoneDto, invitation.timezone, {
           excludeExtraneousValues: true,
         }),
+        customRole: invitation.customRole
+          ? plainToInstance(CustomRoleSummaryDto, invitation.customRole, {
+              excludeExtraneousValues: true,
+            })
+          : null,
       },
       { excludeExtraneousValues: true }
     )
@@ -166,6 +187,7 @@ export class OrganizationInvitationsRepository {
     email: string
     token: string
     role: OrganizationRole
+    customRoleId?: string
     invitedBy: string
     expiresAt: Date
     message?: string
@@ -177,6 +199,7 @@ export class OrganizationInvitationsRepository {
         email: data.email,
         token: data.token,
         role: data.role,
+        customRoleId: data.customRoleId,
         status: InvitationStatus.PENDING,
         message: data.message,
         invitedBy: data.invitedBy,
@@ -260,6 +283,7 @@ export class OrganizationInvitationsRepository {
     organizationId: string
     userId: string
     role: OrganizationRole
+    customRoleId?: string | null
     invitedBy: string
   }) {
     return this.prisma.organizationMember.create({
@@ -267,6 +291,7 @@ export class OrganizationInvitationsRepository {
         organizationId: data.organizationId,
         userId: data.userId,
         role: data.role,
+        customRoleId: data.customRoleId,
         status: MemberStatus.ACTIVE,
         permissions: {},
         invitedBy: data.invitedBy,
@@ -301,5 +326,27 @@ export class OrganizationInvitationsRepository {
     })
 
     return invitation ? this.toWithDetailsDto(invitation) : null
+  }
+
+  /**
+   * Find a custom role by ID within an organization.
+   */
+  async findCustomRole(
+    roleId: string,
+    organizationId: string
+  ): Promise<Pick<CustomRole, "id" | "name" | "description" | "color"> | null> {
+    return this.prisma.customRole.findFirst({
+      where: {
+        id: roleId,
+        organizationId,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        color: true,
+      },
+    })
   }
 }

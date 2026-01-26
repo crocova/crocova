@@ -17,7 +17,6 @@ export interface CreateRoleFixtureInput {
   name?: string
   description?: string
   isSystem?: boolean
-  isDefault?: boolean
   color?: string
 }
 
@@ -47,7 +46,6 @@ export async function createRoleFixture(
       name: input.name ?? `Test Role ${uniqueSuffix}`,
       description: input.description ?? "Test role for E2E tests",
       isSystem: input.isSystem ?? false,
-      isDefault: input.isDefault ?? false,
       color: input.color ?? null,
     },
     include: roleWithPermissions,
@@ -70,7 +68,6 @@ export async function createRoleWithPermissionsFixture(
       name: input.name ?? `Test Role ${uniqueSuffix}`,
       description: input.description ?? "Test role for E2E tests",
       isSystem: input.isSystem ?? false,
-      isDefault: input.isDefault ?? false,
       color: input.color ?? null,
       permissions: {
         create: input.permissions.map((p) => ({
@@ -96,18 +93,6 @@ export async function createSystemRoleFixture(
   return createRoleFixture({
     ...input,
     isSystem: true,
-  })
-}
-
-/**
- * Create a default role (auto-assigned to new members)
- */
-export async function createDefaultRoleFixture(
-  input: Omit<CreateRoleFixtureInput, "isDefault">
-): Promise<RoleWithPermissions> {
-  return createRoleFixture({
-    ...input,
-    isDefault: true,
   })
 }
 

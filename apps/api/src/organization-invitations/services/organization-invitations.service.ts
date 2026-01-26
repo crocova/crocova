@@ -68,6 +68,22 @@ export class OrganizationInvitationsService {
       }
     }
 
+    // Validate customRoleId if provided
+    let customRole = null
+    if (data.customRoleId) {
+      customRole = await this.organizationInvitationsRepository.findCustomRole(
+        data.customRoleId,
+        organizationId
+      )
+      if (!customRole) {
+        throw new BadRequestException("Invalid custom role ID for this organization")
+      }
+    }
+
+    // Determine legacy role: if customRoleId provided, map to legacy enum for backward compat
+    const legacyRole =
+      this.mapCustomRoleToLegacyEnum(customRole?.name) || data.role || OrganizationRole.MEMBER
+
     // Generate secure token
     const token = randomBytes(32).toString("hex")
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
@@ -76,7 +92,8 @@ export class OrganizationInvitationsService {
       organizationId,
       email: data.email,
       token,
-      role: data.role || OrganizationRole.MEMBER,
+      role: legacyRole,
+      customRoleId: data.customRoleId,
       invitedBy: invitedByUserId,
       expiresAt,
       message: data.message,
@@ -85,14 +102,15 @@ export class OrganizationInvitationsService {
     this.logger.log("Organization invitation created", {
       organizationId,
       email: this.redactEmail(data.email),
-      role: data.role || OrganizationRole.MEMBER,
+      role: legacyRole,
+      customRoleId: data.customRoleId,
     })
 
     await this.organizationEventsService.logInvitationSent(
       organizationId,
       invitedByUserId,
       data.email,
-      data.role || OrganizationRole.MEMBER
+      legacyRole
     )
 
     // Send invitation email
@@ -101,10 +119,22 @@ export class OrganizationInvitationsService {
       inviterName: invitation.inviter?.name || invitation.inviter?.email || "Someone",
       organizationName: invitation.organization?.name || "an organization",
       invitationToken: token,
-      role: data.role || OrganizationRole.MEMBER,
+      role: legacyRole,
     })
 
     return invitation
+  }
+
+  /**
+   * Map custom role name to legacy OrganizationRole enum for backward compatibility.
+   */
+  private mapCustomRoleToLegacyEnum(roleName?: string | null): OrganizationRole | null {
+    if (!roleName) return null
+    const roleNameUpper = roleName.toUpperCase()
+    if (roleNameUpper === "ADMIN") return OrganizationRole.ADMIN
+    if (roleNameUpper === "VIEWER") return OrganizationRole.VIEWER
+    // Recruiter and any custom role maps to MEMBER
+    return OrganizationRole.MEMBER
   }
 
   async findAll(organizationId: string): Promise<OrganizationInvitationWithDetailsDto[]> {
@@ -147,6 +177,7 @@ export class OrganizationInvitationsService {
       valid: true,
       email: invitation.email,
       role: invitation.role,
+      customRole: invitation.customRole,
       organization: invitation.organization,
     }
   }
@@ -194,11 +225,12 @@ export class OrganizationInvitationsService {
       return { success: true, organizationId: invitation.organizationId }
     }
 
-    // Create membership
+    // Create membership with custom role if assigned
     await this.organizationInvitationsRepository.createMembership({
       organizationId: invitation.organizationId,
       userId,
       role: invitation.role,
+      customRoleId: invitation.customRoleId,
       invitedBy: invitation.invitedBy,
     })
 

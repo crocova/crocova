@@ -60,6 +60,7 @@ export function mapResourceToSubject(resource: PermissionResource): Exclude<AppS
     INTERVIEWER_POOL: "InterviewerPool",
     CAREER_PAGE: "CareerPage",
     REPORT: "Organization",
+    ROLE: "CustomRole",
   }
   return resourceMap[resource]
 }
