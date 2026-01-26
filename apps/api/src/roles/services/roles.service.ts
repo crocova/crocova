@@ -169,7 +169,10 @@ export class RolesService {
     }
 
     // Cannot modify system roles
-    if (role.isSystem && (dto.name || dto.description || dto.color)) {
+    if (
+      role.isSystem &&
+      (dto.name !== undefined || dto.description !== undefined || dto.color !== undefined)
+    ) {
       throw new ForbiddenException("Cannot modify system role properties")
     }
 

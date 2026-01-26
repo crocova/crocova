@@ -113,7 +113,7 @@ export class SchedulingController {
     @Param("organizationId") organizationId: string,
     @Param("interviewId") interviewId: string
   ): Promise<ScheduledInterviewWithParticipantsDto> {
-    return this.schedulingService.findById(interviewId)
+    return this.schedulingService.findByIdForOrganization(interviewId, organizationId)
   }
 
   @Post(":interviewId/schedule")
@@ -127,9 +127,11 @@ export class SchedulingController {
     type: ScheduledInterviewDto,
   })
   async schedule(
+    @Param("organizationId") organizationId: string,
     @Param("interviewId") interviewId: string,
     @Body() scheduleDto: ScheduleInterviewDto
   ): Promise<ScheduledInterviewDto> {
+    await this.schedulingService.validateInterviewBelongsToOrganization(interviewId, organizationId)
     return this.schedulingService.schedule(interviewId, scheduleDto)
   }
 
@@ -144,9 +146,11 @@ export class SchedulingController {
     type: ScheduledInterviewDto,
   })
   async reschedule(
+    @Param("organizationId") organizationId: string,
     @Param("interviewId") interviewId: string,
     @Body() rescheduleDto: RescheduleInterviewDto
   ): Promise<ScheduledInterviewDto> {
+    await this.schedulingService.validateInterviewBelongsToOrganization(interviewId, organizationId)
     return this.schedulingService.reschedule(interviewId, rescheduleDto)
   }
 
@@ -160,7 +164,11 @@ export class SchedulingController {
     description: "Interview cancelled",
     type: SuccessResponseDto,
   })
-  async cancel(@Param("interviewId") interviewId: string): Promise<{ success: boolean }> {
+  async cancel(
+    @Param("organizationId") organizationId: string,
+    @Param("interviewId") interviewId: string
+  ): Promise<{ success: boolean }> {
+    await this.schedulingService.validateInterviewBelongsToOrganization(interviewId, organizationId)
     return this.schedulingService.cancel(interviewId)
   }
 
@@ -174,7 +182,11 @@ export class SchedulingController {
     description: "Interview completed",
     type: SuccessResponseDto,
   })
-  async complete(@Param("interviewId") interviewId: string): Promise<{ success: boolean }> {
+  async complete(
+    @Param("organizationId") organizationId: string,
+    @Param("interviewId") interviewId: string
+  ): Promise<{ success: boolean }> {
+    await this.schedulingService.validateInterviewBelongsToOrganization(interviewId, organizationId)
     return this.schedulingService.complete(interviewId)
   }
 
@@ -188,7 +200,11 @@ export class SchedulingController {
     description: "Interview marked as no-show",
     type: SuccessResponseDto,
   })
-  async markNoShow(@Param("interviewId") interviewId: string): Promise<{ success: boolean }> {
+  async markNoShow(
+    @Param("organizationId") organizationId: string,
+    @Param("interviewId") interviewId: string
+  ): Promise<{ success: boolean }> {
+    await this.schedulingService.validateInterviewBelongsToOrganization(interviewId, organizationId)
     return this.schedulingService.markNoShow(interviewId)
   }
 
@@ -202,7 +218,11 @@ export class SchedulingController {
     description: "Interview deleted",
     type: SuccessResponseDto,
   })
-  async delete(@Param("interviewId") interviewId: string): Promise<{ success: boolean }> {
+  async delete(
+    @Param("organizationId") organizationId: string,
+    @Param("interviewId") interviewId: string
+  ): Promise<{ success: boolean }> {
+    await this.schedulingService.validateInterviewBelongsToOrganization(interviewId, organizationId)
     return this.schedulingService.delete(interviewId)
   }
 }

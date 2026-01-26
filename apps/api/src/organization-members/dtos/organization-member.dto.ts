@@ -2,21 +2,10 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { MemberStatus } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
 
+import { CustomRoleSummaryDto } from "../../common/dtos/custom-role-summary.dto"
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 
-export class CustomRoleSummaryDto {
-  @ApiProperty({ description: "Role ID" })
-  @Expose()
-  id: string
-
-  @ApiProperty({ description: "Role name" })
-  @Expose()
-  name: string
-
-  @ApiPropertyOptional({ description: "Role color (hex)", nullable: true })
-  @Expose()
-  color: string | null
-}
+export { CustomRoleSummaryDto }
 
 export class OrganizationMemberDto {
   @ApiProperty({ description: "Member record unique identifier" })

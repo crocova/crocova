@@ -47,16 +47,20 @@ export function MembersClient() {
   const fetchMembers = async () => {
     if (!currentOrganization) return
 
+    setIsLoading(true)
     try {
-      setIsLoading(true)
-      const [membersData, rolesData] = await Promise.all([
-        apiClient.getOrganizationMembers(currentOrganization.id),
-        apiClient.getSelectableRoles(currentOrganization.id),
-      ])
+      const membersData = await apiClient.getOrganizationMembers(currentOrganization.id)
       setMembers(membersData)
-      setAvailableRoles(rolesData)
     } catch (err) {
       console.error("Failed to fetch members:", err)
+      notify.error(t("notifications.fetchFailed"))
+    }
+
+    try {
+      const rolesData = await apiClient.getSelectableRoles(currentOrganization.id)
+      setAvailableRoles(rolesData)
+    } catch (err) {
+      console.error("Failed to fetch roles:", err)
       notify.error(t("notifications.fetchFailed"))
     } finally {
       setIsLoading(false)

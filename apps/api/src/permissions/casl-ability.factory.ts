@@ -25,6 +25,7 @@ export type AppSubjects =
   | "ScheduledInterview"
   | "InterviewerPool"
   | "CareerPage"
+  | "Report"
   | "CustomRole"
   | "RolePermission"
   | "all"
@@ -151,7 +152,7 @@ export class CaslAbilityFactory {
    */
   private async loadRolePermissions(roleId: string): Promise<RolePermission[]> {
     return this.prisma.rolePermission.findMany({
-      where: { roleId },
+      where: { roleId, deletedAt: null },
     })
   }
 }

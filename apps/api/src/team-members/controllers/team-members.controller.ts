@@ -66,7 +66,7 @@ export class TeamMembersController {
     // (buildAbilityForUser returns empty ability for non-members)
     const ability = await this.permissionsService.buildAbilityForUser(organizationId, req.user.id)
     if (!ability.can("read", "TeamMember")) {
-      throw new ForbiddenException("You are not an active member of this organization")
+      throw new ForbiddenException("You do not have permission to view team members")
     }
 
     return this.teamMembersService.findAll(teamId)

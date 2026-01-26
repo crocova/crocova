@@ -18,6 +18,7 @@ interface MemberWithCustomRole extends OrganizationMemberWithUserDto {
   customRole?: {
     id: string
     name: string
+    description: string | null
     color: string | null
   } | null
 }

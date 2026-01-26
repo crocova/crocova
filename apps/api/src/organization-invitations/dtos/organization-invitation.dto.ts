@@ -2,29 +2,11 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
 import { InvitationStatus } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
 
+import { CustomRoleSummaryDto } from "../../common/dtos/custom-role-summary.dto"
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { TimezoneDto } from "../../timezones/dto/timezone.dto"
 
-/**
- * Custom role summary for invitation responses.
- */
-export class CustomRoleSummaryDto {
-  @ApiProperty({ description: "Role ID" })
-  @Expose()
-  id: string
-
-  @ApiProperty({ description: "Role name" })
-  @Expose()
-  name: string
-
-  @ApiPropertyOptional({ description: "Role description", nullable: true })
-  @Expose()
-  description: string | null
-
-  @ApiPropertyOptional({ description: "UI badge color", nullable: true })
-  @Expose()
-  color: string | null
-}
+export { CustomRoleSummaryDto }
 
 export class OrganizationSummaryDto {
   @ApiProperty({ description: "Organization ID" })
