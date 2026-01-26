@@ -3,7 +3,6 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from "@nes
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
-import { PermissionsRepository } from "../../permissions/repositories/permissions.repository"
 import { OrganizationMemberWithUserDto } from "../dtos/organization-member.dto"
 import { OrganizationMembersRepository } from "../repositories/organization-members.repository"
 
@@ -13,8 +12,7 @@ export class OrganizationMembersService {
     @Inject(getLoggerToken(OrganizationMembersService.name))
     private readonly logger: CrocovaLogger,
     private readonly organizationMembersRepository: OrganizationMembersRepository,
-    private readonly organizationEventsService: OrganizationEventsService,
-    private readonly permissionsRepository: PermissionsRepository
+    private readonly organizationEventsService: OrganizationEventsService
   ) {}
 
   async findAll(organizationId: string): Promise<OrganizationMemberWithUserDto[]> {
@@ -130,9 +128,6 @@ export class OrganizationMembersService {
 
     // Soft delete
     await this.organizationMembersRepository.softDelete(member.id)
-
-    // Clean up user-level permission overrides
-    await this.permissionsRepository.deleteAllUserPermissions(organizationId, targetUserId)
 
     // Clear current_organization_id if this was user's current org
     await this.organizationMembersRepository.clearUserCurrentOrganization(

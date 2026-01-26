@@ -26,9 +26,6 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get session() {
     return this.prismaClient.session
   }
-  get verificationToken() {
-    return this.prismaClient.verificationToken
-  }
   get invitation() {
     return this.prismaClient.invitation
   }
@@ -183,9 +180,6 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   }
   get rolePermission() {
     return this.prismaClient.rolePermission
-  }
-  get userPermission() {
-    return this.prismaClient.userPermission
   }
   get permissionEvent() {
     return this.prismaClient.permissionEvent

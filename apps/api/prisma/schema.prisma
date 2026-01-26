@@ -73,19 +73,6 @@ model Session {
   @@map("sessions")
 }
 
-model VerificationToken {
-  identifier String
-  token      String    @unique
-  expires    DateTime
-  createdAt  DateTime  @default(now()) @map("created_at")
-  updatedAt  DateTime  @updatedAt @map("updated_at")
-  deletedAt  DateTime? @map("deleted_at")
-
-  @@unique([identifier, token])
-  @@index([deletedAt])
-  @@map("verification_tokens")
-}
-
 model User {
   id                      String                    @id @default(uuid(7))
   name                    String?
@@ -311,7 +298,6 @@ model Organization {
   interviewTemplates  InterviewTemplate[]
   // RBAC relations
   customRoles         CustomRole[]
-  userPermissions     UserPermission[]
 
   @@index([deletedAt])
   @@index([ownerId])
@@ -2024,30 +2010,6 @@ model RolePermission {
   @@unique([roleId, action, resource])
   @@index([roleId])
   @@map("role_permissions")
-}
-
-// User-specific permission overrides (grants or revokes)
-model UserPermission {
-  id             String             @id @default(uuid(7))
-  organizationId String             @map("organization_id")
-  userId         String             @map("user_id")
-  action         PermissionAction
-  resource       PermissionResource
-  conditions     Json?
-  fields         String[]           @default([])
-  inverted       Boolean            @default(false)
-  reason         String? // Why this override was granted
-  grantedById    String?            @map("granted_by_id")
-  expiresAt      DateTime?          @map("expires_at") // Temporary permissions
-  createdAt      DateTime           @default(now()) @map("created_at")
-  updatedAt      DateTime           @updatedAt @map("updated_at")
-  deletedAt      DateTime?          @map("deleted_at")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, userId, action, resource, deletedAt])
-  @@index([organizationId, userId])
-  @@map("user_permissions")
 }
 
 // Audit log for permission changes

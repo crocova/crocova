@@ -17,22 +17,6 @@ export class PermissionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Delete all user permissions for a member (when removing from organization).
-   */
-  async deleteAllUserPermissions(organizationId: string, userId: string): Promise<number> {
-    const result = await this.prisma.userPermission.updateMany({
-      where: {
-        organizationId,
-        userId,
-        deletedAt: null,
-      },
-      data: { deletedAt: new Date() },
-    })
-
-    return result.count
-  }
-
-  /**
    * Log a permission change event.
    */
   async logPermissionEvent(input: LogPermissionEventInput): Promise<void> {

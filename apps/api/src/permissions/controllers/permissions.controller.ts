@@ -37,7 +37,7 @@ export class EffectivePermissionDto {
   resource: PermissionResource
   action: PermissionAction
   allowed: boolean
-  source: "role" | "custom_role" | "user_override"
+  source: "role" | "custom_role"
 }
 
 export class PermissionEventDto {

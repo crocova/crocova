@@ -1,6 +1,6 @@
 import { AbilityBuilder, createMongoAbility, MongoAbility } from "@casl/ability"
 import { Injectable } from "@nestjs/common"
-import { RolePermission, UserPermission } from "@prisma/client"
+import { RolePermission } from "@prisma/client"
 
 import { PrismaService } from "../prisma/prisma.service"
 import {
@@ -27,7 +27,6 @@ export type AppSubjects =
   | "CareerPage"
   | "CustomRole"
   | "RolePermission"
-  | "UserPermission"
   | "all"
 
 // Use MongoAbility which is compatible with conditions
@@ -39,12 +38,10 @@ export class CaslAbilityFactory {
 
   /**
    * Create a CASL Ability instance for a user within an organization.
-   * Permission resolution order:
-   * 1. Custom role permissions (if assigned)
-   * 2. User-specific permission overrides
+   * Permissions are resolved from the user's custom role.
    */
   async createForUser(context: AbilityContext): Promise<CaslAbility> {
-    const { userId, organizationId, membership } = context
+    const { userId, membership } = context
 
     const { can, cannot, build } = new AbilityBuilder<CaslAbility>(createMongoAbility)
 
@@ -53,15 +50,11 @@ export class CaslAbilityFactory {
       return build()
     }
 
-    // Step 1: Apply custom role permissions if assigned
+    // Apply custom role permissions if assigned
     if (membership.customRoleId) {
       const rolePermissions = await this.loadRolePermissions(membership.customRoleId)
       this.applyDatabasePermissions(can, cannot, rolePermissions, userId)
     }
-
-    // Step 2: Apply user-specific permission overrides
-    const userPermissions = await this.loadUserPermissions(organizationId, userId)
-    this.applyDatabasePermissions(can, cannot, userPermissions, userId)
 
     return build()
   }
@@ -72,7 +65,7 @@ export class CaslAbilityFactory {
   private applyDatabasePermissions(
     can: AbilityBuilder<CaslAbility>["can"],
     cannot: AbilityBuilder<CaslAbility>["cannot"],
-    permissions: Array<RolePermission | UserPermission>,
+    permissions: RolePermission[],
     userId: string
   ): void {
     for (const perm of permissions) {
@@ -159,25 +152,6 @@ export class CaslAbilityFactory {
   private async loadRolePermissions(roleId: string): Promise<RolePermission[]> {
     return this.prisma.rolePermission.findMany({
       where: { roleId },
-    })
-  }
-
-  /**
-   * Load user-specific permission overrides from database.
-   * Filters out expired permissions.
-   */
-  private async loadUserPermissions(
-    organizationId: string,
-    userId: string
-  ): Promise<UserPermission[]> {
-    const now = new Date()
-    return this.prisma.userPermission.findMany({
-      where: {
-        organizationId,
-        userId,
-        deletedAt: null,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      },
     })
   }
 }

@@ -94,7 +94,7 @@ export class PermissionsService {
       resource: PermissionResource
       action: PermissionAction
       allowed: boolean
-      source: "role" | "custom_role" | "user_override"
+      source: "role" | "custom_role"
     }>
   > {
     const ability = await this.buildAbilityForUser(organizationId, userId)
@@ -102,7 +102,7 @@ export class PermissionsService {
       resource: PermissionResource
       action: PermissionAction
       allowed: boolean
-      source: "role" | "custom_role" | "user_override"
+      source: "role" | "custom_role"
     }> = []
 
     // Check every resource/action combination

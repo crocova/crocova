@@ -111,37 +111,3 @@ export async function assignRoleToMemberFixture(
     include: { customRole: true },
   })
 }
-
-/**
- * Create a user permission override
- */
-export async function createUserPermissionFixture(input: {
-  organizationId: string
-  userId: string
-  action: PermissionAction
-  resource: PermissionResource
-  conditions?: Prisma.JsonValue
-  fields?: string[]
-  inverted?: boolean
-  reason?: string
-  expiresAt?: Date
-  grantedById?: string
-}) {
-  const prisma = getTestPrismaClient()
-
-  return prisma.userPermission.create({
-    data: {
-      id: generateId(),
-      organizationId: input.organizationId,
-      userId: input.userId,
-      action: input.action,
-      resource: input.resource,
-      conditions: input.conditions ?? Prisma.DbNull,
-      fields: input.fields ?? [],
-      inverted: input.inverted ?? false,
-      reason: input.reason ?? null,
-      expiresAt: input.expiresAt ?? null,
-      grantedById: input.grantedById ?? null,
-    },
-  })
-}

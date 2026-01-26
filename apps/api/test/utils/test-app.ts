@@ -37,9 +37,6 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     get session() {
       return prisma.session
     },
-    get verificationToken() {
-      return prisma.verificationToken
-    },
     get invitation() {
       return prisma.invitation
     },
@@ -130,9 +127,6 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     },
     get rolePermission() {
       return prisma.rolePermission
-    },
-    get userPermission() {
-      return prisma.userPermission
     },
     get permissionEvent() {
       return prisma.permissionEvent
