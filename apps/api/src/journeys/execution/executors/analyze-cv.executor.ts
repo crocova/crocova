@@ -95,6 +95,7 @@ export interface AnalyzeCVStepOutput {
 export class AnalyzeCVExecutor extends BaseStepExecutor {
   protected readonly stepTypeName = "ANALYZE_CV"
 
+  /** Initialize the executor with logger, LLM service, documents service, and executions repository */
   constructor(
     @Inject(getLoggerToken(AnalyzeCVExecutor.name))
     protected readonly logger: CrocovaLogger,

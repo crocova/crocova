@@ -16,6 +16,7 @@ import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 export class LlmService {
   private readonly model: ChatAnthropic | null = null
 
+  /** Initialize the LLM service with Anthropic API credentials from configuration */
   constructor(
     @Inject(getLoggerToken(LlmService.name))
     private readonly logger: CrocovaLogger,

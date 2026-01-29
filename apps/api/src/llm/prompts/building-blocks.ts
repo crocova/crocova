@@ -50,18 +50,21 @@ export type ConcernTag = (typeof CONCERN_TAGS)[number]
 // PERSONAS
 // ============================================================================
 
+/** Persona prompt instructing the LLM to act as an expert talent acquisition specialist */
 export const RECRUITER_PERSONA = `You are an expert talent acquisition specialist conducting a thorough candidate evaluation. Your task is to analyze how well this candidate's background matches the specific job requirements.`
 
 // ============================================================================
 // OUTPUT FORMATS
 // ============================================================================
 
+/** Output format instruction requiring the LLM to respond with valid JSON only */
 export const JSON_ONLY_FORMAT = `Respond ONLY with valid JSON in the specified format. Do not include any additional text, explanation, or markdown code blocks.`
 
 // ============================================================================
 // GUIDELINES
 // ============================================================================
 
+/** Scoring rubric defining score ranges (0-100) and evidence-based evaluation rules */
 export const SCORING_GUIDELINES = `### Scoring Guidelines
 - **90-100**: Exceptional - demonstrates deep expertise with concrete achievements; can infer mastery
 - **75-89**: Strong - clear evidence of competency; transferable skills that apply directly
@@ -72,6 +75,7 @@ export const SCORING_GUIDELINES = `### Scoring Guidelines
 
 **IMPORTANT**: Score based on INFERRED CAPABILITY, not keyword presence. A senior engineer's CV may not list "git" but clearly uses version control.`
 
+/** Guidelines enforcing evidence-based scoring, inference rules, and anti-buzzword policies */
 export const EVIDENCE_BASED_GUIDELINES = `### Critical Rules
 1. **Evidence-based scoring**: Every score must cite specific text from the resume
 2. **Job-context scoring**: Compare candidate against THIS job's specific requirements, not general standards
@@ -97,6 +101,7 @@ Be rigorous but fair. Ground every assessment in evidence.`
 // TAG INSTRUCTIONS
 // ============================================================================
 
+/** Prompt section listing available strength tags with descriptions for LLM reference */
 export const STRENGTH_TAGS_INSTRUCTION = `### Available Tags for Strengths
 - SKILL_MATCH: Has skills explicitly required in job description
 - SKILL_EXCEED: Has advanced skills beyond job requirements
@@ -110,6 +115,7 @@ export const STRENGTH_TAGS_INSTRUCTION = `### Available Tags for Strengths
 - EDUCATION: Strong educational background
 - CERTIFICATION: Relevant certifications/credentials`
 
+/** Prompt section listing available concern tags with descriptions for LLM reference */
 export const CONCERN_TAGS_INSTRUCTION = `### Available Tags for Concerns
 - SKILL_GAP: Missing explicitly required skill
 - EXPERIENCE_GAP: Insufficient relevant experience

@@ -164,6 +164,7 @@ ${CONCERN_TAGS_INSTRUCTION}`
 // HELPER FUNCTIONS
 // ============================================================================
 
+/** Format an array of criteria into a human-readable numbered list for the prompt */
 function buildCriteriaList(criteria: CriterionConfig[]): string {
   return criteria
     .map((c) => {
@@ -177,12 +178,14 @@ function buildCriteriaList(criteria: CriterionConfig[]): string {
     .join("\n\n")
 }
 
+/** Build the JSON template fragment showing expected score fields for each criterion */
 function buildCriteriaScoresFormat(criteria: CriterionConfig[]): string {
   return criteria
     .map((c) => `    "${c.id}": { "score": <0-100>, "explanation": "<cite specific evidence>" }`)
     .join(",\n")
 }
 
+/** Build the job position context section of the prompt from optional posting data */
 function buildJobContext(jobPosting?: JobPostingContext): string {
   if (!jobPosting) return ""
 

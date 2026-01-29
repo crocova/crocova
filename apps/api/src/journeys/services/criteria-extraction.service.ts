@@ -14,6 +14,7 @@ import {
  */
 @Injectable()
 export class CriteriaExtractionService {
+  /** Initialize the service with logger and LLM service for AI-powered criteria extraction */
   constructor(
     @Inject(getLoggerToken(CriteriaExtractionService.name))
     private readonly logger: CrocovaLogger,
