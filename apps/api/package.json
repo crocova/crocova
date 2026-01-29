@@ -49,11 +49,12 @@
     "db:verify-constraints": "npx tsx prisma/scripts/verify-constraints.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "0.71.2",
     "@aws-sdk/client-s3": "3.943.0",
     "@aws-sdk/s3-request-presigner": "3.946.0",
     "@crocova/logger": "workspace:*",
     "@keyv/redis": "5.1.5",
+    "@langchain/anthropic": "^0.3.14",
+    "@langchain/core": "^0.3.27",
     "@nestjs/bull": "11.0.4",
     "@nestjs/cache-manager": "3.1.0",
     "@nestjs/common": "^11.0.0",
@@ -83,7 +84,8 @@
     "rxjs": "^7.8.1",
     "sharp": "0.34.5",
     "uuidv7": "1.1.0",
-    "winston": "3.17.0"
+    "winston": "3.17.0",
+    "zod": "^3.25.32"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",

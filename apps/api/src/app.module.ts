@@ -28,6 +28,7 @@ import { InvitationsModule } from "./invitations/invitations.module"
 import { JobPostingsModule } from "./job-postings/job-postings.module"
 import { JobQuestionGroupsModule } from "./job-question-groups/job-question-groups.module"
 import { JourneysModule } from "./journeys/journeys.module"
+import { LlmModule } from "./llm"
 import { LocationsModule } from "./locations/locations.module"
 import { OrganizationInvitationsModule } from "./organization-invitations/organization-invitations.module"
 import { OrganizationMembersModule } from "./organization-members/organization-members.module"
@@ -66,6 +67,7 @@ import { UsersModule } from "./users/users.module"
     CommonModule,
     PublicCacheModule,
     PrismaModule,
+    LlmModule,
     EmailModule,
     AuthModule,
     UsersModule,
