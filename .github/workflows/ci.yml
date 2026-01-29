@@ -36,6 +36,8 @@ jobs:
 
       - name: Run linting
         run: bun run lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
       - name: Check formatting
         run: bun run format:check

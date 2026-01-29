@@ -106,7 +106,8 @@ export function buildCVAnalysisPrompt(input: CVAnalysisInput): string {
 
   return `${RECRUITER_PERSONA}
 
-${jobContext}## EVALUATION CRITERIA
+${jobContext}
+## EVALUATION CRITERIA
 The hiring team has defined these criteria to evaluate candidates. Score each criterion based on evidence from the resume AND how well it aligns with the job requirements above.
 
 ${criteriaList}
