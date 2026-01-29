@@ -33,8 +33,10 @@ import { LocationsModule } from "./locations/locations.module"
 import { OrganizationInvitationsModule } from "./organization-invitations/organization-invitations.module"
 import { OrganizationMembersModule } from "./organization-members/organization-members.module"
 import { OrganizationsModule } from "./organizations/organizations.module"
+import { PermissionsModule } from "./permissions/permissions.module"
 import { PrismaModule } from "./prisma/prisma.module"
 import { RemindersModule } from "./reminders/reminders.module"
+import { RolesModule } from "./roles/roles.module"
 import { SchedulingModule } from "./scheduling/scheduling.module"
 import { TeamMembersModule } from "./team-members/team-members.module"
 import { TeamsModule } from "./teams/teams.module"
@@ -77,6 +79,9 @@ import { UsersModule } from "./users/users.module"
     OrganizationsModule,
     OrganizationMembersModule,
     OrganizationInvitationsModule,
+    // RBAC - Permissions and Roles
+    PermissionsModule,
+    RolesModule,
     DepartmentsModule,
     JobQuestionGroupsModule,
     JobPostingsModule,

@@ -1,0 +1,118 @@
+{
+  "dashboardOverview": {
+    "title": "Analytics Dashboard",
+    "lead": "Get insights into your hiring performance with real-time metrics, visual reports, and actionable data.",
+    "readingTime": "4 min read",
+    "whatIsAnalytics": {
+      "title": "What is the Analytics Dashboard?",
+      "description": "The Analytics Dashboard provides a comprehensive view of your recruiting performance. Track application volumes, conversion rates, time-to-hire, and other key metrics to optimize your hiring process."
+    },
+    "keyMetrics": {
+      "title": "Key Metrics",
+      "metrics": {
+        "applications": "Total Applications - Number of applications received across all jobs",
+        "activeJobs": "Active Jobs - Currently published job postings accepting applications",
+        "hires": "Hires - Candidates moved to 'Hired' status",
+        "avgTimeToHire": "Avg. Time to Hire - Average days from application to hire",
+        "conversionRate": "Conversion Rate - Percentage of applicants who advance to interviews",
+        "interviewsScheduled": "Interviews Scheduled - Total interviews booked in the period"
+      }
+    },
+    "charts": {
+      "title": "Visual Reports",
+      "types": {
+        "applicationsTrend": {
+          "title": "Applications Over Time",
+          "description": "Line chart showing application volume trends by day, week, or month"
+        },
+        "sourceFunnel": {
+          "title": "Hiring Funnel",
+          "description": "Visualize how candidates move through your pipeline stages"
+        },
+        "jobPerformance": {
+          "title": "Job Performance",
+          "description": "Compare application rates and conversion across different job postings"
+        },
+        "interviewerLoad": {
+          "title": "Interviewer Workload",
+          "description": "See interview distribution across your team members"
+        }
+      }
+    },
+    "filtering": {
+      "title": "Filtering Data",
+      "options": {
+        "dateRange": "Select custom date ranges to analyze specific periods",
+        "jobs": "Filter by specific jobs or job categories",
+        "teams": "View metrics for specific teams or departments",
+        "sources": "Analyze performance by application source"
+      }
+    }
+  },
+  "reports": {
+    "title": "Reports & Export",
+    "lead": "Generate detailed reports and export your recruiting data for deeper analysis and stakeholder presentations.",
+    "readingTime": "3 min read",
+    "overview": {
+      "title": "Understanding Reports",
+      "description": "Reports allow you to generate detailed summaries of your recruiting activity. Use them to share insights with stakeholders, track progress against goals, or conduct deeper analysis in external tools."
+    },
+    "availableReports": {
+      "title": "Available Reports",
+      "types": {
+        "hiringOverview": {
+          "title": "Hiring Overview",
+          "description": "Summary of all hiring activity including applications, interviews, and hires"
+        },
+        "pipelineReport": {
+          "title": "Pipeline Report",
+          "description": "Detailed view of candidates at each stage across all jobs"
+        },
+        "interviewReport": {
+          "title": "Interview Report",
+          "description": "All scheduled, completed, and cancelled interviews with outcomes"
+        },
+        "sourceReport": {
+          "title": "Source Analysis",
+          "description": "Performance breakdown by application source (career page, referrals, job boards)"
+        }
+      }
+    },
+    "generating": {
+      "title": "Generating Reports",
+      "step1": {
+        "title": "Select Report Type",
+        "description": "Choose the type of report you want to generate from the available options."
+      },
+      "step2": {
+        "title": "Configure Parameters",
+        "description": "Set the date range, filter by jobs or teams, and choose what data to include."
+      },
+      "step3": {
+        "title": "Preview Results",
+        "description": "Review the report preview to ensure it contains the information you need."
+      },
+      "step4": {
+        "title": "Export or Share",
+        "description": "Download as CSV/Excel or share a link with team members."
+      }
+    },
+    "exportFormats": {
+      "title": "Export Formats",
+      "formats": {
+        "csv": "CSV - Plain text format, compatible with any spreadsheet application",
+        "excel": "Excel - Formatted spreadsheet with multiple tabs and charts",
+        "pdf": "PDF - Print-ready format ideal for sharing with stakeholders"
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "tips": {
+        "regular": "Schedule regular report reviews (weekly or monthly) to track trends",
+        "compare": "Compare periods to identify improvements or areas needing attention",
+        "share": "Share reports with hiring managers to keep them informed",
+        "goals": "Set benchmarks and track progress against hiring goals"
+      }
+    }
+  }
+}

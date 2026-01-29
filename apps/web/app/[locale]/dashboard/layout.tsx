@@ -1,5 +1,6 @@
 "use client"
 
+import { DashboardHelpWidget, HelpSearchModal, HelpSearchProvider } from "@/components/help-search"
 import { TOP_NAV_HEIGHT, TopNavigation } from "@/components/ui-v3/organisms/top-navigation"
 import { NavigationGuardProvider } from "@/contexts/navigation-guard"
 import { useRequireAuth } from "@/hooks/use-require-auth"
@@ -21,10 +22,18 @@ export default function DashboardLayout({ children }: { readonly children: React
 
   return (
     <NavigationGuardProvider>
-      <div className="min-h-screen bg-gray-50">
-        <TopNavigation />
-        <main style={{ paddingTop: TOP_NAV_HEIGHT }}>{children}</main>
-      </div>
+      <HelpSearchProvider>
+        <div className="min-h-screen bg-gray-50">
+          <TopNavigation />
+          <main style={{ paddingTop: TOP_NAV_HEIGHT }}>{children}</main>
+
+          {/* Help Widget */}
+          <DashboardHelpWidget />
+
+          {/* Search Modal */}
+          <HelpSearchModal />
+        </div>
+      </HelpSearchProvider>
     </NavigationGuardProvider>
   )
 }

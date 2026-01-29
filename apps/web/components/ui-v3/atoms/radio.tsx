@@ -30,15 +30,15 @@ const Radio = React.forwardRef<HTMLButtonElement, RadioProps>(
         onClick={() => onCheckedChange?.(!checked)}
         className={cn(
           "h-5 w-5 shrink-0 rounded-full border-2 transition-colors duration-150",
-          "focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 focus-visible:outline-none",
+          "focus-visible:ring-2 focus-visible:ring-[#80018a] focus-visible:ring-offset-2 focus-visible:outline-none",
           "disabled:cursor-not-allowed disabled:opacity-50",
-          checked ? "border-purple-600 bg-white" : "border-gray-300 bg-white hover:border-gray-400",
+          checked ? "border-[#80018a] bg-white" : "border-gray-300 bg-white hover:border-gray-400",
           className
         )}
       >
         {checked && (
           <span className="flex h-full w-full items-center justify-center">
-            <span className="h-2.5 w-2.5 rounded-full bg-purple-600" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#80018a]" />
           </span>
         )}
       </button>

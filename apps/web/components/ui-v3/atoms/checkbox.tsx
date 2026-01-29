@@ -25,10 +25,10 @@ const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
         onClick={() => onCheckedChange?.(!checked)}
         className={cn(
           "h-5 w-5 shrink-0 rounded border-2 transition-colors duration-150",
-          "focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 focus-visible:outline-none",
+          "focus-visible:ring-2 focus-visible:ring-[#80018A] focus-visible:ring-offset-2 focus-visible:outline-none",
           "disabled:cursor-not-allowed disabled:opacity-50",
           checked
-            ? "border-purple-600 bg-purple-600"
+            ? "border-[#80018A] bg-[#80018A]"
             : "border-gray-300 bg-white hover:border-gray-400",
           className
         )}

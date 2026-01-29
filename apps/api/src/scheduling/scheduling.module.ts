@@ -6,7 +6,7 @@ import { AvailabilityModule } from "../availability/availability.module"
 import { EmailModule } from "../email/email.module"
 import { InterviewTemplatesModule } from "../interview-templates/interview-templates.module"
 import { InterviewerPoolsModule } from "../interviewer-pools/interviewer-pools.module"
-import { OrganizationsModule } from "../organizations/organizations.module"
+import { PermissionsModule } from "../permissions/permissions.module"
 import { BookingController } from "./controllers/booking.controller"
 import { ParticipantResponseController } from "./controllers/participant-response.controller"
 import { SchedulingController } from "./controllers/scheduling.controller"
@@ -17,7 +17,7 @@ import { SchedulingService } from "./services/scheduling.service"
 @Module({
   imports: [
     CrocovaLoggerModule.forFeature(["SchedulingService", "ParticipantResponseListener"]),
-    OrganizationsModule,
+    PermissionsModule,
     InterviewerPoolsModule,
     InterviewTemplatesModule,
     EmailModule,

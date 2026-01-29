@@ -1,12 +1,11 @@
 import { ApiProperty } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
-import { IsEnum } from "class-validator"
+import { IsUUID } from "class-validator"
 
 export class UpdateMemberRoleDto {
   @ApiProperty({
-    enum: OrganizationRole,
-    description: "New role to assign to the member",
+    description: "ID of the custom role to assign to the member",
+    example: "01234567-89ab-cdef-0123-456789abcdef",
   })
-  @IsEnum(OrganizationRole, { message: "Invalid organization role" })
-  role: OrganizationRole
+  @IsUUID("all", { message: "customRoleId must be a valid UUID" })
+  customRoleId: string
 }

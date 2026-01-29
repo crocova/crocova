@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { JobPostingStatus, OrganizationRole, UserRole, UserStatus } from "@prisma/client"
+import { JobPostingStatus, UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -19,6 +19,7 @@ import {
   createTestApp,
   getTestPrismaClient,
   MockJwtAuthGuard,
+  MockPermissionsGuard,
 } from "../../utils"
 
 describe("Job Postings (e2e)", () => {
@@ -38,6 +39,7 @@ describe("Job Postings (e2e)", () => {
     await cleanDatabase()
     await clearTestCache(app)
     MockJwtAuthGuard.resetUser()
+    MockPermissionsGuard.reset()
   })
 
   function userToDto(user: {
@@ -111,7 +113,7 @@ describe("Job Postings (e2e)", () => {
       const org = await createOrganizationFixture()
       const testCountry = await ensureTestCountryFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -131,7 +133,7 @@ describe("Job Postings (e2e)", () => {
       const org = await createOrganizationFixture()
       const testCountry = await ensureTestCountryFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 
@@ -147,13 +149,14 @@ describe("Job Postings (e2e)", () => {
       expect(response.body.title).toBe("Designer")
     })
 
-    it("should reject creation by VIEWER", async () => {
+    it("should reject creation when permission denied", async () => {
       const org = await createOrganizationFixture()
       const testCountry = await ensureTestCountryFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/job-postings`)
@@ -165,12 +168,13 @@ describe("Job Postings (e2e)", () => {
         .expect(403)
     })
 
-    it("should reject creation by non-member", async () => {
+    it("should reject creation by non-member when permission denied", async () => {
       const org = await createOrganizationFixture()
       const testCountry = await ensureTestCountryFixture()
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/job-postings`)
@@ -415,11 +419,12 @@ describe("Job Postings (e2e)", () => {
       expect(response.body.meta.total).toBe(3)
     })
 
-    it("should deny for non-member", async () => {
+    it("should deny when permission denied", async () => {
       const org = await createOrganizationFixture()
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer()).get(`/organizations/${org.id}/job-postings`).expect(403)
     })
@@ -517,7 +522,7 @@ describe("Job Postings (e2e)", () => {
         .expect(404)
     })
 
-    it("should deny for non-member", async () => {
+    it("should deny when permission denied", async () => {
       const org = await createOrganizationFixture()
       const jobPosting = await createJobPostingFixture({
         organizationId: org.id,
@@ -526,6 +531,7 @@ describe("Job Postings (e2e)", () => {
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .get(`/organizations/${org.id}/job-postings/${jobPosting.id}`)
@@ -558,7 +564,7 @@ describe("Job Postings (e2e)", () => {
         createdById: org.owner.id,
       })
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -577,7 +583,7 @@ describe("Job Postings (e2e)", () => {
         createdById: org.owner.id,
       })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
 
@@ -589,16 +595,17 @@ describe("Job Postings (e2e)", () => {
       expect(response.body.title).toBe("Member Updated Title")
     })
 
-    it("should deny update by VIEWER", async () => {
+    it("should deny update when permission denied", async () => {
       const org = await createOrganizationFixture()
       const jobPosting = await createJobPostingFixture({
         organizationId: org.id,
         createdById: org.owner.id,
       })
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/job-postings/${jobPosting.id}`)
@@ -681,7 +688,7 @@ describe("Job Postings (e2e)", () => {
         createdById: org.owner.id,
       })
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -690,32 +697,34 @@ describe("Job Postings (e2e)", () => {
         .expect(200)
     })
 
-    it("should deny deletion by MEMBER", async () => {
+    it("should deny deletion when permission denied", async () => {
       const org = await createOrganizationFixture()
       const jobPosting = await createJobPostingFixture({
         organizationId: org.id,
         createdById: org.owner.id,
       })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .delete(`/organizations/${org.id}/job-postings/${jobPosting.id}`)
         .expect(403)
     })
 
-    it("should deny deletion by VIEWER", async () => {
+    it("should deny deletion by viewer when permission denied", async () => {
       const org = await createOrganizationFixture()
       const jobPosting = await createJobPostingFixture({
         organizationId: org.id,
         createdById: org.owner.id,
       })
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .delete(`/organizations/${org.id}/job-postings/${jobPosting.id}`)

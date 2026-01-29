@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common"
 import {
+  CustomRole,
   InvitationStatus,
   MemberStatus,
   OrganizationInvitation,
-  OrganizationRole,
   Prisma,
   Timezone,
 } from "@prisma/client"
@@ -13,6 +13,7 @@ import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { PrismaService } from "../../prisma/prisma.service"
 import { TimezoneDto } from "../../timezones/dto/timezone.dto"
 import {
+  CustomRoleSummaryDto,
   OrganizationInvitationDto,
   OrganizationInvitationWithDetailsDto,
   OrganizationSummaryDto,
@@ -22,11 +23,20 @@ type InvitationWithRelations = OrganizationInvitation & {
   organization?: { id: string; name: string; slug: string; description?: string | null }
   inviter?: { id: string; name: string | null; email: string; image?: string | null }
   timezone: Timezone
+  customRole?: Pick<CustomRole, "id" | "name" | "description" | "color"> | null
 }
 
-// Include timezone relation for all queries
+// Include timezone and customRole relations for all queries
 const invitationInclude = {
   timezone: true,
+  customRole: {
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      color: true,
+    },
+  },
 } satisfies Prisma.OrganizationInvitationInclude
 
 @Injectable()
@@ -41,6 +51,11 @@ export class OrganizationInvitationsRepository {
         timezone: plainToInstance(TimezoneDto, invitation.timezone, {
           excludeExtraneousValues: true,
         }),
+        customRole: invitation.customRole
+          ? plainToInstance(CustomRoleSummaryDto, invitation.customRole, {
+              excludeExtraneousValues: true,
+            })
+          : null,
       },
       { excludeExtraneousValues: true }
     )
@@ -68,6 +83,11 @@ export class OrganizationInvitationsRepository {
         timezone: plainToInstance(TimezoneDto, invitation.timezone, {
           excludeExtraneousValues: true,
         }),
+        customRole: invitation.customRole
+          ? plainToInstance(CustomRoleSummaryDto, invitation.customRole, {
+              excludeExtraneousValues: true,
+            })
+          : null,
       },
       { excludeExtraneousValues: true }
     )
@@ -165,7 +185,7 @@ export class OrganizationInvitationsRepository {
     organizationId: string
     email: string
     token: string
-    role: OrganizationRole
+    customRoleId?: string
     invitedBy: string
     expiresAt: Date
     message?: string
@@ -176,7 +196,7 @@ export class OrganizationInvitationsRepository {
         organizationId: data.organizationId,
         email: data.email,
         token: data.token,
-        role: data.role,
+        customRoleId: data.customRoleId,
         status: InvitationStatus.PENDING,
         message: data.message,
         invitedBy: data.invitedBy,
@@ -259,16 +279,15 @@ export class OrganizationInvitationsRepository {
   async createMembership(data: {
     organizationId: string
     userId: string
-    role: OrganizationRole
+    customRoleId?: string | null
     invitedBy: string
   }) {
     return this.prisma.organizationMember.create({
       data: {
         organizationId: data.organizationId,
         userId: data.userId,
-        role: data.role,
+        customRoleId: data.customRoleId,
         status: MemberStatus.ACTIVE,
-        permissions: {},
         invitedBy: data.invitedBy,
       },
     })
@@ -301,5 +320,42 @@ export class OrganizationInvitationsRepository {
     })
 
     return invitation ? this.toWithDetailsDto(invitation) : null
+  }
+
+  /**
+   * Find the default custom role for an organization.
+   */
+  async findDefaultRole(organizationId: string): Promise<{ id: string } | null> {
+    return this.prisma.customRole.findFirst({
+      where: {
+        organizationId,
+        isDefault: true,
+        deletedAt: null,
+      },
+      select: { id: true },
+    })
+  }
+
+  /**
+   * Find a custom role by ID within an organization.
+   */
+  async findCustomRole(
+    roleId: string,
+    organizationId: string
+  ): Promise<Pick<CustomRole, "id" | "name" | "description" | "color" | "isSystem"> | null> {
+    return this.prisma.customRole.findFirst({
+      where: {
+        id: roleId,
+        organizationId,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        color: true,
+        isSystem: true,
+      },
+    })
   }
 }

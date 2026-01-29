@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { OrganizationRole, UserRole, UserStatus } from "@prisma/client"
+import { UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -18,6 +18,7 @@ import {
   createTestApp,
   getTestPrismaClient,
   MockJwtAuthGuard,
+  MockPermissionsGuard,
 } from "../../utils"
 
 describe("Career Page Perks (e2e)", () => {
@@ -36,6 +37,7 @@ describe("Career Page Perks (e2e)", () => {
   beforeEach(async () => {
     await cleanDatabase()
     MockJwtAuthGuard.resetUser()
+    MockPermissionsGuard.reset()
   })
 
   function userToDto(user: {
@@ -164,13 +166,14 @@ describe("Career Page Perks (e2e)", () => {
         .expect(404)
     })
 
-    it("should return 403 for member (write not allowed)", async () => {
+    it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/career-page/perks`)
@@ -181,13 +184,14 @@ describe("Career Page Perks (e2e)", () => {
         .expect(403)
     })
 
-    it("should return 403 for viewer", async () => {
+    it("should return 403 for viewer when permission denied", async () => {
       const org = await createOrganizationFixture()
       await createCareerPageFixture({ organizationId: org.id })
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/career-page/perks`)
@@ -321,7 +325,7 @@ describe("Career Page Perks (e2e)", () => {
         .expect(404)
     })
 
-    it("should return 403 for member/viewer", async () => {
+    it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       const careerPage = await createCareerPageFixture({ organizationId: org.id })
       const perk = await createPerkFixture({
@@ -330,9 +334,10 @@ describe("Career Page Perks (e2e)", () => {
         title: "Test",
       })
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/career-page/perks/${perk.id}`)
@@ -425,7 +430,7 @@ describe("Career Page Perks (e2e)", () => {
         .expect(404)
     })
 
-    it("should return 403 for member/viewer", async () => {
+    it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       const careerPage = await createCareerPageFixture({ organizationId: org.id })
       const perk = await createPerkFixture({
@@ -434,9 +439,10 @@ describe("Career Page Perks (e2e)", () => {
         title: "Test",
       })
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .delete(`/organizations/${org.id}/career-page/perks/${perk.id}`)
@@ -491,14 +497,15 @@ describe("Career Page Perks (e2e)", () => {
       expect(orderedPerks[1].id).toBe(perks[0].id)
     })
 
-    it("should return 403 for member/viewer", async () => {
+    it("should return 403 when permission denied", async () => {
       const org = await createOrganizationFixture()
       const careerPage = await createCareerPageFixture({ organizationId: org.id })
       const perks = await createPerksFixture(careerPage.id, 2)
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/career-page/perks/reorder`)

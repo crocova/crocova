@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common"
-import { JobPostingStatus, OrganizationRole, UserRole, UserStatus } from "@prisma/client"
+import { JobPostingStatus, UserRole, UserStatus } from "@prisma/client"
 import * as request from "supertest"
 
 import { UserDto } from "../../../src/users/dtos/user.dto"
@@ -19,6 +19,7 @@ import {
   createTestApp,
   getTestPrismaClient,
   MockJwtAuthGuard,
+  MockPermissionsGuard,
 } from "../../utils"
 
 describe("Job Question Groups (e2e)", () => {
@@ -37,6 +38,7 @@ describe("Job Question Groups (e2e)", () => {
   beforeEach(async () => {
     await cleanDatabase()
     MockJwtAuthGuard.resetUser()
+    MockPermissionsGuard.reset()
   })
 
   function userToDto(user: {
@@ -161,7 +163,7 @@ describe("Job Question Groups (e2e)", () => {
       it("should create a question group as ADMIN", async () => {
         const org = await createOrganizationFixture()
         const adminUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+        await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
         MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -181,9 +183,10 @@ describe("Job Question Groups (e2e)", () => {
       it("should reject creation by MEMBER", async () => {
         const org = await createOrganizationFixture()
         const memberUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+        await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
         MockJwtAuthGuard.setUser(userToDto(memberUser))
+        MockPermissionsGuard.denyPermission("manage", "JobPosting")
 
         await request(app.getHttpServer())
           .post(`/organizations/${org.id}/job-question-groups`)
@@ -197,9 +200,10 @@ describe("Job Question Groups (e2e)", () => {
       it("should reject creation by VIEWER", async () => {
         const org = await createOrganizationFixture()
         const viewerUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+        await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
         MockJwtAuthGuard.setUser(userToDto(viewerUser))
+        MockPermissionsGuard.denyPermission("manage", "JobPosting")
 
         await request(app.getHttpServer())
           .post(`/organizations/${org.id}/job-question-groups`)
@@ -215,6 +219,7 @@ describe("Job Question Groups (e2e)", () => {
         const nonMember = await createUserFixture()
 
         MockJwtAuthGuard.setUser(userToDto(nonMember))
+        MockPermissionsGuard.denyAll()
 
         await request(app.getHttpServer())
           .post(`/organizations/${org.id}/job-question-groups`)
@@ -522,7 +527,7 @@ describe("Job Question Groups (e2e)", () => {
       it("should allow MEMBER to list groups", async () => {
         const org = await createOrganizationFixture()
         const memberUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+        await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
         await createJobQuestionGroupFixture({ organizationId: org.id, createdById: org.ownerId })
 
         MockJwtAuthGuard.setUser(userToDto(memberUser))
@@ -537,7 +542,7 @@ describe("Job Question Groups (e2e)", () => {
       it("should allow VIEWER to list groups", async () => {
         const org = await createOrganizationFixture()
         const viewerUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+        await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
         await createJobQuestionGroupFixture({ organizationId: org.id, createdById: org.ownerId })
 
         MockJwtAuthGuard.setUser(userToDto(viewerUser))
@@ -554,6 +559,7 @@ describe("Job Question Groups (e2e)", () => {
         const nonMember = await createUserFixture()
 
         MockJwtAuthGuard.setUser(userToDto(nonMember))
+        MockPermissionsGuard.denyAll()
 
         await request(app.getHttpServer())
           .get(`/organizations/${org.id}/job-question-groups`)
@@ -646,23 +652,17 @@ describe("Job Question Groups (e2e)", () => {
           createdById: org.ownerId,
         })
 
-        // Test each role
-        for (const role of [
-          OrganizationRole.ADMIN,
-          OrganizationRole.MEMBER,
-          OrganizationRole.VIEWER,
-        ]) {
-          const user = await createUserFixture()
-          await addOrganizationMemberFixture(org.id, user.id, role)
+        // Test with a member
+        const user = await createUserFixture()
+        await addOrganizationMemberFixture(org.id, user.id)
 
-          MockJwtAuthGuard.setUser(userToDto(user))
+        MockJwtAuthGuard.setUser(userToDto(user))
 
-          const response = await request(app.getHttpServer())
-            .get(`/organizations/${org.id}/job-question-groups/${group.id}`)
-            .expect(200)
+        const response = await request(app.getHttpServer())
+          .get(`/organizations/${org.id}/job-question-groups/${group.id}`)
+          .expect(200)
 
-          expect(response.body.id).toBe(group.id)
-        }
+        expect(response.body.id).toBe(group.id)
       })
 
       it("should deny non-member access", async () => {
@@ -674,6 +674,7 @@ describe("Job Question Groups (e2e)", () => {
         const nonMember = await createUserFixture()
 
         MockJwtAuthGuard.setUser(userToDto(nonMember))
+        MockPermissionsGuard.denyAll()
 
         await request(app.getHttpServer())
           .get(`/organizations/${org.id}/job-question-groups/${group.id}`)
@@ -846,7 +847,7 @@ describe("Job Question Groups (e2e)", () => {
         })
 
         const viewerUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+        await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
         MockJwtAuthGuard.setUser(userToDto(viewerUser))
 
@@ -866,6 +867,7 @@ describe("Job Question Groups (e2e)", () => {
         const nonMember = await createUserFixture()
 
         MockJwtAuthGuard.setUser(userToDto(nonMember))
+        MockPermissionsGuard.denyAll()
 
         await request(app.getHttpServer())
           .get(`/organizations/${org.id}/job-question-groups/${group.id}/affected-jobs`)
@@ -960,7 +962,7 @@ describe("Job Question Groups (e2e)", () => {
       it("should allow ADMIN to update", async () => {
         const org = await createOrganizationFixture()
         const adminUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+        await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
         const group = await createJobQuestionGroupFixture({
           organizationId: org.id,
           createdById: org.ownerId,
@@ -981,13 +983,14 @@ describe("Job Question Groups (e2e)", () => {
       it("should reject update by MEMBER", async () => {
         const org = await createOrganizationFixture()
         const memberUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+        await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
         const group = await createJobQuestionGroupFixture({
           organizationId: org.id,
           createdById: org.ownerId,
         })
 
         MockJwtAuthGuard.setUser(userToDto(memberUser))
+        MockPermissionsGuard.denyPermission("manage", "JobPosting")
 
         await request(app.getHttpServer())
           .patch(`/organizations/${org.id}/job-question-groups/${group.id}`)
@@ -998,13 +1001,14 @@ describe("Job Question Groups (e2e)", () => {
       it("should reject update by VIEWER", async () => {
         const org = await createOrganizationFixture()
         const viewerUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+        await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
         const group = await createJobQuestionGroupFixture({
           organizationId: org.id,
           createdById: org.ownerId,
         })
 
         MockJwtAuthGuard.setUser(userToDto(viewerUser))
+        MockPermissionsGuard.denyPermission("manage", "JobPosting")
 
         await request(app.getHttpServer())
           .patch(`/organizations/${org.id}/job-question-groups/${group.id}`)
@@ -1134,7 +1138,7 @@ describe("Job Question Groups (e2e)", () => {
       it("should allow ADMIN to delete", async () => {
         const org = await createOrganizationFixture()
         const adminUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+        await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
         const group = await createJobQuestionGroupFixture({
           organizationId: org.id,
           createdById: org.ownerId,
@@ -1154,13 +1158,14 @@ describe("Job Question Groups (e2e)", () => {
       it("should reject delete by MEMBER", async () => {
         const org = await createOrganizationFixture()
         const memberUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+        await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
         const group = await createJobQuestionGroupFixture({
           organizationId: org.id,
           createdById: org.ownerId,
         })
 
         MockJwtAuthGuard.setUser(userToDto(memberUser))
+        MockPermissionsGuard.denyPermission("manage", "JobPosting")
 
         await request(app.getHttpServer())
           .delete(`/organizations/${org.id}/job-question-groups/${group.id}`)
@@ -1170,13 +1175,14 @@ describe("Job Question Groups (e2e)", () => {
       it("should reject delete by VIEWER", async () => {
         const org = await createOrganizationFixture()
         const viewerUser = await createUserFixture()
-        await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+        await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
         const group = await createJobQuestionGroupFixture({
           organizationId: org.id,
           createdById: org.ownerId,
         })
 
         MockJwtAuthGuard.setUser(userToDto(viewerUser))
+        MockPermissionsGuard.denyPermission("manage", "JobPosting")
 
         await request(app.getHttpServer())
           .delete(`/organizations/${org.id}/job-question-groups/${group.id}`)

@@ -1,0 +1,297 @@
+{
+  "welcome": {
+    "meta": {
+      "title": "Bienvenido al Centro de Ayuda de Crocova",
+      "description": "Tu guía completa para dominar la plataforma de reclutamiento Crocova"
+    },
+    "title": "Bienvenido al Centro de Ayuda de Crocova",
+    "lead": "Crocova es una plataforma moderna de reclutamiento diseñada para optimizar tu proceso de contratación desde la publicación del trabajo hasta la aceptación de la oferta. Este centro de ayuda te guiará a través de cada función y te ayudará a aprovechar al máximo la plataforma.",
+    "hero": {
+      "title": "¿Cómo podemos ayudarte?",
+      "subtitle": "Encuentra respuestas a tus preguntas sobre la plataforma de reclutamiento de Crocova"
+    },
+    "popular": {
+      "title": "Artículos Populares",
+      "quickStart": {
+        "title": "Guía de Inicio Rápido",
+        "description": "Comienza a usar Crocova en minutos"
+      },
+      "templates": {
+        "title": "Plantillas de Entrevista",
+        "description": "Crea configuraciones de entrevista reutilizables"
+      },
+      "availability": {
+        "title": "Configurar Disponibilidad",
+        "description": "Configura cuándo estás disponible para entrevistas"
+      },
+      "faq": {
+        "title": "Preguntas Frecuentes",
+        "description": "Respuestas a preguntas frecuentes"
+      }
+    },
+    "browse": {
+      "title": "Explorar por Tema",
+      "scheduler": {
+        "title": "Programador Inteligente",
+        "description": "Automatiza la programación de entrevistas con reservas de autoservicio"
+      },
+      "pools": {
+        "title": "Grupos de Entrevistadores",
+        "description": "Organiza entrevistadores y equilibra cargas de trabajo"
+      },
+      "reminders": {
+        "title": "Recordatorios",
+        "description": "Configura notificaciones automáticas para entrevistas"
+      }
+    },
+    "quickLinks": {
+      "title": "Enlaces Rápidos",
+      "quickStart": "Guía de Inicio Rápido",
+      "glossary": "Glosario",
+      "faq": "Preguntas Frecuentes"
+    },
+    "whoIsThisFor": {
+      "title": "¿Para Quién Es Esto?",
+      "recruiters": {
+        "title": "Reclutadores",
+        "description": "Aprende a gestionar candidatos, programar entrevistas y hacer seguimiento de tu pipeline de contratación de manera eficiente."
+      },
+      "hiringManagers": {
+        "title": "Gerentes de Contratación",
+        "description": "Descubre cómo revisar candidatos, participar en entrevistas y colaborar con tu equipo."
+      },
+      "interviewers": {
+        "title": "Entrevistadores",
+        "description": "Configura tu disponibilidad, prepárate para las entrevistas y proporciona retroalimentación de manera fluida."
+      },
+      "administrators": {
+        "title": "Administradores",
+        "description": "Configura los ajustes de la organización, gestiona usuarios y personaliza la plataforma para tu equipo."
+      }
+    },
+    "keyFeatures": {
+      "title": "Características Principales",
+      "smartScheduler": {
+        "title": "Programador Inteligente",
+        "description": "Nuestro sistema de programación inteligente elimina el ir y venir de coordinar entrevistas. Los candidatos pueden auto-programarse según la disponibilidad en tiempo real de tu equipo.",
+        "cta": "Comenzar con el Programador Inteligente →"
+      },
+      "journeyBuilder": {
+        "title": "Constructor de Recorridos",
+        "description": "Crea flujos de trabajo de contratación personalizados que guíen a los candidatos a través de tu proceso único de entrevistas."
+      },
+      "emailTemplates": {
+        "title": "Plantillas de Correo",
+        "description": "Diseña comunicaciones profesionales y consistentes con plantillas de correo personalizables."
+      },
+      "jobsManagement": {
+        "title": "Gestión de Empleos",
+        "description": "Publica trabajos, gestiona solicitudes y haz seguimiento de candidatos a través de tu pipeline de contratación."
+      }
+    },
+    "gettingHelp": {
+      "title": "Obtener Ayuda",
+      "quickStartGuide": {
+        "title": "Guía de Inicio Rápido",
+        "description": "Comienza a trabajar en minutos con nuestra guía paso a paso."
+      },
+      "glossary": {
+        "title": "Glosario",
+        "description": "Aprende la terminología utilizada en Crocova."
+      }
+    },
+    "needMoreHelp": {
+      "title": "¿Necesitas más ayuda?",
+      "description": "¿No encuentras lo que buscas? Contacta a nuestro equipo de soporte en",
+      "emailSupport": "Soporte por Correo:",
+      "responseTime": "Tiempo de Respuesta:",
+      "responseTimeValue": "Dentro de 24 horas en días hábiles"
+    }
+  },
+  "quickStart": {
+    "meta": {
+      "title": "Guía de Inicio Rápido - Ayuda de Crocova",
+      "description": "Comienza a usar Crocova en minutos"
+    },
+    "title": "Guía de Inicio Rápido",
+    "lead": "Configura tu organización y programa tu primera entrevista en menos de 10 minutos.",
+    "readingTime": "5 min de lectura",
+    "prerequisites": {
+      "title": "Requisitos Previos",
+      "items": {
+        "signedUp": "Te has registrado en una cuenta de Crocova",
+        "verifiedEmail": "Tu correo electrónico está verificado",
+        "inviteTeam": "Tienes miembros del equipo para invitar (opcional para comenzar)"
+      }
+    },
+    "steps": {
+      "title": "Pasos para Comenzar",
+      "step1": {
+        "title": "Paso 1: Completar la Configuración de la Organización",
+        "description": "Después de iniciar sesión, serás guiado a través de la configuración inicial:",
+        "items": {
+          "organizationName": "Nombre y detalles de la organización",
+          "timezone": "Zona horaria predeterminada para programación",
+          "workingHours": "Horario laboral estándar"
+        }
+      },
+      "step2": {
+        "title": "Paso 2: Invitar a Tu Equipo",
+        "description": "Agrega miembros del equipo que participarán en la contratación:",
+        "items": {
+          "goToMembers": "Ve a Configuración → Miembros",
+          "inviteEmail": "Haz clic en \"Invitar\" e ingresa las direcciones de correo",
+          "assignRoles": "Asigna roles (Admin, Reclutador, Gerente de Contratación, Entrevistador)"
+        }
+      },
+      "step3": {
+        "title": "Paso 3: Configurar Plantillas de Entrevista",
+        "description": "Crea plantillas reutilizables para diferentes tipos de entrevistas:",
+        "items": {
+          "goToTemplates": "Navega a Programador → Plantillas de Entrevista",
+          "createNew": "Haz clic en \"Crear Plantilla\"",
+          "configure": "Configura duración, entrevistadores y ajustes de programación"
+        },
+        "learnMore": "Aprende más sobre Plantillas de Entrevista →"
+      },
+      "step4": {
+        "title": "Paso 4: Configurar Disponibilidad",
+        "description": "Los miembros del equipo deben establecer su disponibilidad para entrevistas:",
+        "items": {
+          "goToProfile": "Ve a tu Perfil de Entrevistador",
+          "setHours": "Establece horas de disponibilidad semanal",
+          "blockTime": "Bloquea tiempo de vacaciones o concentración"
+        },
+        "learnMore": "Aprende sobre Configurar Disponibilidad →"
+      },
+      "step5": {
+        "title": "Paso 5: Crear Tu Primer Empleo",
+        "description": "Publica una posición y comienza a recibir solicitudes:",
+        "items": {
+          "goToJobs": "Ve a Empleos → Crear Empleo",
+          "fillDetails": "Completa los detalles y requisitos del puesto",
+          "publish": "Publica tu página de carreras"
+        }
+      }
+    },
+    "whatNext": {
+      "title": "¿Qué Sigue?",
+      "description": "Ahora que estás configurado, explora estas funciones:",
+      "items": {
+        "scheduling": "Programa tu primera entrevista usando el Programador Inteligente",
+        "pools": "Configura grupos de entrevistadores para asignación automática",
+        "journeys": "Construye recorridos de contratación personalizados para cada rol"
+      }
+    },
+    "tip": {
+      "label": "Consejo",
+      "content": "Comienza con una publicación de empleo y una plantilla de entrevista. Siempre puedes agregar más a medida que aprendas la plataforma."
+    }
+  },
+  "glossary": {
+    "meta": {
+      "title": "Glosario - Ayuda de Crocova",
+      "description": "Términos clave y definiciones utilizados en Crocova"
+    },
+    "title": "Glosario",
+    "lead": "Este glosario define los términos clave que encontrarás al usar Crocova.",
+    "terms": {
+      "availability": {
+        "title": "Disponibilidad",
+        "description": "Los intervalos de tiempo cuando un entrevistador está disponible para realizar entrevistas. La disponibilidad se puede establecer como horarios semanales recurrentes o rangos de fechas específicos."
+      },
+      "ats": {
+        "title": "ATS (Sistema de Seguimiento de Candidatos)",
+        "description": "Software que gestiona el proceso de reclutamiento rastreando candidatos a través de las etapas del pipeline de contratación. Crocova sirve como tu ATS."
+      },
+      "blockedTime": {
+        "title": "Tiempo Bloqueado",
+        "description": "Períodos cuando un entrevistador está marcado como no disponible, como vacaciones, reuniones o tiempo de concentración. Los candidatos no pueden reservar entrevistas durante el tiempo bloqueado."
+      },
+      "bufferTime": {
+        "title": "Tiempo de Margen",
+        "description": "Un intervalo entre entrevistas para dar tiempo a los entrevistadores para prepararse, tomar notas o tener un breve descanso. Se configura en las plantillas de entrevista."
+      },
+      "candidate": {
+        "title": "Candidato",
+        "description": "Una persona que ha solicitado un puesto de trabajo y está siendo considerada para contratación."
+      },
+      "candidatePool": {
+        "title": "Grupo de Candidatos",
+        "description": "Un grupo de candidatos asociados con un trabajo específico o flujo de trabajo de contratación."
+      },
+      "hiringManager": {
+        "title": "Gerente de Contratación",
+        "description": "La persona que toma la decisión final de contratación y típicamente gestiona el equipo al que se uniría el candidato."
+      },
+      "hiringPipeline": {
+        "title": "Pipeline de Contratación",
+        "description": "La secuencia de etapas por las que pasa un candidato durante el proceso de entrevista (ej., Aplicó → Entrevista Telefónica → Presencial → Oferta)."
+      },
+      "interviewTemplate": {
+        "title": "Plantilla de Entrevista",
+        "description": "Una configuración reutilizable que define la estructura de una entrevista, incluyendo duración, formato, entrevistadores, ventana de programación y otros ajustes."
+      },
+      "interviewerPool": {
+        "title": "Grupo de Entrevistadores",
+        "description": "Un grupo de miembros del equipo que pueden realizar un tipo particular de entrevista. Al programar, Crocova selecciona automáticamente un entrevistador disponible del grupo según el modo de selección configurado."
+      },
+      "journey": {
+        "title": "Recorrido",
+        "description": "Un flujo de trabajo de contratación personalizado en el Constructor de Recorridos de Crocova que define las etapas y pasos por los que pasan los candidatos para un trabajo específico."
+      },
+      "loadBalancing": {
+        "title": "Balanceo de Carga",
+        "description": "Un modo de selección de entrevistadores que asigna entrevistas al miembro del equipo con menos entrevistas programadas, distribuyendo la carga de trabajo de manera uniforme."
+      },
+      "meetingLink": {
+        "title": "Enlace de Reunión",
+        "description": "La URL donde se realiza una entrevista por video. Puede generarse automáticamente (Google Meet, Zoom) o especificarse manualmente."
+      },
+      "panelInterview": {
+        "title": "Entrevista de Panel",
+        "description": "Una entrevista donde múltiples entrevistadores se reúnen con un candidato simultáneamente."
+      },
+      "recruiter": {
+        "title": "Reclutador",
+        "description": "Un miembro del equipo responsable de buscar candidatos, gestionar el proceso de contratación y coordinar con los gerentes de contratación."
+      },
+      "reschedule": {
+        "title": "Reprogramar",
+        "description": "El proceso de cambiar una entrevista ya programada a un horario diferente. Puede ser iniciado por el candidato, reclutador o entrevistador."
+      },
+      "roundRobin": {
+        "title": "Round Robin",
+        "description": "Un modo de selección de entrevistadores que rota entre los miembros del grupo en secuencia, asegurando que todos tengan oportunidades iguales."
+      },
+      "schedulingWindow": {
+        "title": "Ventana de Programación",
+        "description": "El rango de fechas durante el cual un candidato puede reservar una entrevista. Por ejemplo, \"próximos 14 días\" significa que los candidatos solo pueden seleccionar horarios dentro de las próximas dos semanas."
+      },
+      "selfScheduling": {
+        "title": "Auto-Programación",
+        "description": "Una función que permite a los candidatos elegir su propio horario de entrevista de los espacios disponibles, eliminando la coordinación de ida y vuelta."
+      },
+      "selectionMode": {
+        "title": "Modo de Selección",
+        "description": "El algoritmo utilizado para asignar un entrevistador de un grupo. Las opciones incluyen Round Robin, Balanceado por Carga, Aleatorio y Manual."
+      },
+      "template": {
+        "title": "Plantilla",
+        "description": "Ver Plantilla de Entrevista."
+      },
+      "timezone": {
+        "title": "Zona Horaria",
+        "description": "El estándar de tiempo utilizado para mostrar y programar entrevistas. Crocova maneja automáticamente las conversiones de zona horaria entre entrevistadores y candidatos en diferentes regiones."
+      },
+      "variables": {
+        "title": "Variables",
+        "description": "Marcadores de posición en plantillas de correo o descripciones de reuniones que se reemplazan automáticamente con valores reales (ej., {{candidate.name}} se convierte en \"Juan Pérez\")."
+      },
+      "workload": {
+        "title": "Carga de Trabajo",
+        "description": "El número de entrevistas asignadas a un entrevistador dentro de un período de tiempo determinado. Puede limitarse a través de ajustes de capacidad."
+      }
+    }
+  }
+}

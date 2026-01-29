@@ -1,0 +1,314 @@
+{
+  "yourFirstInterview": {
+    "meta": {
+      "title": "Your First Interview - Crocova Help",
+      "description": "Schedule your first interview in 5 minutes"
+    },
+    "title": "Your First Interview",
+    "lead": "This quick guide walks you through scheduling your first interview using Crocova's Smart Scheduler. By the end, you'll have sent a scheduling link to a candidate.",
+    "timeToComplete": "Time to complete:",
+    "timeValue": "5 minutes",
+    "prerequisites": {
+      "title": "Prerequisites",
+      "items": {
+        "account": "You have a Crocova account with Recruiter or Admin permissions",
+        "calendar": "You've connected your Google Calendar (optional but recommended)",
+        "candidate": "You have at least one candidate in your pipeline"
+      }
+    },
+    "step1": {
+      "title": "Step 1: Check Your Availability",
+      "description": "Before scheduling, make sure your availability is set up.",
+      "instructions": {
+        "navigate": "Navigate to Scheduler → Availability in the left sidebar",
+        "verify": "Verify your weekly schedule shows your available hours",
+        "edit": "If empty, click Edit to add your available time slots"
+      },
+      "tip": "New users should set up at least one week of availability before scheduling their first interview."
+    },
+    "step2": {
+      "title": "Step 2: Create a Quick Template",
+      "description": "If you don't have any interview templates yet, create a simple one.",
+      "instructions": {
+        "goTo": "Go to Scheduler → Interview Templates",
+        "click": "Click the Create Template button",
+        "fillIn": "Fill in the basic details:",
+        "name": "Name:",
+        "nameValue": "Initial Phone Screen",
+        "duration": "Duration:",
+        "durationValue": "30 minutes",
+        "format": "Format:",
+        "formatValue": "Video Call",
+        "selectInterviewer": "Under Interviewers, select yourself",
+        "save": "Click Save"
+      }
+    },
+    "step3": {
+      "title": "Step 3: Open a Candidate Profile",
+      "instructions": {
+        "navigate": "Navigate to Candidates in the left sidebar",
+        "click": "Click on a candidate's name to open their profile",
+        "view": "You'll see their application details and interview history"
+      }
+    },
+    "step4": {
+      "title": "Step 4: Schedule the Interview",
+      "instructions": {
+        "clickSchedule": "Click the Schedule Interview button on the candidate's profile",
+        "selectTemplate": "Select your interview template (\"Initial Phone Screen\")",
+        "chooseSelfScheduling": "Choose Self-Scheduling to let the candidate pick their time"
+      }
+    },
+    "step5": {
+      "title": "Step 5: Configure Scheduling Options",
+      "instructions": {
+        "schedulingWindow": "Scheduling Window:",
+        "schedulingWindowDesc": "Set how far in advance the candidate can book (e.g., next 7 days)",
+        "expiration": "Expiration:",
+        "expirationDesc": "Optionally set when the link expires",
+        "reviewEmail": "Review the email that will be sent to the candidate"
+      }
+    },
+    "step6": {
+      "title": "Step 6: Send the Invitation",
+      "instructions": {
+        "clickSend": "Click Send Invitation",
+        "candidateReceives": "The candidate receives an email with a personalized scheduling link",
+        "confirmation": "You'll see a confirmation that the invitation was sent"
+      },
+      "success": "Success! You've sent your first scheduling invitation.",
+      "successDescription": "The candidate will receive an email with a link to book their interview."
+    },
+    "whatHappensNext": {
+      "title": "What Happens Next",
+      "steps": {
+        "receivesEmail": "Candidate receives email with a link to your booking page",
+        "selectsTime": "Candidate selects a time from your available slots",
+        "receiveInvitations": "Both parties receive calendar invitations automatically",
+        "reminders": "Reminders are sent before the interview (configurable)",
+        "appears": "Interview appears in your calendar and Crocova dashboard"
+      }
+    },
+    "monitorStatus": {
+      "title": "Monitor the Status",
+      "description": "Track your pending invitations in the candidate's profile:",
+      "statuses": {
+        "header": {
+          "status": "Status",
+          "meaning": "Meaning"
+        },
+        "pending": {
+          "status": "Pending",
+          "meaning": "Invitation sent, waiting for candidate to book"
+        },
+        "scheduled": {
+          "status": "Scheduled",
+          "meaning": "Candidate has booked a time"
+        },
+        "completed": {
+          "status": "Completed",
+          "meaning": "Interview has taken place"
+        },
+        "cancelled": {
+          "status": "Cancelled",
+          "meaning": "Interview was cancelled"
+        },
+        "expired": {
+          "status": "Expired",
+          "meaning": "Scheduling link expired before booking"
+        }
+      }
+    },
+    "nextSteps": {
+      "title": "Next Steps",
+      "schedulingBasics": {
+        "title": "Scheduling Basics",
+        "description": "Learn the fundamentals of interview scheduling."
+      },
+      "createBetterTemplates": {
+        "title": "Create Better Templates",
+        "description": "Set up templates for different interview types."
+      }
+    }
+  },
+  "schedulingBasics": {
+    "meta": {
+      "title": "Scheduling Basics - Crocova Help",
+      "description": "Understand the fundamentals of interview scheduling in Crocova"
+    },
+    "title": "Scheduling Basics",
+    "lead": "This guide covers the core concepts you need to understand for effective interview scheduling in Crocova.",
+    "schedulingFlow": {
+      "title": "The Scheduling Flow",
+      "description": "Every interview in Crocova follows this basic flow:",
+      "flow": "Create Template → Set Availability → Send Invitation → Candidate Books → Interview Happens → Feedback Submitted"
+    },
+    "interviewTemplates": {
+      "title": "Interview Templates",
+      "description": "An interview template is a reusable configuration that defines:",
+      "items": {
+        "duration": "Duration: How long the interview lasts (15-120 minutes)",
+        "format": "Format: Video call, phone call, or in-person",
+        "interviewers": "Interviewers: Who conducts the interview (specific person or pool)",
+        "schedulingWindow": "Scheduling window: How far in advance candidates can book",
+        "bufferTime": "Buffer time: Gap between interviews for preparation",
+        "meetingDetails": "Meeting details: Location, video link, or phone number"
+      },
+      "tip": "Think of templates as blueprints. Create different templates for each interview type: Phone Screen, Technical Interview, Culture Fit, etc.",
+      "learnMore": "Learn more about templates →"
+    },
+    "availability": {
+      "title": "Availability",
+      "description": "Availability determines when candidates can book interviews with you. There are three types:",
+      "weeklyRecurring": {
+        "title": "Weekly Recurring",
+        "description": "Your regular schedule that repeats every week.",
+        "example": "Example: Monday-Friday, 9:00 AM - 5:00 PM"
+      },
+      "blockedTime": {
+        "title": "Blocked Time",
+        "description": "Periods when you're unavailable despite your regular schedule.",
+        "example": "Example: Vacation next week, team offsite on Friday"
+      },
+      "calendarEvents": {
+        "title": "Calendar Events",
+        "description": "If you've connected your calendar, Crocova automatically respects your existing meetings."
+      },
+      "learnMore": "Learn more about availability →"
+    },
+    "interviewerAssignment": {
+      "title": "Interviewer Assignment",
+      "description": "When scheduling an interview, you can assign interviewers in three ways:",
+      "specificInterviewer": {
+        "title": "Specific Interviewer",
+        "description": "Assign a particular person to conduct the interview. The candidate sees times when that specific person is available."
+      },
+      "interviewerPool": {
+        "title": "Interviewer Pool",
+        "description": "Assign a pool of qualified interviewers. Crocova automatically selects an available person based on the pool's selection mode."
+      },
+      "panelInterview": {
+        "title": "Panel Interview",
+        "description": "Assign multiple interviewers to meet with the candidate simultaneously. Only times when all panelists are available are shown."
+      },
+      "learnMore": "Learn more about pools →"
+    },
+    "schedulingMethods": {
+      "title": "Self-Scheduling vs. Direct Scheduling",
+      "selfScheduling": {
+        "title": "Self-Scheduling",
+        "description": "You send candidates a link to choose their own time.",
+        "pros": "Pros:",
+        "prosList": {
+          "pickTimes": "Candidates pick times that work for them",
+          "noBackAndForth": "No back-and-forth communication",
+          "fasterSchedule": "Faster time-to-schedule"
+        },
+        "bestFor": "Best for: High-volume roles, early-stage interviews"
+      },
+      "directScheduling": {
+        "title": "Direct Scheduling",
+        "description": "You select a specific time slot for the candidate.",
+        "pros": "Pros:",
+        "prosList": {
+          "moreControl": "More control over the schedule",
+          "betterPanels": "Better for coordinating complex panels",
+          "limitedAvailability": "Useful when candidates have limited availability"
+        },
+        "bestFor": "Best for: Executive interviews, final rounds, panel interviews"
+      }
+    },
+    "schedulingWindows": {
+      "title": "Scheduling Windows",
+      "description": "The scheduling window controls when candidates can book:",
+      "headers": {
+        "setting": "Setting",
+        "example": "Example",
+        "useCase": "Use Case"
+      },
+      "options": {
+        "next7Days": {
+          "setting": "Next 7 days",
+          "example": "Jan 15-22",
+          "useCase": "Urgent hiring"
+        },
+        "next14Days": {
+          "setting": "Next 14 days",
+          "example": "Jan 15-29",
+          "useCase": "Standard hiring"
+        },
+        "next30Days": {
+          "setting": "Next 30 days",
+          "example": "Jan 15 - Feb 14",
+          "useCase": "Flexible timeline"
+        },
+        "customRange": {
+          "setting": "Custom range",
+          "example": "Feb 1-15",
+          "useCase": "Specific period"
+        }
+      },
+      "warning": "Warning: If your scheduling window is too narrow, candidates may not find times that work. If it's too wide, you'll need to maintain availability further in advance."
+    },
+    "bufferTime": {
+      "title": "Buffer Time",
+      "description": "Buffer time adds gaps between interviews to give interviewers time to:",
+      "purposes": {
+        "writeFeedback": "Write feedback",
+        "takeBreak": "Take a break",
+        "prepare": "Prepare for the next interview",
+        "handleOverruns": "Handle overruns"
+      },
+      "headers": {
+        "buffer": "Buffer",
+        "useCase": "Use Case"
+      },
+      "options": {
+        "0min": {
+          "buffer": "0 minutes",
+          "useCase": "Quick phone screens"
+        },
+        "15min": {
+          "buffer": "15 minutes",
+          "useCase": "Standard interviews"
+        },
+        "30min": {
+          "buffer": "30 minutes",
+          "useCase": "Technical interviews with coding"
+        },
+        "60min": {
+          "buffer": "60 minutes",
+          "useCase": "Panel debriefs"
+        }
+      }
+    },
+    "calendarIntegration": {
+      "title": "Calendar Integration",
+      "description": "Connecting your calendar enables:",
+      "readingAvailability": {
+        "title": "Reading Availability",
+        "description": "Crocova checks your calendar for conflicts before showing slots to candidates."
+      },
+      "creatingEvents": {
+        "title": "Creating Events",
+        "description": "When an interview is booked, a calendar event is automatically created for all participants."
+      },
+      "realTimeUpdates": {
+        "title": "Real-Time Updates",
+        "description": "If your calendar changes, available slots update automatically."
+      },
+      "learnMore": "Set up calendar sync →"
+    },
+    "nextSteps": {
+      "title": "Next Steps",
+      "createTemplates": {
+        "title": "Create Templates",
+        "description": "Set up your interview templates."
+      },
+      "setAvailability": {
+        "title": "Set Availability",
+        "description": "Configure your available hours."
+      }
+    }
+  }
+}

@@ -1,14 +1,17 @@
 "use client"
 
-import { OrganizationRole, type OrganizationMemberWithUserDto } from "@crocova/types"
+import type { OrganizationMemberWithUserDto } from "@crocova/types"
 
 import { useTranslations } from "@/lib/i18n"
+import type { EffectivePermission, RoleSelectOption } from "@/types/role"
 
 import { Avatar } from "../atoms/avatar"
 import { Button } from "../atoms/button"
 import { Dropdown } from "../atoms/dropdown"
 import { PlusIcon, SearchIcon, UsersIcon } from "../atoms/icons"
 import { Input } from "../atoms/input"
+import { ConfirmationModal } from "../molecules/confirmation-modal"
+import { EffectivePermissionsPanel } from "../molecules/effective-permissions-panel"
 import { EmptyState } from "../molecules/empty-state"
 import { FormField } from "../molecules/form-field"
 import { MemberTable, type MemberSortColumn, type SortDirection } from "../molecules/member-table"
@@ -26,6 +29,7 @@ interface MembersTemplateProps {
   readonly isLoading: boolean
   readonly searchQuery: string
   readonly roleFilter: string
+  readonly roleFilterOptions: Array<{ value: string; label: string }>
   readonly canManageMembers: boolean
   readonly isOwner: boolean
 
@@ -43,7 +47,8 @@ interface MembersTemplateProps {
 
   // Edit modal state
   readonly editingMember: OrganizationMemberWithUserDto | null
-  readonly newRole: OrganizationRole
+  readonly newRoleId: string | null
+  readonly availableRoles: RoleSelectOption[]
   readonly isUpdating: boolean
 
   // Handlers
@@ -53,10 +58,23 @@ interface MembersTemplateProps {
   readonly onInviteClick: () => void
   readonly onEditMember: (member: OrganizationMemberWithUserDto) => void
   readonly onCloseEditModal: () => void
-  readonly onNewRoleChange: (role: OrganizationRole) => void
+  readonly onNewRoleIdChange: (roleId: string | null) => void
   readonly onUpdateRole: () => void
   readonly onRemoveMember: (userId: string) => void
   readonly onClearFilters?: () => void
+
+  // Remove modal state
+  readonly removingMember: OrganizationMemberWithUserDto | null
+  readonly isRemoving: boolean
+  readonly onConfirmRemoveMember: () => void
+  readonly onCloseRemoveModal: () => void
+
+  // Effective permissions
+  readonly viewingPermissionsMember?: OrganizationMemberWithUserDto | null
+  readonly effectivePermissions?: EffectivePermission[]
+  readonly isLoadingPermissions?: boolean
+  readonly onViewPermissions?: (member: OrganizationMemberWithUserDto) => void
+  readonly onClosePermissionsModal?: () => void
 }
 
 export function MembersTemplate({
@@ -67,6 +85,7 @@ export function MembersTemplate({
   isLoading,
   searchQuery,
   roleFilter,
+  roleFilterOptions,
   canManageMembers,
   isOwner,
   sortColumn,
@@ -78,7 +97,8 @@ export function MembersTemplate({
   onPageChange,
   onItemsPerPageChange,
   editingMember,
-  newRole,
+  newRoleId,
+  availableRoles,
   isUpdating,
   onSearchChange,
   onSearch,
@@ -86,26 +106,28 @@ export function MembersTemplate({
   onInviteClick,
   onEditMember,
   onCloseEditModal,
-  onNewRoleChange,
+  onNewRoleIdChange,
   onUpdateRole,
   onRemoveMember,
   onClearFilters,
+  removingMember,
+  isRemoving,
+  onConfirmRemoveMember,
+  onCloseRemoveModal,
+  viewingPermissionsMember,
+  effectivePermissions,
+  isLoadingPermissions,
+  onViewPermissions,
+  onClosePermissionsModal,
 }: MembersTemplateProps) {
   const t = useTranslations()
 
-  const roleOptions = [
-    { value: OrganizationRole.ADMIN, label: t("roles.admin") },
-    { value: OrganizationRole.MEMBER, label: t("roles.member") },
-    { value: OrganizationRole.VIEWER, label: t("roles.viewer") },
-  ]
-
-  const roleFilterOptions = [
-    { value: "all", label: t("roles.allRoles") },
-    { value: "OWNER", label: t("roles.owner") },
-    { value: "ADMIN", label: t("roles.admin") },
-    { value: "MEMBER", label: t("roles.member") },
-    { value: "VIEWER", label: t("roles.viewer") },
-  ]
+  // Build role options for the edit modal dropdown
+  const roleOptions = availableRoles.map((role) => ({
+    value: role.id,
+    label: role.name,
+    description: role.description || undefined,
+  }))
 
   // Use totalMembers for determining if we should show filters (data exists in DB)
   const hasAnyMembers = (totalMembers ?? members.length) > 0
@@ -153,7 +175,7 @@ export function MembersTemplate({
               value={roleFilter}
               onChange={onRoleFilterChange}
               size="md"
-              className="w-auto"
+              className="min-w-[180px]"
             />
           </div>
         </div>
@@ -177,6 +199,7 @@ export function MembersTemplate({
           isOwner={isOwner}
           onEditMember={onEditMember}
           onRemoveMember={onRemoveMember}
+          onViewPermissions={onViewPermissions}
           sortColumn={sortColumn}
           sortDirection={sortDirection}
           onSort={onSort}
@@ -225,9 +248,11 @@ export function MembersTemplate({
             <FormField label={t("members.role")}>
               <Dropdown
                 options={roleOptions}
-                value={newRole}
-                onChange={(value) => onNewRoleChange(value as OrganizationRole)}
+                value={newRoleId || ""}
+                onChange={(value) => onNewRoleIdChange(value)}
                 size="md"
+                placeholder={t("invitations.selectRole")}
+                fullWidth
               />
             </FormField>
 
@@ -235,13 +260,67 @@ export function MembersTemplate({
               <Button variant="outline" onClick={onCloseEditModal} disabled={isUpdating}>
                 {t("common.cancel")}
               </Button>
-              <Button onClick={onUpdateRole} disabled={isUpdating}>
+              <Button onClick={onUpdateRole} disabled={isUpdating || !newRoleId}>
                 {isUpdating ? t("common.saving") : t("common.saveChanges")}
               </Button>
             </ModalFooter>
           </>
         )}
       </Modal>
+
+      {/* Remove Member Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={!!removingMember}
+        onClose={onCloseRemoveModal}
+        onConfirm={onConfirmRemoveMember}
+        title={t("members.removeMember")}
+        message={t("members.removeMessage", {
+          name: removingMember?.user?.name || removingMember?.user?.email || "",
+        })}
+        confirmLabel={t("members.removeConfirm")}
+        cancelLabel={t("common.cancel")}
+        variant="danger"
+        isLoading={isRemoving}
+      />
+
+      {/* Effective Permissions Modal */}
+      {onClosePermissionsModal && (
+        <Modal
+          isOpen={!!viewingPermissionsMember}
+          onClose={onClosePermissionsModal}
+          title={t("members.viewPermissions")}
+          size="lg"
+        >
+          {viewingPermissionsMember && (
+            <>
+              <div className="mb-4">
+                <div className="flex items-center gap-3">
+                  <Avatar
+                    src={viewingPermissionsMember.user?.image}
+                    fallback={viewingPermissionsMember.user?.name?.[0] || "?"}
+                    size="md"
+                  />
+                  <div>
+                    <p className="font-medium text-gray-900">
+                      {viewingPermissionsMember.user?.name}
+                    </p>
+                    <p className="text-sm text-gray-500">{viewingPermissionsMember.user?.email}</p>
+                  </div>
+                </div>
+              </div>
+              <EffectivePermissionsPanel
+                permissions={effectivePermissions || []}
+                isLoading={isLoadingPermissions || false}
+              />
+              <ModalFooter>
+                <Button variant="outline" onClick={onClosePermissionsModal}>
+                  {t("common.close")}
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </Modal>
+      )}
     </div>
   )
 }

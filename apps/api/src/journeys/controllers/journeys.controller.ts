@@ -18,12 +18,13 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger"
-import { JourneyStatus, JourneyTriggerType, OrganizationRole } from "@prisma/client"
+import { JourneyStatus, JourneyTriggerType } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { PaginatedResponseDto } from "../../common/dtos/pagination.dto"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateJourneyDto } from "../dtos/create-journey.dto"
 import { ExtractCriteriaRequestDto, ExtractCriteriaResponseDto } from "../dtos/extract-criteria.dto"
@@ -35,18 +36,18 @@ import { JourneysService } from "../services/journeys.service"
 
 @ApiTags("journeys")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/journeys")
 export class JourneysController {
   constructor(
     private readonly journeysService: JourneysService,
-    private readonly organizationsService: OrganizationsService,
     private readonly criteriaExtractionService: CriteriaExtractionService
   ) {}
 
   // === Journey CRUD ===
 
   @Post()
+  @CheckPermission("create", "Journey")
   @ApiOperation({ summary: "Create a new journey" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -61,16 +62,11 @@ export class JourneysController {
     @Request() req: { user: UserDto },
     @Body() createDto: CreateJourneyDto
   ): Promise<JourneyDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.journeysService.create(organizationId, req.user.id, createDto)
   }
 
   @Get()
+  @CheckPermission("read", "Journey")
   @ApiOperation({ summary: "List all journeys in an organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiQuery({ name: "page", required: false, description: "Page number" })
@@ -99,20 +95,14 @@ export class JourneysController {
   @ApiResponse({ status: 403, description: "Not a member of this organization" })
   async findAll(
     @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto },
+    @Request() _req: { user: UserDto },
     @Query() query: JourneyQueryDto
   ): Promise<PaginatedResponseDto<JourneySummaryDto>> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.journeysService.findAll(organizationId, query)
   }
 
   @Get(":journeyId")
+  @CheckPermission("read", "Journey")
   @ApiOperation({ summary: "Get journey details" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "journeyId", description: "Journey ID" })
@@ -126,19 +116,13 @@ export class JourneysController {
   async findOne(
     @Param("organizationId") organizationId: string,
     @Param("journeyId") journeyId: string,
-    @Request() req: { user: UserDto }
+    @Request() _req: { user: UserDto }
   ): Promise<JourneyWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.journeysService.findById(journeyId, organizationId)
   }
 
   @Patch(":journeyId")
+  @CheckPermission("update", "Journey")
   @ApiOperation({ summary: "Update journey" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "journeyId", description: "Journey ID" })
@@ -156,16 +140,11 @@ export class JourneysController {
     @Request() req: { user: UserDto },
     @Body() updateDto: UpdateJourneyDto
   ): Promise<JourneyDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.journeysService.update(journeyId, organizationId, req.user.id, updateDto)
   }
 
   @Delete(":journeyId")
+  @CheckPermission("delete", "Journey")
   @ApiOperation({ summary: "Delete journey" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "journeyId", description: "Journey ID" })
@@ -182,17 +161,13 @@ export class JourneysController {
     @Param("journeyId") journeyId: string,
     @Request() req: { user: UserDto }
   ): Promise<{ success: boolean }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.journeysService.delete(journeyId, organizationId, req.user.id)
   }
 
   // === Status Management ===
 
   @Post(":journeyId/activate")
+  @CheckPermission("update", "Journey")
   @ApiOperation({ summary: "Activate journey" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "journeyId", description: "Journey ID" })
@@ -209,16 +184,11 @@ export class JourneysController {
     @Param("journeyId") journeyId: string,
     @Request() req: { user: UserDto }
   ): Promise<JourneyDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.journeysService.activate(journeyId, organizationId, req.user.id)
   }
 
   @Post(":journeyId/pause")
+  @CheckPermission("update", "Journey")
   @ApiOperation({ summary: "Pause journey" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "journeyId", description: "Journey ID" })
@@ -235,16 +205,11 @@ export class JourneysController {
     @Param("journeyId") journeyId: string,
     @Request() req: { user: UserDto }
   ): Promise<JourneyDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.journeysService.pause(journeyId, organizationId, req.user.id)
   }
 
   @Post(":journeyId/archive")
+  @CheckPermission("archive", "Journey")
   @ApiOperation({ summary: "Archive journey" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "journeyId", description: "Journey ID" })
@@ -261,16 +226,11 @@ export class JourneysController {
     @Param("journeyId") journeyId: string,
     @Request() req: { user: UserDto }
   ): Promise<JourneyDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.journeysService.archive(journeyId, organizationId, req.user.id)
   }
 
   @Post(":journeyId/restore")
+  @CheckPermission("update", "Journey")
   @ApiOperation({ summary: "Restore archived journey" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "journeyId", description: "Journey ID" })
@@ -287,18 +247,13 @@ export class JourneysController {
     @Param("journeyId") journeyId: string,
     @Request() req: { user: UserDto }
   ): Promise<JourneyDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.journeysService.restore(journeyId, organizationId, req.user.id)
   }
 
   // === CV Analysis Criteria Extraction ===
 
   @Post("extract-criteria")
+  @CheckPermission("create", "Journey")
   @ApiOperation({
     summary: "Extract CV analysis criteria from job description",
     description:
@@ -312,16 +267,10 @@ export class JourneysController {
   })
   @ApiResponse({ status: 403, description: "Insufficient permissions" })
   async extractCriteria(
-    @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto },
+    @Param("organizationId") _organizationId: string,
+    @Request() _req: { user: UserDto },
     @Body() dto: ExtractCriteriaRequestDto
   ): Promise<ExtractCriteriaResponseDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     const criteria = await this.criteriaExtractionService.extractCriteriaFromJobDescription(
       dto.jobDescription
     )

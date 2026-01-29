@@ -1,0 +1,34 @@
+{
+  "settingAvailability": {
+    "meta": {
+      "title": "Configurar Disponibilidade - Ajuda do Crocova",
+      "description": "Configure quando você está disponível para realizar entrevistas"
+    },
+    "title": "Configurar Disponibilidade",
+    "lead": "Sua disponibilidade determina quando os candidatos podem agendar entrevistas com você. Configure sua agenda para refletir quando você está livre para entrevistar."
+  },
+  "blockedTime": {
+    "meta": {
+      "title": "Tempo Bloqueado - Ajuda do Crocova",
+      "description": "Marque períodos específicos como indisponíveis para entrevistas"
+    },
+    "title": "Tempo Bloqueado",
+    "lead": "Use o tempo bloqueado para marcar períodos quando você não está disponível, como férias, reuniões ou tempo de foco."
+  },
+  "timezoneGuide": {
+    "meta": {
+      "title": "Guia de Fusos Horários - Ajuda do Crocova",
+      "description": "Entenda como os fusos horários funcionam no agendamento do Crocova"
+    },
+    "title": "Guia de Fusos Horários",
+    "lead": "O Crocova lida com conversões de fuso horário automaticamente, mas entender como funcionam ajuda a garantir um agendamento tranquilo."
+  },
+  "calendarSync": {
+    "meta": {
+      "title": "Sincronização de Calendário - Ajuda do Crocova",
+      "description": "Conecte seu calendário para agendamento sem problemas"
+    },
+    "title": "Sincronização de Calendário",
+    "lead": "Conecte seu calendário para verificar automaticamente a disponibilidade e criar eventos de entrevista."
+  }
+}

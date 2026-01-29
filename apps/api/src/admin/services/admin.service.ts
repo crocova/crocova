@@ -4,6 +4,7 @@ import { UserStatus } from "@prisma/client"
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
 import { OrganizationEventsService } from "../../organizations/services/organization-events.service"
+import { RolesService } from "../../roles/services/roles.service"
 import {
   AdminOrganizationDto,
   AdminStatsDto,
@@ -17,7 +18,8 @@ export class AdminService {
     @Inject(getLoggerToken(AdminService.name))
     private readonly logger: CrocovaLogger,
     private readonly adminRepository: AdminRepository,
-    private readonly organizationEventsService: OrganizationEventsService
+    private readonly organizationEventsService: OrganizationEventsService,
+    private readonly rolesService: RolesService
   ) {}
 
   // Helper to redact email for logging
@@ -99,7 +101,26 @@ export class AdminService {
     })
 
     // Add user as owner member
-    await this.adminRepository.createOwnerMembership(organization.id, owner.id)
+    const ownerMembership = await this.adminRepository.createOwnerMembership(
+      organization.id,
+      owner.id
+    )
+
+    // Seed default system roles for the organization
+    try {
+      await this.rolesService.seedSystemRoles(organization.id)
+
+      // Assign the Admin system role to the owner
+      const adminRole = await this.rolesService.findSystemRoleByName(organization.id, "Admin")
+      if (adminRole) {
+        await this.adminRepository.updateMembershipCustomRole(ownerMembership.id, adminRole.id)
+      }
+    } catch (error) {
+      this.logger.error("Failed to seed system roles for organization", {
+        organizationId: organization.id,
+        error: error instanceof Error ? error.message : String(error),
+      })
+    }
 
     // Set as user's current organization if they don't have one
     if (!owner.currentOrganizationId) {

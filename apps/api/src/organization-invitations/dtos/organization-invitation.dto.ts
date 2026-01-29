@@ -1,9 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { InvitationStatus, OrganizationRole } from "@prisma/client"
+import { InvitationStatus } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
 
+import { CustomRoleSummaryDto } from "../../common/dtos/custom-role-summary.dto"
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { TimezoneDto } from "../../timezones/dto/timezone.dto"
+
+export { CustomRoleSummaryDto }
 
 export class OrganizationSummaryDto {
   @ApiProperty({ description: "Organization ID" })
@@ -40,9 +43,18 @@ export class OrganizationInvitationDto {
   @Expose()
   token: string
 
-  @ApiProperty({ enum: OrganizationRole, description: "Role assigned to invited user" })
+  @ApiPropertyOptional({ description: "Custom role ID assigned to invited user", nullable: true })
   @Expose()
-  role: OrganizationRole
+  customRoleId: string | null
+
+  @ApiPropertyOptional({
+    type: () => CustomRoleSummaryDto,
+    description: "Custom role assigned to invited user",
+    nullable: true,
+  })
+  @Expose()
+  @Type(() => CustomRoleSummaryDto)
+  customRole: CustomRoleSummaryDto | null
 
   @ApiProperty({ enum: InvitationStatus, description: "Invitation status" })
   @Expose()
@@ -103,9 +115,14 @@ export class ValidateTokenResponseDto {
   @Expose()
   email: string
 
-  @ApiProperty({ enum: OrganizationRole, description: "Assigned role" })
+  @ApiPropertyOptional({
+    type: () => CustomRoleSummaryDto,
+    description: "Custom role assigned",
+    nullable: true,
+  })
   @Expose()
-  role: OrganizationRole
+  @Type(() => CustomRoleSummaryDto)
+  customRole?: CustomRoleSummaryDto | null
 
   @ApiPropertyOptional({ type: OrganizationSummaryDto, description: "Organization details" })
   @Expose()

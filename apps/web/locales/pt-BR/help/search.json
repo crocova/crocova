@@ -1,0 +1,46 @@
+{
+  "modal": {
+    "placeholder": "Pesquisar artigos de ajuda...",
+    "noResults": "Nenhum artigo encontrado para \"{query}\"",
+    "noResultsSuggestion": "Tente palavras-chave diferentes ou navegue pelas categorias",
+    "resultsCount": "{count, plural, =1 {1 resultado} other {# resultados}}",
+    "recentSearches": "Pesquisas Recentes",
+    "popularArticles": "Artigos Populares",
+    "tip": "Pressione {shortcut} a qualquer momento para pesquisar",
+    "clearRecent": "Limpar",
+    "searchAll": "Pesquisar todos os artigos",
+    "goTo": "Ir para",
+    "helpArticles": "Artigos de Ajuda",
+    "quickNavigation": "Navegação Rápida"
+  },
+  "widget": {
+    "title": "Precisa de ajuda?",
+    "relevantArticles": "Relevante para esta página",
+    "searchPlaceholder": "Pesquisar na ajuda...",
+    "viewHelpCenter": "Ver Central de Ajuda",
+    "contactSupport": "Contatar Suporte",
+    "noContextualHelp": "Sem ajuda específica para esta página",
+    "browseHelp": "Explorar Central de Ajuda"
+  },
+  "keyboard": {
+    "navigate": "para navegar",
+    "select": "para selecionar",
+    "close": "para fechar",
+    "openNewTab": "para abrir em nova aba"
+  },
+  "sections": {
+    "getStarted": "Começar",
+    "smartScheduler": "Agendador Inteligente",
+    "gettingStarted": "Primeiros Passos",
+    "interviewTemplates": "Modelos de Entrevista",
+    "interviewerPools": "Grupos de Entrevistadores",
+    "availability": "Disponibilidade",
+    "booking": "Agendamentos",
+    "reminders": "Lembretes",
+    "troubleshooting": "Solução de Problemas",
+    "jobs": "Vagas e Página de Carreiras",
+    "journeys": "Jornadas",
+    "admin": "Admin e Configurações",
+    "analytics": "Análises"
+  }
+}

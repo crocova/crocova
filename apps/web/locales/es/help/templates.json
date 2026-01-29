@@ -1,0 +1,205 @@
+{
+  "creatingTemplates": {
+    "meta": {
+      "title": "Creando Plantillas de Entrevista - Ayuda de Crocova",
+      "description": "Configura configuraciones de entrevista reutilizables para una programación consistente"
+    },
+    "title": "Creando Plantillas de Entrevista",
+    "lead": "Las plantillas de entrevista son la base de la programación en Crocova. Una plantilla bien configurada asegura experiencias de entrevista consistentes y reduce el tiempo de configuración para cada candidato.",
+    "whatIsTemplate": {
+      "title": "¿Qué es una Plantilla de Entrevista?",
+      "description": "Una plantilla de entrevista es una configuración reutilizable que define todo sobre una entrevista:",
+      "items": {
+        "whoConducts": "Quién la realiza",
+        "howLong": "Cuánto dura",
+        "whereTakesPlace": "Dónde se lleva a cabo",
+        "whenScheduled": "Cuándo puede programarse",
+        "whatNotifications": "Qué notificaciones se envían"
+      },
+      "tip": "Crea diferentes plantillas para cada etapa de tu proceso de contratación: Entrevista Telefónica, Entrevista Técnica, Entrevista con Gerente de Contratación, etc."
+    },
+    "creatingFirstTemplate": {
+      "title": "Creando Tu Primera Plantilla",
+      "step1": {
+        "title": "Paso 1: Navega a Plantillas de Entrevista",
+        "description": "Ve a Programador → Plantillas de Entrevista en la barra lateral izquierda."
+      },
+      "step2": {
+        "title": "Paso 2: Haz Clic en Crear Plantilla",
+        "description": "Haz clic en el botón Crear Plantilla en la esquina superior derecha."
+      },
+      "step3": {
+        "title": "Paso 3: Ingresa Información Básica",
+        "headers": {
+          "field": "Campo",
+          "description": "Descripción",
+          "example": "Ejemplo"
+        },
+        "name": {
+          "field": "Nombre",
+          "description": "Un nombre claro y descriptivo",
+          "example": "Entrevista Telefónica Técnica"
+        },
+        "templateDescription": {
+          "field": "Descripción",
+          "description": "Notas internas sobre esta plantilla",
+          "example": "Entrevista técnica de 45 min para roles de ingeniería"
+        },
+        "tip": "Usa convenciones de nomenclatura consistentes como \"[Tipo] - [Duración]\" para fácil identificación."
+      },
+      "step4": {
+        "title": "Paso 4: Establece la Duración",
+        "description": "Elige cuánto debe durar la entrevista:",
+        "durations": {
+          "15min": {
+            "label": "15 min",
+            "description": "Llamadas introductorias rápidas"
+          },
+          "30min": {
+            "label": "30 min",
+            "description": "Entrevistas telefónicas, llamadas con reclutador"
+          },
+          "45min": {
+            "label": "45 min",
+            "description": "Entrevistas técnicas estándar"
+          },
+          "60min": {
+            "label": "60 min",
+            "description": "Entrevistas en profundidad"
+          },
+          "90min": {
+            "label": "90-120 min",
+            "description": "Evaluaciones completas"
+          }
+        }
+      },
+      "step5": {
+        "title": "Paso 5: Selecciona el Formato",
+        "headers": {
+          "format": "Formato",
+          "useCase": "Caso de Uso",
+          "meetingLink": "Enlace de Reunión"
+        },
+        "videoCall": {
+          "format": "Videollamada",
+          "useCase": "Entrevistas remotas",
+          "meetingLink": "Auto-generado o personalizado"
+        },
+        "phoneCall": {
+          "format": "Llamada Telefónica",
+          "useCase": "Entrevistas rápidas",
+          "meetingLink": "Número de teléfono proporcionado"
+        },
+        "inPerson": {
+          "format": "Presencial",
+          "useCase": "Entrevistas en sitio",
+          "meetingLink": "Dirección física"
+        }
+      },
+      "step6": {
+        "title": "Paso 6: Asigna Entrevistadores",
+        "optionA": {
+          "title": "Opción A: Entrevistador Específico",
+          "description": "Selecciona uno o más miembros específicos del equipo. Los candidatos ven los horarios cuando estas personas están disponibles."
+        },
+        "optionB": {
+          "title": "Opción B: Grupo de Entrevistadores",
+          "description": "Selecciona un grupo de entrevistadores calificados. Crocova automáticamente asigna a alguien basándose en disponibilidad y el modo de selección del grupo."
+        }
+      },
+      "step7": {
+        "title": "Paso 7: Configura Ajustes de Programación",
+        "headers": {
+          "setting": "Ajuste",
+          "description": "Descripción",
+          "recommended": "Recomendado"
+        },
+        "schedulingWindow": {
+          "setting": "Ventana de Programación",
+          "description": "Con cuánta anticipación pueden reservar los candidatos",
+          "recommended": "14 días"
+        },
+        "bufferBefore": {
+          "setting": "Margen Antes",
+          "description": "Espacio antes de la entrevista",
+          "recommended": "0-15 min"
+        },
+        "bufferAfter": {
+          "setting": "Margen Después",
+          "description": "Espacio después de la entrevista",
+          "recommended": "15-30 min"
+        },
+        "minimumNotice": {
+          "setting": "Aviso Mínimo",
+          "description": "Lo más pronto que puede reservar un candidato",
+          "recommended": "24 horas"
+        }
+      },
+      "step8": {
+        "title": "Paso 8: Guarda la Plantilla",
+        "description": "Haz clic en Guardar para crear tu plantilla. Ahora está lista para usar cuando programes entrevistas."
+      }
+    },
+    "commonExamples": {
+      "title": "Ejemplos Comunes de Plantillas",
+      "phoneScreen": {
+        "title": "Plantilla de Entrevista Telefónica",
+        "duration": "30 minutos",
+        "format": "Llamada Telefónica",
+        "interviewers": "Grupo de Reclutamiento",
+        "buffer": "15 minutos después",
+        "minimumNotice": "24 horas"
+      },
+      "technicalInterview": {
+        "title": "Plantilla de Entrevista Técnica",
+        "duration": "60 minutos",
+        "format": "Videollamada",
+        "interviewers": "Grupo de Ingeniería",
+        "buffer": "30 minutos después",
+        "minimumNotice": "48 horas"
+      },
+      "labels": {
+        "duration": "Duración",
+        "format": "Formato",
+        "interviewers": "Entrevistadores",
+        "buffer": "Margen",
+        "minimumNotice": "Aviso mínimo"
+      }
+    },
+    "relatedGuides": {
+      "title": "Guías Relacionadas",
+      "templateSettings": {
+        "title": "Ajustes de Plantilla",
+        "description": "Profundiza en todas las opciones de configuración."
+      },
+      "variablesGuide": {
+        "title": "Guía de Variables",
+        "description": "Usa contenido dinámico en descripciones."
+      }
+    }
+  },
+  "templateSettings": {
+    "meta": {
+      "title": "Ajustes de Plantilla - Ayuda de Crocova",
+      "description": "Configura todas las opciones de plantilla de entrevista en detalle"
+    },
+    "title": "Ajustes de Plantilla",
+    "lead": "Esta guía cubre todos los ajustes disponibles al configurar plantillas de entrevista."
+  },
+  "variablesGuide": {
+    "meta": {
+      "title": "Guía de Variables - Ayuda de Crocova",
+      "description": "Usa contenido dinámico en plantillas de entrevista y correos electrónicos"
+    },
+    "title": "Guía de Variables",
+    "lead": "Las variables te permiten insertar contenido dinámico que cambia según el contexto de la entrevista."
+  },
+  "bestPractices": {
+    "meta": {
+      "title": "Mejores Prácticas para Plantillas de Entrevista - Ayuda de Crocova",
+      "description": "Consejos para crear plantillas de entrevista efectivas"
+    },
+    "title": "Mejores Prácticas para Plantillas de Entrevista",
+    "lead": "Sigue estas pautas para crear plantillas que agilicen tu proceso de contratación."
+  }
+}

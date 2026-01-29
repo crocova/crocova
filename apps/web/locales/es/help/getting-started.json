@@ -1,0 +1,314 @@
+{
+  "yourFirstInterview": {
+    "meta": {
+      "title": "Tu Primera Entrevista - Ayuda de Crocova",
+      "description": "Agenda tu primera entrevista en 5 minutos"
+    },
+    "title": "Tu Primera Entrevista",
+    "lead": "Esta guía rápida te lleva a través de la programación de tu primera entrevista usando el Programador Inteligente de Crocova. Al final, habrás enviado un enlace de agendamiento a un candidato.",
+    "timeToComplete": "Tiempo para completar:",
+    "timeValue": "5 minutos",
+    "prerequisites": {
+      "title": "Requisitos Previos",
+      "items": {
+        "account": "Tienes una cuenta de Crocova con permisos de Reclutador o Administrador",
+        "calendar": "Has conectado tu Google Calendar (opcional pero recomendado)",
+        "candidate": "Tienes al menos un candidato en tu pipeline"
+      }
+    },
+    "step1": {
+      "title": "Paso 1: Verifica Tu Disponibilidad",
+      "description": "Antes de programar, asegúrate de que tu disponibilidad esté configurada.",
+      "instructions": {
+        "navigate": "Navega a Programador → Disponibilidad en la barra lateral izquierda",
+        "verify": "Verifica que tu horario semanal muestre tus horas disponibles",
+        "edit": "Si está vacío, haz clic en Editar para agregar tus franjas horarias disponibles"
+      },
+      "tip": "Los nuevos usuarios deben configurar al menos una semana de disponibilidad antes de programar su primera entrevista."
+    },
+    "step2": {
+      "title": "Paso 2: Crea una Plantilla Rápida",
+      "description": "Si aún no tienes plantillas de entrevista, crea una simple.",
+      "instructions": {
+        "goTo": "Ve a Programador → Plantillas de Entrevista",
+        "click": "Haz clic en el botón Crear Plantilla",
+        "fillIn": "Completa los detalles básicos:",
+        "name": "Nombre:",
+        "nameValue": "Entrevista Telefónica Inicial",
+        "duration": "Duración:",
+        "durationValue": "30 minutos",
+        "format": "Formato:",
+        "formatValue": "Videollamada",
+        "selectInterviewer": "En Entrevistadores, selecciónate a ti mismo",
+        "save": "Haz clic en Guardar"
+      }
+    },
+    "step3": {
+      "title": "Paso 3: Abre un Perfil de Candidato",
+      "instructions": {
+        "navigate": "Navega a Candidatos en la barra lateral izquierda",
+        "click": "Haz clic en el nombre de un candidato para abrir su perfil",
+        "view": "Verás los detalles de su solicitud e historial de entrevistas"
+      }
+    },
+    "step4": {
+      "title": "Paso 4: Programa la Entrevista",
+      "instructions": {
+        "clickSchedule": "Haz clic en el botón Programar Entrevista en el perfil del candidato",
+        "selectTemplate": "Selecciona tu plantilla de entrevista (\"Entrevista Telefónica Inicial\")",
+        "chooseSelfScheduling": "Elige Auto-Agendamiento para permitir que el candidato elija su horario"
+      }
+    },
+    "step5": {
+      "title": "Paso 5: Configura las Opciones de Programación",
+      "instructions": {
+        "schedulingWindow": "Ventana de Programación:",
+        "schedulingWindowDesc": "Establece con cuánta anticipación puede agendar el candidato (ej., próximos 7 días)",
+        "expiration": "Expiración:",
+        "expirationDesc": "Opcionalmente establece cuándo expira el enlace",
+        "reviewEmail": "Revisa el correo electrónico que se enviará al candidato"
+      }
+    },
+    "step6": {
+      "title": "Paso 6: Envía la Invitación",
+      "instructions": {
+        "clickSend": "Haz clic en Enviar Invitación",
+        "candidateReceives": "El candidato recibe un correo electrónico con un enlace de agendamiento personalizado",
+        "confirmation": "Verás una confirmación de que la invitación fue enviada"
+      },
+      "success": "¡Éxito! Has enviado tu primera invitación de agendamiento.",
+      "successDescription": "El candidato recibirá un correo electrónico con un enlace para reservar su entrevista."
+    },
+    "whatHappensNext": {
+      "title": "Qué Sucede Después",
+      "steps": {
+        "receivesEmail": "El candidato recibe un correo con un enlace a tu página de reservas",
+        "selectsTime": "El candidato selecciona un horario de tus franjas disponibles",
+        "receiveInvitations": "Ambas partes reciben invitaciones de calendario automáticamente",
+        "reminders": "Se envían recordatorios antes de la entrevista (configurable)",
+        "appears": "La entrevista aparece en tu calendario y panel de Crocova"
+      }
+    },
+    "monitorStatus": {
+      "title": "Monitorea el Estado",
+      "description": "Rastrea tus invitaciones pendientes en el perfil del candidato:",
+      "statuses": {
+        "header": {
+          "status": "Estado",
+          "meaning": "Significado"
+        },
+        "pending": {
+          "status": "Pendiente",
+          "meaning": "Invitación enviada, esperando que el candidato reserve"
+        },
+        "scheduled": {
+          "status": "Programada",
+          "meaning": "El candidato ha reservado un horario"
+        },
+        "completed": {
+          "status": "Completada",
+          "meaning": "La entrevista ha tenido lugar"
+        },
+        "cancelled": {
+          "status": "Cancelada",
+          "meaning": "La entrevista fue cancelada"
+        },
+        "expired": {
+          "status": "Expirada",
+          "meaning": "El enlace de agendamiento expiró antes de la reserva"
+        }
+      }
+    },
+    "nextSteps": {
+      "title": "Próximos Pasos",
+      "schedulingBasics": {
+        "title": "Fundamentos de Programación",
+        "description": "Aprende los fundamentos de la programación de entrevistas."
+      },
+      "createBetterTemplates": {
+        "title": "Crea Mejores Plantillas",
+        "description": "Configura plantillas para diferentes tipos de entrevista."
+      }
+    }
+  },
+  "schedulingBasics": {
+    "meta": {
+      "title": "Fundamentos de Programación - Ayuda de Crocova",
+      "description": "Entiende los fundamentos de la programación de entrevistas en Crocova"
+    },
+    "title": "Fundamentos de Programación",
+    "lead": "Esta guía cubre los conceptos básicos que necesitas entender para una programación efectiva de entrevistas en Crocova.",
+    "schedulingFlow": {
+      "title": "El Flujo de Programación",
+      "description": "Cada entrevista en Crocova sigue este flujo básico:",
+      "flow": "Crear Plantilla → Configurar Disponibilidad → Enviar Invitación → Candidato Reserva → Entrevista Sucede → Feedback Enviado"
+    },
+    "interviewTemplates": {
+      "title": "Plantillas de Entrevista",
+      "description": "Una plantilla de entrevista es una configuración reutilizable que define:",
+      "items": {
+        "duration": "Duración: Cuánto dura la entrevista (15-120 minutos)",
+        "format": "Formato: Videollamada, llamada telefónica o presencial",
+        "interviewers": "Entrevistadores: Quién realiza la entrevista (persona específica o grupo)",
+        "schedulingWindow": "Ventana de programación: Con cuánta anticipación pueden reservar los candidatos",
+        "bufferTime": "Tiempo de margen: Espacio entre entrevistas para preparación",
+        "meetingDetails": "Detalles de la reunión: Ubicación, enlace de video o número de teléfono"
+      },
+      "tip": "Piensa en las plantillas como planos. Crea diferentes plantillas para cada tipo de entrevista: Entrevista Telefónica, Entrevista Técnica, Entrevista de Cultura, etc.",
+      "learnMore": "Aprende más sobre plantillas →"
+    },
+    "availability": {
+      "title": "Disponibilidad",
+      "description": "La disponibilidad determina cuándo los candidatos pueden reservar entrevistas contigo. Hay tres tipos:",
+      "weeklyRecurring": {
+        "title": "Recurrente Semanal",
+        "description": "Tu horario regular que se repite cada semana.",
+        "example": "Ejemplo: Lunes a Viernes, 9:00 AM - 5:00 PM"
+      },
+      "blockedTime": {
+        "title": "Tiempo Bloqueado",
+        "description": "Períodos cuando no estás disponible a pesar de tu horario regular.",
+        "example": "Ejemplo: Vacaciones la próxima semana, evento de equipo el viernes"
+      },
+      "calendarEvents": {
+        "title": "Eventos de Calendario",
+        "description": "Si has conectado tu calendario, Crocova automáticamente respeta tus reuniones existentes."
+      },
+      "learnMore": "Aprende más sobre disponibilidad →"
+    },
+    "interviewerAssignment": {
+      "title": "Asignación de Entrevistadores",
+      "description": "Al programar una entrevista, puedes asignar entrevistadores de tres maneras:",
+      "specificInterviewer": {
+        "title": "Entrevistador Específico",
+        "description": "Asigna una persona particular para realizar la entrevista. El candidato ve los horarios cuando esa persona específica está disponible."
+      },
+      "interviewerPool": {
+        "title": "Grupo de Entrevistadores",
+        "description": "Asigna un grupo de entrevistadores calificados. Crocova automáticamente selecciona una persona disponible basándose en el modo de selección del grupo."
+      },
+      "panelInterview": {
+        "title": "Entrevista de Panel",
+        "description": "Asigna múltiples entrevistadores para reunirse con el candidato simultáneamente. Solo se muestran los horarios cuando todos los panelistas están disponibles."
+      },
+      "learnMore": "Aprende más sobre grupos →"
+    },
+    "schedulingMethods": {
+      "title": "Auto-Agendamiento vs. Programación Directa",
+      "selfScheduling": {
+        "title": "Auto-Agendamiento",
+        "description": "Envías a los candidatos un enlace para elegir su propio horario.",
+        "pros": "Ventajas:",
+        "prosList": {
+          "pickTimes": "Los candidatos eligen horarios que les funcionan",
+          "noBackAndForth": "Sin comunicación de ida y vuelta",
+          "fasterSchedule": "Tiempo de programación más rápido"
+        },
+        "bestFor": "Mejor para: Roles de alto volumen, entrevistas de etapa inicial"
+      },
+      "directScheduling": {
+        "title": "Programación Directa",
+        "description": "Tú seleccionas una franja horaria específica para el candidato.",
+        "pros": "Ventajas:",
+        "prosList": {
+          "moreControl": "Más control sobre el horario",
+          "betterPanels": "Mejor para coordinar paneles complejos",
+          "limitedAvailability": "Útil cuando los candidatos tienen disponibilidad limitada"
+        },
+        "bestFor": "Mejor para: Entrevistas ejecutivas, rondas finales, entrevistas de panel"
+      }
+    },
+    "schedulingWindows": {
+      "title": "Ventanas de Programación",
+      "description": "La ventana de programación controla cuándo pueden reservar los candidatos:",
+      "headers": {
+        "setting": "Configuración",
+        "example": "Ejemplo",
+        "useCase": "Caso de Uso"
+      },
+      "options": {
+        "next7Days": {
+          "setting": "Próximos 7 días",
+          "example": "Ene 15-22",
+          "useCase": "Contratación urgente"
+        },
+        "next14Days": {
+          "setting": "Próximos 14 días",
+          "example": "Ene 15-29",
+          "useCase": "Contratación estándar"
+        },
+        "next30Days": {
+          "setting": "Próximos 30 días",
+          "example": "Ene 15 - Feb 14",
+          "useCase": "Cronograma flexible"
+        },
+        "customRange": {
+          "setting": "Rango personalizado",
+          "example": "Feb 1-15",
+          "useCase": "Período específico"
+        }
+      },
+      "warning": "Advertencia: Si tu ventana de programación es muy estrecha, los candidatos pueden no encontrar horarios que les funcionen. Si es muy amplia, necesitarás mantener disponibilidad con más anticipación."
+    },
+    "bufferTime": {
+      "title": "Tiempo de Margen",
+      "description": "El tiempo de margen agrega espacios entre entrevistas para dar tiempo a los entrevistadores para:",
+      "purposes": {
+        "writeFeedback": "Escribir feedback",
+        "takeBreak": "Tomar un descanso",
+        "prepare": "Prepararse para la siguiente entrevista",
+        "handleOverruns": "Manejar extensiones"
+      },
+      "headers": {
+        "buffer": "Margen",
+        "useCase": "Caso de Uso"
+      },
+      "options": {
+        "0min": {
+          "buffer": "0 minutos",
+          "useCase": "Entrevistas telefónicas rápidas"
+        },
+        "15min": {
+          "buffer": "15 minutos",
+          "useCase": "Entrevistas estándar"
+        },
+        "30min": {
+          "buffer": "30 minutos",
+          "useCase": "Entrevistas técnicas con código"
+        },
+        "60min": {
+          "buffer": "60 minutos",
+          "useCase": "Debriefs de panel"
+        }
+      }
+    },
+    "calendarIntegration": {
+      "title": "Integración de Calendario",
+      "description": "Conectar tu calendario habilita:",
+      "readingAvailability": {
+        "title": "Lectura de Disponibilidad",
+        "description": "Crocova verifica tu calendario por conflictos antes de mostrar franjas a los candidatos."
+      },
+      "creatingEvents": {
+        "title": "Creación de Eventos",
+        "description": "Cuando se reserva una entrevista, se crea automáticamente un evento de calendario para todos los participantes."
+      },
+      "realTimeUpdates": {
+        "title": "Actualizaciones en Tiempo Real",
+        "description": "Si tu calendario cambia, las franjas disponibles se actualizan automáticamente."
+      },
+      "learnMore": "Configura la sincronización de calendario →"
+    },
+    "nextSteps": {
+      "title": "Próximos Pasos",
+      "createTemplates": {
+        "title": "Crear Plantillas",
+        "description": "Configura tus plantillas de entrevista."
+      },
+      "setAvailability": {
+        "title": "Configurar Disponibilidad",
+        "description": "Configura tus horas disponibles."
+      }
+    }
+  }
+}

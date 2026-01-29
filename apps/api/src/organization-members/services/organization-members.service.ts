@@ -1,5 +1,4 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common"
-import { OrganizationRole } from "@prisma/client"
 
 import { CrocovaLogger, getLoggerToken } from "@crocova/logger"
 
@@ -24,7 +23,7 @@ export class OrganizationMembersService {
     organizationId: string,
     targetUserId: string,
     updatedByUserId: string,
-    newRole: OrganizationRole
+    customRoleId: string
   ): Promise<OrganizationMemberWithUserDto> {
     const member = await this.organizationMembersRepository.findOne(organizationId, targetUserId)
 
@@ -32,33 +31,81 @@ export class OrganizationMembersService {
       throw new NotFoundException("Member not found")
     }
 
-    // Cannot change owner role unless transferring ownership
-    if (member.role === OrganizationRole.OWNER && newRole !== OrganizationRole.OWNER) {
-      throw new BadRequestException("Cannot demote owner. Transfer ownership first.")
+    // Cannot change owner role
+    const ownerId = await this.organizationMembersRepository.getOrganizationOwnerId(organizationId)
+    if (ownerId === targetUserId) {
+      throw new BadRequestException("Cannot change owner role. Transfer ownership first.")
     }
 
-    // If promoting to owner, demote current owner
-    if (newRole === OrganizationRole.OWNER) {
-      await this.organizationMembersRepository.demoteAllOwners(organizationId)
+    // Validate that the custom role exists and belongs to this organization
+    const customRole = await this.organizationMembersRepository.findCustomRoleById(
+      customRoleId,
+      organizationId
+    )
 
-      // Update organization owner_id
-      await this.organizationMembersRepository.updateOrganizationOwner(organizationId, targetUserId)
+    if (!customRole) {
+      throw new NotFoundException("Role not found")
     }
 
-    const oldRole = member.role
-
-    const updated = await this.organizationMembersRepository.updateRole(member.id, newRole)
+    const oldRoleName = member.customRole?.name || "Unknown"
+    const updated = await this.organizationMembersRepository.updateCustomRole(
+      member.id,
+      customRoleId
+    )
 
     await this.organizationEventsService.logMemberRoleChanged(
       organizationId,
       updatedByUserId,
       targetUserId,
-      oldRole,
-      newRole
+      oldRoleName,
+      customRole.name
     )
 
-    this.logger.log("Member role updated", { organizationId, targetUserId, oldRole, newRole })
+    this.logger.log("Member role updated", {
+      organizationId,
+      targetUserId,
+      oldRole: oldRoleName,
+      newRole: customRole.name,
+    })
     return updated
+  }
+
+  async transferOwnership(
+    organizationId: string,
+    currentOwnerId: string,
+    newOwnerId: string
+  ): Promise<{ success: boolean }> {
+    // Verify the requestor is the current owner
+    const currentOwnerIdFromOrg =
+      await this.organizationMembersRepository.getOrganizationOwnerId(organizationId)
+    if (currentOwnerIdFromOrg !== currentOwnerId) {
+      throw new BadRequestException("Only the current owner can transfer ownership")
+    }
+
+    // Cannot transfer to self
+    if (currentOwnerId === newOwnerId) {
+      throw new BadRequestException("Cannot transfer ownership to yourself")
+    }
+
+    // Verify the target is a member
+    const targetMember = await this.organizationMembersRepository.findOne(
+      organizationId,
+      newOwnerId
+    )
+    if (!targetMember) {
+      throw new NotFoundException("Target member not found")
+    }
+
+    // Transfer ownership atomically (demote current owners, promote new owner, update org reference)
+    await this.organizationMembersRepository.transferOwnership(organizationId, newOwnerId)
+
+    this.logger.log("Ownership transferred", {
+      organizationId,
+      fromUserId: currentOwnerId,
+      toUserId: newOwnerId,
+    })
+
+    return { success: true }
   }
 
   async removeMember(
@@ -73,7 +120,9 @@ export class OrganizationMembersService {
     }
 
     // Cannot remove owner
-    if (member.role === OrganizationRole.OWNER) {
+    const removeOwnerId =
+      await this.organizationMembersRepository.getOrganizationOwnerId(organizationId)
+    if (removeOwnerId === targetUserId) {
       throw new BadRequestException("Cannot remove organization owner")
     }
 
@@ -90,10 +139,14 @@ export class OrganizationMembersService {
       organizationId,
       removedByUserId,
       targetUserId,
-      { role: member.role }
+      { role: member.customRole?.name || "Unknown" }
     )
 
-    this.logger.log("Member removed", { organizationId, targetUserId, role: member.role })
+    this.logger.log("Member removed", {
+      organizationId,
+      targetUserId,
+      role: member.customRole?.name || "Unknown",
+    })
     return { success: true }
   }
 }

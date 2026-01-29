@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-  Request,
-  UseGuards,
-} from "@nestjs/common"
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards } from "@nestjs/common"
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -18,12 +7,11 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
-import { UserDto } from "../../users/dtos/user.dto"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import {
   AvailableSlotDto,
   InterviewerAvailabilityDto,
@@ -38,19 +26,19 @@ import { SlotGenerationService } from "../services/slot-generation.service"
 
 @ApiTags("availability")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId")
 export class AvailabilityController {
   constructor(
     private readonly availabilityService: AvailabilityService,
-    private readonly slotGenerationService: SlotGenerationService,
-    private readonly organizationsService: OrganizationsService
+    private readonly slotGenerationService: SlotGenerationService
   ) {}
 
   // ==================== Available Slots Endpoints ====================
 
   // eslint-disable-next-line crocova/no-unused-endpoints -- New endpoint for scheduler feature
   @Get("available-slots")
+  @CheckPermission("read", "ScheduledInterview")
   @ApiOperation({ summary: "Get available interview slots for scheduling" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiQuery({ name: "poolId", description: "Pool ID to get slots from" })
@@ -65,21 +53,15 @@ export class AvailabilityController {
   })
   async getAvailableSlots(
     @Param("organizationId") organizationId: string,
-    @Query() query: GetAvailableSlotsQueryDto,
-    @Request() req: { user: UserDto }
+    @Query() query: GetAvailableSlotsQueryDto
   ): Promise<AvailableSlotDto[]> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.slotGenerationService.getAvailableSlots(organizationId, query)
   }
 
   // ==================== Member Availability Endpoints ====================
 
   @Get("interviewer-pools/:poolId/members/:memberId/availability")
+  @CheckPermission("read", "ScheduledInterview")
   @ApiOperation({ summary: "Get member availability and blocked times" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -93,20 +75,13 @@ export class AvailabilityController {
   async getMemberAvailability(
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
-    @Param("memberId") memberId: string,
-    @Request() req: { user: UserDto }
+    @Param("memberId") memberId: string
   ): Promise<MemberAvailabilityDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.availabilityService.getMemberAvailability(organizationId, poolId, memberId)
   }
 
   @Put("interviewer-pools/:poolId/members/:memberId/availability")
+  @CheckPermission("manage", "ScheduledInterview")
   @ApiOperation({ summary: "Set member availability windows" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -121,14 +96,8 @@ export class AvailabilityController {
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
     @Param("memberId") memberId: string,
-    @Body() data: CreateAvailabilityDto,
-    @Request() req: { user: UserDto }
+    @Body() data: CreateAvailabilityDto
   ): Promise<InterviewerAvailabilityDto[]> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.availabilityService.setMemberAvailability(organizationId, poolId, memberId, data)
   }
 
@@ -136,6 +105,7 @@ export class AvailabilityController {
 
   // eslint-disable-next-line crocova/no-unused-endpoints -- New endpoint for scheduler feature
   @Get("interviewer-pools/:poolId/members/:memberId/blocked-times")
+  @CheckPermission("read", "ScheduledInterview")
   @ApiOperation({ summary: "Get member blocked times" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -148,20 +118,13 @@ export class AvailabilityController {
   async getBlockedTimes(
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
-    @Param("memberId") memberId: string,
-    @Request() req: { user: UserDto }
+    @Param("memberId") memberId: string
   ): Promise<InterviewerBlockedTimeDto[]> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.availabilityService.getBlockedTimes(organizationId, poolId, memberId)
   }
 
   @Post("interviewer-pools/:poolId/members/:memberId/blocked-times")
+  @CheckPermission("manage", "ScheduledInterview")
   @ApiOperation({ summary: "Add blocked time for member" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -176,18 +139,13 @@ export class AvailabilityController {
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
     @Param("memberId") memberId: string,
-    @Body() data: CreateBlockedTimeDto,
-    @Request() req: { user: UserDto }
+    @Body() data: CreateBlockedTimeDto
   ): Promise<InterviewerBlockedTimeDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.availabilityService.addBlockedTime(organizationId, poolId, memberId, data)
   }
 
   @Delete("interviewer-pools/:poolId/members/:memberId/blocked-times/:blockedTimeId")
+  @CheckPermission("manage", "ScheduledInterview")
   @ApiOperation({ summary: "Remove blocked time" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "poolId", description: "Pool ID" })
@@ -203,14 +161,8 @@ export class AvailabilityController {
     @Param("organizationId") organizationId: string,
     @Param("poolId") poolId: string,
     @Param("memberId") memberId: string,
-    @Param("blockedTimeId") blockedTimeId: string,
-    @Request() req: { user: UserDto }
+    @Param("blockedTimeId") blockedTimeId: string
   ): Promise<{ success: boolean }> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     return this.availabilityService.removeBlockedTime(
       organizationId,
       poolId,

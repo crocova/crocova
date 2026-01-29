@@ -149,6 +149,27 @@ export class SchedulingService {
     return interview
   }
 
+  async findByIdForOrganization(
+    interviewId: string,
+    organizationId: string
+  ): Promise<ScheduledInterviewWithParticipantsDto> {
+    const interview = await this.findById(interviewId)
+    if (interview.organizationId !== organizationId) {
+      throw new NotFoundException("Interview not found")
+    }
+    return interview
+  }
+
+  async validateInterviewBelongsToOrganization(
+    interviewId: string,
+    organizationId: string
+  ): Promise<void> {
+    const interview = await this.schedulingRepository.findById(interviewId)
+    if (!interview || interview.organizationId !== organizationId) {
+      throw new NotFoundException("Interview not found")
+    }
+  }
+
   async findByBookingToken(token: string): Promise<ScheduledInterviewWithParticipantsDto> {
     const interview = await this.schedulingRepository.findByBookingToken(token)
     if (!interview) {

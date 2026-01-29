@@ -57,6 +57,7 @@
     "linear": "Linear",
     "incomplete": "Incompleto",
     "duplicate": "Duplicado",
+    "duplicating": "Duplicando...",
     "help": "Ajuda",
     "error": "Erro",
     "back": "Voltar",
@@ -85,6 +86,7 @@
     "none": "Nenhum",
     "settings": "Configurações",
     "copy": "Copiar",
+    "view": "Visualizar",
     "unsavedChanges": {
       "title": "Alterações Não Salvas",
       "message": "Você tem alterações não salvas. Sair sem salvar?",
@@ -576,6 +578,7 @@
     "people": "Pessoas",
     "teams": "Equipes",
     "members": "Membros",
+    "roles": "Funções e Permissões",
     "invitations": "Convites",
     "settingsSection": "Configurações",
     "settings": "Configurações",
@@ -636,6 +639,132 @@
     "delete": "Excluir",
     "members": "membros",
     "creating": "Criando..."
+  },
+  "rolesManagement": {
+    "title": "Funções e Permissões",
+    "subtitle": "Gerencie funções e permissões da sua organização",
+    "createRole": "Criar Função",
+    "createNew": "Criar Nova Função",
+    "editRole": "Editar Função",
+    "deleteRole": "Excluir Função",
+    "duplicateRole": "Duplicar Função",
+    "noRoles": "Nenhuma função personalizada ainda",
+    "noRolesDescription": "Crie funções personalizadas para gerenciar permissões",
+    "roleName": "Nome da Função",
+    "roleNamePlaceholder": "ex. Gerente de Contratação",
+    "description": "Descrição",
+    "descriptionPlaceholder": "Quais permissões essa função tem?",
+    "noDescription": "Sem descrição",
+    "color": "Cor",
+    "permissions": "Permissões",
+    "resource": "Recurso",
+    "action": "Ação",
+    "systemRole": "Sistema",
+    "customRole": "Personalizado",
+    "default": "Padrão",
+    "created": "Criado",
+    "member": "membro",
+    "members": "membros",
+    "roleCreated": "Função criada com sucesso",
+    "roleUpdated": "Função atualizada com sucesso",
+    "roleDeleted": "Função excluída com sucesso",
+    "roleDuplicated": "Função duplicada com sucesso",
+    "deleteConfirmation": "Tem certeza de que deseja excluir a função \"{name}\"? Esta ação não pode ser desfeita.",
+    "deleteWithMembers": "Esta função tem {count} membros atribuídos. Você deve reatribuí-los antes de excluir.",
+    "systemRoleWarning": "Funções do sistema não podem ser modificadas.",
+    "duplicate": "Duplicar",
+    "newRoleName": "Novo Nome da Função",
+    "newRoleNamePlaceholder": "Digite um nome para a função duplicada",
+    "createRoleSubtitle": "Defina uma nova função com permissões personalizadas",
+    "editRoleSubtitle": "Modificar configurações e permissões da função",
+    "systemRoleTitle": "Função do Sistema",
+    "roleInformation": "Informações da Função",
+    "roleInformationHint": "Detalhes básicos sobre esta função",
+    "roleNameHint": "Um nome descritivo para esta função (máximo 100 caracteres)",
+    "colorHint": "Escolha uma cor para identificar esta função",
+    "descriptionHint": "Descrição opcional das responsabilidades desta função",
+    "permissionsHint": "Defina quais ações os membros com esta função podem realizar",
+    "type": "Tipo",
+    "noResults": "Nenhuma função corresponde à sua pesquisa",
+    "clearFilters": "Limpar filtros",
+    "searchPlaceholder": "Buscar funções...",
+    "validation": {
+      "nameRequired": "O nome da função é obrigatório",
+      "nameTooLong": "O nome da função deve ter no máximo 100 caracteres"
+    },
+    "permissionLevels": {
+      "none": "Nenhum",
+      "viewer": "Visualizador",
+      "manager": "Gerente"
+    },
+    "auditLog": "Registro de Auditoria",
+    "groups": {
+      "organization": "Organização e Pessoas",
+      "recruitment": "Recrutamento",
+      "automation": "Automação e Comunicação",
+      "branding": "Marca e Análises",
+      "access": "Controle de Acesso"
+    },
+    "audit": {
+      "title": "Registro de Auditoria de Permissões",
+      "subtitle": "Acompanhe alterações em funções e permissões",
+      "date": "Data",
+      "action": "Ação",
+      "targetType": "Tipo de Alvo",
+      "targetId": "ID do Alvo",
+      "changes": "Alterações",
+      "noEvents": "Nenhum evento de permissão encontrado",
+      "filterAll": "Todos os Eventos",
+      "filterRole": "Alterações de Função",
+      "filterUser": "Alterações de Usuário",
+      "showing": "Mostrando {from}-{to} de {total}",
+      "previous": "Anterior",
+      "next": "Próximo"
+    },
+    "effectivePermissions": {
+      "title": "Permissões Efetivas",
+      "allowed": "Permitido",
+      "denied": "Negado",
+      "sourceRole": "Função",
+      "sourceCustomRole": "Função Personalizada",
+      "sourceOverride": "Substituição",
+      "noPermissions": "Nenhuma permissão encontrada"
+    },
+    "help": {
+      "slides": {
+        "welcome": {
+          "title": "Funções e Permissões",
+          "description": "Controle quem pode fazer o quê na sua organização. Use funções do sistema para configurações comuns ou crie funções personalizadas com permissões detalhadas."
+        },
+        "createRole": {
+          "title": "Criar uma Função Personalizada",
+          "description": "Dê à sua função um nome, descrição e cor. As cores ajudam a identificar funções rapidamente na plataforma."
+        },
+        "permissions": {
+          "title": "Definir Níveis de Permissão",
+          "description": "Para cada recurso, escolha Nenhum, Visualizador ou Gerente. Visualizadores podem ler dados enquanto Gerentes podem criar, editar e excluir."
+        },
+        "assign": {
+          "title": "Atribuir Funções aos Membros",
+          "description": "Atribua funções aos membros da equipe na página de Membros. Cada membro pode ter uma função que define seu nível de acesso."
+        },
+        "getStarted": {
+          "title": "Tudo Pronto!",
+          "description": "Comece criando uma função personalizada adaptada às necessidades da sua equipe, ou explore as funções do sistema existentes."
+        }
+      },
+      "navigation": {
+        "skip": "Pular",
+        "back": "Voltar",
+        "next": "Próximo",
+        "getStarted": "Começar"
+      }
+    }
+  },
+  "permissions": {
+    "none": "Sem Acesso",
+    "viewer": "Visualizador",
+    "manager": "Gerente"
   },
   "jobPostings": {
     "title": "Vagas",
@@ -1677,7 +1806,8 @@
       "skip": "Pular",
       "next": "Próximo",
       "previous": "Voltar",
-      "goToSlide": "Ir para slide {number}"
+      "goToSlide": "Ir para slide {number}",
+      "learnMore": "Saiba mais sobre lembretes"
     }
   },
   "interviewerPools": {
@@ -1936,9 +2066,11 @@
       "nameRequired": "O nome do modelo é obrigatório",
       "nameTooShort": "O nome deve ter pelo menos 2 caracteres",
       "nameTooLong": "O nome deve ter menos de 100 caracteres",
+      "departmentRequired": "Por favor, selecione um departamento",
       "durationRange": "A duração deve estar entre 15 e 120 minutos",
       "slotsRequired": "Por favor, configure todos os slots de entrevistadores",
       "interviewerSlotsRequired": "Por favor, configure todos os slots de entrevistadores",
+      "emailTemplateRequired": "Por favor, selecione um modelo de email",
       "emailConfigRequired": "Por favor, selecione um modelo de email e conta de envio"
     },
     "selector": {
@@ -2017,7 +2149,8 @@
         "ready": {
           "title": "Pronto para Candidatos",
           "description": "Seu modelo está pronto! Use-o em jornadas de contratação para enviar automaticamente links de agendamento aos candidatos.",
-          "published": "Pronto!"
+          "published": "Pronto!",
+          "learnMore": "Saiba mais sobre modelos"
         }
       }
     },
@@ -2478,7 +2611,11 @@
     "joined": "Entrou em",
     "actions": "Ações",
     "member": "Membro",
-    "confirmRemove": "Tem certeza de que deseja remover este membro?"
+    "confirmRemove": "Tem certeza de que deseja remover este membro?",
+    "removeMember": "Remover Membro",
+    "removeMessage": "Tem certeza de que deseja remover {name} desta organização? Ele perderá acesso a todos os recursos da organização.",
+    "removeConfirm": "Remover",
+    "viewPermissions": "Ver Permissões"
   },
   "invitations": {
     "title": "Convites",
@@ -2488,6 +2625,7 @@
     "noInvitations": "Nenhum convite encontrado",
     "email": "Email",
     "emailPlaceholder": "colega@exemplo.com",
+    "selectRole": "Selecionar uma função",
     "message": "Mensagem Pessoal",
     "messagePlaceholder": "Adicione uma mensagem pessoal ao convite...",
     "expires": "Expira",
@@ -2583,7 +2721,15 @@
     "deleteOrganization": "Excluir Organização",
     "deleteOrganizationDescription": "Excluir permanentemente esta organização e todos os seus dados",
     "deleteConfirmation": "Tem certeza de que deseja excluir esta organização? Esta ação não pode ser desfeita. Todas as equipes, membros e dados serão permanentemente excluídos.",
-    "typeToConfirm": "Digite \"{name}\" para confirmar"
+    "typeToConfirm": "Digite \"{name}\" para confirmar",
+    "transferOwnership": "Transferir Propriedade",
+    "transferOwnershipDescription": "Transferir a propriedade da organização para outro membro",
+    "transfer": "Transferir",
+    "transferConfirmation": "Isso transferirá a propriedade total desta organização para outro membro. Você será rebaixado para Administrador. Esta ação não pode ser facilmente desfeita.",
+    "selectNewOwner": "Novo Proprietário",
+    "selectMember": "Selecione um membro...",
+    "typeTransferConfirm": "Digite \"{text}\" para confirmar",
+    "transferSuccess": "Propriedade transferida com sucesso"
   },
   "status": {
     "pending": "Pendente",
@@ -3629,5 +3775,20 @@
         }
       }
     }
+  },
+  "unifiedSearch": {
+    "placeholder": "Buscar...",
+    "goTo": "Ir para",
+    "helpArticles": "Artigos de Ajuda",
+    "quickNavigation": "Navegação Rápida",
+    "popularArticles": "Artigos Populares",
+    "recentSearches": "Buscas Recentes",
+    "clear": "Limpar",
+    "noResults": "Nenhum resultado para \"{query}\"",
+    "noResultsSuggestion": "Tente outras palavras-chave",
+    "navigate": "navegar",
+    "select": "selecionar",
+    "close": "fechar",
+    "section": "Seção"
   }
 }

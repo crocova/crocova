@@ -1,8 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { MemberStatus, OrganizationRole } from "@prisma/client"
+import { MemberStatus } from "@prisma/client"
 import { Expose, Type } from "class-transformer"
 
+import { CustomRoleSummaryDto } from "../../common/dtos/custom-role-summary.dto"
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
+
+export { CustomRoleSummaryDto }
 
 export class OrganizationMemberDto {
   @ApiProperty({ description: "Member record unique identifier" })
@@ -17,17 +20,16 @@ export class OrganizationMemberDto {
   @Expose()
   userId: string
 
-  @ApiProperty({ enum: OrganizationRole, description: "Member role in the organization" })
-  @Expose()
-  role: OrganizationRole
-
   @ApiProperty({ enum: MemberStatus, description: "Member status" })
   @Expose()
   status: MemberStatus
 
-  @ApiPropertyOptional({ description: "Custom permissions", nullable: true })
+  @ApiPropertyOptional({
+    description: "ID of the custom role assigned to this member",
+    nullable: true,
+  })
   @Expose()
-  permissions: Record<string, unknown> | null
+  customRoleId: string | null
 
   @ApiPropertyOptional({ description: "ID of user who invited this member", nullable: true })
   @Expose()
@@ -51,4 +53,13 @@ export class OrganizationMemberWithUserDto extends OrganizationMemberDto {
   @Expose()
   @Type(() => UserSummaryDto)
   user: UserSummaryDto
+
+  @ApiPropertyOptional({
+    type: CustomRoleSummaryDto,
+    description: "Custom role details",
+    nullable: true,
+  })
+  @Expose()
+  @Type(() => CustomRoleSummaryDto)
+  customRole?: CustomRoleSummaryDto | null
 }

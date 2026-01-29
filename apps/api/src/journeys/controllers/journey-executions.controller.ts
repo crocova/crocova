@@ -13,13 +13,13 @@ import {
   UseGuards,
 } from "@nestjs/common"
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
 import type { Response } from "express"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
 import { DocumentsService } from "../../documents/services/documents.service"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import {
   ApproveExecutionDto,
@@ -30,16 +30,16 @@ import { JourneyExecutionService } from "../execution/services/journey-execution
 
 @ApiTags("journey-executions")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/journeys/:journeyId/executions")
 export class JourneyExecutionsController {
   constructor(
     private readonly journeyExecutionService: JourneyExecutionService,
-    private readonly organizationsService: OrganizationsService,
     private readonly documentsService: DocumentsService
   ) {}
 
   @Get()
+  @CheckPermission("read", "Journey")
   @ApiOperation({ summary: "Get all executions for a journey (kanban view)" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "journeyId", description: "Journey ID" })
@@ -50,19 +50,13 @@ export class JourneyExecutionsController {
   })
   async getExecutions(
     @Param("organizationId") organizationId: string,
-    @Param("journeyId") journeyId: string,
-    @Request() req: { user: UserDto }
+    @Param("journeyId") journeyId: string
   ): Promise<JourneyExecutionsResponseDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     return this.journeyExecutionService.getExecutionsForKanban(journeyId, organizationId)
   }
 
   @Post(":executionId/approve")
+  @CheckPermission("manage", "Journey")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Approve a step execution that is waiting for approval" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
@@ -82,12 +76,6 @@ export class JourneyExecutionsController {
     @Request() req: { user: UserDto },
     @Body() dto: ApproveExecutionDto
   ): Promise<SuccessResponseDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     await this.journeyExecutionService.approveExecution(
       executionId,
       journeyId,
@@ -100,6 +88,7 @@ export class JourneyExecutionsController {
   }
 
   @Post(":executionId/reject")
+  @CheckPermission("manage", "Journey")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Reject a step execution that is waiting for approval" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
@@ -119,12 +108,6 @@ export class JourneyExecutionsController {
     @Request() req: { user: UserDto },
     @Body() dto: RejectExecutionDto
   ): Promise<SuccessResponseDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     await this.journeyExecutionService.rejectExecution(
       executionId,
       journeyId,
@@ -137,6 +120,7 @@ export class JourneyExecutionsController {
   }
 
   @Get(":executionId/resume")
+  @CheckPermission("read", "Journey")
   @ApiOperation({ summary: "Download the resume/CV file for an execution" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "journeyId", description: "Journey ID" })
@@ -150,16 +134,8 @@ export class JourneyExecutionsController {
     @Param("organizationId") organizationId: string,
     @Param("journeyId") journeyId: string,
     @Param("executionId") executionId: string,
-    @Request() req: { user: UserDto },
     @Res({ passthrough: true }) res: Response
   ): Promise<StreamableFile> {
-    // Verify user has access to organization
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-    ])
-
     // Get execution with resume info
     const resumeInfo = await this.journeyExecutionService.getResumeInfo(
       executionId,

@@ -1,0 +1,297 @@
+{
+  "welcome": {
+    "meta": {
+      "title": "Welcome to Crocova Help Center",
+      "description": "Your complete guide to mastering the Crocova recruiting platform"
+    },
+    "title": "Welcome to Crocova Help Center",
+    "lead": "Crocova is a modern recruiting platform designed to streamline your hiring process from job posting to offer acceptance. This help center will guide you through every feature and help you get the most out of the platform.",
+    "hero": {
+      "title": "How can we help you?",
+      "subtitle": "Find answers to your questions about Crocova's recruiting platform"
+    },
+    "popular": {
+      "title": "Popular Articles",
+      "quickStart": {
+        "title": "Quick Start Guide",
+        "description": "Get up and running with Crocova in minutes"
+      },
+      "templates": {
+        "title": "Interview Templates",
+        "description": "Create reusable interview configurations"
+      },
+      "availability": {
+        "title": "Setting Availability",
+        "description": "Configure when you're available for interviews"
+      },
+      "faq": {
+        "title": "FAQ",
+        "description": "Answers to frequently asked questions"
+      }
+    },
+    "browse": {
+      "title": "Browse by Topic",
+      "scheduler": {
+        "title": "Smart Scheduler",
+        "description": "Automate interview scheduling with self-service booking"
+      },
+      "pools": {
+        "title": "Interviewer Pools",
+        "description": "Organize interviewers and balance workloads"
+      },
+      "reminders": {
+        "title": "Reminders",
+        "description": "Set up automated notifications for interviews"
+      }
+    },
+    "quickLinks": {
+      "title": "Quick Links",
+      "quickStart": "Quick Start Guide",
+      "glossary": "Glossary",
+      "faq": "FAQ"
+    },
+    "whoIsThisFor": {
+      "title": "Who Is This For?",
+      "recruiters": {
+        "title": "Recruiters",
+        "description": "Learn how to manage candidates, schedule interviews, and track your hiring pipeline efficiently."
+      },
+      "hiringManagers": {
+        "title": "Hiring Managers",
+        "description": "Discover how to review candidates, participate in interviews, and collaborate with your team."
+      },
+      "interviewers": {
+        "title": "Interviewers",
+        "description": "Set up your availability, prepare for interviews, and provide feedback seamlessly."
+      },
+      "administrators": {
+        "title": "Administrators",
+        "description": "Configure organization settings, manage users, and customize the platform for your team."
+      }
+    },
+    "keyFeatures": {
+      "title": "Key Features",
+      "smartScheduler": {
+        "title": "Smart Scheduler",
+        "description": "Our intelligent scheduling system eliminates the back-and-forth of coordinating interviews. Candidates can self-schedule based on your team's real-time availability.",
+        "cta": "Get Started with Smart Scheduler →"
+      },
+      "journeyBuilder": {
+        "title": "Journey Builder",
+        "description": "Create customized hiring workflows that guide candidates through your unique interview process."
+      },
+      "emailTemplates": {
+        "title": "Email Templates",
+        "description": "Design professional, consistent communications with customizable email templates."
+      },
+      "jobsManagement": {
+        "title": "Jobs Management",
+        "description": "Post jobs, manage applications, and track candidates through your hiring pipeline."
+      }
+    },
+    "gettingHelp": {
+      "title": "Getting Help",
+      "quickStartGuide": {
+        "title": "Quick Start Guide",
+        "description": "Get up and running in minutes with our step-by-step guide."
+      },
+      "glossary": {
+        "title": "Glossary",
+        "description": "Learn the terminology used throughout Crocova."
+      }
+    },
+    "needMoreHelp": {
+      "title": "Need more help?",
+      "description": "Can't find what you're looking for? Contact our support team at",
+      "emailSupport": "Email Support:",
+      "responseTime": "Response Time:",
+      "responseTimeValue": "Within 24 hours on business days"
+    }
+  },
+  "quickStart": {
+    "meta": {
+      "title": "Quick Start Guide - Crocova Help",
+      "description": "Get up and running with Crocova in minutes"
+    },
+    "title": "Quick Start Guide",
+    "lead": "Get your organization set up and schedule your first interview in under 10 minutes.",
+    "readingTime": "5 min read",
+    "prerequisites": {
+      "title": "Prerequisites",
+      "items": {
+        "signedUp": "You've signed up for a Crocova account",
+        "verifiedEmail": "Your email is verified",
+        "inviteTeam": "You have team members to invite (optional for getting started)"
+      }
+    },
+    "steps": {
+      "title": "Steps to Get Started",
+      "step1": {
+        "title": "Step 1: Complete Organization Setup",
+        "description": "After signing in, you'll be guided through the initial setup:",
+        "items": {
+          "organizationName": "Organization name and details",
+          "timezone": "Default timezone for scheduling",
+          "workingHours": "Standard working hours"
+        }
+      },
+      "step2": {
+        "title": "Step 2: Invite Your Team",
+        "description": "Add team members who will participate in hiring:",
+        "items": {
+          "goToMembers": "Go to Settings → Members",
+          "inviteEmail": "Click \"Invite\" and enter email addresses",
+          "assignRoles": "Assign roles (Admin, Recruiter, Hiring Manager, Interviewer)"
+        }
+      },
+      "step3": {
+        "title": "Step 3: Set Up Interview Templates",
+        "description": "Create reusable templates for different interview types:",
+        "items": {
+          "goToTemplates": "Navigate to Scheduler → Interview Templates",
+          "createNew": "Click \"Create Template\"",
+          "configure": "Configure duration, interviewers, and scheduling settings"
+        },
+        "learnMore": "Learn more about Interview Templates →"
+      },
+      "step4": {
+        "title": "Step 4: Configure Availability",
+        "description": "Team members should set their interview availability:",
+        "items": {
+          "goToProfile": "Go to your Interviewer Profile",
+          "setHours": "Set weekly availability hours",
+          "blockTime": "Block out vacation or focus time"
+        },
+        "learnMore": "Learn about Setting Availability →"
+      },
+      "step5": {
+        "title": "Step 5: Create Your First Job",
+        "description": "Post a position and start accepting applications:",
+        "items": {
+          "goToJobs": "Go to Jobs → Create Job",
+          "fillDetails": "Fill in job details and requirements",
+          "publish": "Publish your career page"
+        }
+      }
+    },
+    "whatNext": {
+      "title": "What's Next?",
+      "description": "Now that you're set up, explore these features:",
+      "items": {
+        "scheduling": "Schedule your first interview using Smart Scheduler",
+        "pools": "Set up interviewer pools for automatic assignment",
+        "journeys": "Build custom hiring journeys for each role"
+      }
+    },
+    "tip": {
+      "label": "Tip",
+      "content": "Start with one job posting and one interview template. You can always add more as you learn the platform."
+    }
+  },
+  "glossary": {
+    "meta": {
+      "title": "Glossary - Crocova Help",
+      "description": "Key terms and definitions used in Crocova"
+    },
+    "title": "Glossary",
+    "lead": "This glossary defines the key terms you'll encounter while using Crocova.",
+    "terms": {
+      "availability": {
+        "title": "Availability",
+        "description": "The time slots when an interviewer is available to conduct interviews. Availability can be set as recurring weekly schedules or specific date ranges."
+      },
+      "ats": {
+        "title": "ATS (Applicant Tracking System)",
+        "description": "Software that manages the recruiting process by tracking candidates through stages of the hiring pipeline. Crocova serves as your ATS."
+      },
+      "blockedTime": {
+        "title": "Blocked Time",
+        "description": "Periods when an interviewer is marked as unavailable, such as vacations, meetings, or focus time. Candidates cannot book interviews during blocked time."
+      },
+      "bufferTime": {
+        "title": "Buffer Time",
+        "description": "A gap between interviews to give interviewers time to prepare, take notes, or have a short break. Configured in interview templates."
+      },
+      "candidate": {
+        "title": "Candidate",
+        "description": "A person who has applied for a job position and is being considered for hire."
+      },
+      "candidatePool": {
+        "title": "Candidate Pool",
+        "description": "A group of candidates associated with a specific job or hiring workflow."
+      },
+      "hiringManager": {
+        "title": "Hiring Manager",
+        "description": "The person who makes the final hiring decision and typically manages the team the candidate would join."
+      },
+      "hiringPipeline": {
+        "title": "Hiring Pipeline",
+        "description": "The sequence of stages a candidate moves through during the interview process (e.g., Applied → Phone Screen → On-site → Offer)."
+      },
+      "interviewTemplate": {
+        "title": "Interview Template",
+        "description": "A reusable configuration that defines the structure of an interview, including duration, format, interviewers, scheduling window, and other settings."
+      },
+      "interviewerPool": {
+        "title": "Interviewer Pool",
+        "description": "A group of team members who can conduct a particular type of interview. When scheduling, Crocova automatically selects an available interviewer from the pool based on the configured selection mode."
+      },
+      "journey": {
+        "title": "Journey",
+        "description": "A customized hiring workflow in Crocova's Journey Builder that defines the stages and steps candidates go through for a specific job."
+      },
+      "loadBalancing": {
+        "title": "Load Balancing",
+        "description": "An interviewer selection mode that assigns interviews to the team member with the fewest scheduled interviews, distributing workload evenly."
+      },
+      "meetingLink": {
+        "title": "Meeting Link",
+        "description": "The URL where a video interview takes place. Can be automatically generated (Google Meet, Zoom) or manually specified."
+      },
+      "panelInterview": {
+        "title": "Panel Interview",
+        "description": "An interview where multiple interviewers meet with a candidate simultaneously."
+      },
+      "recruiter": {
+        "title": "Recruiter",
+        "description": "A team member responsible for sourcing candidates, managing the hiring process, and coordinating with hiring managers."
+      },
+      "reschedule": {
+        "title": "Reschedule",
+        "description": "The process of changing an already-scheduled interview to a different time. Can be initiated by the candidate, recruiter, or interviewer."
+      },
+      "roundRobin": {
+        "title": "Round Robin",
+        "description": "An interviewer selection mode that rotates through pool members in sequence, ensuring everyone gets equal opportunities."
+      },
+      "schedulingWindow": {
+        "title": "Scheduling Window",
+        "description": "The date range during which a candidate can book an interview. For example, \"next 14 days\" means candidates can only select times within the next two weeks."
+      },
+      "selfScheduling": {
+        "title": "Self-Scheduling",
+        "description": "A feature that allows candidates to choose their own interview time from available slots, eliminating back-and-forth coordination."
+      },
+      "selectionMode": {
+        "title": "Selection Mode",
+        "description": "The algorithm used to assign an interviewer from a pool. Options include Round Robin, Load Balanced, Random, and Manual."
+      },
+      "template": {
+        "title": "Template",
+        "description": "See Interview Template."
+      },
+      "timezone": {
+        "title": "Timezone",
+        "description": "The time standard used for displaying and scheduling interviews. Crocova automatically handles timezone conversions between interviewers and candidates in different regions."
+      },
+      "variables": {
+        "title": "Variables",
+        "description": "Placeholders in email templates or meeting descriptions that are automatically replaced with actual values (e.g., {{candidate.name}} becomes \"John Smith\")."
+      },
+      "workload": {
+        "title": "Workload",
+        "description": "The number of interviews assigned to an interviewer within a given time period. Can be limited through capacity settings."
+      }
+    }
+  }
+}

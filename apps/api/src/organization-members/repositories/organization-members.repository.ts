@@ -1,16 +1,18 @@
 import { Injectable } from "@nestjs/common"
-import { OrganizationMember, OrganizationRole } from "@prisma/client"
+import { OrganizationMember } from "@prisma/client"
 import { plainToInstance } from "class-transformer"
 
 import { UserSummaryDto } from "../../common/dtos/user-summary.dto"
 import { PrismaService } from "../../prisma/prisma.service"
 import {
+  CustomRoleSummaryDto,
   OrganizationMemberDto,
   OrganizationMemberWithUserDto,
 } from "../dtos/organization-member.dto"
 
 type MemberWithUser = OrganizationMember & {
   user: { id: string; name: string | null; email: string; image: string | null; status?: string }
+  customRole?: { id: string; name: string; color: string | null } | null
 }
 
 @Injectable()
@@ -27,6 +29,11 @@ export class OrganizationMembersRepository {
       {
         ...member,
         user: plainToInstance(UserSummaryDto, member.user, { excludeExtraneousValues: true }),
+        customRole: member.customRole
+          ? plainToInstance(CustomRoleSummaryDto, member.customRole, {
+              excludeExtraneousValues: true,
+            })
+          : null,
       },
       { excludeExtraneousValues: true }
     )
@@ -48,8 +55,15 @@ export class OrganizationMembersRepository {
             status: true,
           },
         },
+        customRole: {
+          select: {
+            id: true,
+            name: true,
+            color: true,
+          },
+        },
       },
-      orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
+      orderBy: [{ joinedAt: "asc" }],
     })
 
     return members.map((m) => this.toWithUserDto(m))
@@ -76,19 +90,26 @@ export class OrganizationMembersRepository {
             status: true,
           },
         },
+        customRole: {
+          select: {
+            id: true,
+            name: true,
+            color: true,
+          },
+        },
       },
     })
 
     return member ? this.toWithUserDto(member) : null
   }
 
-  async updateRole(
+  async updateCustomRole(
     memberId: string,
-    role: OrganizationRole
+    customRoleId: string
   ): Promise<OrganizationMemberWithUserDto> {
     const member = await this.prisma.organizationMember.update({
       where: { id: memberId },
-      data: { role },
+      data: { customRoleId },
       include: {
         user: {
           select: {
@@ -98,20 +119,17 @@ export class OrganizationMembersRepository {
             image: true,
           },
         },
+        customRole: {
+          select: {
+            id: true,
+            name: true,
+            color: true,
+          },
+        },
       },
     })
 
     return this.toWithUserDto(member)
-  }
-
-  async demoteAllOwners(organizationId: string): Promise<void> {
-    await this.prisma.organizationMember.updateMany({
-      where: {
-        organizationId,
-        role: OrganizationRole.OWNER,
-      },
-      data: { role: OrganizationRole.ADMIN },
-    })
   }
 
   async softDelete(memberId: string): Promise<void> {
@@ -121,11 +139,20 @@ export class OrganizationMembersRepository {
     })
   }
 
-  async updateOrganizationOwner(organizationId: string, newOwnerId: string): Promise<void> {
+  async transferOwnership(organizationId: string, newOwnerId: string): Promise<void> {
+    // Simply update the organization's owner reference
     await this.prisma.organization.update({
       where: { id: organizationId },
       data: { ownerId: newOwnerId },
     })
+  }
+
+  async getOrganizationOwnerId(organizationId: string): Promise<string | null> {
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { ownerId: true },
+    })
+    return org?.ownerId ?? null
   }
 
   async clearUserCurrentOrganization(userId: string, organizationId: string): Promise<void> {
@@ -135,6 +162,24 @@ export class OrganizationMembersRepository {
         currentOrganizationId: organizationId,
       },
       data: { currentOrganizationId: null },
+    })
+  }
+
+  async findCustomRoleById(
+    roleId: string,
+    organizationId: string
+  ): Promise<{ id: string; name: string; color: string | null } | null> {
+    return this.prisma.customRole.findFirst({
+      where: {
+        id: roleId,
+        organizationId,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        color: true,
+      },
     })
   }
 }

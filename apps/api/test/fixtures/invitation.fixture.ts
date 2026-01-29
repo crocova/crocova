@@ -1,6 +1,6 @@
 import { randomBytes } from "crypto"
 
-import { InvitationStatus, OrganizationRole, UserRole } from "@prisma/client"
+import { InvitationStatus, UserRole } from "@prisma/client"
 
 import { generateId } from "../../src/common/utils"
 import { getTestPrismaClient } from "../utils/test-prisma"
@@ -125,7 +125,6 @@ export async function createOrganizationInvitationFixture(options: {
   organizationId: string
   invitedBy: string
   email?: string
-  role?: OrganizationRole
   status?: InvitationStatus
   expiresIn?: number // milliseconds from now (negative for expired)
   message?: string
@@ -135,7 +134,6 @@ export async function createOrganizationInvitationFixture(options: {
   token: string
   email: string
   organizationId: string
-  role: OrganizationRole
   status: InvitationStatus
   invitedBy: string
   expiresAt: Date
@@ -170,7 +168,6 @@ export async function createOrganizationInvitationFixture(options: {
       token,
       email,
       organizationId: options.organizationId,
-      role: options.role ?? OrganizationRole.MEMBER,
       status: options.status ?? InvitationStatus.PENDING,
       invitedBy: options.invitedBy,
       timezoneId: timezone.id,
@@ -184,7 +181,6 @@ export async function createOrganizationInvitationFixture(options: {
     token: invitation.token,
     email: invitation.email,
     organizationId: invitation.organizationId,
-    role: invitation.role,
     status: invitation.status,
     invitedBy: invitation.invitedBy,
     expiresAt: invitation.expiresAt,
@@ -198,14 +194,12 @@ export async function createOrganizationInvitationFixture(options: {
 export async function createPendingOrgInvitationFixture(
   organizationId: string,
   invitedBy: string,
-  email?: string,
-  role?: OrganizationRole
+  email?: string
 ): Promise<{ id: string; token: string; email: string; organizationId: string }> {
   return createOrganizationInvitationFixture({
     organizationId,
     invitedBy,
     email,
-    role,
     status: InvitationStatus.PENDING,
   })
 }

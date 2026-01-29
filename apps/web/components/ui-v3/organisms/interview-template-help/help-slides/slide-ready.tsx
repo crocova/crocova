@@ -1,10 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 
 import { motion, type Variants } from "framer-motion"
 
-import { useTranslations } from "@/lib/i18n"
+import { useLocale, useTranslations } from "@/lib/i18n"
 
 import { Heading } from "../../../atoms/heading"
 import { CalendarIcon, CheckIcon, SendIcon } from "../../../atoms/icons"
@@ -43,6 +44,7 @@ const confettiColors = [
 
 export function SlideReady() {
   const t = useTranslations()
+  const locale = useLocale()
   const [showConfetti, setShowConfetti] = useState(false)
   const [showCheck, setShowCheck] = useState(false)
   const [showBookingFlow, setShowBookingFlow] = useState(false)
@@ -185,6 +187,12 @@ export function SlideReady() {
         <p className="max-w-md text-gray-600">
           {t("interviewTemplates.help.slides.ready.description")}
         </p>
+        <Link
+          href={`/${locale}/help/scheduler/interview-templates/creating-templates`}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-purple-600 transition-colors hover:text-purple-700"
+        >
+          {t("interviewTemplates.help.slides.ready.learnMore")}
+        </Link>
       </motion.div>
     </div>
   )

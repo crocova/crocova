@@ -258,7 +258,6 @@ describe("Admin (e2e)", () => {
         },
       })
       expect(membership).toBeDefined()
-      expect(membership!.role).toBe("OWNER")
     })
 
     it("should create organization with existing user as owner", async () => {

@@ -68,6 +68,8 @@ jobs:
 
       - name: Build all packages
         run: bun run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
   test:
     name: E2E Tests
@@ -207,6 +209,8 @@ jobs:
 
       - name: Build web app and dependencies
         run: bunx turbo build --filter=@crocova/web...
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
       - name: Run Playwright tests
         run: bun run --filter @crocova/web test:e2e

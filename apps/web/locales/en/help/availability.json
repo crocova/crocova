@@ -1,0 +1,325 @@
+{
+  "settingAvailability": {
+    "meta": {
+      "title": "Setting Availability - Crocova Help",
+      "description": "Configure when you're available to conduct interviews"
+    },
+    "title": "Setting Availability",
+    "lead": "Your availability determines when candidates can book interviews with you. Set up your recurring weekly schedule to reflect when you're free to interview.",
+    "readingTime": "5 min read",
+    "whatIsAvailability": {
+      "title": "What Is Availability?",
+      "description": "Availability tells Crocova when you can conduct interviews. Only times marked as available will be shown to candidates when they book.",
+      "whyMatters": {
+        "title": "Why It Matters",
+        "accuracy": "Accurate booking - Candidates only see times you're actually free",
+        "noConflicts": "No conflicts - Prevents double-booking with your other commitments",
+        "workLifeBalance": "Work-life balance - Keep interviews within your preferred hours",
+        "efficiency": "Efficiency - Reduce back-and-forth scheduling emails"
+      }
+    },
+    "weeklySchedule": {
+      "title": "Setting Up Your Weekly Schedule",
+      "description": "Your weekly schedule defines your regular interviewing hours. This repeats every week automatically.",
+      "step1": {
+        "title": "Navigate to Availability",
+        "description": "Click on your profile or go to Settings > Availability to access your availability settings."
+      },
+      "step2": {
+        "title": "Select Days",
+        "description": "Toggle on the days you're available to interview. You can enable any combination of weekdays and weekends."
+      },
+      "step3": {
+        "title": "Set Time Slots",
+        "description": "For each enabled day, set your available hours. Click 'Add time slot' to add multiple slots per day (e.g., morning and afternoon)."
+      },
+      "step4": {
+        "title": "Save Changes",
+        "description": "Click Save to apply your availability. Changes take effect immediately for future bookings."
+      },
+      "tip": "Consider setting availability slightly narrower than your actual free time to account for preparation and breaks."
+    },
+    "multipleSlots": {
+      "title": "Multiple Time Slots",
+      "description": "You can have multiple availability windows in a single day. This is useful when you have a midday break or prefer certain hours for interviews.",
+      "example": {
+        "title": "Example: Split Day",
+        "morning": "9:00 AM - 12:00 PM (Morning interviews)",
+        "afternoon": "2:00 PM - 5:00 PM (Afternoon interviews)",
+        "explanation": "This leaves 12-2 PM free for lunch and other tasks."
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "practices": {
+        "buffer": "Leave buffer time between interview slots for notes and breaks",
+        "consistent": "Keep a consistent schedule when possible for predictability",
+        "realistic": "Only mark times you'll actually be available to interview",
+        "update": "Update availability when your schedule changes",
+        "focus": "Consider blocking 'focus time' for deep work"
+      }
+    },
+    "commonIssues": {
+      "title": "Common Issues",
+      "noSlots": {
+        "problem": "No time slots available for candidates",
+        "solution": "Check that you have availability set for the days candidates are trying to book"
+      },
+      "wrongTimes": {
+        "problem": "Times showing incorrectly",
+        "solution": "Verify your timezone setting matches your actual location"
+      }
+    }
+  },
+  "blockedTime": {
+    "meta": {
+      "title": "Blocked Time - Crocova Help",
+      "description": "Mark specific periods as unavailable for interviews"
+    },
+    "title": "Blocked Time",
+    "lead": "Use blocked time to mark specific periods when you're unavailable for interviews, such as vacations, all-day meetings, or personal commitments.",
+    "readingTime": "4 min read",
+    "whatIsBlockedTime": {
+      "title": "What Is Blocked Time?",
+      "description": "Blocked time overrides your regular weekly availability. When you block a time period, no interviews can be scheduled during that window, even if it falls within your normal available hours.",
+      "useCases": {
+        "title": "When to Use Blocked Time",
+        "vacation": "Vacations and time off",
+        "meetings": "All-day meetings or conferences",
+        "personal": "Personal appointments",
+        "focus": "Focus time for important projects",
+        "holidays": "Company holidays not in the system"
+      }
+    },
+    "addingBlockedTime": {
+      "title": "How to Add Blocked Time",
+      "step1": {
+        "title": "Go to Availability Settings",
+        "description": "Navigate to your availability page and find the 'Blocked Time' or 'Exceptions' tab."
+      },
+      "step2": {
+        "title": "Click Add Blocked Time",
+        "description": "Click the button to create a new blocked time entry."
+      },
+      "step3": {
+        "title": "Select Date Range",
+        "description": "Choose the start and end dates for your blocked period. You can block a single day or multiple days."
+      },
+      "step4": {
+        "title": "Set Time (Optional)",
+        "description": "For partial-day blocks, specify the start and end times. Leave blank to block the entire day."
+      },
+      "step5": {
+        "title": "Add a Reason (Optional)",
+        "description": "Add a note to remember why you blocked this time. This is only visible to you."
+      },
+      "step6": {
+        "title": "Save",
+        "description": "Click Save to apply the blocked time. Any conflicting availability is automatically overridden."
+      }
+    },
+    "types": {
+      "title": "Types of Blocked Time",
+      "fullDay": {
+        "title": "Full Day Block",
+        "description": "Blocks the entire day from start to end",
+        "example": "Vacation day, company holiday, conference attendance"
+      },
+      "partialDay": {
+        "title": "Partial Day Block",
+        "description": "Blocks only specific hours within a day",
+        "example": "Doctor's appointment 2-4 PM, morning meeting 9-11 AM"
+      },
+      "recurring": {
+        "title": "Recurring Block",
+        "description": "Repeats on a schedule (daily, weekly, etc.)",
+        "example": "Team meeting every Monday 10-11 AM"
+      }
+    },
+    "managingBlocks": {
+      "title": "Managing Blocked Time",
+      "view": "View all your blocked time entries in a list or calendar view",
+      "edit": "Click on any entry to modify dates, times, or reason",
+      "delete": "Remove blocks when they're no longer needed",
+      "tip": "Regularly review and clean up old blocked time entries"
+    },
+    "calendarSync": {
+      "title": "Blocked Time vs Calendar Sync",
+      "description": "If you have calendar sync enabled, events from your connected calendar automatically block that time. Use manual blocked time for:",
+      "reasons": {
+        "noCalendar": "Items not in your calendar",
+        "advance": "Blocking time in advance",
+        "specific": "Specific interview-only blocks"
+      }
+    }
+  },
+  "timezoneGuide": {
+    "meta": {
+      "title": "Timezone Guide - Crocova Help",
+      "description": "Understand how timezones work in Crocova scheduling"
+    },
+    "title": "Timezone Guide",
+    "lead": "Crocova handles timezone conversions automatically. Understanding how timezones work ensures smooth scheduling, especially with candidates in different locations.",
+    "readingTime": "4 min read",
+    "howItWorks": {
+      "title": "How Timezones Work",
+      "description": "Crocova stores all times in UTC and converts them to local time for display. This ensures:",
+      "benefits": {
+        "accurate": "Accurate times for everyone regardless of location",
+        "automatic": "Automatic daylight saving time adjustments",
+        "consistent": "Consistent scheduling across global teams"
+      }
+    },
+    "settingTimezone": {
+      "title": "Setting Your Timezone",
+      "description": "Your timezone determines how availability and interview times are displayed to you.",
+      "steps": {
+        "1": "Go to Settings > Account or Profile",
+        "2": "Find the Timezone setting",
+        "3": "Select your current timezone from the dropdown",
+        "4": "Save changes"
+      },
+      "tip": "Always set your timezone to where you physically are. If you travel, update it accordingly."
+    },
+    "candidateTimezone": {
+      "title": "Candidate Timezone",
+      "description": "When candidates book interviews, they see times in their local timezone (based on their browser or selection).",
+      "example": {
+        "scenario": "You're in New York (EST), available 9 AM - 5 PM",
+        "candidateLA": "A candidate in Los Angeles sees: 6 AM - 2 PM",
+        "candidateLondon": "A candidate in London sees: 2 PM - 10 PM"
+      }
+    },
+    "commonScenarios": {
+      "title": "Common Timezone Scenarios",
+      "remote": {
+        "title": "Remote/Distributed Teams",
+        "description": "When your team spans multiple timezones, consider setting availability during overlapping hours."
+      },
+      "travel": {
+        "title": "Traveling Interviewers",
+        "description": "Update your timezone when traveling to ensure correct availability display."
+      },
+      "global": {
+        "title": "Global Candidates",
+        "description": "Consider offering some early morning or late evening slots to accommodate international candidates."
+      }
+    },
+    "troubleshooting": {
+      "title": "Troubleshooting Timezone Issues",
+      "wrongTimes": {
+        "problem": "Times showing incorrectly",
+        "solution": "Check your timezone setting and browser timezone match your actual location"
+      },
+      "confusion": {
+        "problem": "Candidate confused about time",
+        "solution": "Crocova includes timezone info in calendar invites. Confirm they're looking at the calendar event, not just the email time"
+      },
+      "dstIssue": {
+        "problem": "Daylight saving time confusion",
+        "solution": "Crocova handles DST automatically. If issues occur near DST transitions, verify both parties' timezone settings"
+      }
+    }
+  },
+  "calendarSync": {
+    "meta": {
+      "title": "Calendar Sync - Crocova Help",
+      "description": "Connect your calendar for seamless scheduling"
+    },
+    "title": "Calendar Sync",
+    "lead": "Connect your calendar to automatically check for conflicts and create interview events. Calendar sync ensures you're never double-booked.",
+    "readingTime": "5 min read",
+    "whySync": {
+      "title": "Why Sync Your Calendar?",
+      "description": "Calendar sync provides two-way integration between Crocova and your calendar:",
+      "benefits": {
+        "conflicts": "Conflict checking - Existing events automatically block that time",
+        "events": "Auto-create events - Interviews appear on your calendar automatically",
+        "realtime": "Real-time updates - Changes sync immediately",
+        "reminders": "Calendar reminders - Get your normal calendar notifications"
+      }
+    },
+    "supportedCalendars": {
+      "title": "Supported Calendars",
+      "google": {
+        "name": "Google Calendar",
+        "description": "Full integration with Gmail and Google Workspace"
+      },
+      "outlook": {
+        "name": "Microsoft Outlook",
+        "description": "Works with Outlook.com and Microsoft 365"
+      },
+      "apple": {
+        "name": "Apple Calendar",
+        "description": "Via CalDAV connection (coming soon)"
+      }
+    },
+    "connecting": {
+      "title": "Connecting Your Calendar",
+      "step1": {
+        "title": "Go to Settings",
+        "description": "Navigate to Settings > Integrations or Settings > Calendar."
+      },
+      "step2": {
+        "title": "Choose Your Calendar",
+        "description": "Click 'Connect' next to your calendar provider (Google, Outlook, etc.)."
+      },
+      "step3": {
+        "title": "Authorize Access",
+        "description": "Sign in to your calendar account and grant Crocova permission to read/write events."
+      },
+      "step4": {
+        "title": "Select Calendars",
+        "description": "Choose which calendars to check for conflicts. You can select multiple calendars."
+      },
+      "step5": {
+        "title": "Done!",
+        "description": "Your calendar is now connected. Crocova will check it for conflicts and create interview events."
+      }
+    },
+    "whatSyncs": {
+      "title": "What Gets Synced",
+      "fromCalendar": {
+        "title": "From Your Calendar → Crocova",
+        "items": {
+          "busy": "Busy times (blocks availability)",
+          "allDay": "All-day events",
+          "recurring": "Recurring meetings"
+        }
+      },
+      "toCalendar": {
+        "title": "From Crocova → Your Calendar",
+        "items": {
+          "interviews": "Scheduled interviews",
+          "details": "Interview details (candidate, job, video link)",
+          "updates": "Rescheduled/cancelled updates"
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy & Permissions",
+      "description": "Crocova only accesses what's necessary:",
+      "access": {
+        "reads": "Reads: Event times and free/busy status",
+        "notReads": "Does NOT read: Email content, attendee lists, or event details",
+        "writes": "Writes: Interview events only"
+      },
+      "tip": "You can disconnect your calendar at any time from Settings."
+    },
+    "troubleshooting": {
+      "title": "Troubleshooting Calendar Sync",
+      "notSyncing": {
+        "problem": "Events not appearing on calendar",
+        "solution": "Check that you've selected the correct calendar for new events in settings"
+      },
+      "stillAvailable": {
+        "problem": "Blocked time still showing as available",
+        "solution": "Ensure the event is on a calendar you've connected. Private events may not sync."
+      },
+      "reconnect": {
+        "problem": "Sync stopped working",
+        "solution": "Try disconnecting and reconnecting your calendar. Check for authorization issues."
+      }
+    }
+  }
+}

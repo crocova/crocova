@@ -17,11 +17,11 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
 
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard"
 import { SuccessResponseDto } from "../../common/dtos/success-response.dto"
-import { OrganizationsService } from "../../organizations/services/organizations.service"
+import { CheckPermission } from "../../permissions/decorators/check-permission.decorator"
+import { PermissionsGuard } from "../../permissions/guards/permissions.guard"
 import { UserDto } from "../../users/dtos/user.dto"
 import { CreateInterviewTemplateDto } from "../dtos/create-interview-template.dto"
 import { InterviewTemplateWithDetailsDto } from "../dtos/interview-template.dto"
@@ -30,15 +30,13 @@ import { InterviewTemplatesService } from "../services/interview-templates.servi
 
 @ApiTags("interview-templates")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("organizations/:organizationId/interview-templates")
 export class InterviewTemplatesController {
-  constructor(
-    private readonly interviewTemplatesService: InterviewTemplatesService,
-    private readonly organizationsService: OrganizationsService
-  ) {}
+  constructor(private readonly interviewTemplatesService: InterviewTemplatesService) {}
 
   @Post()
+  @CheckPermission("manage", "ScheduledInterview")
   @ApiOperation({ summary: "Create a new interview template" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -53,11 +51,6 @@ export class InterviewTemplatesController {
     @Request() req: { user: UserDto },
     @Body() createDto: CreateInterviewTemplateDto
   ): Promise<InterviewTemplateWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     const template = await this.interviewTemplatesService.create(
       organizationId,
       req.user.id,
@@ -69,6 +62,7 @@ export class InterviewTemplatesController {
   }
 
   @Get()
+  @CheckPermission("read", "ScheduledInterview")
   @ApiOperation({ summary: "List all interview templates in an organization" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiResponse({
@@ -78,20 +72,13 @@ export class InterviewTemplatesController {
   })
   @ApiResponse({ status: 403, description: "Not a member of this organization" })
   async findAll(
-    @Param("organizationId") organizationId: string,
-    @Request() req: { user: UserDto }
+    @Param("organizationId") organizationId: string
   ): Promise<InterviewTemplateWithDetailsDto[]> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.interviewTemplatesService.findAll(organizationId)
   }
 
   @Get(":id")
+  @CheckPermission("read", "ScheduledInterview")
   @ApiOperation({ summary: "Get a single interview template" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "id", description: "Interview template ID" })
@@ -103,20 +90,13 @@ export class InterviewTemplatesController {
   @ApiResponse({ status: 404, description: "Interview template not found" })
   async findOne(
     @Param("organizationId") organizationId: string,
-    @Param("id") id: string,
-    @Request() req: { user: UserDto }
+    @Param("id") id: string
   ): Promise<InterviewTemplateWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-      OrganizationRole.MEMBER,
-      OrganizationRole.VIEWER,
-    ])
-
     return this.interviewTemplatesService.findById(id, organizationId)
   }
 
   @Patch(":id")
+  @CheckPermission("manage", "ScheduledInterview")
   @ApiOperation({ summary: "Update an interview template" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "id", description: "Interview template ID" })
@@ -131,14 +111,8 @@ export class InterviewTemplatesController {
   async update(
     @Param("organizationId") organizationId: string,
     @Param("id") id: string,
-    @Request() req: { user: UserDto },
     @Body() updateDto: UpdateInterviewTemplateDto
   ): Promise<InterviewTemplateWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     await this.interviewTemplatesService.update(id, organizationId, updateDto)
 
     // Return with details
@@ -146,6 +120,7 @@ export class InterviewTemplatesController {
   }
 
   @Delete(":id")
+  @CheckPermission("manage", "ScheduledInterview")
   @ApiOperation({ summary: "Delete an interview template (soft delete)" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "id", description: "Interview template ID" })
@@ -154,20 +129,15 @@ export class InterviewTemplatesController {
   @ApiResponse({ status: 404, description: "Interview template not found" })
   async remove(
     @Param("organizationId") organizationId: string,
-    @Param("id") id: string,
-    @Request() req: { user: UserDto }
+    @Param("id") id: string
   ): Promise<SuccessResponseDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     await this.interviewTemplatesService.delete(id, organizationId)
 
     return { success: true }
   }
 
   @Post(":id/duplicate")
+  @CheckPermission("manage", "ScheduledInterview")
   @ApiOperation({ summary: "Duplicate an interview template" })
   @ApiParam({ name: "organizationId", description: "Organization ID" })
   @ApiParam({ name: "id", description: "Interview template ID to duplicate" })
@@ -193,11 +163,6 @@ export class InterviewTemplatesController {
     @Request() req: { user: UserDto },
     @Body() body: { name?: string }
   ): Promise<InterviewTemplateWithDetailsDto> {
-    await this.organizationsService.requireRole(organizationId, req.user.id, [
-      OrganizationRole.OWNER,
-      OrganizationRole.ADMIN,
-    ])
-
     const template = await this.interviewTemplatesService.duplicate(
       id,
       organizationId,

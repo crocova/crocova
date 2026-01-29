@@ -1,0 +1,398 @@
+{
+  "creatingJobs": {
+    "meta": {
+      "title": "Creating Job Postings - Crocova Help",
+      "description": "Create and publish job postings to attract candidates"
+    },
+    "title": "Creating Job Postings",
+    "lead": "Job postings are the foundation of your recruitment process. Create compelling listings that attract qualified candidates and integrate seamlessly with your interview workflow.",
+    "readingTime": "6 min read",
+    "whatIsJob": {
+      "title": "What Is a Job Posting?",
+      "description": "A job posting is a public listing that describes an open position at your company. It includes the role details, requirements, and allows candidates to apply directly through your career page or shared links.",
+      "keyFeatures": {
+        "visibility": "Publish jobs to your branded career page",
+        "customFields": "Add custom application fields to collect specific information",
+        "journeys": "Connect jobs to automated interview journeys",
+        "tracking": "Track applications and manage candidates in one place"
+      }
+    },
+    "creatingFirstJob": {
+      "title": "Step-by-Step: Creating Your First Job",
+      "step1": {
+        "title": "Navigate to Jobs",
+        "description": "From the main dashboard, click on \"Jobs\" in the navigation. This takes you to the jobs management page."
+      },
+      "step2": {
+        "title": "Click Create Job",
+        "description": "Click the \"Create Job\" button in the top-right corner. The job creation form will open."
+      },
+      "step3": {
+        "title": "Enter Job Details",
+        "description": "Fill in the essential information about the position.",
+        "fields": {
+          "title": {
+            "label": "Job Title",
+            "description": "A clear, specific title for the role",
+            "example": "Senior Software Engineer"
+          },
+          "department": {
+            "label": "Department",
+            "description": "The team or department this role belongs to",
+            "example": "Engineering"
+          },
+          "location": {
+            "label": "Location",
+            "description": "Where the role is based (or Remote)",
+            "example": "San Francisco, CA (Hybrid)"
+          },
+          "type": {
+            "label": "Employment Type",
+            "description": "Full-time, part-time, contract, etc.",
+            "example": "Full-time"
+          }
+        },
+        "tip": "Use specific job titles that candidates search for. 'Senior Software Engineer' is better than 'Ninja Developer'."
+      },
+      "step4": {
+        "title": "Write the Job Description",
+        "description": "Create a compelling description that attracts the right candidates.",
+        "sections": {
+          "about": "About the Role - What makes this opportunity exciting",
+          "responsibilities": "Responsibilities - What they'll do day-to-day",
+          "requirements": "Requirements - Must-have qualifications",
+          "niceToHave": "Nice to Have - Bonus skills and experience",
+          "benefits": "Benefits - Perks and compensation highlights"
+        }
+      },
+      "step5": {
+        "title": "Configure Application Settings",
+        "description": "Choose what information to collect from applicants.",
+        "options": {
+          "resume": "Require resume/CV upload",
+          "coverLetter": "Request cover letter (optional/required)",
+          "linkedin": "LinkedIn profile URL",
+          "portfolio": "Portfolio or personal website"
+        }
+      },
+      "step6": {
+        "title": "Save and Publish",
+        "description": "Save as draft to review later, or publish immediately to start receiving applications."
+      }
+    },
+    "jobStatus": {
+      "title": "Understanding Job Status",
+      "description": "Jobs can be in one of several states:",
+      "statuses": {
+        "draft": {
+          "name": "Draft",
+          "description": "Job is saved but not visible to candidates. Use for work-in-progress."
+        },
+        "active": {
+          "name": "Active",
+          "description": "Job is published and accepting applications. Visible on career page."
+        },
+        "paused": {
+          "name": "Paused",
+          "description": "Temporarily hidden. Existing applications preserved, no new ones accepted."
+        },
+        "closed": {
+          "name": "Closed",
+          "description": "Position is filled. Archived for reporting, no longer accepting applications."
+        }
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "practices": {
+        "clarity": "Be specific about role requirements and expectations",
+        "inclusive": "Use inclusive language to attract diverse candidates",
+        "honest": "Be transparent about compensation range if possible",
+        "concise": "Keep descriptions scannable with bullet points",
+        "updated": "Regularly review and update job descriptions"
+      }
+    }
+  },
+  "questionGroups": {
+    "meta": {
+      "title": "Job Questions - Crocova Help",
+      "description": "Create screening questions for job applications"
+    },
+    "title": "Job Questions & Question Groups",
+    "lead": "Screening questions help you gather relevant information from candidates upfront. Create reusable question groups to standardize your application process.",
+    "readingTime": "5 min read",
+    "overview": {
+      "title": "Understanding Question Groups",
+      "description": "Question groups are collections of questions that can be attached to multiple job postings. Instead of recreating the same questions for each job, create groups once and reuse them.",
+      "benefits": {
+        "consistency": "Consistent evaluation criteria across similar roles",
+        "efficiency": "Save time by reusing question sets",
+        "organization": "Group related questions logically",
+        "flexibility": "Attach different groups to different jobs"
+      }
+    },
+    "questionTypes": {
+      "title": "Question Types",
+      "types": {
+        "text": {
+          "name": "Short Text",
+          "description": "Single-line text response",
+          "example": "What is your current job title?"
+        },
+        "longText": {
+          "name": "Long Text",
+          "description": "Multi-line text for detailed responses",
+          "example": "Describe a challenging project you've worked on."
+        },
+        "singleChoice": {
+          "name": "Single Choice",
+          "description": "Select one option from a list",
+          "example": "Are you authorized to work in the US?"
+        },
+        "multiChoice": {
+          "name": "Multiple Choice",
+          "description": "Select multiple options from a list",
+          "example": "Which programming languages do you know?"
+        },
+        "number": {
+          "name": "Number",
+          "description": "Numeric input",
+          "example": "How many years of experience do you have?"
+        },
+        "date": {
+          "name": "Date",
+          "description": "Date picker input",
+          "example": "What is your earliest start date?"
+        }
+      }
+    },
+    "creatingGroups": {
+      "title": "Creating a Question Group",
+      "step1": {
+        "title": "Navigate to Question Groups",
+        "description": "Go to Jobs → Question Groups in the navigation."
+      },
+      "step2": {
+        "title": "Create New Group",
+        "description": "Click \"Create Group\" and give it a descriptive name.",
+        "examples": {
+          "engineering": "Engineering Screening",
+          "general": "General Application",
+          "remote": "Remote Work Assessment"
+        }
+      },
+      "step3": {
+        "title": "Add Questions",
+        "description": "Add questions to your group, selecting the appropriate type for each.",
+        "tip": "Mark critical questions as required. Keep optional questions truly optional."
+      },
+      "step4": {
+        "title": "Order Questions",
+        "description": "Drag and drop to arrange questions in logical order.",
+        "tip": "Put simple questions first, complex ones later."
+      }
+    },
+    "attachingToJobs": {
+      "title": "Attaching Questions to Jobs",
+      "description": "To use question groups in a job posting:",
+      "steps": {
+        "1": "Open the job in edit mode",
+        "2": "Scroll to the Questions section",
+        "3": "Click \"Add Question Group\"",
+        "4": "Select the group(s) to attach",
+        "5": "Save the job"
+      },
+      "note": "You can attach multiple groups to a single job. Questions appear in the order groups are attached."
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "practices": {
+        "relevant": "Only ask questions relevant to the role",
+        "legal": "Avoid questions that could be discriminatory",
+        "reasonable": "Keep the number of questions reasonable (5-10)",
+        "clear": "Write clear, unambiguous questions",
+        "test": "Test the application flow before publishing"
+      }
+    }
+  },
+  "careerPage": {
+    "meta": {
+      "title": "Career Page - Crocova Help",
+      "description": "Set up and customize your public career page"
+    },
+    "title": "Career Page",
+    "lead": "Your career page is the public face of your hiring. It showcases open positions and makes it easy for candidates to discover and apply to your jobs.",
+    "readingTime": "4 min read",
+    "overview": {
+      "title": "What Is the Career Page?",
+      "description": "The career page is a public webpage that lists all your active job postings. Candidates can browse positions, view details, and submit applications directly.",
+      "features": {
+        "branded": "Branded with your company logo and colors",
+        "responsive": "Mobile-friendly design",
+        "searchable": "Search and filter by department, location",
+        "integrated": "Connected to your applicant tracking"
+      }
+    },
+    "setup": {
+      "title": "Setting Up Your Career Page",
+      "step1": {
+        "title": "Access Career Page Settings",
+        "description": "Go to Settings → Career Page to configure your page."
+      },
+      "step2": {
+        "title": "Add Your Branding",
+        "description": "Upload your company logo and set brand colors.",
+        "options": {
+          "logo": "Company logo (recommended: 200x50px)",
+          "primaryColor": "Primary brand color",
+          "headerImage": "Optional header/hero image"
+        }
+      },
+      "step3": {
+        "title": "Configure Page Content",
+        "description": "Customize the page header and introduction.",
+        "fields": {
+          "headline": "Page headline (e.g., 'Join Our Team')",
+          "intro": "Introduction paragraph about your company",
+          "cta": "Call-to-action text"
+        }
+      },
+      "step4": {
+        "title": "Publish Your Page",
+        "description": "Once configured, your career page is available at your unique URL."
+      }
+    },
+    "sharing": {
+      "title": "Sharing Your Career Page",
+      "description": "Share your career page to attract candidates:",
+      "methods": {
+        "link": "Copy the direct URL to share anywhere",
+        "website": "Embed or link from your company website",
+        "social": "Share on LinkedIn, Twitter, and other platforms",
+        "email": "Include in recruiting emails and newsletters"
+      }
+    },
+    "customDomain": {
+      "title": "Custom Domain (Optional)",
+      "description": "Use your own domain (e.g., careers.yourcompany.com) for a more professional appearance.",
+      "steps": {
+        "1": "Contact support to set up custom domain",
+        "2": "Configure DNS settings as instructed",
+        "3": "Wait for DNS propagation (up to 24 hours)"
+      }
+    },
+    "seo": {
+      "title": "SEO & Discoverability",
+      "description": "Your career page is optimized for search engines. To maximize visibility:",
+      "tips": {
+        "titles": "Use clear, searchable job titles",
+        "descriptions": "Write detailed job descriptions with relevant keywords",
+        "location": "Include accurate location information",
+        "update": "Keep job listings current and remove filled positions"
+      }
+    }
+  },
+  "managingApplications": {
+    "meta": {
+      "title": "Managing Applications - Crocova Help",
+      "description": "Review and manage candidate applications"
+    },
+    "title": "Managing Applications",
+    "lead": "When candidates apply to your jobs, their applications appear in your dashboard. Learn how to review, organize, and move candidates through your hiring process.",
+    "readingTime": "5 min read",
+    "viewingApplications": {
+      "title": "Viewing Applications",
+      "description": "Access applications from multiple places:",
+      "locations": {
+        "dashboard": "Dashboard → Recent Applications widget",
+        "job": "Jobs → Select job → Applications tab",
+        "candidates": "Candidates → All applications list"
+      },
+      "info": "Each application shows the candidate's submitted information, attached resume, and any screening question responses."
+    },
+    "applicationStatus": {
+      "title": "Application Statuses",
+      "description": "Track where each candidate is in your process:",
+      "statuses": {
+        "new": {
+          "name": "New",
+          "description": "Just received, awaiting review"
+        },
+        "reviewing": {
+          "name": "Reviewing",
+          "description": "Currently being evaluated"
+        },
+        "shortlisted": {
+          "name": "Shortlisted",
+          "description": "Passed initial review, moving forward"
+        },
+        "interviewing": {
+          "name": "Interviewing",
+          "description": "Interview(s) scheduled or in progress"
+        },
+        "offered": {
+          "name": "Offered",
+          "description": "Offer extended to candidate"
+        },
+        "hired": {
+          "name": "Hired",
+          "description": "Candidate accepted offer"
+        },
+        "rejected": {
+          "name": "Rejected",
+          "description": "Not moving forward with candidate"
+        }
+      }
+    },
+    "reviewingApplications": {
+      "title": "Reviewing an Application",
+      "step1": {
+        "title": "Open the Application",
+        "description": "Click on a candidate's name to open their full application."
+      },
+      "step2": {
+        "title": "Review Submitted Information",
+        "description": "Check their resume, answers to screening questions, and any attachments."
+      },
+      "step3": {
+        "title": "Add Notes",
+        "description": "Document your thoughts for yourself or to share with your team."
+      },
+      "step4": {
+        "title": "Update Status",
+        "description": "Move the candidate to the appropriate status based on your decision."
+      }
+    },
+    "bulkActions": {
+      "title": "Bulk Actions",
+      "description": "Manage multiple applications at once:",
+      "actions": {
+        "select": "Select multiple candidates using checkboxes",
+        "status": "Change status for all selected",
+        "reject": "Bulk reject with notification email",
+        "export": "Export candidate data to CSV"
+      }
+    },
+    "candidateProfile": {
+      "title": "Candidate Profile",
+      "description": "Each candidate has a profile that includes:",
+      "sections": {
+        "info": "Contact information and submitted details",
+        "resume": "Uploaded resume/CV",
+        "questions": "Screening question responses",
+        "timeline": "Activity timeline (applications, interviews, notes)",
+        "interviews": "Scheduled and completed interviews"
+      }
+    },
+    "bestPractices": {
+      "title": "Best Practices",
+      "practices": {
+        "timely": "Review applications within 48 hours",
+        "consistent": "Use consistent criteria across candidates",
+        "notes": "Document reasons for decisions",
+        "communicate": "Keep candidates informed of their status",
+        "feedback": "Provide feedback when rejecting if possible"
+      }
+    }
+  }
+}

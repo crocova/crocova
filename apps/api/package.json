@@ -46,7 +46,8 @@
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:seed": "prisma db seed",
-    "db:verify-constraints": "npx tsx prisma/scripts/verify-constraints.ts"
+    "db:verify-constraints": "npx tsx prisma/scripts/verify-constraints.ts",
+    "seed:system-roles": "npx tsx prisma/scripts/seed-system-roles.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.943.0",

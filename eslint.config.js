@@ -117,6 +117,7 @@ module.exports = [
       "crocova/no-nested-ternary-in-jsx": "warn",
       "crocova/no-nested-ternary": "warn",
       "crocova/no-misleading-array-mutation": "warn",
+      "crocova/require-form-validation-consistency": "warn",
     },
   },
 
@@ -129,6 +130,30 @@ module.exports = [
     rules: {
       "crocova/no-html-in-compositions": "off",
       "crocova/no-hardcoded-text": "off",
+    },
+  },
+
+  // Help documentation pages - allow atom imports and hardcoded text (documentation content)
+  // These pages use useTranslations() with fallback mechanism, so some hardcoded text is acceptable
+  // Icons are imported directly for documentation illustrations
+  // Nested ternaries and array mutations are acceptable for documentation styling
+  {
+    files: ["apps/web/app/**/help/**/*.tsx", "apps/web/components/help/**/*.tsx"],
+    rules: {
+      "crocova/no-direct-composition-imports": "off",
+      "crocova/no-hardcoded-text": "off",
+      "crocova/no-nested-ternary-in-jsx": "off",
+      "crocova/no-misleading-array-mutation": "off",
+      "crocova/require-locale-compare-in-sort": "off",
+      "crocova/require-callout-title-translation": "error",
+    },
+  },
+
+  // E2E test utilities - allow higher cognitive complexity for test helpers
+  {
+    files: ["apps/web/e2e/**/*.ts"],
+    rules: {
+      "sonarjs/cognitive-complexity": ["warn", 20],
     },
   },
 
@@ -163,6 +188,14 @@ module.exports = [
       "crocova/prisma/consistent-timestamps": "warn",
       "crocova/prisma/require-timestamp-fields": "error",
       "crocova/prisma/require-uuid-v7-ids": "error",
+      "crocova/prisma/no-unused-models": [
+        "error",
+        {
+          whitelist: [
+            // Add intentionally kept but unreferenced models here
+          ],
+        },
+      ],
     },
   },
 

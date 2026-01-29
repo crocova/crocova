@@ -1,12 +1,7 @@
-import {
-  MemberStatus,
-  OrganizationPlan,
-  OrganizationRole,
-  OrganizationStatus,
-  Prisma,
-} from "@prisma/client"
+import { MemberStatus, OrganizationPlan, OrganizationStatus, Prisma } from "@prisma/client"
 
 import { generateId } from "../../src/common/utils"
+import { SYSTEM_ROLES } from "../../src/permissions/constants/default-permissions"
 import { getTestPrismaClient } from "../utils/test-prisma"
 import { ensureTestCountryFixture } from "./location.fixture"
 import { createUserFixture } from "./user.fixture"
@@ -35,8 +30,55 @@ export interface CreateOrganizationFixtureInput {
 }
 
 /**
- * Create an organization in the test database
- * Also creates the owner as an OWNER member
+ * Seed system roles (Admin, Recruiter, Viewer) for an organization in the test database.
+ * Returns a map of role name → role id.
+ */
+export async function seedSystemRolesFixture(
+  organizationId: string
+): Promise<Record<string, string>> {
+  const prisma = getTestPrismaClient()
+  const roleMap: Record<string, string> = {}
+
+  for (const systemRole of SYSTEM_ROLES) {
+    const existing = await prisma.customRole.findFirst({
+      where: { organizationId, name: systemRole.name, deletedAt: null },
+    })
+    if (existing) {
+      roleMap[systemRole.name] = existing.id
+      continue
+    }
+
+    const roleId = generateId()
+    await prisma.customRole.create({
+      data: {
+        id: roleId,
+        organizationId,
+        name: systemRole.name,
+        description: systemRole.description,
+        isSystem: true,
+        color: systemRole.color,
+        isDefault: systemRole.name === "Recruiter",
+        permissions: {
+          create: systemRole.permissions.map((p) => ({
+            id: generateId(),
+            action: p.action,
+            resource: p.resource,
+            inverted: p.inverted,
+            conditions: (p.conditions as object) ?? undefined,
+            fields: p.fields ?? [],
+          })),
+        },
+      },
+    })
+    roleMap[systemRole.name] = roleId
+  }
+
+  return roleMap
+}
+
+/**
+ * Create an organization in the test database.
+ * Seeds system roles and assigns the Admin role to the owner member.
  */
 export async function createOrganizationFixture(
   input: CreateOrganizationFixtureInput = {}
@@ -57,7 +99,7 @@ export async function createOrganizationFixture(
   const orgId = generateId()
   const slug = input.slug ?? `test-org-${uniqueSuffix}`
 
-  return prisma.organization.create({
+  await prisma.organization.create({
     data: {
       id: orgId,
       name: input.name ?? `Test Organization ${uniqueSuffix}`,
@@ -72,16 +114,29 @@ export async function createOrganizationFixture(
       plan: input.plan ?? OrganizationPlan.FREE,
       status: input.status ?? OrganizationStatus.ACTIVE,
       settings: {},
-      // Automatically add owner as OWNER member
+      // Automatically add owner as member
       members: {
         create: {
           id: generateId(),
           userId: ownerId,
-          role: OrganizationRole.OWNER,
           status: MemberStatus.ACTIVE,
         },
       },
     },
+  })
+
+  // Seed system roles and assign Admin to the owner
+  const roleMap = await seedSystemRolesFixture(orgId)
+  if (roleMap["Admin"]) {
+    await prisma.organizationMember.updateMany({
+      where: { organizationId: orgId, userId: ownerId },
+      data: { customRoleId: roleMap["Admin"] },
+    })
+  }
+
+  // Re-fetch to include updated customRoleId
+  return prisma.organization.findUniqueOrThrow({
+    where: { id: orgId },
     include: organizationWithOwnerAndMembers,
   })
 }
@@ -104,7 +159,6 @@ export async function createOrganizationWithMembersFixture(
         id: generateId(),
         organizationId: org.id,
         userId: user.id,
-        role: OrganizationRole.MEMBER,
         status: MemberStatus.ACTIVE,
       },
     })
@@ -117,22 +171,32 @@ export async function createOrganizationWithMembersFixture(
 }
 
 /**
- * Add a member to an existing organization
+ * Add a member to an existing organization.
+ * Optionally assign a system role by name (e.g., "Admin", "Recruiter", "Viewer").
  */
 export async function addOrganizationMemberFixture(
   organizationId: string,
   userId: string,
-  role: OrganizationRole = OrganizationRole.MEMBER
+  roleName?: string
 ) {
   const prisma = getTestPrismaClient()
+
+  let customRoleId: string | undefined
+  if (roleName) {
+    const role = await prisma.customRole.findFirst({
+      where: { organizationId, name: roleName, deletedAt: null },
+      select: { id: true },
+    })
+    customRoleId = role?.id
+  }
 
   return prisma.organizationMember.create({
     data: {
       id: generateId(),
       organizationId,
       userId,
-      role,
       status: MemberStatus.ACTIVE,
+      customRoleId,
     },
     include: {
       user: true,

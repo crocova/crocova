@@ -61,7 +61,7 @@ function AcceptInvitationContent() {
       if (result.valid && result.organization) {
         setInvitation({
           email: result.email,
-          role: result.role,
+          roleName: result.customRole?.name || "Member",
           organization: result.organization,
         })
         setPageState("valid")

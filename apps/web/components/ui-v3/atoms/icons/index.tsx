@@ -1,6 +1,7 @@
 // Icon components barrel export
 // All icons follow atomic design - pure presentational with size prop
 
+export { ArrowLeftIcon } from "./arrow-left-icon"
 export { CheckIcon } from "./check-icon"
 export { CodeIcon } from "./code-icon"
 export { CopyIcon, DuplicateIcon } from "./copy-icon"

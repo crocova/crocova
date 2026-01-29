@@ -1,6 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import { OrganizationRole } from "@prisma/client"
-import { IsEmail, IsEnum, IsOptional, IsString, MaxLength } from "class-validator"
+import { IsEmail, IsOptional, IsString, IsUUID, MaxLength } from "class-validator"
 
 export class CreateOrganizationInvitationDto {
   @ApiProperty({ example: "user@example.com", description: "Email address to invite" })
@@ -8,13 +7,13 @@ export class CreateOrganizationInvitationDto {
   email: string
 
   @ApiPropertyOptional({
-    enum: OrganizationRole,
-    default: OrganizationRole.MEMBER,
-    description: "Role to assign to the invited user",
+    description:
+      "Custom role ID to assign. If not specified, the organization's default role is used.",
+    example: "01234567-89ab-cdef-0123-456789abcdef",
   })
   @IsOptional()
-  @IsEnum(OrganizationRole, { message: "Invalid organization role" })
-  role?: OrganizationRole
+  @IsUUID("all", { message: "Custom role ID must be a valid UUID" })
+  customRoleId?: string
 
   @ApiPropertyOptional({ description: "Optional personal message with the invitation" })
   @IsOptional()

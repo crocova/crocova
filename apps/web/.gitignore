@@ -29,6 +29,7 @@ pnpm-debug.log*
 # Environment variables
 .env
 .env.local
+.env.docs
 .env.development.local
 .env.test.local
 .env.production.local

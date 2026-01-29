@@ -3,7 +3,6 @@ import {
   EmailTemplateCategory,
   EmailTemplateEventAction,
   EmailTemplateStatus,
-  OrganizationRole,
   UserRole,
   UserStatus,
 } from "@prisma/client"
@@ -22,6 +21,7 @@ import {
   createTestApp,
   getTestPrismaClient,
   MockJwtAuthGuard,
+  MockPermissionsGuard,
 } from "../../utils"
 
 describe("Email Templates (e2e)", () => {
@@ -40,6 +40,7 @@ describe("Email Templates (e2e)", () => {
   beforeEach(async () => {
     await cleanDatabase()
     MockJwtAuthGuard.resetUser()
+    MockPermissionsGuard.reset()
   })
 
   function userToDto(user: {
@@ -120,7 +121,7 @@ describe("Email Templates (e2e)", () => {
     it("should create template with valid data as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
 
       MockJwtAuthGuard.setUser(userToDto(adminUser))
 
@@ -161,12 +162,13 @@ describe("Email Templates (e2e)", () => {
       })
     })
 
-    it("should deny create by MEMBER", async () => {
+    it("should deny create when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/email-templates`)
@@ -178,12 +180,13 @@ describe("Email Templates (e2e)", () => {
         .expect(403)
     })
 
-    it("should deny create by VIEWER", async () => {
+    it("should deny create when permission denied (viewer)", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/email-templates`)
@@ -195,11 +198,12 @@ describe("Email Templates (e2e)", () => {
         .expect(403)
     })
 
-    it("should deny create by non-member", async () => {
+    it("should deny create when permission denied (non-member)", async () => {
       const org = await createOrganizationFixture()
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .post(`/organizations/${org.id}/email-templates`)
@@ -470,7 +474,7 @@ describe("Email Templates (e2e)", () => {
     it("should list templates as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -488,7 +492,7 @@ describe("Email Templates (e2e)", () => {
     it("should list templates as MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -506,7 +510,7 @@ describe("Email Templates (e2e)", () => {
     it("should list templates as VIEWER", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
       await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -521,11 +525,12 @@ describe("Email Templates (e2e)", () => {
       expect(response.body.data).toHaveLength(1)
     })
 
-    it("should deny list by non-member", async () => {
+    it("should deny list when permission denied", async () => {
       const org = await createOrganizationFixture()
       const nonMember = await createUserFixture()
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer()).get(`/organizations/${org.id}/email-templates`).expect(403)
     })
@@ -831,7 +836,7 @@ describe("Email Templates (e2e)", () => {
     it("should get template as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -847,7 +852,7 @@ describe("Email Templates (e2e)", () => {
     it("should get template as MEMBER", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -863,7 +868,7 @@ describe("Email Templates (e2e)", () => {
     it("should get template as VIEWER", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -876,7 +881,7 @@ describe("Email Templates (e2e)", () => {
         .expect(200)
     })
 
-    it("should deny get by non-member", async () => {
+    it("should deny get when permission denied", async () => {
       const org = await createOrganizationFixture()
       const nonMember = await createUserFixture()
       const template = await createEmailTemplateFixture({
@@ -885,6 +890,7 @@ describe("Email Templates (e2e)", () => {
       })
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .get(`/organizations/${org.id}/email-templates/${template.id}`)
@@ -909,6 +915,7 @@ describe("Email Templates (e2e)", () => {
       })
 
       MockJwtAuthGuard.setUser(userToDto(org1.owner))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .get(`/organizations/${org1.id}/email-templates/${template.id}`)
@@ -986,7 +993,7 @@ describe("Email Templates (e2e)", () => {
     it("should update template as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -1002,16 +1009,17 @@ describe("Email Templates (e2e)", () => {
       expect(response.body.description).toBe("New description")
     })
 
-    it("should deny update by MEMBER", async () => {
+    it("should deny update when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
       })
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/email-templates/${template.id}`)
@@ -1019,16 +1027,17 @@ describe("Email Templates (e2e)", () => {
         .expect(403)
     })
 
-    it("should deny update by VIEWER", async () => {
+    it("should deny update when permission denied (viewer)", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
       })
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/email-templates/${template.id}`)
@@ -1036,7 +1045,7 @@ describe("Email Templates (e2e)", () => {
         .expect(403)
     })
 
-    it("should deny update by non-member", async () => {
+    it("should deny update when permission denied (non-member)", async () => {
       const org = await createOrganizationFixture()
       const nonMember = await createUserFixture()
       const template = await createEmailTemplateFixture({
@@ -1045,6 +1054,7 @@ describe("Email Templates (e2e)", () => {
       })
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org.id}/email-templates/${template.id}`)
@@ -1132,6 +1142,7 @@ describe("Email Templates (e2e)", () => {
       })
 
       MockJwtAuthGuard.setUser(userToDto(org1.owner))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .patch(`/organizations/${org1.id}/email-templates/${template.id}`)
@@ -1166,7 +1177,7 @@ describe("Email Templates (e2e)", () => {
     it("should update updatedById", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -1239,7 +1250,7 @@ describe("Email Templates (e2e)", () => {
     it("should delete template as ADMIN", async () => {
       const org = await createOrganizationFixture()
       const adminUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, adminUser.id, OrganizationRole.ADMIN)
+      await addOrganizationMemberFixture(org.id, adminUser.id, "Admin")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
@@ -1257,39 +1268,41 @@ describe("Email Templates (e2e)", () => {
       expect(deleted!.deletedAt).not.toBeNull()
     })
 
-    it("should deny delete by MEMBER", async () => {
+    it("should deny delete when permission denied", async () => {
       const org = await createOrganizationFixture()
       const memberUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, memberUser.id, OrganizationRole.MEMBER)
+      await addOrganizationMemberFixture(org.id, memberUser.id, "Recruiter")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
       })
 
       MockJwtAuthGuard.setUser(userToDto(memberUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .delete(`/organizations/${org.id}/email-templates/${template.id}`)
         .expect(403)
     })
 
-    it("should deny delete by VIEWER", async () => {
+    it("should deny delete when permission denied (viewer)", async () => {
       const org = await createOrganizationFixture()
       const viewerUser = await createUserFixture()
-      await addOrganizationMemberFixture(org.id, viewerUser.id, OrganizationRole.VIEWER)
+      await addOrganizationMemberFixture(org.id, viewerUser.id, "Viewer")
       const template = await createEmailTemplateFixture({
         organizationId: org.id,
         createdById: org.owner.id,
       })
 
       MockJwtAuthGuard.setUser(userToDto(viewerUser))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .delete(`/organizations/${org.id}/email-templates/${template.id}`)
         .expect(403)
     })
 
-    it("should deny delete by non-member", async () => {
+    it("should deny delete when permission denied (non-member)", async () => {
       const org = await createOrganizationFixture()
       const nonMember = await createUserFixture()
       const template = await createEmailTemplateFixture({
@@ -1298,6 +1311,7 @@ describe("Email Templates (e2e)", () => {
       })
 
       MockJwtAuthGuard.setUser(userToDto(nonMember))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .delete(`/organizations/${org.id}/email-templates/${template.id}`)
@@ -1322,6 +1336,7 @@ describe("Email Templates (e2e)", () => {
       })
 
       MockJwtAuthGuard.setUser(userToDto(org1.owner))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .delete(`/organizations/${org1.id}/email-templates/${template.id}`)
@@ -1451,6 +1466,7 @@ describe("Email Templates (e2e)", () => {
 
       // Org2 owner cannot access org1 template
       MockJwtAuthGuard.setUser(userToDto(org2.owner))
+      MockPermissionsGuard.denyAll()
 
       await request(app.getHttpServer())
         .get(`/organizations/${org2.id}/email-templates/${template1.id}`)
